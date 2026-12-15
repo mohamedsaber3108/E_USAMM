@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import SEO from '@/components/SEO';
+import { pageDir } from '@/lib/pageDir';
 import { certErrorText, programCertsApi } from '@/api/programCerts';
 
 // Cross-program certificate overview (RQ-082, P19-A6-T5). Staff only; the API answers 404 while
@@ -22,7 +23,7 @@ export default function AdminCertificateOverview() {
   const d = q.data;
 
   return (
-    <div className="container mx-auto px-4 py-8" dir={isAr ? 'rtl' : 'ltr'} data-testid="cert-overview">
+    <div className="container mx-auto px-4 py-8" dir={pageDir(i18n.language)} data-testid="cert-overview">
       <SEO title={t('programCerts.overviewTitle')} description={t('programCerts.overviewTitle')} url="/admin/programs/certificates/overview" />
       <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
         <h1 className="text-2xl font-bold">{t('programCerts.overviewTitle')}</h1>
@@ -46,9 +47,12 @@ export default function AdminCertificateOverview() {
             <table className="w-full text-sm mb-8">
               <thead>
                 <tr className="border-b">
-                  {(['program', 'enrolled', 'completed', 'issued', 'revoked', 'waiting'] as const).map((k) => (
-                    <th key={k} className="text-start py-2">{t(`programCerts.${k}`)}</th>
-                  ))}
+                  <th className="text-start py-2">{t('programCerts.program')}</th>
+                  <th className="text-start py-2">{t('programCerts.enrolled')}</th>
+                  <th className="text-start py-2">{t('programCerts.completed')}</th>
+                  <th className="text-start py-2">{t('programCerts.issued')}</th>
+                  <th className="text-start py-2">{t('programCerts.revoked')}</th>
+                  <th className="text-start py-2">{t('programCerts.waiting')}</th>
                 </tr>
               </thead>
               <tbody>

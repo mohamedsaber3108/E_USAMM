@@ -1,0 +1,163 @@
+{
+  "adminNotifications": {
+    "draft_ai": "Arabic is an AI draft, waiting for owner review",
+    "title": "Notification Management",
+    "subtitle": "Platform notifications and email delivery logs",
+    "unauthorized": "Unauthorized",
+    "unauthorizedBody": "This page is for administrators only",
+    "back": "Back to admin",
+    "broadcast": "Broadcast",
+    "stats": {
+      "total": "Total Notifications",
+      "unread": "Unread",
+      "emailsSent": "Emails Sent",
+      "emailsFailed": "Emails Failed"
+    },
+    "tabs": {
+      "notifications": "Notifications",
+      "emails": "Email Logs"
+    },
+    "search": "Search...",
+    "searchLabel": "Search",
+    "list": {
+      "title": "All Notifications",
+      "allTypes": "All Types",
+      "typeFilter": "Filter by type",
+      "empty": "No notifications found",
+      "byType": "By Type"
+    },
+    "cols": {
+      "type": "Type",
+      "title": "Title",
+      "read": "Read",
+      "date": "Date",
+      "actions": "Actions",
+      "subject": "Subject",
+      "recipient": "Recipient",
+      "status": "Status"
+    },
+    "read": "Read",
+    "unread": "Unread",
+    "delete": "Delete",
+    "types": {
+      "system": "System",
+      "course": "Course",
+      "achievement": "Achievement",
+      "reminder": "Reminder",
+      "promotion": "Promotion",
+      "streak": "Streak",
+      "social": "Social"
+    },
+    "emails": {
+      "title": "Email Delivery Logs",
+      "empty": "No email logs found",
+      "allStatuses": "All Statuses",
+      "statusFilter": "Filter by status"
+    },
+    "emailStatus": {
+      "pending": "Pending",
+      "sent": "Sent",
+      "delivered": "Delivered",
+      "opened": "Opened",
+      "clicked": "Clicked",
+      "bounced": "Bounced",
+      "failed": "Failed"
+    },
+    "modal": {
+      "title": "Broadcast System Notification",
+      "titlePlaceholder": "Notification title",
+      "bodyPlaceholder": "Notification body",
+      "urlPlaceholder": "Action URL (optional)",
+      "cancel": "Cancel",
+      "send": "Send Broadcast"
+    },
+    "toast": {
+      "broadcastSent": "Broadcast sent to {{count}} users",
+      "broadcastFailed": "Failed to broadcast notification",
+      "deleted": "Notification deleted",
+      "deleteFailed": "Failed to delete notification"
+    }
+  },
+  "adminBundles": {
+    "draft_ai": "Arabic is an AI draft, waiting for owner review",
+    "title": "Bundle Management",
+    "subtitle": "Manage marketplace bundles and course bundles from two separate systems",
+    "seoDescription": "Manage platform bundles",
+    "back": "Dashboard",
+    "stats": {
+      "marketplace": "Marketplace Bundles",
+      "activeFeatured": "Active / Featured",
+      "official": "Official Course Bundles",
+      "personal": "Personal (Masar AI)"
+    },
+    "tabs": {
+      "marketplace": "Marketplace Bundles",
+      "courseBundles": "Course Bundles"
+    },
+    "marketplace": {
+      "title": "Marketplace Bundles (bundles.Bundle)",
+      "subtitle": "Commercial bundles with courses, simulations & career journeys: pricing, discounts & promotions",
+      "empty": "No marketplace bundles yet"
+    },
+    "course": {
+      "title": "Course Bundles (courses.CourseBundle)",
+      "subtitle": "AI-generated or curated course groupings by Masar: courses only, no simulations",
+      "empty": "No course bundles yet"
+    },
+    "cols": {
+      "name": "Name",
+      "type": "Type",
+      "content": "Content",
+      "price": "Price",
+      "purchases": "Purchases",
+      "status": "Status",
+      "actions": "Actions",
+      "title": "Title",
+      "source": "Source",
+      "domain": "Domain",
+      "courses": "Courses",
+      "level": "Level"
+    },
+    "bundleTypes": {
+      "course_pack": "Course Pack",
+      "simulation_pack": "Simulation Pack",
+      "career_bundle": "Career Bundle",
+      "complete_pack": "Complete Pack"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "featured": "Featured",
+      "landing": "Landing",
+      "official": "Official",
+      "masar": "Masar AI"
+    },
+    "actions": {
+      "editPricing": "Edit Pricing",
+      "deactivate": "Deactivate",
+      "activate": "Activate",
+      "feature": "Feature",
+      "unfeature": "Unfeature"
+    },
+    "pricing": {
+      "type": "Pricing Type",
+      "free": "Free",
+      "paid": "Paid",
+      "price": "Price",
+      "currency": "Currency",
+      "egp": "Egyptian Pound (EGP)",
+      "usd": "US Dollar (USD)",
+      "cancel": "Cancel",
+      "save": "Save"
+    },
+    "toast": {
+      "statusUpdated": "Bundle status updated",
+      "statusFailed": "Failed to update status",
+      "featuredUpdated": "Featured status updated",
+      "updateFailed": "Failed to update",
+      "courseBundleUpdated": "Course bundle status updated",
+      "pricingUpdated": "Pricing updated successfully",
+      "pricingFailed": "Failed to update pricing"
+    }
+  }
+}

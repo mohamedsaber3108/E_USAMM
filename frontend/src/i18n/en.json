@@ -689,6 +689,9 @@
     "loadError": "Could not load the backup status."
   },
   "nav": {
+    "challenges": "Challenges",
+    "knowledge": "Knowledge Library",
+    "learningPaths": "Learning Paths",
     "home": "Home",
     "courses": "Courses",
     "categories": "Categories",
@@ -929,6 +932,52 @@
     "enrollFailed": "Enrollment failed."
   },
   "auth": {
+    "backToLogin": "Back to Sign In",
+    "cancelLogin": "Cancel and sign in again",
+    "checkEmail": "Check Your Email",
+    "clickLinkToReset": "Click the link in the email to reset your password. The link expires in 24 hours.",
+    "codeResent": "Verification code resent. Check your email.",
+    "confirmNewPassword": "Confirm New Password",
+    "connecting": "Connecting...",
+    "continueWithGitHub": "Continue with GitHub",
+    "emailVerified": "Email verified successfully! You can now sign in.",
+    "forgotPasswordFailed": "Failed to send reset link.",
+    "forgotPasswordSubtitle": "Enter your email and we'll send you a reset link.",
+    "invalidResetLink": "Invalid Reset Link",
+    "invalidResetLinkMsg": "This password reset link is invalid or has expired. Please request a new one.",
+    "mfaAppSubtitle": "Enter the code from your authenticator app.",
+    "mfaCode": "Authentication Code",
+    "mfaFailed": "Invalid code. Please try again.",
+    "mfaSmsSubtitle": "Enter the code sent to your phone via SMS.",
+    "mfaTitle": "Two-Factor Authentication",
+    "newPassword": "New Password",
+    "noMfaSession": "No MFA session active. Please sign in first.",
+    "orContinueWith": "Or continue with",
+    "passwordResetSuccess": "Password Reset!",
+    "passwordResetSuccessMsg": "Your password has been changed. Redirecting to login...",
+    "passwordTooShort": "Password must be at least 8 characters.",
+    "rememberPassword": "Remember your password?",
+    "requestNewLink": "Request New Link",
+    "resendCode": "Didn't get the code? Resend",
+    "resendFailed": "Failed to resend code.",
+    "resendIn": "Resend code in",
+    "resending": "Resending...",
+    "resetFailed": "Password reset failed. The link may have expired.",
+    "resetLinkSent": "We've sent a password reset link to",
+    "resetPasswordBtn": "Reset Password",
+    "resetPasswordSubtitle": "Choose a new password for your account.",
+    "resetPasswordTitle": "Reset Password",
+    "resetting": "Resetting...",
+    "sendResetLink": "Send Reset Link",
+    "sending": "Sending...",
+    "socialLoginFailed": "Social login failed.",
+    "tryDifferentEmail": "Try a different email",
+    "verificationCode": "Verification Code",
+    "verificationFailed": "Verification failed. Please try again.",
+    "verifyBtn": "Verify",
+    "verifyEmail": "Verify Your Email",
+    "verifyEmailSubtitle": "Enter the 6-digit code we sent to your email.",
+    "verifying": "Verifying...",
     "welcomeBack": "Welcome back",
     "signInSubtitle": "Sign in to continue learning",
     "brandTagline": "Learn by doing, one card at a time.",
@@ -1270,9 +1319,51 @@
     }
   },
   "admin": {
+    "accessDenied": "Access Denied",
+    "accessDeniedDesc": "You need administrator privileges to view this page.",
     "users": {
       "superuserOnly": "Only a super admin can change this.",
-      "changeFailed": "Could not update the user."
+      "changeFailed": "Could not update the user.",
+      "actions": "Actions",
+      "activate": "Activate",
+      "activateDesc": "This will allow {{email}} to log in again.",
+      "active": "Active",
+      "activeToday": "Active Today",
+      "confirmActivate": "Activate User?",
+      "confirmDeactivate": "Deactivate User?",
+      "confirmMakeStaff": "Grant Staff Role?",
+      "confirmRemoveStaff": "Remove Staff Role?",
+      "courses": "Courses",
+      "deactivate": "Deactivate",
+      "deactivateDesc": "This will prevent {{email}} from logging in.",
+      "inactive": "Inactive",
+      "joined": "Joined",
+      "lastLogin": "Last Login",
+      "level": "Level",
+      "makeStaff": "Make staff",
+      "makeStaffDesc": "This will grant admin privileges to {{email}}.",
+      "member": "Member",
+      "never": "Never",
+      "newThisWeek": "New This Week",
+      "noResults": "No users match your search",
+      "noUsers": "No users found",
+      "of": "of",
+      "removeStaff": "Remove staff",
+      "removeStaffDesc": "This will remove admin privileges from {{email}}.",
+      "role": "Role",
+      "searchPlaceholder": "Search by email or name...",
+      "showing": "Showing",
+      "staff": "Staff",
+      "staffMembers": "Staff Members",
+      "status": "Status",
+      "subtitle": "Manage platform users, roles, and permissions",
+      "title": "User Management",
+      "total": "total",
+      "totalUsers": "Total Users",
+      "user": "User",
+      "userDetails": "User Details",
+      "usersList": "Users",
+      "xp": "XP"
     },
     "bundles": {
       "pricingPermissionNeeded": "You need the pricing permission to change prices."
@@ -1762,6 +1853,8 @@
     "seoDescription": "Track your achievements and unlock new badges as you progress through your learning journey."
   },
   "myLearning": {
+    "pageTitle": "My Learning | E-USAM",
+    "pageDescription": "Track your enrolled courses, progress and certificates.",
     "title": "My Learning",
     "welcome": "Welcome back",
     "trackProgress": "Track your learning progress",
@@ -1823,6 +1916,21 @@
       "read": "Read"
     },
     "failed": "Failed to load notifications. Please try again."
+  },
+  "p27Hints": {
+    "title": "Need help?",
+    "show": "Show a hint",
+    "next": "Show the next hint",
+    "loading": "Loading...",
+    "step": "Hint {{n}} of {{of}}",
+    "worked": "Worked step",
+    "allShown": "That was the last hint.",
+    "englishOnly": "This hint is only in English.",
+    "locked": "This card is locked, so hints are not open yet.",
+    "busy": "Too many requests. Wait a moment and try again.",
+    "failed": "The hint did not load. Try again.",
+    "usedNote": "Hints used: {{count}}.",
+    "creditNote": "Answers with hints count a little less toward mastery."
   },
   "learn": {
     "loading": "Loading your lessons...",
@@ -2016,6 +2124,7 @@
     }
   },
   "player": {
+    "playingCourse": "Playing course: {{title}}",
     "guided": { "badge": "Guided", "next": "Next card", "open": "Open next card", "locked": "Finish the earlier cards first", "lockedLabel": "Locked card: {{title}}. Finish the earlier cards first.", "allDone": "All cards done", "nowGuided": "This course now opens cards in order. Cards you finished stay open.", "nowBrowse": "This course now lets you open any card.", "dismiss": "Dismiss" },
     "cardNotRevealed": "Open the card first, then answer it.",
     "needEnroll": "You need to enroll first.",
@@ -2230,6 +2339,7 @@
     "dismiss": "Not now"
   },
   "common": {
+    "close": "Close",
     "accessDenied": "Access denied",
     "accessDeniedBody": "You do not have permission to view this page. This area is only for administrators.",
     "backToDashboard": "Back to dashboard",
@@ -2335,6 +2445,10 @@
     "browseCourses": "Browse Courses"
   },
   "bundles": {
+    "completed": "Completed",
+    "completedBadge": "Completed",
+    "simulations": "Simulations",
+    "startSimulation": "Start Simulation",
     "title": "Learning Bundles",
     "seo": {
       "title": "Learning Bundles | E-USAM",
@@ -2357,6 +2471,7 @@
       "dataAnalysis": "Data Analysis"
     },
     "card": {
+      "simulations": "{{count}} simulations",
       "courses": "{{count}} courses",
       "hours": "{{count}} hours",
       "enrolled": "{{count}} enrolled",
@@ -2548,6 +2663,7 @@
     "startTourDesc": "Take a guided tour to learn how to use E-USAM"
   },
   "sim": {
+    "continue": "Continue",
     "viewHistory": "View My History",
     "title": "Digital Simulations",
     "subtitle": "Practice real-world decision-making in immersive scenarios. Learn by doing, not just watching",
@@ -3075,6 +3191,7 @@
     }
   },
   "simDetail": {
+    "starting": "Starting...",
     "notFound": "Simulation not found",
     "backToList": "Back to Simulations",
     "backToSimulations": "Back to Simulations",
@@ -3093,6 +3210,9 @@
     "viewLeaderboard": "View Leaderboard"
   },
   "simHistory": {
+    "decisions": "{{count}} decisions",
+    "hints": "{{count}} hints",
+    "emptyDescription": "Start your first simulation to practice real-world scenarios and build your skills.",
     "title": "Simulation History",
     "subtitle": "Review your past simulation sessions and track your progress",
     "fetchError": "Failed to load simulation history",

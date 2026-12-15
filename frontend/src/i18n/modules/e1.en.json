@@ -1,0 +1,30 @@
+{
+  "e1": {
+    "title": "Lecture deck settings",
+    "program": "Program",
+    "back": "Back to programs",
+    "lecturesCount": "Number of lectures",
+    "lectureMinutes": "Lecture length (minutes)",
+    "cardsPerLecture": "Cards per lecture",
+    "density": "Card density",
+    "interactionLevel": "Interaction level",
+    "languages": "Deck languages",
+    "light": "Light",
+    "standard": "Standard",
+    "dense": "Dense",
+    "low": "Low",
+    "medium": "Medium",
+    "high": "High",
+    "english": "English",
+    "arabic": "Arabic",
+    "save": "Save settings",
+    "saved": "Settings saved.",
+    "saveError": "The settings could not be saved. Check the values and try again.",
+    "loading": "Loading...",
+    "loadError": "The settings could not be loaded.",
+    "notOn": "Lecture decks are not switched on.",
+    "noAccess": "You do not have permission to change deck settings.",
+    "hint": "Used when lecture decks are generated for this program. Nothing changes for learners until a deck is approved.",
+    "link": "Deck settings"
+  }
+}
