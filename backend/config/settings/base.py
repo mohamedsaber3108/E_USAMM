@@ -372,6 +372,16 @@ CAMPAIGN_QUIET_END_HOUR = _p27_int("CAMPAIGN_QUIET_END_HOUR", 8, minimum=0)
 if CAMPAIGN_QUIET_START_HOUR > 23 or CAMPAIGN_QUIET_END_HOUR > 23:  # not a clock hour: use both defaults
     CAMPAIGN_QUIET_START_HOUR, CAMPAIGN_QUIET_END_HOUR = 21, 8
 CAMPAIGN_MAX_RETRIES = _p27_int("CAMPAIGN_MAX_RETRIES", 3)
+
+# REG-2 (pack wave W2): flags named in PACK-BUILD-ADR (3.9 for the Copilot, section 12 for the WT items).
+# Same rule as REG-1: off unless the env value is an explicit on value; read with `is True`
+# (services/pack_flags.py); merging never turns one on. Each has an admin module switch in admin_ai/flags.py.
+ADMIN_COPILOT_WRITE_ENABLED = practice_v2_flag(os.getenv("ADMIN_COPILOT_WRITE_ENABLED"))  # I1a to I1c plan lifecycle; the copilot may write only with this on (I6 reads it)
+WT_SW_ENABLED = practice_v2_flag(os.getenv("WT_SW_ENABLED"))  # WT-11 one service worker
+WT_ERROR_BOUNDARY_ENABLED = practice_v2_flag(os.getenv("WT_ERROR_BOUNDARY_ENABLED"))  # WT-15 friendly error boundaries
+WT_QUERY_RETRY_ENABLED = practice_v2_flag(os.getenv("WT_QUERY_RETRY_ENABLED"))  # WT-16 no retry on 4xx, one toast
+WT_LAZY_WIDGETS_ENABLED = practice_v2_flag(os.getenv("WT_LAZY_WIDGETS_ENABLED"))  # WT-18a lazy widgets
+WT_FAST_TRANSITIONS_ENABLED = practice_v2_flag(os.getenv("WT_FAST_TRANSITIONS_ENABLED"))  # WT-18c fast admin transitions
 PRACTICE_ELO_K_AFTER = os.getenv("PRACTICE_ELO_K_AFTER", "30")
 PRACTICE_CALIBRATE_MIN = os.getenv("PRACTICE_CALIBRATE_MIN", "20")
 # Mastery and event hook after a graded v2 attempt (plan P14 T14). Off by default. Weight: default taken, owner may change.

@@ -73,6 +73,13 @@ MODULES = (
     ("ops_funnels_enabled", "ops", False),  # C2 funnels and heatmap; sidebar entry
     ("promo_partner_attribution_enabled", "billing", False),  # D5
     ("admin_language_enabled", "security", False),  # AR3
+    # REG-2 (pack wave W2): same rule, all off, none read by code yet. Append only.
+    ("admin_copilot_write_enabled", "ai", False),  # I1a to I1c, I6
+    ("wt_sw_enabled", "ui", False),  # WT-11
+    ("wt_error_boundary_enabled", "ui", False),  # WT-15
+    ("wt_query_retry_enabled", "ui", False),  # WT-16
+    ("wt_lazy_widgets_enabled", "ui", False),  # WT-18a
+    ("wt_fast_transitions_enabled", "ui", False),  # WT-18c
 )
 
 DEFAULTS = {key: default for key, _group, default in MODULES}
@@ -97,6 +104,11 @@ def _bucket(key, user):
     """Stable 0-99 bucket for (flag key, user id)."""
     digest = hashlib.sha256(f"{key}:{user.pk}".encode()).digest()
     return int.from_bytes(digest[:4], "big") % 100
+
+
+def bucket_for(key, user):
+    """Public wrapper over _bucket (REG-2) for J15 experiments: stable 0-99 bucket for (key, user)."""
+    return _bucket(key, user)
 
 
 def _current_environment():

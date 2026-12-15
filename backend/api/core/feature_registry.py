@@ -103,4 +103,8 @@ REGISTRY = [
     Feature("campaign_send", "CAMPAIGN_SEND_ENABLED"),  # C4c
     Feature("partner_attribution", "PARTNER_ATTRIBUTION_ENABLED"),  # D5
     Feature("admin_language", "ADMIN_LANGUAGE_ENABLED"),  # AR3
+    # REG-2 (pack wave W2). Same pattern. The WT flags are frontend switches with no API or package key, so they have no row.
+    Feature("admin_copilot_write", "ADMIN_COPILOT_WRITE_ENABLED"),  # I1a to I1c
+    Feature("program_deck_ai_builder", "PROGRAMS_BUILDER_ENABLED", None, None, None, "programs.deck_ai_builder"),  # B1b (shares the B1a flag)
+    Feature("inbox_ai", None, None, None, None, "ops.inbox_ai"),  # C5a (flag: existing ops_inbox_enabled module; no env flag named in the plan)
 ]

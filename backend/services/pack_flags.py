@@ -16,10 +16,20 @@ W1_FLAGS = (
     "ADMIN_LANGUAGE_ENABLED",
 )
 
+# REG-2 (wave W2).
+W2_FLAGS = (
+    "ADMIN_COPILOT_WRITE_ENABLED",
+    "WT_SW_ENABLED",
+    "WT_ERROR_BOUNDARY_ENABLED",
+    "WT_QUERY_RETRY_ENABLED",
+    "WT_LAZY_WIDGETS_ENABLED",
+    "WT_FAST_TRANSITIONS_ENABLED",
+)
+
 
 def flag_on(name):
     """True only when settings.<name> is exactly True. Unknown names are off."""
-    return name in W1_FLAGS and getattr(settings, name, False) is True
+    return name in W1_FLAGS + W2_FLAGS and getattr(settings, name, False) is True
 
 
 def campaign_send_effective():
