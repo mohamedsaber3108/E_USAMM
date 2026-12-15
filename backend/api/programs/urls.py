@@ -6,6 +6,7 @@ from . import (
     views_assignments,
     views_admin,
     views_builder,
+    views_builder_pricing,
     views_builder_sessions,
     views_automations,
     views_ics,
@@ -93,6 +94,10 @@ urlpatterns = [
     path("admin/program-builder/outlines/<int:pk>/sessions/", views_builder_sessions.OutlineSessionsView.as_view(), name="builder-sessions"),
     path("admin/program-builder/fix-queue/", views_builder_sessions.FixQueueView.as_view(), name="builder-fix-queue"),
     path("admin/program-builder/cohorts/<int:pk>/pin/", views_builder_sessions.CohortPinView.as_view(), name="builder-cohort-pin"),
+    # B1c: price band suggestion (admin decides) and cost log (same flag and permission as B1a).
+    path("admin/program-builder/jobs/<int:pk>/price-band/", views_builder_pricing.JobPriceBandView.as_view(), name="builder-price-band"),
+    path("admin/program-builder/jobs/<int:pk>/price-band/decide/", views_builder_pricing.JobPriceBandDecideView.as_view(), name="builder-price-decide"),
+    path("admin/program-builder/jobs/<int:pk>/costs/", views_builder_pricing.JobCostsView.as_view(), name="builder-costs"),
     # P19-A9-T2 / A4-T6: sponsors and seat pools (staff, flag PROGRAMS_SPONSORS_ENABLED).
     # P19-A9-T3 / A6-T5: certificate rules, batch approval, revoke, overview (staff, flag PROGRAMS_CERT_RULES_ENABLED).
     path("admin/cohorts/<int:cohort_id>/certificate-rule/", views_certs.CohortRuleView.as_view(), name="admin-cert-rule"),

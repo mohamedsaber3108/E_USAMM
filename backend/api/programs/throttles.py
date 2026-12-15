@@ -24,6 +24,13 @@ class BuilderSessionsThrottle(BuilderOutlineThrottle):
     fallback_rate = "6/hour"
 
 
+class BuilderPricingThrottle(BuilderOutlineThrottle):
+    """Per-user limit on price band requests (each one spends AI credits)."""
+
+    scope = "program_builder_pricing"
+    fallback_rate = "6/hour"
+
+
 class CheckinThrottle(SimpleRateThrottle):
     """Per-user limit on QR check-in and survey submits, so a code cannot be guessed by a script."""
 
