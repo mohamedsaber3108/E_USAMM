@@ -1,0 +1,8 @@
+{
+  "adminHelp": {
+    "draft_ai": "Arabic is an AI draft, waiting for owner review",
+    "programDeckSettings": "Set how this program's live card decks behave: who can control the deck and what learners see. Changes apply to new sessions.",
+    "cohort": "Manage one cohort: roster, sessions, materials, assignments, messages, tracking, certificates and settings. Use the tabs to move between them.",
+    "cohortsDashboard": "See the cohorts you teach or manage, with enrolment and progress at a glance. Open a cohort to manage it."
+  }
+}

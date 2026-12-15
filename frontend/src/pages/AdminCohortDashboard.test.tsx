@@ -20,7 +20,7 @@ vi.mock('@/api/client', () => ({ default: { get: vi.fn() } }));
 const get = client.get as unknown as ReturnType<typeof vi.fn>;
 
 const cohort = {
-  id: 7, name: 'Spring', status: 'running', program_title_en: 'Marketing Diploma',
+  id: 7, name: 'Spring', status: 'running', program: 9, program_title_en: 'Marketing Diploma',
   program_title_ar: 'دبلوم التسويق', learners: 12, at_risk: 2, open_tasks: 2,
 };
 const dash = {
@@ -52,6 +52,12 @@ beforeEach(() => {
 });
 
 describe('AdminCohortDashboard', () => {
+  it('links each cohort to its admin page', async () => {
+    show();
+    const link = await screen.findByText('b3.openCohort');
+    expect(link.getAttribute('href')).toBe('/admin/programs/9/cohorts/7');
+  });
+
   it('lists the cohorts and shows the dashboard of the one picked, with learner ids only', async () => {
     show();
     fireEvent.click(await screen.findByText(/Marketing Diploma \/ Spring/));

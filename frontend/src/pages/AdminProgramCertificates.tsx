@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import SEO from '@/components/SEO';
+import { pageDir } from '@/lib/pageDir';
 import client from '@/api/client';
 import StaffStepUp from '@/components/admin/StaffStepUp';
 import { certErrorText, programCertsApi, type CertReasonLabel, type CertRule } from '@/api/programCerts';
@@ -101,7 +102,7 @@ export default function AdminProgramCertificates() {
     },
   });
 
-  const label = (l: CertReasonLabel) => (isAr ? l.ar : l.en);
+  const label = (l: CertReasonLabel) => l[i18n.language as 'ar' | 'en'] ?? l.en;
   const rows = preview.data?.rows ?? [];
   const eligible = rows.filter((r) => r.eligible);
   // The overview answers 404 while the flag is off and 403 to non-staff; it is the page's on/off probe.
@@ -126,7 +127,7 @@ export default function AdminProgramCertificates() {
   };
 
   return (
-    <div className="container mx-auto px-4 py-8" dir={isAr ? 'rtl' : 'ltr'} data-testid="cert-approval">
+    <div className="container mx-auto px-4 py-8" dir={pageDir(i18n.language)} data-testid="cert-approval">
       <SEO title={t('programCerts.approvalTitle')} description={t('programCerts.approvalTitle')} url="/admin/programs/certificates" />
       <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
         <h1 className="text-2xl font-bold">{t('programCerts.approvalTitle')}</h1>
@@ -180,13 +181,13 @@ export default function AdminProgramCertificates() {
                     onChange={(e) => setDraft({ ...draft, min_attendance_percent: Math.min(100, Number(e.target.value.replace(/\D/g, '')) || 0) })} />
                 </div>
                 {([
-                  ['require_assignments', 'requireAssignments'],
-                  ['require_exam', 'requireExam'],
-                  ['require_approval', 'requireApproval'],
-                ] as const).map(([k, key]) => (
+                  ['require_assignments', t('programCerts.requireAssignments')],
+                  ['require_exam', t('programCerts.requireExam')],
+                  ['require_approval', t('programCerts.requireApproval')],
+                ] as const).map(([k, text]) => (
                   <label key={k} className="flex items-center gap-2 text-sm">
                     <input type="checkbox" checked={draft[k]} onChange={(e) => setDraft({ ...draft, [k]: e.target.checked })} />
-                    {t(`programCerts.${key}`)}
+                    {text}
                   </label>
                 ))}
                 <button type="button" className={primary} disabled={save.isPending} onClick={() => save.mutate()}>{t('programCerts.saveRule')}</button>
