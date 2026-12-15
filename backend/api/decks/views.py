@@ -323,13 +323,19 @@ def readable_deck(request, pk):
 
 
 class DeckHandoutView(FlagGatedView):
-    """E5: PDF handout. Order: sign-in (401), throttle (429), both flags (404), same access as the learner read.
+    """E5: PDF handout. Order: sign-in (401), both flags (404), throttle (429), same access as the learner read.
 
     ?lang=en (default) or ar. Staff and enrolled learners get published decks; no speaker notes, no answer keys.
     """
 
     permission_classes = [IsAuthenticated]
     throttle_classes = [DeckHandoutThrottle]
+
+    def get_throttles(self):
+        # Flag off: no throttle runs, so a 404 request never spends a token. Auth still runs first.
+        if not (decks_enabled() and flag_on("DECK_HANDOUT_ENABLED")):
+            return []
+        return super().get_throttles()
 
     def initial(self, request, *args, **kwargs):
         super().initial(request, *args, **kwargs)

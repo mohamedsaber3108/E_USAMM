@@ -37,6 +37,21 @@ class ShapingTests(SimpleTestCase):
         b = handout.shape("ب")
         self.assertEqual(handout.visual_rtl(b + " ٢٠٢٤"), "٢٠٢٤ " + b)
 
+    def _mixed(self, ar1, latin, ar2):
+        a, b = handout.shape(ar1), handout.shape(ar2)
+        got = handout.visual_rtl(f"{a} {latin} {b}")
+        self.assertEqual(got, b[::-1] + " " + latin + " " + a[::-1])
+
+    def test_latin_words_keep_order_in_arabic_line(self):
+        self._mixed("نظام", "Machine Learning", "ذكي")
+        self._mixed("معيار", "ISO 9001", "للجودة")
+
+    def test_percent_stays_with_number(self):
+        a = handout.shape("نسبة")
+        self.assertEqual(handout.visual_rtl(f"{a} 50%"), "50% " + a[::-1])
+        b = handout.shape("نجاح")
+        self.assertEqual(handout.visual_rtl(f"50% {b}"), b[::-1] + " 50%")
+
     def test_arabic_without_font_is_refused_not_drawn_broken(self):
         with override_settings(DECK_HANDOUT_FONT_DIR="/nonexistent"), _no_system_fonts():
             card = {"title": "T", "title_ar": "عنوان", "content": "x", "content_ar": "نص", "details": {}, "details_ar": {}}
@@ -114,13 +129,22 @@ class HandoutApiTests(DecksBase):
         r = self.api.get(self.url + "?lang=ar")
         if r.status_code == 503:
             self.assertEqual(r.json()["code"], "font_missing")
-            self.skipTest("no DejaVu font on this host")
+            self.skipTest("SKIPPED: DejaVu Sans font not found on this host (API gave 503 font_missing). "
+                          "Install fonts-dejavu-core or set DECK_HANDOUT_FONT_DIR to run this test. "
+                          "The shaping and bidi are still covered by ShapingTests, which need no font.")
         self.assertEqual(r.status_code, 200, r.content)
         self.assertIn(b"DejaVuSans", r.content)
 
     @override_settings(**ON)
     def test_bad_lang_is_400(self):
         self.assertEqual(self.api.get(self.url + "?lang=fr").status_code, 400)
+
+    def test_flag_off_requests_do_not_use_throttle_tokens(self):
+        with override_settings(DECKS_ENABLED=True, DECK_HANDOUT_ENABLED=False):
+            codes = [self.api.get(self.url).status_code for _ in range(12)]
+        self.assertEqual(set(codes), {404})
+        with override_settings(**ON):
+            self.assertEqual(self.api.get(self.url).status_code, 200)
 
     @override_settings(**ON)
     def test_throttled_after_ten_a_minute(self):

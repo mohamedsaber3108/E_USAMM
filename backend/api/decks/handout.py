@@ -106,7 +106,9 @@ def shape(text):
 _MIRROR = str.maketrans("()[]{}<>", ")(][}{><")
 
 
-def _cls(ch):
+def _cls(ch, prev=""):
+    if ch in "%\u066A" and prev and _cls(prev) == "L" and prev.isdigit():
+        return "L"  # a percent sign stays with the number before it
     if "\u0660" <= ch <= "\u0669" or "\u06F0" <= ch <= "\u06F9":
         return "L"  # Arabic-Indic digits read left to right, like 2024
     if "\u0600" <= ch <= "\u06FF" or "\uFB50" <= ch <= "\uFDFF" or "\uFE70" <= ch <= "\uFEFF":
@@ -119,17 +121,18 @@ def _cls(ch):
 def visual_rtl(line):
     """Reorder one shaped line for drawing left to right in an RTL paragraph."""
     runs = []  # [class, text]
-    for ch in line:
-        c = _cls(ch)
+    for i, ch in enumerate(line):
+        c = _cls(ch, line[i - 1] if i else "")
         if runs and runs[-1][0] == c:
             runs[-1][1] += ch
         else:
             runs.append([c, ch])
-    for i, run in enumerate(runs):  # a neutral between two L runs joins them (1,000 or 3.5); else it is R
+    # A neutral between two L runs joins them (1,000, 3.5, "Machine Learning"): spaces or one mark. Else it is R.
+    for i, run in enumerate(runs):
         if run[0] == "N":
             left = runs[i - 1][0] if i > 0 else "R"
             right = runs[i + 1][0] if i + 1 < len(runs) else "R"
-            run[0] = "L" if left == right == "L" and len(run[1].strip()) <= 1 and run[1].strip() else "R"
+            run[0] = "L" if left == right == "L" and len(run[1].strip()) <= 1 else "R"
     merged = []
     for c, t in runs:
         if merged and merged[-1][0] == c:
