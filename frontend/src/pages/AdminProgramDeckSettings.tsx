@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import SEO from '@/components/SEO';
+import { pageDir } from '@/lib/pageDir';
 import { programDeckSettingsApi, type ProgramDeckSettings } from '@/api/programDeckSettings';
 import e1En from '@/i18n/modules/e1.en.json';
 import e1Ar from '@/i18n/modules/e1.ar.json';
@@ -23,8 +24,7 @@ const NUMBERS: [Num, keyof typeof e1En.e1][] = [
 
 export default function AdminProgramDeckSettings() {
   const { i18n } = useTranslation();
-  const isAr = i18n.language === 'ar';
-  const s = (isAr ? e1Ar : e1En).e1;
+  const s = ({ ar: e1Ar, en: e1En }[i18n.language as 'ar' | 'en'] ?? e1En).e1;
   const programId = Number(useParams().id);
   const qc = useQueryClient();
   const [draft, setDraft] = useState<ProgramDeckSettings | null>(null);
@@ -57,7 +57,7 @@ export default function AdminProgramDeckSettings() {
   };
 
   return (
-    <div className="container mx-auto px-4 py-8" dir={isAr ? 'rtl' : 'ltr'} data-testid="e1-page">
+    <div className="container mx-auto px-4 py-8" dir={pageDir(i18n.language)} data-testid="e1-page">
       <SEO title={s.title} description={s.title} url={`/admin/programs/${programId}/deck-settings`} />
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
         <h1 className="text-2xl font-bold">{s.title}</h1>

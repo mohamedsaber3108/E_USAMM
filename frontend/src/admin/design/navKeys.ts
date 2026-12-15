@@ -58,6 +58,11 @@ export const NAV_ITEM_KEYS: Record<string, string> = {
   opsInbox: 'adminNav.items.opsInbox',
   opsApprovals: 'adminNav.items.opsApprovals',
   opsPeopleImport: 'adminNav.items.opsPeopleImport',
+  certApproval: 'adminNav.items.certApproval',
+  certOverview: 'adminNav.items.certOverview',
+  accessRoles: 'adminNav.items.accessRoles',
+  accessDirectory: 'adminNav.items.accessDirectory',
+  accessExport: 'adminNav.items.accessExport',
 };
 
 export const ENV_LABEL_KEYS = {
