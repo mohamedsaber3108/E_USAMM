@@ -59,6 +59,14 @@ MODULES = (
     ("masar.programs", "ai", False),
     # Staff assistant for cohorts (P22-A2-T4, not built). Off. Read by masar_settings.staff_assistant_allowed.
     ("masar.staff_assistant", "ai", False),
+    # REG-1 (pack wave W1): admin kill switches for the W1 items. All off, none read by code yet (not in WIRED).
+    # Each also needs its env flag (services/pack_flags.py). Append only: keep new keys below this line.
+    ("programs_builder_enabled", "programs", False),  # B1a
+    ("live_decks_enabled", "programs", False),  # E1, E2
+    ("ops_campaigns_enabled", "ops", False),  # C4a to C4c; sidebar entry
+    ("ops_funnels_enabled", "ops", False),  # C2 funnels and heatmap; sidebar entry
+    ("promo_partner_attribution_enabled", "billing", False),  # D5
+    ("admin_language_enabled", "security", False),  # AR3
 )
 
 DEFAULTS = {key: default for key, _group, default in MODULES}

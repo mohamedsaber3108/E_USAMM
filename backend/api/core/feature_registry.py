@@ -95,4 +95,12 @@ REGISTRY = [
     Feature("p27_lia_import", "LIA_IMPORT_ENABLED"),  # P27-13a, P27-13b
     Feature("p27_learning_gain", "LEARNING_GAIN_ENABLED"),  # P27-14
     Feature("p27_experiments", "EXPERIMENTS_ENABLED"),  # P27-15
+    # REG-1 (pack wave W1). Same pattern: not optional, no API path (each item adds its own), flag and package key.
+    Feature("program_builder", "PROGRAMS_BUILDER_ENABLED", None, None, None, "programs.ai_builder"),  # B1a
+    Feature("program_live_decks", "LIVE_DECKS_ENABLED", None, None, None, "programs.live_decks"),  # E1
+    Feature("deck_grammar", "DECK_GRAMMAR_ENABLED"),  # E2
+    Feature("campaigns", "CAMPAIGNS_ENABLED", None, None, None, "ops.campaigns"),  # C4a, C4b, C4c
+    Feature("campaign_send", "CAMPAIGN_SEND_ENABLED"),  # C4c
+    Feature("partner_attribution", "PARTNER_ATTRIBUTION_ENABLED"),  # D5
+    Feature("admin_language", "ADMIN_LANGUAGE_ENABLED"),  # AR3
 ]
