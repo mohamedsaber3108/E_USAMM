@@ -216,10 +216,12 @@ class AgentPlan(models.Model):
         (STATUS_EXPIRED, "Expired"),
     ]
     # Allowed moves. done, failed, cancelled and expired are final.
+    # approved -> proposed is the one way back: agent_plans.revise_plan uses it when a change voids approval.
+    # running -> expired: a running plan past its expiry stops (agent_plans.expire_if_due).
     TRANSITIONS = {
         STATUS_PROPOSED: {STATUS_APPROVED, STATUS_CANCELLED, STATUS_EXPIRED},
-        STATUS_APPROVED: {STATUS_RUNNING, STATUS_CANCELLED, STATUS_EXPIRED},
-        STATUS_RUNNING: {STATUS_DONE, STATUS_FAILED},
+        STATUS_APPROVED: {STATUS_PROPOSED, STATUS_RUNNING, STATUS_CANCELLED, STATUS_EXPIRED},
+        STATUS_RUNNING: {STATUS_DONE, STATUS_FAILED, STATUS_EXPIRED},
         STATUS_DONE: set(),
         STATUS_FAILED: set(),
         STATUS_CANCELLED: set(),

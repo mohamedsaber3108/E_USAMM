@@ -75,8 +75,6 @@ def record_plan(user_id, action, params, plan_data, plan_id=None, page="chat"):
 
 MAX_ARGS_BYTES = 8192
 MAX_IDS = 200
-# A write tool may only be logged while its plan is in one of these states.
-_WRITE_OK_STATUSES = (AgentPlan.STATUS_APPROVED, AgentPlan.STATUS_RUNNING)
 
 
 def _cap_args(args):
@@ -95,12 +93,15 @@ def _cap_ids(ids):
     return ids[:MAX_IDS] + [f"...truncated {len(ids) - MAX_IDS} more"]
 
 
-def record_tool_call(plan, tool, args, result_summary="", ids=None, status=AgentToolCall.STATUS_OK, actor=None):
+def record_tool_call(plan, tool, args, result_summary="", ids=None, status=AgentToolCall.STATUS_OK, actor=None,
+                     step_index=None):
     """Write one tool call with redacted, size-capped args.
 
     Returns the AgentToolCall, or None when the flag is off, the call is refused, or the write fails.
     Never raises. Refused: no plan, no active staff actor, or a write-class tool (anything not in
-    operator_policy.READ_ONLY_ACTIONS) while the plan is not approved or running.
+    operator_policy.READ_ONLY_ACTIONS or COPILOT_READ_TOOLS) unless step_index names a step of this
+    plan with the same tool and agent_approval.step_ready says it may run (that reads
+    ADMIN_COPILOT_WRITE_ENABLED, plan status, expiry, hash, approvals and rights).
     """
     if not enabled():
         return None
@@ -109,9 +110,14 @@ def record_tool_call(plan, tool, args, result_summary="", ids=None, status=Agent
         if plan is None or not (getattr(actor, "pk", None) and actor.is_active and actor.is_staff):
             logger.warning("agent tool call refused: no plan or no active staff actor")
             return None
-        if tool not in READ_ONLY_ACTIONS and tool not in COPILOT_READ_TOOLS and plan.status not in _WRITE_OK_STATUSES:
-            logger.warning("agent tool call refused: write tool %s on a %s plan", tool, plan.status)
-            return None
+        if tool not in READ_ONLY_ACTIONS and tool not in COPILOT_READ_TOOLS:
+            from .agent_approval import step_ready  # local import: agent_approval imports this module
+
+            ok, why = step_ready(plan, step_index)
+            steps = (AgentPlan.objects.get(pk=plan.pk).steps or []) if ok else []
+            if not ok or steps[step_index].get("tool") != tool:
+                logger.warning("agent tool call refused: write tool %s (%s)", tool, why or "tool differs from step")
+                return None
         with transaction.atomic():  # savepoint: a failed insert must not poison the caller's transaction
             return AgentToolCall.objects.create(
                 plan=plan,
@@ -140,8 +146,85 @@ MAX_STEPS = 50
 _MAX_STEP_COST = Decimal("100000")
 
 
+# Server-side step registry: tool name -> (permission code, risk, creates_draft). A client cannot set
+# these: clean_steps takes them from here and ignores any client value. An unknown tool is refused.
+# shortcut: a small fixed table for the tools the plan model knows today; the executor items (I2a+)
+# replace it with the shared services.agent_tools registry once write tools exist there.
+STEP_TOOLS = {
+    **{name: ("ai_agent.use", "low", False) for name in sorted(COPILOT_READ_TOOLS)},
+    "view_pricing": ("pricing.view", "low", False),
+    "list_packages": ("pricing.view", "low", False),
+    "draft_course_outline": ("ai_agent.plan", "low", True),
+    "create_course": ("ai_agent.plan", "medium", True),
+    "create_bundle": ("ai_agent.plan", "medium", True),
+    "edit_package": ("pricing.package.edit", "high", False),
+    "edit_package_price": ("pricing.package.edit", "high", False),
+}
+
+# key -> (English, Arabic). Every refusal and every "why is this step blocked" text lives here.
+MSG = {
+    "need_step": ("A plan needs at least one step.", "تحتاج الخطة إلى خطوة واحدة على الأقل."),
+    "too_many_steps": ("A plan can have at most {n} steps.", "أقصى عدد للخطوات في الخطة هو {n}."),
+    "step_not_object": ("Step {i} is not written correctly.", "الخطوة {i} غير مكتوبة بشكل صحيح."),
+    "tool_unknown": ("Step {i}: the tool '{tool}' is not allowed.", "الخطوة {i}: الأداة '{tool}' غير مسموح بها."),
+    "est_invalid": ("Step {i}: cost and time must be numbers, or left empty with a reason.",
+                    "الخطوة {i}: التكلفة والوقت يجب أن يكونا أرقاما، أو يُتركا فارغين مع ذكر السبب."),
+    "est_range": ("Step {i}: the cost or time is out of range.", "الخطوة {i}: التكلفة أو الوقت خارج الحد المسموح."),
+    "est_reason": ("Step {i}: say why the cost or time is not known.", "الخطوة {i}: اذكر سبب عدم معرفة التكلفة أو الوقت."),
+    "autonomy_unknown": ("Unknown autonomy level.", "مستوى الاستقلالية غير معروف."),
+    "tool_autonomy_unknown": ("Unknown autonomy level for {tool}.", "مستوى الاستقلالية للأداة {tool} غير معروف."),
+    "tool_autonomy_above": ("The level for {tool} is above the plan level.",
+                            "مستوى الأداة {tool} أعلى من مستوى الخطة."),
+    "cost_too_large": ("The plan cost estimate is too large.", "تقدير تكلفة الخطة كبير جدا."),
+    "requester_lacks": ("You do not hold the rights this plan needs: {codes}", "لا تملك الصلاحيات التي تحتاجها الخطة: {codes}"),
+    "only_requester": ("Only the person who made the plan can change it.", "فقط من أنشأ الخطة يمكنه تعديلها."),
+    "cannot_change": ("This plan can no longer be changed.", "لا يمكن تعديل هذه الخطة بعد الآن."),
+    "approver_not_staff": ("The approver must be an active staff member.", "يجب أن يكون المعتمد موظفا نشطا."),
+    "own_plan": ("You cannot approve your own plan.", "لا يمكنك اعتماد خطتك بنفسك."),
+    "expired": ("This plan has expired. Make a new one.", "انتهت صلاحية هذه الخطة. أنشئ خطة جديدة."),
+    "changed_outside": ("The plan was changed outside the approval flow. It needs a new approval.",
+                        "تم تغيير الخطة خارج مسار الاعتماد. تحتاج إلى اعتماد جديد."),
+    "plan_status": ("A plan that is {status} cannot be approved.", "لا يمكن اعتماد خطة حالتها {status}."),
+    "suggest_only_plan": ("A suggest-only plan cannot be approved. Raise its autonomy first.",
+                          "لا يمكن اعتماد خطة للاقتراح فقط. ارفع مستوى استقلاليتها أولا."),
+    "outside_rights": ("The requester and the approver do not both hold: {codes}",
+                       "صاحب الخطة والمعتمد لا يملكان معا الصلاحيات: {codes}"),
+    "approve_first": ("Approve the plan first.", "اعتمد الخطة أولا."),
+    "no_such_step": ("There is no such step.", "لا توجد هذه الخطوة."),
+    "suggest_only_step": ("A suggest-only step cannot be approved.", "لا يمكن اعتماد خطوة للاقتراح فقط."),
+    "changed_after_approval": ("The plan changed after it was approved.", "تغيرت الخطة بعد اعتمادها."),
+    "stepup_needed": ("This high-risk step needs a fresh second-factor check.",
+                      "هذه الخطوة عالية الخطورة وتحتاج إلى تحقق ثنائي جديد."),
+    "stepup_used": ("That second-factor check was already used for another step. Verify again.",
+                    "تم استخدام التحقق الثنائي هذا لخطوة أخرى. تحقق مرة أخرى."),
+    # Why a step is blocked (agent_approval.step_ready). Written for the owner, not for a developer.
+    "b_off": ("Agent actions are switched off.", "إجراءات الوكيل متوقفة."),
+    "b_expired": ("The plan has expired, so nothing will run.", "انتهت صلاحية الخطة، لذلك لن يتم تنفيذ شيء."),
+    "b_not_approved": ("The plan is not approved yet.", "لم يتم اعتماد الخطة بعد."),
+    "b_no_step": ("There is no such step in this plan.", "لا توجد هذه الخطوة في الخطة."),
+    "b_changed": ("The plan was changed after approval. It needs a new approval.",
+                  "تم تغيير الخطة بعد اعتمادها. تحتاج إلى اعتماد جديد."),
+    "b_suggest_only": ("This step is for suggestion only. It will not run.",
+                       "هذه الخطوة للاقتراح فقط ولن يتم تنفيذها."),
+    "b_step_not_approved": ("This step still needs its own approval.", "هذه الخطوة تحتاج إلى اعتماد خاص بها."),
+    "b_rights": ("The requester or the approver no longer has the right for this step.",
+                 "صاحب الخطة أو المعتمد لم يعد يملك صلاحية هذه الخطوة."),
+    "b_tool": ("This tool is not on the allowed list.", "هذه الأداة ليست ضمن القائمة المسموح بها."),
+}
+
+
+def message(key, lang="en", **fmt):
+    en, ar = MSG[key]
+    return (ar if lang == "ar" else en).format(**fmt)
+
+
 class PlanRefused(ValueError):
-    """A plan or a plan change that the rules do not allow."""
+    """A plan or a plan change that the rules do not allow. str() is English; .en and .ar are both set."""
+
+    def __init__(self, key, **fmt):
+        self.key = key
+        self.en, self.ar = message(key, "en", **fmt), message(key, "ar", **fmt)
+        super().__init__(self.en)
 
 
 def lifecycle_enabled():
@@ -159,40 +242,47 @@ def _audit(user, action, plan, request=None, **changes):
 
 
 def clean_steps(raw):
-    """Validate and redact steps. Each step needs tool, permission code, risk, est_cost and est_seconds."""
+    """Validate and redact steps.
+
+    The permission code, risk and creates_draft of a step come from STEP_TOOLS by tool name. Any client
+    value for them is ignored, and an unknown tool is refused. est_cost and est_seconds may be empty
+    (stored as null) only with an est_reason; a number is never invented.
+    """
     if not isinstance(raw, (list, tuple)) or not raw:
-        raise PlanRefused("A plan needs at least one step.")
+        raise PlanRefused("need_step")
     if len(raw) > MAX_STEPS:
-        raise PlanRefused(f"A plan can have at most {MAX_STEPS} steps.")
+        raise PlanRefused("too_many_steps", n=MAX_STEPS)
     out = []
     for i, s in enumerate(raw):
         if not isinstance(s, dict):
-            raise PlanRefused(f"Step {i} must be an object.")
+            raise PlanRefused("step_not_object", i=i)
         tool = str(s.get("tool") or "").strip()
-        permission = str(s.get("permission") or "").strip()
-        risk = s.get("risk")
-        if not tool or len(tool) > 80:
-            raise PlanRefused(f"Step {i} needs a tool name.")
-        if not permission:
-            raise PlanRefused(f"Step {i} needs a permission code.")
-        if risk not in RISK_LEVELS:
-            raise PlanRefused(f"Step {i} risk must be one of {', '.join(RISK_LEVELS)}.")
+        spec = STEP_TOOLS.get(tool)
+        if spec is None:
+            raise PlanRefused("tool_unknown", i=i, tool=tool[:40])
+        permission, risk, creates_draft = spec
+        cost, seconds = s.get("est_cost"), s.get("est_seconds")
         try:
-            cost = Decimal(str(s.get("est_cost", "")))
-            seconds = int(s.get("est_seconds"))
+            cost = None if cost in (None, "") else Decimal(str(cost))
+            seconds = None if seconds in (None, "") else int(seconds)
         except (InvalidOperation, TypeError, ValueError):
-            raise PlanRefused(f"Step {i} needs a numeric est_cost and est_seconds.")
-        if not cost.is_finite() or cost < 0 or cost > _MAX_STEP_COST or seconds < 0:
-            raise PlanRefused(f"Step {i} has an estimate out of range.")
+            raise PlanRefused("est_invalid", i=i)
+        if (cost is not None and (not cost.is_finite() or cost < 0 or cost > _MAX_STEP_COST)) or (
+                seconds is not None and seconds < 0):
+            raise PlanRefused("est_range", i=i)
+        reason = scrub(str(s.get("est_reason") or ""))[:200].strip()
+        if (cost is None or seconds is None) and not reason:
+            raise PlanRefused("est_reason", i=i)
         out.append({
             "tool": tool,
             "summary": scrub(str(s.get("summary") or ""))[:200],
             "params": redact(s.get("params") or {}),
             "risk": risk,
-            "est_cost": str(cost.quantize(Decimal("0.0001"))),
+            "est_cost": None if cost is None else str(cost.quantize(Decimal("0.0001"))),
             "est_seconds": seconds,
-            "permission": permission[:80],
-            "creates_draft": bool(s.get("creates_draft")),
+            "est_reason": reason if (cost is None or seconds is None) else "",
+            "permission": permission,
+            "creates_draft": creates_draft,
         })
     return out
 
@@ -201,13 +291,13 @@ def clean_autonomy(autonomy, tool_autonomy):
     """The plan level and a per-tool map. A tool may only be at or below the plan level."""
     order = AgentPlan.AUTONOMY_ORDER
     if autonomy not in order:
-        raise PlanRefused("Unknown autonomy level.")
+        raise PlanRefused("autonomy_unknown")
     tools = {}
     for tool, level in (tool_autonomy or {}).items():
         if level not in order:
-            raise PlanRefused(f"Unknown autonomy level for {tool}.")
+            raise PlanRefused("tool_autonomy_unknown", tool=str(tool)[:40])
         if order.index(level) > order.index(autonomy):
-            raise PlanRefused(f"The level for {tool} is above the plan level.")
+            raise PlanRefused("tool_autonomy_above", tool=str(tool)[:40])
         tools[str(tool)[:80]] = level
     return tools
 
@@ -223,18 +313,24 @@ def effective_autonomy(plan, step):
 
 
 def _total_cost(steps):
+    """Sum of step costs, or None when any step has no estimate (an unknown part makes the total unknown)."""
+    if any(s.get("est_cost") is None for s in steps):
+        return None
     total = sum((Decimal(s["est_cost"]) for s in steps), Decimal("0"))
     if total > Decimal("999999.9999"):
-        raise PlanRefused("The plan cost estimate is too large.")
+        raise PlanRefused("cost_too_large")
     return total
 
 
 def plan_totals(plan):
-    """Estimated cost, seconds and highest risk of the whole plan."""
+    """Estimated cost, seconds and highest risk of the whole plan. cost and seconds are None if any step lacks one."""
     steps = plan.steps or []
+    cost = _total_cost(steps)
+    unknown = sum(1 for s in steps if s.get("est_cost") is None or s.get("est_seconds") is None)
     return {
-        "est_cost": str(_total_cost(steps)),
-        "est_seconds": sum(int(s.get("est_seconds", 0)) for s in steps),
+        "est_cost": None if cost is None else str(cost),
+        "est_seconds": None if any(s.get("est_seconds") is None for s in steps) else sum(int(s["est_seconds"]) for s in steps),
+        "unknown_steps": unknown,
         "highest_risk": max((s.get("risk", "low") for s in steps), key=RISK_LEVELS.index, default="low"),
     }
 
@@ -245,7 +341,7 @@ def _check_requester_rights(admin, steps):
     held = held_codes(admin)
     lacking = sorted({s["permission"] for s in steps if s["permission"] not in held})
     if lacking:
-        raise PlanRefused("The requester does not hold: " + ", ".join(lacking[:10]))
+        raise PlanRefused("requester_lacks", codes=", ".join(lacking[:10]))
 
 
 def create_lifecycle_plan(admin, steps, autonomy=AgentPlan.AUTONOMY_SUGGEST_ONLY, tool_autonomy=None, page="chat",
@@ -268,16 +364,30 @@ def create_lifecycle_plan(admin, steps, autonomy=AgentPlan.AUTONOMY_SUGGEST_ONLY
 
 
 def expire_if_due(plan, now=None):
-    """Move a proposed or approved plan past its expiry to expired. Returns True when it is expired."""
+    """Move a proposed, approved or running plan past its expiry to expired, under a row lock.
+
+    Returns True when the plan is expired. A final plan (done, failed, cancelled) is left alone.
+    """
     if plan.status == AgentPlan.STATUS_EXPIRED:
         return True
-    if plan.expires_at and (now or timezone.now()) >= plan.expires_at and plan.status in (
-            AgentPlan.STATUS_PROPOSED, AgentPlan.STATUS_APPROVED):
-        with transaction.atomic():
-            plan.advance(AgentPlan.STATUS_EXPIRED)
-            _audit(None, "agent_plan_expire", plan)
-        return True
-    return False
+    if not past_expiry(plan, now):
+        return False
+    with transaction.atomic():
+        locked = AgentPlan.objects.select_for_update().get(pk=plan.pk)
+        if locked.status == AgentPlan.STATUS_EXPIRED:
+            plan.status = locked.status
+            return True
+        if locked.status not in (AgentPlan.STATUS_PROPOSED, AgentPlan.STATUS_APPROVED, AgentPlan.STATUS_RUNNING):
+            return False
+        locked.advance(AgentPlan.STATUS_EXPIRED)
+        _audit(None, "agent_plan_expire", locked)
+        plan.status = locked.status
+    return True
+
+
+def past_expiry(plan, now=None):
+    """True when the plan has an expiry time and it has come, whatever the status."""
+    return bool(plan.expires_at and (now or timezone.now()) >= plan.expires_at)
 
 
 def revise_plan(plan, editor, steps=None, autonomy=None, tool_autonomy=None, request=None):
@@ -289,23 +399,26 @@ def revise_plan(plan, editor, steps=None, autonomy=None, tool_autonomy=None, req
     if not lifecycle_enabled():
         return None
     if editor is None or editor.pk != plan.admin_id:
-        raise PlanRefused("Only the requester can change a plan.")
-    plan.refresh_from_db()  # never decide on a stale copy
-    if expire_if_due(plan) or plan.status not in (AgentPlan.STATUS_PROPOSED, AgentPlan.STATUS_APPROVED):
-        raise PlanRefused("This plan can no longer be changed.")
-    new_steps = clean_steps(steps) if steps is not None else plan.steps
-    new_autonomy = autonomy if autonomy is not None else plan.autonomy
-    new_tools = clean_autonomy(new_autonomy, tool_autonomy if tool_autonomy is not None else plan.tool_autonomy)
-    _check_requester_rights(editor, new_steps)
-    new_hash = compute_hash(new_steps, new_autonomy, new_tools)
-    if new_hash == plan.plan_hash:
-        return plan
+        raise PlanRefused("only_requester")
+    expire_if_due(AgentPlan.objects.get(pk=plan.pk))  # persist expiry first: a refusal below rolls back
     with transaction.atomic():
+        plan = AgentPlan.objects.select_for_update().get(pk=plan.pk)  # lock; never decide on a stale copy
+        if past_expiry(plan) or plan.status not in (AgentPlan.STATUS_PROPOSED, AgentPlan.STATUS_APPROVED):
+            raise PlanRefused("cannot_change")
+        new_steps = clean_steps(steps) if steps is not None else plan.steps
+        new_autonomy = autonomy if autonomy is not None else plan.autonomy
+        new_tools = clean_autonomy(new_autonomy, tool_autonomy if tool_autonomy is not None else plan.tool_autonomy)
+        _check_requester_rights(editor, new_steps)
+        new_hash = compute_hash(new_steps, new_autonomy, new_tools)
+        if new_hash == plan.plan_hash:
+            return plan
         was_approved = plan.status == AgentPlan.STATUS_APPROVED
         voided = plan.step_approvals.filter(voided_at__isnull=True).update(voided_at=timezone.now())
+        if was_approved:
+            plan.advance(AgentPlan.STATUS_PROPOSED)  # approved -> proposed is in TRANSITIONS
         plan.steps, plan.autonomy, plan.tool_autonomy = new_steps, new_autonomy, new_tools
         plan.plan_hash, plan.cost_estimate = new_hash, _total_cost(new_steps)
-        plan.status, plan.approved_by, plan.approved_at, plan.approved_hash = AgentPlan.STATUS_PROPOSED, None, None, ""
+        plan.approved_by, plan.approved_at, plan.approved_hash = None, None, ""
         plan.save()
         _audit(editor, "agent_plan_revise", plan, request, was_approved=was_approved, approvals_voided=voided)
     return plan
