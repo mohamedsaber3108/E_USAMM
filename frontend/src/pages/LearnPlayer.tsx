@@ -9,6 +9,8 @@ import { journeyApi, type JourneyCardPublic, type JourneyNextCard } from '@/api'
 import { getCardRenderer } from '@/components/cards/registry';
 import ConfidenceTaps from '@/components/learn/ConfidenceTaps';
 import FeedbackPanel from '@/components/learn/FeedbackPanel';
+import HintLadder from '@/components/learn/HintLadder';
+import { hintsEnabled } from '@/api/p27/hints';
 import ExploreMap, { lockedText } from '@/features/journey/ExploreMap';
 import ReturnToPath from '@/features/journey/ReturnToPath';
 import { LessonEnd, LessonStart } from '@/features/journey/LessonFlow';
@@ -35,6 +37,7 @@ export default function LearnPlayer() {
   const [structured, setStructured] = useState<unknown>(null);
   const [review, setReview] = useState(false); // P01-S2-T02: flip-grid of completed lessons
   const [confidence, setConfidence] = useState<number | null>(null);
+  const [hintCount, setHintCount] = useState(0); // P27-04b: steps opened on this card (display only)
   const [accessLock, setAccessLock] = useState<CourseAccessLockedBody | null>(null); // RQ-104 403 screen
 
   const load = useCallback(async () => {
@@ -44,6 +47,7 @@ export default function LearnPlayer() {
     setText('');
     setStructured(null);
     setConfidence(null);
+    setHintCount(0);
     try {
       const [outline, next] = await Promise.all([journeyApi.outline(slug), journeyApi.next(slug)]);
       // An explicit ?card=<id> that is in the outline wins; anything else follows the guided next card.
@@ -178,6 +182,7 @@ export default function LearnPlayer() {
   const isFirstCard = !!lesson && lesson.cards[0]?.id === card?.id;
   const isLastCard = !!lesson && lesson.cards[lesson.cards.length - 1]?.id === card?.id;
   const masteryUx = state.outline?.mastery_ux === true; // server flag LEARN_MASTERY_UX_ENABLED
+  const hintsOn = hintsEnabled(state.outline); // server flag HINT_LADDERS_ENABLED; off = the old player
   // P02 S2 T08: a worked example for a concept the learner already knows is optional (skip = mark it done).
   const skippable = masteryUx && !result && card?.card_type === 'knowledge' && !!card && (state.outline?.optional_card_ids ?? []).includes(card.id);
   const isMcq = card?.card_type === 'quiz' && (!state.detail?.variant || state.detail.variant === 'mcq');
@@ -238,6 +243,9 @@ export default function LearnPlayer() {
               disabled={!!result || state.submitting}
               result={result}
             />}
+            {!blocked && hintsOn && (card.card_type === 'quiz' || card.card_type === 'action') && (
+              <HintLadder key={`hint-${card.id}`} slug={slug} cardId={card.id} enabled disabled={!!result || state.submitting} onCount={setHintCount} />
+            )}
             {!blocked && masteryUx && card.card_type === 'quiz' && !result && !needsAnswer && (
               <ConfidenceTaps value={confidence} onChange={setConfidence} disabled={state.submitting} />
             )}
@@ -252,7 +260,7 @@ export default function LearnPlayer() {
               <div role="status" className="rounded-lg border p-3 text-sm">
                 {result.is_correct !== null && <strong>{result.is_correct ? t('learn.correct') : t('learn.incorrect')}</strong>}
                 {result.feedback && <p>{result.feedback}</p>}
-                {masteryUx && <FeedbackPanel slug={slug} result={result} hideReviewLink={isMcq} />}
+                {masteryUx && <FeedbackPanel slug={slug} result={result} hideReviewLink={isMcq} hintsUsed={hintsOn ? hintCount : 0} />}
               </div>
             )}
             {lesson && isLastCard && result && (

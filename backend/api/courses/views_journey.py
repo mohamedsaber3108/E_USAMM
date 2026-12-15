@@ -102,6 +102,7 @@ class JourneyOutlineView(JourneyBaseView):
         data = journey_service.outline(course, request.user)
         data["mastery_ux"] = learn_mastery_ux.enabled()  # P02 S2: the player shows the extra UI only when true
         data["optional_card_ids"] = learn_mastery_ux.optional_card_ids(request.user, course)  # T08
+        data["hint_ladders"] = flag_on("HINT_LADDERS_ENABLED")  # P27-04b: the player draws the hint UI only when true
         return Response(data)
 
 

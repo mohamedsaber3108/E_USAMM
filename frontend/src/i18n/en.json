@@ -1917,6 +1917,20 @@
     },
     "failed": "Failed to load notifications. Please try again."
   },
+  "p27Hints": {
+    "title": "Need help?",
+    "show": "Show a hint",
+    "next": "Show the next hint",
+    "loading": "Loading...",
+    "step": "Hint {{n}} of {{of}}",
+    "worked": "Worked step",
+    "allShown": "That was the last hint.",
+    "englishOnly": "This hint is only in English.",
+    "locked": "This card is locked, so hints are not open yet.",
+    "busy": "Too many requests. Wait a moment and try again.",
+    "failed": "The hint did not load. Try again.",
+    "usedNote": "Hints used: {{count}}. Answers with hints count a little less toward mastery."
+  },
   "learn": {
     "loading": "Loading your lessons...",
     "sourcesTitle": "Sources and references",

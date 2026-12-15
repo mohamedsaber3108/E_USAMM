@@ -364,3 +364,18 @@ class WeightTableTests(SimpleTestCase):
                 if pattern.search(path.read_text(encoding="utf-8", errors="ignore")):
                     hits.append(str(path.relative_to(BACKEND)))
         self.assertEqual(hits, [])
+
+
+class OutlineHintFlagTests(HintBase):
+    """P27-04b: the outline tells the player whether to draw the hint UI."""
+
+    def outline(self):
+        return self.client.get(f"/api/v1/courses/{self.course.slug}/journey/outline/")
+
+    @override_settings(JOURNEY_V2_ENABLED=True, HINT_LADDERS_ENABLED=True)
+    def test_flag_on_outline_says_true(self):
+        self.assertIs(self.outline().json()["hint_ladders"], True)
+
+    @override_settings(JOURNEY_V2_ENABLED=True, HINT_LADDERS_ENABLED=False)
+    def test_flag_off_outline_says_false(self):
+        self.assertIs(self.outline().json()["hint_ladders"], False)

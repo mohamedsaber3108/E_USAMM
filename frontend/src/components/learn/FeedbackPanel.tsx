@@ -7,13 +7,15 @@ interface Props {
   result: JourneyAttemptResult;
   /** The multiple-choice card draws its own review link, so the panel skips it there. */
   hideReviewLink?: boolean;
+  /** P27-04b: hint steps the learner opened on this card. Display only; the server counts for grading. 0 or absent: no note. */
+  hintsUsed?: number;
 }
 
 /**
  * P02 S2 T06: what comes after the answer and its why (the page and the card already show the why):
  * the next step, a link back to the card that taught it, and how mastery moved. Reads only the attempt response.
  */
-export default function FeedbackPanel({ slug, result, hideReviewLink }: Props) {
+export default function FeedbackPanel({ slug, result, hideReviewLink, hintsUsed = 0 }: Props) {
   const { t } = useTranslation();
   const wrong = result.is_correct === false;
   const reviewId = wrong && Number.isInteger(result.review_card_id) ? result.review_card_id : null;
@@ -33,6 +35,7 @@ export default function FeedbackPanel({ slug, result, hideReviewLink }: Props) {
         </Link>
       )}
       {mastery && <p>{mastery}</p>}
+      {hintsUsed > 0 && <p data-testid="hints-used-note">{t('p27Hints.usedNote', { count: hintsUsed })}</p>}
       {md?.mastered && <p className="font-semibold">{t('learn.feedback.mastered')}</p>}
       {md?.misconception && <p role="note" className="text-amber-800">{t('learn.feedback.misconception')}</p>}
     </div>
