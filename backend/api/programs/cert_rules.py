@@ -97,6 +97,37 @@ def check(enrollment, rule):
     return not reasons, reasons
 
 
+# What a learner reads when a finished program has no certificate yet (plain words, no staff terms).
+LEARNER_HOLD_TEXT = {
+    "awaiting_approval": ("Your certificate is waiting for a staff check.", "شهادتك بانتظار مراجعة الطاقم."),
+    "sim_verified": ("The program needs a verified simulation first.", "يتطلب البرنامج محاكاة موثّقة أولاً."),
+    "attendance": ("Your attendance is below what the program needs.", "نسبة حضورك أقل من المطلوب في البرنامج."),
+    "assignments": ("Some assignments are not handed in yet.", "لم تُسلّم بعض الواجبات بعد."),
+    "exam": ("The final exam is not passed yet.", "لم تجتز الاختبار النهائي بعد."),
+}
+
+
+def hold_for(enrollment):
+    """For the learner's own enrolment: why a finished program has no certificate yet, or None.
+
+    Only when the flag is on, the cohort has a rule, the learner completed and no certificate exists.
+    """
+    if enrollment.status != ProgramEnrollment.STATUS_COMPLETED:
+        return None
+    rule = active_rule(enrollment.cohort_id)
+    if rule is None:
+        return None
+    if ProgramCertificate.objects.filter(
+        user_id=enrollment.user_id, program_id=enrollment.program_id, cohort_id=enrollment.cohort_id
+    ).exists():
+        return None
+    ok, reasons = check(enrollment, rule)
+    if ok and not rule.require_approval:
+        return None
+    codes = [c for c in reasons if c in LEARNER_HOLD_TEXT] or ["awaiting_approval"]
+    return {"reasons": [{"code": c, "en": LEARNER_HOLD_TEXT[c][0], "ar": LEARNER_HOLD_TEXT[c][1]} for c in codes]}
+
+
 def preview(cohort):
     """Completed learners of the cohort with no certificate yet: who is eligible, and why not for the rest."""
     rule = CertificateRule.objects.filter(cohort=cohort).first()

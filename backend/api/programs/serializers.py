@@ -41,6 +41,16 @@ class EnrollmentSerializer(serializers.ModelSerializer):
         model = ProgramEnrollment
         fields = ["status", "progress_percentage", "enrolled_at", "completed_at", "certificate"]
 
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        # P19-A9-T3: the key exists only while a rule holds the certificate back (flag off: unchanged shape).
+        from .cert_rules import hold_for
+
+        hold = hold_for(instance)
+        if hold:
+            data["certificate_hold"] = hold
+        return data
+
 
 class ProgramListSerializer(serializers.ModelSerializer):
     title = serializers.SerializerMethodField()
