@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { authApi } from '@/api';
+import { clearDeckOffline } from '@/components/decks/deckOffline';
 
 interface User {
   id: number;
@@ -89,6 +90,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = async () => {
     await authApi.logout();
+    await clearDeckOffline().catch(() => undefined); // saved decks do not outlive the session
     setUser(null);
   };
 

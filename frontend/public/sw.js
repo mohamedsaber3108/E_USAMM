@@ -8,6 +8,9 @@
  * - API responses: Network-first with 5s timeout fallback
  */
 
+importScripts('/sw-deck-policy.js');
+const DeckPolicy = self.DeckOfflinePolicy;
+
 const CACHE_VERSION = 'v3';
 const STATIC_CACHE = `eusam-static-${CACHE_VERSION}`;
 const IMAGE_CACHE = `eusam-images-${CACHE_VERSION}`;
@@ -119,7 +122,8 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   console.log('[SW] Activating service worker...');
   
-  const currentCaches = [STATIC_CACHE, IMAGE_CACHE, API_CACHE];
+  // Older eusam-deck-offline-* versions are not listed, so they are deleted below.
+  const currentCaches = [STATIC_CACHE, IMAGE_CACHE, API_CACHE, DeckPolicy.DECK_CACHE];
   
   event.waitUntil(
     caches.keys()
@@ -159,6 +163,22 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  const { pathname } = new URL(url);
+
+  // Deck offline bundle: the presenter's own deck is network-first, then the saved copy.
+  if (DeckPolicy.isDeckPresentPath(pathname)) {
+    event.respondWith(handleDeckPresent(request));
+    return;
+  }
+  // Any other API call is never cached here (learner data, tokens, other users' content).
+  if (pathname.startsWith('/api/') && !isApiRequest(url)) {
+    return;
+  }
+  if (request.mode === 'navigate' && DeckPolicy.isDeckRoute(pathname)) {
+    event.respondWith(handleDeckNavigation(request));
+    return;
+  }
+
   // Route to appropriate handler based on request type
   if (isApiRequest(url)) {
     // API requests: Network-first with 5s timeout
@@ -177,6 +197,38 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(handleOtherRequest(request));
   }
 });
+
+/**
+ * Deck present API: network first. The page itself saves the copy (no headers, no tokens);
+ * this only reads it when the network fails. Nothing is written here.
+ */
+async function handleDeckPresent(request) {
+  try {
+    return await fetch(request);
+  } catch (error) {
+    const cache = await caches.open(DeckPolicy.DECK_CACHE);
+    const saved = await cache.match(new URL(request.url).pathname);
+    return saved || new Response(null, { status: 503 });
+  }
+}
+
+/** A saved deck's image or asset, read only when the network failed. */
+async function matchDeckAsset(request) {
+  if (!DeckPolicy.isAllowedDeckAsset(request.url, self.location.origin)) return undefined;
+  const cache = await caches.open(DeckPolicy.DECK_CACHE);
+  return cache.match(request);
+}
+
+/** Deck page route: network first, then the app shell, only when a deck is saved. */
+async function handleDeckNavigation(request) {
+  try {
+    return await fetch(request);
+  } catch (error) {
+    const saved = await caches.open(DeckPolicy.DECK_CACHE).then((c) => c.keys());
+    const shell = saved.length ? await caches.match('/') : null;
+    return shell || (await caches.match(OFFLINE_URL)) || new Response('Offline', { status: 503 });
+  }
+}
 
 /**
  * Handle API requests - Network-first with 5s timeout fallback to cache
@@ -246,6 +298,8 @@ async function handleStaticRequest(request) {
     if (cachedResponse) {
       return cachedResponse;
     }
+    const deckCopy = await matchDeckAsset(request);
+    if (deckCopy) return deckCopy;
     console.error('[SW] Static asset fetch failed:', request.url);
     return new Response(null, { status: 503 });
   }
@@ -283,7 +337,9 @@ async function handleImageRequest(request) {
     return networkResponse;
   }
   
-  // Network failed and no cache - return placeholder or error
+  // Network failed and no cache - try the saved deck, then give an error
+  const deckCopy = await matchDeckAsset(request);
+  if (deckCopy) return deckCopy;
   return new Response(null, { status: 503 });
 }
 
