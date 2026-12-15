@@ -47,6 +47,15 @@ code fence options, orphan hints and solutions (kept as text).
 Output is plain text, not HTML, and is not escaped. Code inside a fence is stored as written and may
 contain HTML. The renderer must escape everything.
 
+Header values (`title`, `author`, `version`) and the snippets inside `warnings` are raw text from the
+file. The renderer must escape them too. Reasons and warnings are English only. P27-13 maps them to
+the learner's language.
+
+Text is cleaned until it stops changing, then any leftover `<` or `>` is removed. A forbidden tag
+that appears after cleaning rejects the file. Header values go through the same rule.
+The `javascript:` rule applies to link targets (`](javascript:...)`, `href=`, `src=`), not to prose.
+The indent-depth limit applies to list lines only. Quote marks (`>`) count on every line.
+
 ## Not supported
 
 Tables, images with sizes, animations, TTS, scripts, `@input` forms, surveys, nested lists, formulas.

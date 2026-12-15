@@ -37,13 +37,17 @@ MAX_WARNINGS = 200
 _REJECT_TAG = re.compile(r"<\s*/?\s*(script|iframe|object|embed|style)\b", re.I)
 _REJECT_IMPORT = re.compile(r"^\s*@import\b", re.I)
 _REJECT_MACRO_DEF = re.compile(r"^\s*@(onload|input)\b", re.I)
-_REJECT_JS_URL = re.compile(r"javascript\s*:", re.I)
+# only a link target: ](javascript:...) or href/src/action=javascript:...
+_REJECT_JS_URL = re.compile(
+    r"(?:\]\(\s*|\b(?:href|src|action)\s*=\s*[\"']?\s*)javascript\s*:", re.I)
 _REJECT_HEADER_KEYS = {"script", "link", "import", "onload", "macro"}
 _HEADER_KEEP = {"title", "language", "author", "version"}
-_TAG = re.compile(r"</?([A-Za-z][\w:-]*)[^>]*>")
-_MACRO = re.compile(r"(?<![\w@.])@[A-Za-z_][\w.]*(?:\([^)\n]*\))?")
+# bounded so a long line of "<a" or "@a(" cannot go quadratic
+_TAG = re.compile(r"</?([A-Za-z][\w:-]{0,49})[^>]{0,200}>")
+_MACRO = re.compile(r"(?<![\w@.])@[A-Za-z_][\w.]{0,49}(?:\([^)\n]{0,200}\))?")
+_LIST_LINE = re.compile(r"^(?:[-*+]|\d{1,3}[.)])\s")
 _FENCE = re.compile(r"^\s*(`{3,}|~{3,})\s*(.*)$")
-_HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
+_HEADING = re.compile(r"^(#{1,6})\s+(.*)$")  # trailing # and spaces cut with rstrip
 _OPT_SINGLE = re.compile(r"^\s*[-*]\s*\[\(([ xX])\)\]\s*(.*)$")
 _OPT_MULTI = re.compile(r"^\s*[-*]\s*\[\[([ xX])\]\]\s*(.*)$")
 _HINT = re.compile(r"^\s*\[\[\?\]\]\s*(.*)$")
@@ -86,10 +90,21 @@ class _Parser:
             self._tags[name] = self._tags.get(name, 0) + 1
             return ""
 
-        text = _TAG.sub(tag, text)
-        text, k = _MACRO.subn("", text)
-        self._macros += k
-        return text.strip()
+        # Strip until stable, so "<<b>script>" cannot turn into "<script>".
+        # Each pass is checked for forbidden tags before it is stripped.
+        for _ in range(20):
+            if _REJECT_TAG.search(text):
+                self.reject(0, "forbidden HTML tag (script, iframe, object, embed or style)")
+            before = text
+            text = _TAG.sub(tag, text)
+            text, k = _MACRO.subn("", text)
+            self._macros += k
+            if text == before:
+                break
+        if _REJECT_TAG.search(text):
+            self.reject(0, "forbidden HTML tag (script, iframe, object, embed or style)")
+        # no angle bracket survives in output text
+        return text.replace("<", "").replace(">", "").strip()
 
     # -- structure helpers ----------------------------------------------
     def _lesson(self, n):
@@ -112,6 +127,7 @@ class _Parser:
             self.reject(n, "more than %d blocks in one lesson" % MAX_BLOCKS_PER_LESSON)
             return
         les["blocks"].append(block)
+        return True
 
     def flush_para(self, n):
         if self._para:
@@ -133,8 +149,7 @@ class _Parser:
             if kind == "multiple_choice" and correct == 0:
                 self.warn(start, "multiple choice has no [[X]] answer")
             block = {"type": kind, "options": opts, "hints": [], "solution": None}
-            self._add(start, block)
-            self._last_quiz = block
+            self._last_quiz = block if self._add(start, block) else None
 
     def flush_all(self, n):
         self.flush_para(n)
@@ -176,7 +191,7 @@ class _Parser:
                 self.reject(0, "header key %r loads or runs code" % key)
                 continue
             if key in _HEADER_KEEP:
-                self.header[key] = val[:200]
+                self.header[key] = self.clean(val[:200])
             else:
                 self.warn(0, "header key ignored: %s" % key)
         lang = self.header.get("language")
@@ -263,7 +278,7 @@ class _Parser:
             m = _HEADING.match(line)
             if m:
                 self.flush_all(n)
-                level, text = len(m.group(1)), self.clean(m.group(2))
+                level, text = len(m.group(1)), self.clean(m.group(2).rstrip(" \t#"))
                 self._last_quiz = None
                 if level == 1:
                     if len(self.modules) >= MAX_MODULES:
@@ -329,9 +344,9 @@ class _Parser:
                         self.warn(n, "selection [[a|b]] is not supported, kept as text")
                         self._para.append(self.clean(line))
                     else:
-                        self._add(n, {"type": "text_input", "answer": self.clean(ans),
-                                      "hints": [], "solution": None})
-                        self._last_quiz = self._les["blocks"][-1] if self._les["blocks"] else None
+                        block = {"type": "text_input", "answer": self.clean(ans),
+                                 "hints": [], "solution": None}
+                        self._last_quiz = block if self._add(n, block) else None
                 else:
                     self.flush_group(n)
                     if _REJECT_MACRO_DEF.match(line) is None and re.match(r"^\s*@[A-Za-z_]", line):
@@ -388,7 +403,11 @@ class _Parser:
     def _depth(line):
         stripped = line.lstrip(" \t>")
         prefix = line[: len(line) - len(stripped)]
-        return max(prefix.count(">"), len(prefix.replace("\t", "    ")) // 2)
+        # Indent steps count only on list lines; plain text may be indented freely.
+        quotes = prefix.count(">")
+        if not _LIST_LINE.match(stripped):
+            return quotes
+        return max(quotes, len(prefix.replace("\t", "    ")) // 2)
 
 
 def parse_lia(source):

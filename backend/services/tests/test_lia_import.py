@@ -110,6 +110,62 @@ class RejectTests(SimpleTestCase):
         self.assertEqual(_blocks(r)[0]["code"], "<script>1</script>")
 
 
+class SafetyFixTests(SimpleTestCase):
+    """Review fixes for J10: ReDoS, nested tags, header values, bounded regex."""
+
+    def test_heading_with_many_spaces_finishes(self):
+        # a cubic pattern would hang here; finishing at all is the check
+        r = parse_lia("# a" + " " * 4990 + "b\n")
+        self.assertEqual(r["status"], "ok")
+        self.assertEqual(r["modules"][0]["title"], "a" + " " * 4990 + "b")
+
+    def test_heading_trailing_hashes_and_spaces_are_cut(self):
+        r = parse_lia("# Title ##  \n")
+        self.assertEqual(r["modules"][0]["title"], "Title")
+
+    def test_nested_tag_cannot_rebuild_a_forbidden_tag(self):
+        r = parse_lia(_wrap("<<b>script>alert(1)</b>\n"))
+        self.assertEqual(r["status"], "rejected")
+        self.assertTrue(any("forbidden HTML tag" in x for x in r["reasons"]))
+
+    def test_no_angle_brackets_in_clean_text(self):
+        r = parse_lia(_wrap("a <<b>b> c <\n"))
+        self.assertEqual(r["status"], "ok")
+        text = _blocks(r)[0]["text"]
+        self.assertNotIn("<", text)
+        self.assertNotIn(">", text)
+
+    def test_header_title_with_script_is_rejected(self):
+        r = parse_lia("<!--\nlanguage: en\ntitle: <script>\n-->\n# M\n")
+        self.assertEqual(r["status"], "rejected")
+        self.assertTrue(any("forbidden HTML tag" in x for x in r["reasons"]))
+
+    def test_header_values_are_cleaned(self):
+        r = parse_lia("<!--\nlanguage: en\ntitle: <b>Hi</b>\nauthor: A @x(1)\n-->\n# M\n")
+        self.assertEqual(r["status"], "ok")
+        self.assertEqual(r["header"]["title"], "Hi")
+        self.assertEqual(r["header"]["author"], "A")
+
+    def test_max_length_lines_finish(self):
+        n = lia_import.MAX_LINE_CHARS
+        for unit in ("<a", "@a(", "<a ", "@a.b("):
+            r = parse_lia(_wrap(unit * (n // len(unit)) + "\n"))
+            self.assertIn(r["status"], ("ok", "rejected"))
+
+    def test_javascript_word_in_prose_is_accepted(self):
+        r = parse_lia(_wrap("JavaScript: the good parts\n"))
+        self.assertEqual(r["status"], "ok")
+        self.assertEqual(_blocks(r)[0]["text"], "JavaScript: the good parts")
+
+    def test_javascript_href_is_rejected(self):
+        r = parse_lia(_wrap('<a href="javascript:x()">t</a>\n'))
+        self.assertEqual(r["status"], "rejected")
+
+    def test_indented_plain_text_is_not_deep_nesting(self):
+        r = parse_lia(_wrap(" " * 40 + "indented text\n"))
+        self.assertEqual(r["status"], "ok")
+
+
 class HostileInputTests(SimpleTestCase):
     def test_huge_file(self):
         r = parse_lia("a" * (lia_import.MAX_BYTES + 1))
@@ -174,6 +230,12 @@ class QuizRuleTests(SimpleTestCase):
         r = parse_lia(_wrap("- [(X)] a\n- [( )] b\n\n***\nbecause\n"))
         self.assertEqual(_blocks(r)[0]["solution"], "because")
         self.assertTrue(any("not closed" in w for w in r["warnings"]))
+
+    def test_hint_not_attached_when_quiz_was_not_accepted(self):
+        full = "".join("p%d\n\n" % i for i in range(lia_import.MAX_BLOCKS_PER_LESSON))
+        r = parse_lia(_wrap(full + "- [(X)] a\n- [( )] b\n\n[[?]] late hint\n"))
+        self.assertTrue(any("more than" in x for x in r["reasons"]))
+        self.assertTrue(any("hint [[?]] without a quiz" in w for w in r["warnings"]))
 
     def test_never_raises_on_noise(self):
         for s in ("", "\n\n", "[[", "***", "```", "- [(", "<", "@", "#", "# ", "[[?]]"):
