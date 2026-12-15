@@ -1,7 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import en from './en.json';
-import ar from './ar.json';
+import enBase from './en.json';
+import arBase from './ar.json';
+import { loadModules } from './modules';
 import baseline from './usedKeys.baseline.json';
+
+// Keys in side files (src/i18n/modules/*.json) count as present, as they do at runtime.
+const { en, ar } = loadModules(enBase as Record<string, unknown>, arBase as Record<string, unknown>);
 
 /**
  * P07-S2-T09: CI fails when code calls t('some.key') and the key is missing from en.json or ar.json.
