@@ -5,6 +5,10 @@ import type { DeckPresent } from '@/api/decks';
 const DECK_CACHE_PREFIX = 'eusam-deck-offline-';
 const DECK_CACHE = `${DECK_CACHE_PREFIX}v1`;
 const IMAGE_RE = /\.(jpe?g|png|gif|webp|svg|avif)$/i;
+// The service worker's older API reply cache is named eusam-api-<version> (eusam-api-v3 now).
+const API_CACHE_PREFIX = 'eusam-api-';
+const DECK_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const SAVED_AT_HEADER = 'X-Deck-Saved-At';
 
 /** Build-time switch. Off unless VITE_DECK_OFFLINE is exactly "true". */
 export function isDeckOfflineEnabled(): boolean {
@@ -40,17 +44,44 @@ export function deckAssetUrls(deck: DeckPresent, origin = window.location.origin
   return [...found];
 }
 
+export function isSavedAtExpired(savedAt: string | null | undefined, now = Date.now()): boolean {
+  const t = Number(savedAt);
+  if (!Number.isFinite(t) || t <= 0) return true;
+  const age = now - t;
+  return age < 0 || age > DECK_TTL_MS;
+}
+
+/** True only for a saved copy younger than 7 days. An older one is dropped on the spot. */
 export async function isDeckSaved(deckId: number): Promise<boolean> {
   if (!deckOfflineSupported()) return false;
   const cache = await caches.open(DECK_CACHE);
-  return Boolean(await cache.match(presentKey(deckId)));
+  const hit = await cache.match(presentKey(deckId));
+  if (!hit) return false;
+  if (isSavedAtExpired(hit.headers.get(SAVED_AT_HEADER))) {
+    await clearDeckOffline();
+    return false;
+  }
+  return true;
 }
 
-/** Drops every saved deck. Called on logout and by the remove button. */
+/** Drops every saved deck. Called by the remove button and on logout. */
 export async function clearDeckOffline(): Promise<void> {
   if (typeof caches === 'undefined') return;
   const names = await caches.keys();
   await Promise.all(names.filter(n => n.startsWith(DECK_CACHE_PREFIX)).map(n => caches.delete(n)));
+}
+
+/**
+ * Logout clean-up, works with the deck flag off. Drops saved decks and the service worker's
+ * older API reply cache (eusam-api-v3 today, any eusam-api-* version), which can hold a
+ * signed-in learner's replies. Each step runs even if the other fails.
+ */
+export async function clearLearnerCaches(): Promise<void> {
+  if (typeof caches === 'undefined') return;
+  await Promise.allSettled([
+    clearDeckOffline(),
+    caches.keys().then(names => Promise.all(names.filter(n => n.startsWith(API_CACHE_PREFIX)).map(n => caches.delete(n)))),
+  ]);
 }
 
 /** Saves this one deck. Any earlier saved deck is removed first. Images are fetched without cookies. */
@@ -63,5 +94,5 @@ export async function saveDeckOffline(deck: DeckPresent): Promise<void> {
       if (res.ok) await cache.put(url, res);
     } catch { /* one missing image does not stop the save */ }
   }
-  await cache.put(presentKey(deck.id), new Response(JSON.stringify(deck), { headers: { 'Content-Type': 'application/json' } }));
+  await cache.put(presentKey(deck.id), new Response(JSON.stringify(deck), { headers: { 'Content-Type': 'application/json', [SAVED_AT_HEADER]: String(Date.now()) } }));
 }

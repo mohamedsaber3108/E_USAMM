@@ -8,8 +8,14 @@
  * - API responses: Network-first with 5s timeout fallback
  */
 
-importScripts('/sw-deck-policy.js');
-const DeckPolicy = self.DeckOfflinePolicy;
+// The deck rules are optional. If the file fails to load, the deck offline feature is off
+// (DeckPolicy is null) and everything else in this worker runs as before.
+try {
+  importScripts('/sw-deck-policy.js');
+} catch (error) {
+  console.error('[SW] Deck policy not loaded, deck offline is off:', error);
+}
+const DeckPolicy = self.DeckOfflinePolicy || null;
 
 const CACHE_VERSION = 'v3';
 const STATIC_CACHE = `eusam-static-${CACHE_VERSION}`;
@@ -123,10 +129,12 @@ self.addEventListener('activate', (event) => {
   console.log('[SW] Activating service worker...');
   
   // Older eusam-deck-offline-* versions are not listed, so they are deleted below.
-  const currentCaches = [STATIC_CACHE, IMAGE_CACHE, API_CACHE, DeckPolicy.DECK_CACHE];
+  const currentCaches = [STATIC_CACHE, IMAGE_CACHE, API_CACHE];
+  if (DeckPolicy) currentCaches.push(DeckPolicy.DECK_CACHE);
   
   event.waitUntil(
-    caches.keys()
+    purgeExpiredDeck()
+      .then(() => caches.keys())
       .then((cacheNames) => {
         return Promise.all(
           cacheNames
@@ -166,7 +174,7 @@ self.addEventListener('fetch', (event) => {
   const { pathname } = new URL(url);
 
   // Deck offline bundle: the presenter's own deck is network-first, then the saved copy.
-  if (DeckPolicy.isDeckPresentPath(pathname)) {
+  if (DeckPolicy && DeckPolicy.isDeckPresentPath(pathname)) {
     event.respondWith(handleDeckPresent(request));
     return;
   }
@@ -174,7 +182,7 @@ self.addEventListener('fetch', (event) => {
   if (pathname.startsWith('/api/') && !isApiRequest(url)) {
     return;
   }
-  if (request.mode === 'navigate' && DeckPolicy.isDeckRoute(pathname)) {
+  if (DeckPolicy && request.mode === 'navigate' && DeckPolicy.isDeckRoute(pathname)) {
     event.respondWith(handleDeckNavigation(request));
     return;
   }
@@ -206,15 +214,44 @@ async function handleDeckPresent(request) {
   try {
     return await fetch(request);
   } catch (error) {
+    await purgeExpiredDeck();
     const cache = await caches.open(DeckPolicy.DECK_CACHE);
     const saved = await cache.match(new URL(request.url).pathname);
     return saved || new Response(null, { status: 503 });
   }
 }
 
+/**
+ * Drops the saved deck once its saved-at stamp is older than 7 days (or missing).
+ * Never throws: a failure here must not break a request.
+ */
+async function purgeExpiredDeck() {
+  if (!DeckPolicy) return;
+  try {
+    const names = (await caches.keys()).filter((n) => n.startsWith(DeckPolicy.DECK_CACHE_PREFIX));
+    for (const name of names) {
+      const cache = await caches.open(name);
+      const keys = await cache.keys();
+      const present = [];
+      for (const k of keys) {
+        if (DeckPolicy.isDeckPresentPath(new URL(k.url).pathname)) present.push(k);
+      }
+      let fresh = false;
+      for (const k of present) {
+        const res = await cache.match(k);
+        if (res && !DeckPolicy.isExpired(res.headers.get(DeckPolicy.SAVED_AT_HEADER))) fresh = true;
+      }
+      if (!fresh) await caches.delete(name);
+    }
+  } catch (error) {
+    console.error('[SW] Deck expiry check failed:', error);
+  }
+}
+
 /** A saved deck's image or asset, read only when the network failed. */
 async function matchDeckAsset(request) {
-  if (!DeckPolicy.isAllowedDeckAsset(request.url, self.location.origin)) return undefined;
+  if (!DeckPolicy || !DeckPolicy.isAllowedDeckAsset(request.url, self.location.origin)) return undefined;
+  await purgeExpiredDeck();
   const cache = await caches.open(DeckPolicy.DECK_CACHE);
   return cache.match(request);
 }
@@ -224,6 +261,7 @@ async function handleDeckNavigation(request) {
   try {
     return await fetch(request);
   } catch (error) {
+    await purgeExpiredDeck();
     const saved = await caches.open(DeckPolicy.DECK_CACHE).then((c) => c.keys());
     const shell = saved.length ? await caches.match('/') : null;
     return shell || (await caches.match(OFFLINE_URL)) || new Response('Offline', { status: 503 });

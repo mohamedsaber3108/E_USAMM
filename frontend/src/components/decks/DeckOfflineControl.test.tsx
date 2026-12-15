@@ -3,7 +3,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import en from '@/i18n/en.json';
 import ar from '@/i18n/ar.json';
 import DeckOfflineControl from './DeckOfflineControl';
-import { deckAssetUrls, presentKey } from './deckOffline';
+import { deckAssetUrls, isDeckSaved, presentKey } from './deckOffline';
 import type { DeckPresent } from '@/api/decks';
 
 const env = vi.hoisted(() => ({ lang: 'en' }));
@@ -81,6 +81,17 @@ describe('deck offline control', () => {
     expect(vi.mocked(fetch)).toHaveBeenCalledWith('/media/decks/a.png', { credentials: 'omit' });
     fireEvent.click(screen.getByRole('button', { name: en.decks.offline.remove }));
     await waitFor(() => expect(stores.size).toBe(0));
+  });
+
+  it('drops a saved deck older than 7 days and keeps a fresh one', async () => {
+    const put = (stamp: number) => stores.set('eusam-deck-offline-v1', new Map([
+      [presentKey(7), new Response('{}', { headers: { 'X-Deck-Saved-At': String(stamp) } })],
+    ]));
+    put(Date.now() - 8 * 24 * 60 * 60 * 1000);
+    expect(await isDeckSaved(7)).toBe(false);
+    expect(stores.size).toBe(0);
+    put(Date.now() - 60 * 1000);
+    expect(await isDeckSaved(7)).toBe(true);
   });
 
   it('lists no cross-origin, API or page URLs', () => {

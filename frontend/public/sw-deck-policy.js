@@ -53,9 +53,24 @@
     return typeof pathname === 'string' && /^\/present\/\d+(\/console)?\/?$/.test(pathname);
   }
 
+  /** A saved deck is kept 7 days, then dropped. The page stamps the saved-at time in a header. */
+  var DECK_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+  var SAVED_AT_HEADER = 'X-Deck-Saved-At';
+
+  /** True when the stamp is missing, unreadable, in the future, or older than the TTL. */
+  function isExpired(savedAt, now) {
+    var t = Number(savedAt);
+    if (!isFinite(t) || t <= 0) return true;
+    var age = (now === undefined ? Date.now() : now) - t;
+    return age < 0 || age > DECK_TTL_MS;
+  }
+
   var api = {
     DECK_CACHE_PREFIX: DECK_CACHE_PREFIX,
     DECK_CACHE: DECK_CACHE,
+    DECK_TTL_MS: DECK_TTL_MS,
+    SAVED_AT_HEADER: SAVED_AT_HEADER,
+    isExpired: isExpired,
     isDeckPresentPath: isDeckPresentPath,
     isAllowedDeckAsset: isAllowedDeckAsset,
     filterDeckUrls: filterDeckUrls,

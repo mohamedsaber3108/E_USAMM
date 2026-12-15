@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -8,6 +8,7 @@ type Policy = {
   isAllowedDeckAsset: (u: string, origin: string) => boolean;
   filterDeckUrls: (u: string[], origin: string) => string[];
   isDeckRoute: (p: string) => boolean;
+  isExpired: (savedAt: string | null, now?: number) => boolean;
 };
 
 // The file is a plain browser script, so run it the way importScripts does.
@@ -42,5 +43,35 @@ describe('deck offline policy (service worker routing)', () => {
 
   it('uses a versioned cache name the app and worker share', () => {
     expect(p.DECK_CACHE).toBe('eusam-deck-offline-v1');
+  });
+
+  it('drops a saved deck older than 7 days, keeps a fresh one', () => {
+    const now = 1_800_000_000_000;
+    const day = 24 * 60 * 60 * 1000;
+    expect(p.isExpired(String(now - 6 * day), now)).toBe(false);
+    expect(p.isExpired(String(now - 8 * day), now)).toBe(true);
+    expect(p.isExpired(null, now)).toBe(true); // no stamp: treated as old
+    expect(p.isExpired('junk', now)).toBe(true);
+  });
+});
+
+describe('service worker without the deck policy file', () => {
+  it('still starts and leaves the deck API to the network when importScripts fails', () => {
+    const swSource = readFileSync(resolve(__dirname, '../../../public/sw.js'), 'utf8');
+    const handlers: Record<string, (e: unknown) => void> = {};
+    const self = {
+      addEventListener: (type: string, fn: (e: unknown) => void) => { handlers[type] = fn; },
+      location: { origin: 'https://app.example' },
+    };
+    const importScripts = () => { throw new Error('network error'); };
+    const quiet = { log: () => {}, error: () => {} };
+    new Function('self', 'importScripts', 'console', swSource)(self, importScripts, quiet);
+    expect(Object.keys(handlers)).toEqual(expect.arrayContaining(['install', 'activate', 'fetch']));
+    const respondWith = vi.fn();
+    handlers.fetch({
+      request: { method: 'GET', url: 'https://app.example/api/v1/decks/7/present/', mode: 'cors' },
+      respondWith,
+    });
+    expect(respondWith).not.toHaveBeenCalled();
   });
 });
