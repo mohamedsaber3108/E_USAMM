@@ -184,6 +184,25 @@ describe('ProgramDetail', () => {
     expect(screen.queryByTestId('program-certificate')).toBeNull();
   });
 
+  it('shows why the certificate is held, in plain words, and no earned badge (RQ-082)', async () => {
+    detail.mockResolvedValue({
+      data: {
+        ...base,
+        enrollment: {
+          status: 'completed', progress_percentage: 100, enrolled_at: 'x', completed_at: 'y', certificate: null,
+          certificate_hold: { reasons: [{ code: 'exam', en: 'The final exam is not passed yet.', ar: 'لم تجتز الاختبار النهائي بعد.' }] },
+        },
+      },
+    });
+    show();
+    const box = await screen.findByTestId('program-certificate-hold');
+    expect(box.textContent).toContain(en.programCerts.holdTitle);
+    expect(box.textContent).toContain('The final exam is not passed yet.');
+    expect(box.textContent).toContain(en.programCerts.holdNext);
+    expect(screen.getByRole('link', { name: en.programCerts.holdContact })).toHaveAttribute('href', '/contact');
+    expect(screen.queryByTestId('program-certificate')).toBeNull();
+  });
+
   it('marks the capstone item and shows the note until it is done (EN and AR)', async () => {
     const items = [base.items[0], { ...base.items[1], locked: false, capstone: true }];
     detail.mockResolvedValue({ data: { ...base, items } });

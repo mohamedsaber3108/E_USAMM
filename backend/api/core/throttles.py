@@ -117,6 +117,13 @@ class CspReportThrottle(ClientIPScopedThrottle):
     fallback_rate = "30/min"
 
 
+class LandingSectionsThrottle(ClientIPScopedThrottle):
+    """Per-client-IP limit for the public landing sections read (P07-S2-T07)."""
+
+    scope = "landing_sections"
+    fallback_rate = "60/min"
+
+
 class ContactFormThrottle(ClientIPScopedThrottle):
     """Per-client-IP limit for the public contact form."""
 

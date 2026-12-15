@@ -86,6 +86,9 @@ REST_FRAMEWORK.update(
             "leaderboard_nearby": "30/min",
             "practice_v2": "60/min",
             "discussion_write": "20/min",
+            "admin_pii_export": "1000000000/day",
+            "admin_pii_reveal": "1000000000/day",
+            "admin_directory_search": "1000000000/day",
         },
     }
 )

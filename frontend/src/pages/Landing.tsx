@@ -4,9 +4,10 @@ import { useScroll, useTransform, useMotionValue, useSpring, useReducedMotion } 
 import LandingIntro, { RETURN_FOCUS_ID } from '@/components/landing/LandingIntro';
 import { motion, LoopPauseContext } from '@/lib/motion';
 import { useTranslation } from 'react-i18next';
-import { coursesApi, categoriesApi, CourseListItem } from '@/api';
+import { coursesApi, categoriesApi, landingSectionsApi, CourseListItem } from '@/api';
+import { resolveLandingLayout, type LandingLayout } from '@/lib/landingSections';
 import { Button } from '@/components/ui/button';
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import SEO, { buildOrganizationJsonLd, buildWebSiteJsonLd } from '@/components/SEO';
 import { CategoryIcon, getCategoryColors } from '@/components/CategoryIcon';
@@ -263,6 +264,12 @@ function TestimonialCard({ name, role, quote, delay }: { name: string; role: str
   );
 }
 
+/* One landing section: placed with CSS order and left out when the registry hides it (P07-S2-T08). */
+function Slot({ id, layout, children }: { id: string; layout: LandingLayout; children: React.ReactNode }) {
+  if (layout.hidden.has(id)) return null;
+  return <div style={{ order: layout.order[id] }}>{children}</div>;
+}
+
 /* ─── Main Landing Page ──────────────────────────────────── */
 export default function Landing() {
   const { t } = useTranslation();
@@ -289,6 +296,15 @@ export default function Landing() {
     queryKey: ['categories'],
     queryFn: () => categoriesApi.fetchAll(),
   });
+
+  // Section order and visibility from the registry. Any failure or empty answer keeps the static layout.
+  const { data: sectionsData } = useQuery({
+    queryKey: ['landing', 'sections'],
+    queryFn: () => landingSectionsApi.fetch(),
+    retry: false,
+    staleTime: 60_000,
+  });
+  const layout = useMemo(() => resolveLandingLayout(sectionsData?.data?.sections), [sectionsData]);
 
   const courses = coursesData?.data?.results || [];
   const categories = categoriesData?.data || [];
@@ -322,6 +338,8 @@ export default function Landing() {
       {/* ══════════════════════════════════════════════════════════
           HERO — Premium, immersive, conversion-focused
       ══════════════════════════════════════════════════════════ */}
+      <div className="flex flex-col">
+      <Slot id="hero" layout={layout}>
       <section ref={heroRef} className="relative min-h-[94vh] flex items-center overflow-hidden">
         {/* Layered background */}
         <div className="absolute inset-0 bg-gradient-to-b from-[#041414] via-[#071e1e] to-[#0a2a2a]" />
@@ -450,7 +468,9 @@ export default function Landing() {
           <ScrollIndicator />
         </motion.div>
       </section>
+      </Slot>
 
+      <Slot id="stats" layout={layout}>
       {/* ══════════════════════════════════════════════════════════
           STATS — Floating, glassmorphic
       ══════════════════════════════════════════════════════════ */}
@@ -498,7 +518,9 @@ export default function Landing() {
           </motion.div>
         </div>
       </section>
+      </Slot>
 
+      <Slot id="how_it_works" layout={layout}>
       {/* ══════════════════════════════════════════════════════════
           HOW IT WORKS — Clean, visual timeline
       ══════════════════════════════════════════════════════════ */}
@@ -583,7 +605,9 @@ export default function Landing() {
           </div>
         </div>
       </section>
+      </Slot>
 
+      <Slot id="features" layout={layout}>
       {/* ══════════════════════════════════════════════════════════
           FEATURES — Bento Grid Layout
       ══════════════════════════════════════════════════════════ */}
@@ -678,11 +702,14 @@ export default function Landing() {
           </div>
         </div>
       </section>
+      </Slot>
 
+      <Slot id="bundles" layout={layout}>
       {/* ══════════════════════════════════════════════════════════
           BUNDLES SECTION
       ══════════════════════════════════════════════════════════ */}
       <BundlesSection />
+      </Slot>
 
       {/* Categories section removed - now available at /categories */}
 
@@ -723,6 +750,7 @@ export default function Landing() {
         </section>
       )}
 
+      <Slot id="card_types" layout={layout}>
       {/* ══════════════════════════════════════════════════════════
           CARD TYPES — Immersive dark section
       ══════════════════════════════════════════════════════════ */}
@@ -768,7 +796,9 @@ export default function Landing() {
           </div>
         </div>
       </section>
+      </Slot>
 
+      <Slot id="testimonials" layout={layout}>
       {/* ══════════════════════════════════════════════════════════
           TESTIMONIALS — Social Proof
       ══════════════════════════════════════════════════════════ */}
@@ -807,7 +837,9 @@ export default function Landing() {
           </div>
         </div>
       </section>
+      </Slot>
 
+      <Slot id="final_cta" layout={layout}>
       {/* ══════════════════════════════════════════════════════════
           FINAL CTA — High impact conversion
       ══════════════════════════════════════════════════════════ */}
@@ -874,6 +906,8 @@ export default function Landing() {
           </Reveal>
         </div>
       </section>
+      </Slot>
+      </div>
 
       {/* Explore Courses Modal */}
       <ExploreCoursesModal 

@@ -43,6 +43,8 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { labelKey: 'programs', path: '/admin/programs', icon: 'learningPaths' },
       { labelKey: 'masarPrograms', path: '/admin/programs/masar', icon: 'learningPaths' },
       { labelKey: 'cohortDashboard', path: '/admin/programs/cohorts', icon: 'learningPaths' },
+      { labelKey: 'certApproval', path: '/admin/programs/certificates', icon: 'certificates', flag: 'PROGRAMS_CERT_RULES_ENABLED', routeReady: true },
+      { labelKey: 'certOverview', path: '/admin/programs/certificates/overview', icon: 'certificates', flag: 'PROGRAMS_CERT_RULES_ENABLED', routeReady: true },
     ],
   },
   {
@@ -53,6 +55,10 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { labelKey: 'approvals', path: '/admin/approvals', icon: 'approvals' },
       { labelKey: 'inbox', path: '/admin/inbox', icon: 'notifications' },
       { labelKey: 'discussionsModeration', path: '/admin/discussions', icon: 'notifications' },
+      // P06-S2-T02, T06: hidden until the server flag admin_access_enabled is on.
+      { labelKey: 'accessRoles', path: '/admin/access/roles', icon: 'users', flag: 'ADMIN_ACCESS_ENABLED', routeReady: true },
+      { labelKey: 'accessDirectory', path: '/admin/access/directory', icon: 'users', flag: 'ADMIN_ACCESS_ENABLED', routeReady: true },
+      { labelKey: 'accessExport', path: '/admin/access/export', icon: 'users', flag: 'USERS_BULK_ENABLED', routeReady: true },
     ],
   },
   {

@@ -14,6 +14,7 @@ from .models import (
     CourseConceptMap,
     SourceDocument,
     SourceChunk,
+    ChunkDuplicate,
     RightsError,
     CertificationBlueprint,
     BlueprintMapping,
@@ -82,10 +83,28 @@ class SourceChunkAdmin(ModelAdmin):
     search_fields = ["heading_path"]
     readonly_fields = [
         "document", "order", "text", "heading_path", "tokens", "checksum",
-        "is_active", "created_at", "updated_at",
+        "is_active", "embedding_model", "embedded_at", "created_at", "updated_at",
+    ]
+    exclude = ["embedding"]  # a long list of numbers: not shown, not editable
+
+    def has_add_permission(self, request):
+        return False
+
+
+@admin.register(ChunkDuplicate)
+class ChunkDuplicateAdmin(ModelAdmin):
+    """View only. Chunks left out as duplicates (P15-S2-T02): ids and numbers, no text."""
+    list_display = ["id", "document", "order", "kind", "similarity", "matched_chunk", "created_at"]
+    list_filter = ["kind"]
+    readonly_fields = [
+        "document", "order", "checksum", "kind", "similarity", "matched_chunk",
+        "created_at", "updated_at",
     ]
 
     def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
         return False
 
 
@@ -120,14 +139,20 @@ class SourceCollectionAdmin(ModelAdmin):
 class KnowledgeSourceAdmin(ModelAdmin):
     list_display = [
         "title", "source_type", "credibility", "authors",
-        "collection", "is_active", "created_at"
+        "collection", "is_active", "fetch_error", "created_at"
     ]
+
+    @admin.display(description="Last fetch error / آخر خطأ في الجلب")
+    def fetch_error(self, obj):
+        return obj.last_fetch_error or "-"
     list_filter = ["source_type", "credibility", "is_active", "collection", "license"]
     search_fields = ["title", "title_ar", "authors", "description", "isbn_doi", "license"]
     filter_horizontal = ["tags"]
     readonly_fields = [
         "created_at", "updated_at",
         "rights_reviewed_by", "rights_reviewed_at", "ingestion_revoked_at",
+        "last_fetched_at", "fetch_etag", "fetch_last_modified",
+        "last_fetch_error", "last_fetch_error_at",
     ]
     actions = ["mark_rights_reviewed"]
 
@@ -161,6 +186,12 @@ class KnowledgeSourceAdmin(ModelAdmin):
                 "allowed_use", "visibility", "license_url", "rights_note",
                 "vendor", "doc_version", "rights_reviewed_by", "rights_reviewed_at",
                 "ingestion_revoked_at",
+            )
+        }),
+        ("URL fetch / جلب الرابط", {
+            "fields": (
+                "last_fetched_at", "last_fetch_error", "last_fetch_error_at",
+                "fetch_etag", "fetch_last_modified",
             )
         }),
         ("Organization", {

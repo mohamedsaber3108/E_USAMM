@@ -98,6 +98,8 @@ const AdminRoadmaps = lazy(() => import("./pages/AdminRoadmaps"));
 const AdminContentStandards = lazy(() => import("./pages/AdminContentStandards"));
 const AdminPracticeTemplates = lazy(() => import("./pages/AdminPracticeTemplates"));
 const AdminPrograms = lazy(() => import("./pages/AdminPrograms"));
+const AdminProgramCertificates = lazy(() => import("./pages/AdminProgramCertificates"));
+const AdminCertificateOverview = lazy(() => import("./pages/AdminCertificateOverview"));
 const AdminMasarSettings = lazy(() => import("./pages/AdminMasarSettings"));
 const AdminCohortDashboard = lazy(() => import("./pages/AdminCohortDashboard"));
 const AdminLiveNow = lazy(() => import("./pages/AdminLiveNow"));
@@ -114,6 +116,9 @@ const AdminAIInsights = lazy(() => import("./pages/AdminAIInsights"));
 const AdminApprovals = lazy(() => import("./pages/AdminApprovals"));
 const AdminMailboxes = lazy(() => import("./pages/AdminMailboxes"));
 const AdminInbox = lazy(() => import("./pages/AdminInbox"));
+const AdminRoles = lazy(() => import("./pages/AdminRoles"));
+const AdminDirectory = lazy(() => import("./pages/AdminDirectory"));
+const AdminExport = lazy(() => import("./pages/AdminExport"));
 const AdminDiscussions = lazy(() => import("./pages/AdminDiscussions"));
 const AdminXpRules = lazy(() => import("./pages/AdminXpRules"));
 const AdminAuditLog = lazy(() => import("./pages/AdminAuditLog"));
@@ -260,6 +265,8 @@ function AnimatedRoutes() {
             <Route path="/admin/content-standards" element={<AdminRoute><AdminContentStandards /></AdminRoute>} />
             <Route path="/admin/practice-templates" element={<AdminRoute><AdminPracticeTemplates /></AdminRoute>} />
             <Route path="/admin/programs" element={<AdminRoute><AdminPrograms /></AdminRoute>} />
+            <Route path="/admin/programs/certificates" element={<AdminRoute><AdminProgramCertificates /></AdminRoute>} />
+            <Route path="/admin/programs/certificates/overview" element={<AdminRoute><AdminCertificateOverview /></AdminRoute>} />
             <Route path="/admin/programs/masar" element={<AdminRoute><AdminMasarSettings /></AdminRoute>} />
             {/* Instructors are not staff, so this one is ProtectedRoute; the API answers 403 to everyone else. */}
             <Route path="/admin/programs/cohorts" element={<ProtectedRoute><AdminCohortDashboard /></ProtectedRoute>} />
@@ -277,6 +284,9 @@ function AnimatedRoutes() {
             <Route path="/admin/approvals" element={<AdminRoute><AdminApprovals /></AdminRoute>} />
             <Route path="/admin/ops/mailboxes" element={<AdminRoute><AdminMailboxes /></AdminRoute>} />
             <Route path="/admin/inbox" element={<AdminRoute><AdminInbox /></AdminRoute>} />
+            <Route path="/admin/access/roles" element={<AdminRoute><AdminRoles /></AdminRoute>} />
+            <Route path="/admin/access/directory" element={<AdminRoute><AdminDirectory /></AdminRoute>} />
+            <Route path="/admin/access/export" element={<AdminRoute><AdminExport /></AdminRoute>} />
             <Route path="/admin/discussions" element={<AdminRoute><AdminDiscussions /></AdminRoute>} />
             <Route path="/admin/xp-rules" element={<AdminRoute><AdminXpRules /></AdminRoute>} />
             <Route path="/admin/audit-log" element={<AdminRoute><AdminAuditLog /></AdminRoute>} />
