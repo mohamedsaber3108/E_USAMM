@@ -1,17 +1,37 @@
-# DEPLOY.md: owner deploy guide (12-15)
+# DEPLOY.md: owner deploy guide (handover 2026-12-15, 23:xx UTC)
 
-The owner deploys alone. No one else deploys. Nothing here runs by itself.
+The owner deploys alone. No one else deploys. Nothing here runs by itself. No merge and no deploy happened tonight.
+
+## Live state (what is checked and what is not)
+
+| Fact | Value | How it was checked |
+|---|---|---|
+| Live on the host now | r15, `29d17ac2c65eafb8ba0e32036ce7a1a69f76dd3d` | Supervisor statement. NOT re-checked: no server or network access in this task |
+| r16 | tag `release-20261215-16`, sha `925afb88c28ab41ac553c7f2c9e8c28626c36b6c`, already on `origin/main` (PR 431), NOT live | `git rev-parse origin/main` in `/home/ec2-user/projects/E_USAMM` printed this sha. The local `origin/main` ref was not fetched, so GitHub may be ahead |
+| Next step | Retry the r16 paste (section 1, resume path R, R2) | The earlier run rolled back code only; the 19 r16 migrations are already in the database |
+| Sheet files unchanged since | r16 files dated 03:05 to 03:22, rg1b files 06:48 | `ls -l` of the sheet folder. Every `bash` block of parts 01 to 06, R, R2, 09 to 20 below was compared by script with `DEPLOY-release-16-parts/part-NN.md`: all identical. Parts 07 and 08 are not used and not copied |
+
+## Connect
+
+```bash
+ssh ubuntu@ip-172-31-34-239
+```
+
+Use the key you normally use for this host. One SSH session per release. Do not close it between parts of one release.
 
 Host: `ubuntu@ip-172-31-34-239`. Repo on the host: `/home/ubuntu/.openclaw/workspace-architect/E-USAM`. Backups: `/home/ubuntu/eusam-backups`. Web root: `/var/www/eusam`. Service: `eusam-backend`. Database: `eusam_db`. Health: `https://edu.usamif.com/api/v1/health/`.
 
 ## Order (one release at a time)
 
-| # | Release | State | What to do |
-|---|---|---|---|
-| 1 | r16 (`release-20261215-16`, `925afb88`) | READY. Sheet r16 fix-3. Full commands in section 1 | Paste now |
-| 2 | RG1 part 1 (sheet rg1 fix-2) | PENDING sha. Section 2 | **Do not paste until chat-3 fills the sha** |
-| 3 | RG0 (sheet rg0 fix-1) | PENDING shas. Section 3 | **Do not paste until chat-3 fills the sha** |
-| 4 | RG1 part 2 | NOT WRITTEN YET. Section 4 | Nothing to paste |
+| # | Release | State | Open PR or branch (merge order) | What to do |
+|---|---|---|---|---|
+| 1 | r16 (`release-20261215-16`, `925afb88`) | READY. Sheet r16 fix-3. Section 1 | PR 431, merged | Paste now (parts 01 to 06, R, R2, 09 to 16) |
+| 2 | RG1 part 1 (sheet rg1 fix-2) | **PENDING** (tag and sha not made) | PR 432, branch `eusam/release-rg1-batch`, head `2966be85` (local ref; GitHub state and CI not read). Merge first | **Do not paste until the sha is filled** |
+| 3 | RG0 (sheet rg0 fix-1) | **PENDING** | Branches `eusam/feat-wt01-sitemap` (`32ff4667`) and `eusam/fix-wt03-dark-404` (`3e10db3b`) exist only on this host, no PR. Merge after PR 432 | **Do not paste** |
+| 4 | RG1 part 2 (sheet rg1b fix-1) | **PENDING** (sheet written and approved; four tag and sha lines are PENDING) | PR 434, branch `eusam/release-rg1b-batch`, head `ffa81cc8` (local ref). Merge after RG0; then merge main into it and re-judge the conflicts | **Do not paste** |
+| 5 | Later releases (E3, E4, G1a, G1j, G2, G4, H1, I1, J04b, J05, J07b, J13a, J15 and others) | **PENDING**, no sheet, no tag, no sha | Branches only, see PROGRESS.md section 5. No PR is known for them | Nothing to paste |
+
+Merge order that matches the sheets: r16 (done) -> PR 432 -> RG0 -> PR 434. A sheet with a PENDING line refuses to run. No sha is made up here for any unmerged PR.
 
 Rules for every release:
 - One release at a time. Finish release 1 (PASS and flags) before you start release 2.
@@ -1161,7 +1181,45 @@ Automatic on a failed check (`ROLLED BACK`; nginx file and code restored; the da
 
 # 4. RG1 part 2
 
-**The sheet is not written yet.** There is nothing to paste. chat-3 will send it when it exists. Do not start it, and do not reuse RG1 part 1.
+**Do not paste until the Lead fills the four lines.** `RG0_TAG`, `RG0_SHA`, `RG1B_TAG`, `RG1B_SHA` are all `PENDING` in part 01. While any says PENDING, part 01 stops and every later part refuses to run.
+
+Where the sheet is:
+- Full sheet: `/home/ec2-user/projects/usam-ops-status/outputs/eusam/DEPLOY-release-rg1b.md` (version rg1b fix-1)
+- Paste parts: `/home/ec2-user/projects/usam-ops-status/outputs/eusam/DEPLOY-release-rg1b-parts/part-01.md` to `part-25.md`
+- Flags and URLs: `/home/ec2-user/projects/usam-ops-status/outputs/eusam/DEPLOY-release-rg1b-flags-and-urls.md`
+
+What it does: takes the host from live RG0 to the RG1b batch (PR 434, branch `eusam/release-rg1b-batch`). It does nothing if live is any other commit. Five migrations, all additive: `notifications 0008_campaign_models`, `payments 0018_partner_attribution`, `programs 0020_program_builder`, `learning 0002_hintuse_conceptmasteryshadow`, `courses 0129_h5p_package_xapi_event`. Part 15 runs the wiring audit. Parts 17 to 20 are the undo (type `RESTORE`). Parts 21 to 25 run only after `PART 2 PASS`.
+
+The sheet's own rules, copied from its text: paste each part ONCE; part 13 refuses a second paste; after a `STOP` open a new SSH session and start at part 01. Rollback is automatic on a failed check (code, `release.env`, web root; the database is kept). `eusam-asgi` is never started.
+
+Flags: all stay OFF after the deploy. The sheet allows two switches after verify, one at a time: `flag_on LIA_IMPORT_ENABLED` (part 24) and `flag_on PROGRAM_BUILDER_ENABLED PROGRAMS_ENABLED` (part 25; AI spend). Undo: `flag_set NAME false`. Every other RG1b flag has a written reason to stay OFF in the flags file (mail rule, money data, missing privacy rule, no real-model run, no approved hint content, nginx step for H5P not in the sheet).
+
+Show now (no flag, staff login, base `https://edu.usamif.com`): `/admin/notifications` and `/admin/bundles` in Arabic, `/admin/programs/cohorts`, `/admin/courses` (request status words translated).
+
+Not in this PR (still branches only): E3, E4, E5, G1a, G1j, G2, G4, H1, I1, J04b, J05, J07b, J13a, J15, B1b, B1c, C9, REG-2. They need their own release sheet after PR 434.
+
+---
+
+# Manual items for the owner (names only, never paste values)
+
+| Item | Where | When | Source |
+|---|---|---|---|
+| SSH access to `ubuntu@ip-172-31-34-239` | your key | every release | sheets |
+| `AI_CREDENTIALS_MASTER_KEY` present and not empty | `backend/.env` on the host | before r16 (part 05 stops without it) | r16 sheet |
+| `/etc/eusam/flags.env` (env flags) and `/etc/eusam/release.env` (must hold a `GIT_SHA=` line) | host | written by the helpers; do not edit flags by hand | r16 sheet |
+| `AR3_ACCOUNT_EMAIL` (typed at a hidden prompt, part 23) | one SSH session | RG1, after PASS | rg1 sheet |
+| Hard-stop flags that must be OFF or unset: `ADMIN_MFA_REQUIRED`, `LIVE_REALTIME_ENABLED`, `PAYMENTS_ENABLED`, `PROMO_ENGINE_V2`, `RECEIPTS_ENABLED`, `ORDER_REF_V2`, `ORDER_BUNDLE_V2_ENABLED`, `ENTITLEMENTS_ENFORCE`, `CAMPAIGNS_ENABLED`, `CAMPAIGN_SEND_ENABLED`; `PAYMENTS_DEFAULT_PROVIDER` unset or `manual`; `PUBLISH_FLOOR_MODE` unset or `warn` | `/etc/eusam/flags.env`, `backend/.env` | every release | sheets |
+| `CHANNEL_REDIS_URL`: leave unset. Never start `eusam-asgi` | host | always (OA-36 not approved) | r16 sheet |
+| SES: Easy DKIM identity for `usamif.com` (3 CNAME records in Hostinger DNS), then production access; then `SES_PRODUCTION_READY=yes` | AWS SES console (eu-north-1), Hostinger DNS | before any mail flag (OA-01, OA-02) | PROGRESS.md section 4 |
+| Rotate leaked keys (AWS key ids ending `7LON` and `JKLB`, `SECRET_KEY`, Postgres password). Type the new key only at a hidden server prompt | IAM console, host | OA-03, OA-33 | PROGRESS.md section 4 |
+| Test accounts env names: `E2E_FREE_EMAIL`, `E2E_FREE_PASSWORD`, and the same for `PLUS`, `PRO`, `ORG`, `ADMIN` | server env file | OA-05, for Playwright | PROGRESS.md section 4 |
+| Disk: root volume near full (about 3 GB free at 11:50). Grow it by snapshot first, then resize in the EC2 console | EC2 console, host | OA-04. Each sheet needs 5000 MB free and stops without it | PROGRESS.md section 4 |
+| Ports and security groups | none | No r16, RG1, RG0 or RG1b sheet changes a port or a security group (searched the sheets and flag files: no match). Live class over WebSocket would need ASGI and a new rule; it is not approved (OA-36) | grep of the sheet folder |
+| DNS | Hostinger | Only the SES DKIM CNAMEs above. No sheet changes `edu.usamif.com` records | grep of the sheet folder |
+| nginx | host | RG0 syncs the live nginx file with `deploy/nginx-eusam.conf`. If part 08 prints a diff beyond sitemap and robots, send it to chat-3 | rg0 sheet |
+| Not needed yet, listed so they are not forgotten: `/h5p-content/` nginx proxy and `H5P_LIBRARY_ALLOWLIST` (H5P), DejaVu font package (E5 Arabic PDF), `VITE_DECK_OFFLINE` build switch (E3), VAPID key names (OA-WT3) | host | only with later releases | build reports |
+
+Show now after RG1 (staff login, base `https://edu.usamif.com`): the language toggle in the admin side bar, the cohort page under `/admin/programs/cohorts`, and `/admin/programs/<programId>/deck-settings` (needs `DECKS_ENABLED`). After RG0: `/sitemap.xml` (XML with `<urlset>`) and `/robots.txt` (last line `Sitemap: https://edu.usamif.com/sitemap.xml`).
 
 ---
 
