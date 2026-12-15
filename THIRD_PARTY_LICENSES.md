@@ -11,7 +11,7 @@ Rule: newest version older than 7 days and outside advisories. The Lead supplies
 | h5p-standalone | frontend | TODO | MIT player; content types carry their own licences | P27-08b | planned |
 | inkjs (runtime only) | frontend | TODO | MIT (TODO verify) | P27-09 | planned |
 | vitest-axe | frontend dev | TODO | MIT (TODO verify) | P27-07a | planned |
-| ts-fsrs | frontend | not used | MIT | none | rejected (server owns due dates) |
+| ts-fsrs | frontend | not used | MIT (TODO verify) | none | rejected (server owns due dates) |
 | pyBKT | offline only | not used in the web image | MIT (TODO verify) | none | offline golden numbers only, separate venv |
 | LiaScript | none | not used | BSD-3-Clause | none | own stdlib parser, no code copied |
 | OATutor, Oppia, Perseus, Mathigon | none | not used | various (OATutor TODO) | none | patterns only |

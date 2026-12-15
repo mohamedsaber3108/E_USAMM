@@ -327,7 +327,7 @@ def _p27_list(name):
 
 
 # "off" | "shadow" | "live". Any other value means off. "live" needs a judges' decision after the shadow report.
-HINT_WEIGHTS_MODE = os.getenv("HINT_WEIGHTS_MODE", "off").strip().lower()
+HINT_WEIGHTS_MODE = os.getenv("HINT_WEIGHTS_MODE", "off").strip()
 if HINT_WEIGHTS_MODE not in ("shadow", "live"):
     HINT_WEIGHTS_MODE = "off"
 # Course slugs that get the review queue. Empty with the flag on means nobody (fail closed). "*" means all

@@ -15,7 +15,7 @@ Full list with rejected options: `THIRD_PARTY_LICENSES.md`.
 | h5p-standalone, P27-08b | TODO | not checked | MIT player (content has own licences) | play H5P in a sandboxed iframe | full H5P server |
 | inkjs (runtime only), P27-09 | TODO | not checked | MIT (TODO verify) | run ink stories | none |
 | vitest-axe (dev), P27-07a | TODO | not checked | MIT (TODO verify) | axe checks in unit tests | manual checks |
-| ts-fsrs | not used | n/a | MIT | rejected: client can be changed by the learner | server due dates |
+| ts-fsrs | not used | n/a | MIT (TODO verify) | rejected: client can be changed by the learner | server due dates |
 | pyBKT | not used in web image | n/a | MIT (TODO verify) | rejected: numpy, scipy, pandas, compiled extension; offline golden numbers only | own pure-Python BKT |
 
 ## Pending owner sign-off: live classroom (ADR-P21-002, RQ-064)

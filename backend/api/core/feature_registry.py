@@ -81,8 +81,8 @@ REGISTRY = [
         "/admin/programs/masar", None,  # no package key: the switch is the module flag masar.programs (pack table A3 is fixed)
     ),
     Feature("admin_scenarios", "SIM_ENGINE_V2_ENABLED", None, None, "/admin/scenarios", None, optional=True),  # PR open; path not verified
-    # P27: open source and learning science. All flags default off; API, nav and admin parts land with the P27 items,
-    # so every row is optional until its item merges. Drop optional and fill the paths when each item lands.
+    # P27: open source and learning science. All flags default off; API, nav and admin parts land with the P27 items.
+    # Fill in url, nav and admin_page on each row when its item merges.
     # Same pattern as card_experience: not optional, no API path (the API lands with each item), flag and package key only.
     Feature("p27_review_queue", "REVIEW_QUEUE_ENABLED", None, None, None, "review.items_per_day"),  # P27-02, P27-11
     Feature("p27_bkt_shadow", "BKT_SHADOW_ENABLED"),  # P27-12
