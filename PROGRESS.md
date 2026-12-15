@@ -7,7 +7,16 @@ Sources: `full-status-20261215.md` (256 rows, read-only audit at main `925afb88`
 
 **Live now:** release 15 (`29d17ac2`). Release 16 is merged to main (`925afb88`, tag `release-20261215-16`) but NOT live: the owner run rolled back to r15; the fixed sheet (fix-3) waits for your retry.
 
-**Done:** 0 of 256 items are Done (nothing is merged and CI-green by the pack rule). Overall: **0.0% Done**, 14.1% in progress (36 items built, judged, in a PR or in a batch), 4.3% blocked on you (11), 81.6% not started (209).
+**Done:** 0 of 256 items are Done (nothing is merged and CI-green by the pack rule). Overall: **0.0% Done**, 15.6% in progress (40 items built, judged, in a PR or in a batch), 4.3% blocked on you (11), 80.1% not started (205). Status at 08:25.
+
+**Update 08:25 (all built and judged, none merged, flags OFF):**
+- E4 room points: branch `eusam/feat-e4-room-points`, head `4fd80b56`. 3 judges MERGE-WITH-LOWS, fix-1, delta APPROVE. Flag `ROOM_POINTS_ENABLED` OFF. Before ON: XPRule rows and the learning-events flag. The exit-ticket feed is not built (no model). The log verb "attempted" stays (a change needs a migration).
+- G2 card AI judge: `eusam/feat-g2-card-ai-judge`, head `319460b0`. 3 judges MERGE-WITH-LOWS, fix-1, delta APPROVE. Flag `CARD_AI_JUDGE_ENABLED` OFF. Before ON: A6 calibration, a real-model smoke test, the full suite.
+- G4 domain packs: `eusam/feat-g4-domain-packs`, head `c3de30d3`. Review APPROVE-WITH-LOWS. 11 draft packs; the Arabic is machine-drafted. You must review them before any pack goes live.
+- H1 simulation content checks: `eusam/feat-h1-content-checks`, head `288280f9`. Review APPROVE-WITH-LOWS. Report only, no caller yet (I7).
+- J05 doer-effect KPI: `eusam/feat-j05-doer-kpi`, head `0ed00d38`. Fix-1 in progress (gate 12 must never FAIL; practice cards counted).
+- PR 434 (RG1 part 2 batch): Postgres CI failed (campaign row lock, h5p test connection, billing guard). Fix head `50a3cdb8`, delta APPROVE, sent to chat-3 to push. Merge waits for green CI and the release order.
+- Disk: root volume 98% full at 08:10 (OA-04).
 
 **Built since the audit (🟡 only, none merged):**
 - RG1 part 2: branch `eusam/release-rg1b-batch`, head `9f0a9507`. It has 9 W1 heads, CLOSE-1 (`554f2e5d`) and a flags fix. Delta judge: APPROVE. Sheet "sheet rg1b fix-1" is approved. chat-3 is opening it as a PR (no merge yet).
@@ -45,11 +54,12 @@ Nothing is ✅ until merged.
 | State | Count | Share |
 |---|---|---|
 | ✅ Done | 0 | 0.0% |
-| 🟡 In progress | 36 | 14.1% |
+| 🟡 In progress | 40 | 15.6% |
 | ⛔ Blocked | 11 | 4.3% |
-| ❌ Not started | 209 | 81.6% |
+| ❌ Not started | 205 | 80.1% |
 
-- Change since the audit (30 / 11 / 215): B1b, B1c, C9, E4, E5 and CLOSE-1 moved from ❌ to 🟡 (J07a, REG-2 were already 🟡). Net 36 / 11 / 209.
+- Change since the audit (30 / 11 / 215): B1b, B1c, C9, E4, E5 and CLOSE-1 moved from ❌ to 🟡 (J07a, REG-2 were already 🟡). That gave 36 / 11 / 209.
+- Change at 08:25: G2, G4, H1 and J05 moved from ❌ to 🟡 (E4 was already counted). Net 40 / 11 / 205.
 - Extra row outside the 256: REG-1b (WT flags registry) 🟡, judged and approved.
 - Merged 0%, deployed 0%.
 - Older 306-task sync (main `9fbc25f8`): 159 merged by code presence (52.0%), 138 deployed, 6 live. UNVERIFIED: it counted code, not tests.
@@ -123,7 +133,7 @@ Nothing is ✅ until merged.
 | E1 | Program deck settings | 🟡 | PR 432 |
 | E2 | Deck grammar validator | 🟡 | PR 432 |
 | E3 | Offline bundle | ❌ | |
-| E4 | Room points feed | 🟡 | being built |
+| E4 | Room points feed | 🟡 | In progress: built and judged, not merged. `eusam/feat-e4-room-points` `4fd80b56`; flag OFF; exit-ticket feed not built |
 | E5 | PDF handout | 🟡 | `3e005641`; approved; needs DejaVu font on server |
 | E6 | Admin deck list | ❌ | |
 | E7 | Live monitor | ⛔ | OA-36 |
@@ -159,9 +169,9 @@ Nothing is ✅ until merged.
 | G1i | Block: 3D model | ❌ |
 | G1j | Blocks: document annotate, conversation sim, persona card | ❌ |
 | G1k | Blocks: self-explanation, confidence slider, and 3 more | ❌ |
-| G2 | AI judge for cards | ❌ |
+| G2 | AI judge for cards | 🟡 In progress: built and judged, not merged. `eusam/feat-g2-card-ai-judge` `319460b0`; flag OFF |
 | G3 | Lesson rule and generator loop | ❌ |
-| G4 | Domain packs (draft) | ❌ |
+| G4 | Domain packs (draft) | 🟡 In progress: built and judged, not merged. `eusam/feat-g4-domain-packs` `c3de30d3`; 11 draft packs, owner review needed |
 | G5 | Exemplars (draft) | ❌ |
 | G6 | Admin patterns page | ❌ |
 | G7 | CI regression test | ❌ |
@@ -172,7 +182,7 @@ Nothing is ✅ until merged.
 
 | Id | Task | State |
 |---|---|---|
-| H1 | Content checks | ❌ |
+| H1 | Content checks | 🟡 In progress: built and judged, not merged. `eusam/feat-h1-content-checks` `288280f9`; report only, no caller yet (I7) |
 | H2 | Element kit in briefing | ❌ |
 | H3 | Studio editors, version diff | ❌ |
 | H4 | Playtest report page | ❌ |
@@ -231,7 +241,7 @@ Nothing is ✅ until merged.
 | J03 (P27-03) | BKT core | 🟡 | PR 432; not benchmarked vs pyBKT |
 | J04a | Hints backend | 🟡 | judged, fixed; RG1 part 2 |
 | J04b | Hints frontend | ❌ | |
-| J05 | Doer KPI | ❌ | |
+| J05 | Doer KPI | 🟡 In progress: built, fix-1 in progress, not merged. `eusam/feat-j05-doer-kpi` `0ed00d38` | |
 | J06 | Masar tutor pedagogy | 🟡 | RG1 part 2 |
 | J07a | A11y kit (axe) | 🟡 | judged; `05f49e98`; RG1 part 2 |
 | J07b | A11y for simulation visuals | ❌ | |
@@ -379,7 +389,8 @@ Nothing is ✅ until merged.
 | RG0 | WT-01, WT-03 | judged, not pushed |
 | RG1 part 2 (`eusam/release-rg1b-batch`, head `9f0a9507`) | C4a-c, C2, D5, J04a, J08a, J06, J10, AR6a, AR6b, J07a, CLOSE-1 (9 W1 heads plus CLOSE-1 plus flags fix) | delta judge APPROVE; sheet "sheet rg1b fix-1" approved; chat-3 opening a PR (not merged) |
 | W2 (local, judged) | REG-2, REG-1b, B1a, B1b, B1c, E5, C9 | judged; not pushed |
-| W2 (in progress) | E4 | being built |
+| W2 (local, judged, flags OFF) | E4 `4fd80b56`, G2 `319460b0`, G4 `c3de30d3`, H1 `288280f9` | judged; not pushed |
+| W2 (fix in progress) | J05 `0ed00d38` | fix-1 in progress |
 
 ## 3. Needs from me
 
@@ -390,7 +401,7 @@ No secret values in this list. Never paste values in chat.
 | OA-01 | SES DKIM for `usamif.com` | all platform email; gates OA-02 | In AWS SES (eu-north-1) create the identity with Easy DKIM. Add its 3 CNAME records in Hostinger DNS. Say when SES shows "Successful". |
 | OA-02 | SES production access | mail automations, mailbox pools, campaigns send; OA-11, OA-39 | AWS SES, Account dashboard, "Request production access". Use the text in `docs/OWNER_ACTIONS.md`. Say when it is granted. Then set `SES_PRODUCTION_READY=yes` for the email cutover. |
 | OA-03 | Old secrets still valid (AWS key ending `7LON`, 2 more) | safety | IAM: make the key inactive. Wait a day, then delete. Remove it from `~/.aws/credentials` and `~/.bashrc` on the server. Say "done". |
-| OA-04 | Disk grow to 100 GB (doc says 60 to 120 GB; you ordered 100) | builds, tests, backups | EC2: snapshot the volume, modify size, then on the host run `lsblk`, `sudo growpart /dev/nvme0n1 1`, `sudo xfs_growfs -d /`, `df -h /`. Say "done". |
+| OA-04 | Grow the root disk to 100 GB (98% full at 08:10; doc says 60 to 120 GB; you ordered 100) | builds, tests, backups | EC2: snapshot the volume, modify size, then on the host run `lsblk`, `sudo growpart /dev/nvme0n1 1`, `sudo xfs_growfs -d /`, `df -h /`. Say "done". |
 | OA-05 | 5 test accounts: Free, Plus, Pro, Org, Super Admin | Playwright role matrix, gates | Create the 5 accounts and grant packages. Put the 10 E2E_* names (`E2E_FREE_EMAIL`, `E2E_FREE_PASSWORD` and the same for PLUS, PRO, ORG, ADMIN) in the server env file. Say "ready". |
 | OA-06 | Staging host decision and cost | P12, migration tests, WT-52 | Pick A (new small EC2, about 30 to 40 USD/month), B or C. Doc recommends A. Tell the Lead the host name. |
 | OA-33 | Rotate the secrets shown in chat on 2026-12-09: AWS key ending `JKLB`, `SECRET_KEY`, Postgres password | safety | Create the new AWS key in IAM and say "new key ready". The Lead gives a hidden-prompt command. Old key goes inactive only after PASS. |
@@ -398,6 +409,7 @@ No secret values in this list. Never paste values in chat.
 | OA-WT10 | Staging environment for the route-guard work | WT-52a, WT-52b, login parts of WT-VAL-1 to 6 | Same decision as OA-06. |
 | OA-AR10 | Read the AI-written Arabic admin help (marked `draft_ai`) | AR10a-d, CLOSE-1..5 keys; AR13 gate flip | Read the review sheet. Mark each string approve or change. Say "approved". |
 | OA-02 (SES production) | See OA-02 above | SES production for r16 mail flags | Same as OA-02. |
+| G4 review | Review the 11 draft domain packs and their Arabic text (machine-drafted) | G4 `c3de30d3`; no pack goes live before this | Read each pack and its Arabic. Mark approve or change. Say "approved". |
 | DejaVu font (E5) | PDF handout (E5) needs the DejaVu font on the server | E5 Arabic PDF | Install the DejaVu font package on the host (or tell the Lead the font path). Say "done". |
 | SES production (OA-02) before mail flags | No mail flag may go ON before SES production access | campaigns, feedback mail (C9), all mail flags | Finish OA-01 and OA-02 first. Then the Lead switches mail flags ON one at a time. |
 | r16 retry paste | Paste the fixed sheet again on the host | r16 deploy | Section 5, group 1. |
@@ -554,7 +566,8 @@ Set manually: the flags above (after PASS); the SES items (OA-01, OA-02) before 
 ### 5.4 Group 4: RG1 part 2
 
 - Contents: C4a-c, C2, D5, J04a, J08a, J06, J10, AR6a, AR6b, J07a, CLOSE-1 (9 W1 heads plus CLOSE-1 plus a flags fix). Branch `eusam/release-rg1b-batch`, head `9f0a9507`. Delta judge APPROVE.
-- Sheet: "sheet rg1b fix-1" is approved. chat-3 is opening the PR (no merge yet). Tag and sha: **PENDING** until merge. The sheet refuses to run while PENDING. Do not run anything for this group yet; it goes after RG0.
+- PR 434: Postgres CI failed (campaign row lock, h5p test connection, billing guard). Fix head `50a3cdb8`, delta APPROVE, sent to chat-3 to push. Merge waits for green CI and the release order.
+- Sheet: "sheet rg1b fix-1" is approved. Tag and sha: **PENDING** until merge. The sheet refuses to run while PENDING. Do not run anything for this group yet; it goes after RG0.
 - Migrations expected: notifications 0008, payments 0018, programs 0020, learning 0002, courses 0129.
 - Flags (all OFF): `EMAIL_CAMPAIGNS_ENABLED`, `OPS_SEGMENTS_ENABLED`, `PARTNER_ATTRIBUTION_ENABLED`, `PROGRAMS_BUILDER_ENABLED` (AI spend), `HINT_WEIGHTS_MODE` shadow only, `H5P_EMBED_ENABLED`, `MASAR_TUTOR_PEDAGOGY_ENABLED`, `LIA_IMPORT_ENABLED`. Names come from build reports, not code. Campaign sending stays OFF until SES production (OA-02).
 - Verify URL: https://edu.usamif.com/api/v1/health/ with the new sha (PENDING).
