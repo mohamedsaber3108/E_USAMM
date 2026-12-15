@@ -379,3 +379,32 @@ class OutlineHintFlagTests(HintBase):
     @override_settings(JOURNEY_V2_ENABLED=True, HINT_LADDERS_ENABLED=False)
     def test_flag_off_outline_says_false(self):
         self.assertIs(self.outline().json()["hint_ladders"], False)
+
+    def test_hints_affect_credit_only_in_live_mode(self):
+        for mode, flag, want in (
+            ("off", True, False), ("shadow", True, False), ("live", True, True), ("live", False, False),
+        ):
+            with override_settings(JOURNEY_V2_ENABLED=True, HINT_LADDERS_ENABLED=flag, HINT_WEIGHTS_MODE=mode):
+                self.assertIs(self.outline().json()["hints_affect_credit"], want, (mode, flag))
+
+
+@override_settings(**ON)
+class CardHintsServedTests(HintBase):
+    """P27-04b fix-1: a reload gets the steps the server already counted as opened."""
+
+    def card_reply(self):
+        return self.client.get(f"/api/v1/courses/{self.course.slug}/journey/card/{self.a2.id}/")
+
+    def test_served_steps_match_the_server_count(self):
+        self.assertEqual(self.card_reply().json()["hints_served"], [])
+        self.hint()
+        self.hint()
+        served = self.card_reply().json()["hints_served"]
+        self.assertEqual([s["level"] for s in served], [1, 2])
+        self.assertEqual(served[0]["text"], "hint 1")
+        self.assertNotIn("hint 3", str(served))
+        self.assertEqual((served[0]["of"], served[1]["last"]), (4, False))
+
+    def test_flag_off_has_no_key(self):
+        with override_settings(HINT_LADDERS_ENABLED=False):
+            self.assertNotIn("hints_served", self.card_reply().json())

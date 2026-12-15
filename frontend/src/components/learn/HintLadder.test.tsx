@@ -113,6 +113,20 @@ describe('HintLadder', () => {
     expect(screen.getByText(ar.p27Hints.englishOnly)).toBeTruthy();
   });
 
+  it('reload: opens every step the server already counted, without a request, then continues', async () => {
+    const onCount = vi.fn();
+    render(<HintLadder slug="js" cardId={5} enabled onCount={onCount} initial={[step(1), step(2)] as never} />);
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+    expect(screen.getByText('EN hint 1')).toBeTruthy();
+    expect(screen.getByText('EN hint 2')).toBeTruthy();
+    expect(onCount).toHaveBeenCalledWith(2);
+    expect(api.hintsApi.next).not.toHaveBeenCalled();
+    api.hintsApi.next.mockResolvedValueOnce({ data: step(3) });
+    fireEvent.click(screen.getByRole('button', { name: en.p27Hints.next }));
+    await screen.findByText('EN hint 3');
+    expect(screen.getAllByRole('listitem')).toHaveLength(3);
+  });
+
   it('axe: no violations before and after a step', async () => {
     const { container } = render(<HintLadder slug="js" cardId={5} enabled />);
     await expectNoAxeViolations(container);

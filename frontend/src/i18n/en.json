@@ -1929,7 +1929,8 @@
     "locked": "This card is locked, so hints are not open yet.",
     "busy": "Too many requests. Wait a moment and try again.",
     "failed": "The hint did not load. Try again.",
-    "usedNote": "Hints used: {{count}}. Answers with hints count a little less toward mastery."
+    "usedNote": "Hints used: {{count}}.",
+    "creditNote": "Answers with hints count a little less toward mastery."
   },
   "learn": {
     "loading": "Loading your lessons...",

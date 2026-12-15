@@ -12,6 +12,8 @@ interface Props {
   disabled?: boolean;
   /** Tells the player how many steps the learner opened (display only; the server counts for grading). */
   onCount?: (count: number) => void;
+  /** Steps the server already counted as opened (after a reload). Listed open, in order, without a new request. */
+  initial?: HintStep[];
 }
 
 type Failure = 'locked' | 'busy' | 'failed' | null;
@@ -25,7 +27,7 @@ function status(err: unknown): number | undefined {
  * Keyboard: one real button; after a step arrives focus moves to it so a screen reader reads it.
  * Motion: none. Text follows the page language and says so when the Arabic text is the English fallback.
  */
-export default function HintLadder({ slug, cardId, enabled, disabled, onCount }: Props) {
+export default function HintLadder({ slug, cardId, enabled, disabled, onCount, initial }: Props) {
   const { t, i18n } = useTranslation();
   const [steps, setSteps] = useState<HintStep[]>([]);
   const [busy, setBusy] = useState(false);
@@ -34,6 +36,16 @@ export default function HintLadder({ slug, cardId, enabled, disabled, onCount }:
   const lastRef = useRef<HTMLLIElement>(null);
   const shown = useRef(0);
   const arabic = (i18n?.language ?? 'en').startsWith('ar');
+
+  // Reload: open every step the server already counted, not only the last one. No focus move for these.
+  useEffect(() => {
+    if (initial && initial.length > 0 && steps.length === 0) {
+      shown.current = initial.length;
+      setSteps(initial);
+      onCount?.(initial.length);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the server list arrives, once per card
+  }, [initial]);
 
   useEffect(() => {
     if (steps.length > shown.current) lastRef.current?.focus(); // only when a new step arrived
@@ -63,6 +75,8 @@ export default function HintLadder({ slug, cardId, enabled, disabled, onCount }:
     }
   };
 
+  // Not built: a "misconception detour" after the last step. The backend has no field for it yet
+  // (no per-card misconception link in the hint reply), so nothing is drawn here.
   const label = steps.length === 0 ? t('p27Hints.show') : t('p27Hints.next');
   return (
     <section aria-labelledby={`hint-title-${cardId}`} data-testid="hint-ladder" className="space-y-2 text-sm">

@@ -10,7 +10,7 @@ import { getCardRenderer } from '@/components/cards/registry';
 import ConfidenceTaps from '@/components/learn/ConfidenceTaps';
 import FeedbackPanel from '@/components/learn/FeedbackPanel';
 import HintLadder from '@/components/learn/HintLadder';
-import { hintsEnabled } from '@/api/p27/hints';
+import { hintsEnabled, hintsAffectCredit, servedHints } from '@/api/p27/hints';
 import ExploreMap, { lockedText } from '@/features/journey/ExploreMap';
 import ReturnToPath from '@/features/journey/ReturnToPath';
 import { LessonEnd, LessonStart } from '@/features/journey/LessonFlow';
@@ -244,7 +244,7 @@ export default function LearnPlayer() {
               result={result}
             />}
             {!blocked && hintsOn && (card.card_type === 'quiz' || card.card_type === 'action') && (
-              <HintLadder key={`hint-${card.id}`} slug={slug} cardId={card.id} enabled disabled={!!result || state.submitting} onCount={setHintCount} />
+              <HintLadder key={`hint-${card.id}`} slug={slug} cardId={card.id} enabled disabled={!!result || state.submitting} onCount={setHintCount} initial={servedHints(state.detail, card.id)} />
             )}
             {!blocked && masteryUx && card.card_type === 'quiz' && !result && !needsAnswer && (
               <ConfidenceTaps value={confidence} onChange={setConfidence} disabled={state.submitting} />
@@ -260,7 +260,7 @@ export default function LearnPlayer() {
               <div role="status" className="rounded-lg border p-3 text-sm">
                 {result.is_correct !== null && <strong>{result.is_correct ? t('learn.correct') : t('learn.incorrect')}</strong>}
                 {result.feedback && <p>{result.feedback}</p>}
-                {masteryUx && <FeedbackPanel slug={slug} result={result} hideReviewLink={isMcq} hintsUsed={hintsOn ? hintCount : 0} />}
+                {masteryUx && <FeedbackPanel slug={slug} result={result} hideReviewLink={isMcq} hintsUsed={hintsOn ? hintCount : 0} hintsAffectCredit={hintsOn && hintsAffectCredit(state.outline)} />}
               </div>
             )}
             {lesson && isLastCard && result && (

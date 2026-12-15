@@ -25,6 +25,16 @@ export type HintOutline = JourneyOutline & { hint_ladders?: boolean };
 export const hintsEnabled = (outline: JourneyOutline | null | undefined): boolean =>
   (outline as HintOutline | null | undefined)?.hint_ladders === true;
 
+/** True only when hints really change credit (server: flag on and HINT_WEIGHTS_MODE live). Off or shadow: false. */
+export const hintsAffectCredit = (outline: JourneyOutline | null | undefined): boolean =>
+  (outline as { hints_affect_credit?: boolean } | null | undefined)?.hints_affect_credit === true;
+
+/** Steps the server already counted as opened on this card (card reply `hints_served`, flag on only). */
+export const servedHints = (detail: { id?: number } | null | undefined, cardId: number): HintStep[] => {
+  const d = detail as { id?: number; hints_served?: HintStep[] } | null | undefined;
+  return d?.id === cardId && Array.isArray(d.hints_served) ? d.hints_served : [];
+};
+
 export const hintsApi = {
   /** POST with an empty body: the server serves the next step only. 404 = flag off or no approved hints. */
   next: (slug: string, cardId: number) =>
