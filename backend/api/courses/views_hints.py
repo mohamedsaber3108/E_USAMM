@@ -14,6 +14,9 @@ from django.db import transaction
 from django.http import Http404
 from django.shortcuts import get_object_or_404
 from rest_framework.response import Response
+from rest_framework.settings import api_settings
+
+from api.core.throttles import JourneyHintThrottle
 
 from services import hint_ladder, hint_strategy, journey_service, learning_events
 from services.p27_flags import flag_on
@@ -26,6 +29,7 @@ logger = logging.getLogger(__name__)
 
 class JourneyHintView(JourneyBaseView):
     http_method_names = ["post", "options"]
+    throttle_classes = [*api_settings.DEFAULT_THROTTLE_CLASSES, JourneyHintThrottle]
 
     def initial(self, request, *args, **kwargs):
         super().initial(request, *args, **kwargs)  # auth first, then JOURNEY_V2_ENABLED
@@ -65,6 +69,7 @@ class JourneyHintView(JourneyBaseView):
             "kind": step["kind"],
             "text": step["text"],
             "text_ar": step["text_ar"],
+            "text_ar_is_fallback": step["text_ar_is_fallback"],
             "last": level == len(steps),
             "variant": hint_strategy.variant_for(request.user, "hint_strategy"),
         })

@@ -40,6 +40,7 @@ class Command(BaseCommand):
         self.stdout.write(f"shadow_rows: {rows}")
         self.stdout.write(f"concept_mastered_decisions_that_would_flip: {flips}")
         self.stdout.write(
-            "module_check_pass_fail_that_would_flip: 0 (pass uses the check's own score, not p_mastery); "
-            "item choice and the weakest-concept pick read p_mastery and are not simulated here"
+            "module_check_pass_fail_that_would_flip: null (not computed: needs 04b); "
+            "pass uses the check's own score, not p_mastery; item choice and the weakest-concept pick "
+            "read p_mastery and are not simulated here"
         )

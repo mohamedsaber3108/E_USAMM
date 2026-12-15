@@ -65,7 +65,8 @@ class HintEndpointTests(HintBase):
     def test_payload_never_holds_the_answer_key_or_later_steps(self):
         body = self.hint().json()
         self.assertEqual(
-            set(body), {"card_id", "level", "of", "kind", "text", "text_ar", "last", "variant"}
+            set(body),
+            {"card_id", "level", "of", "kind", "text", "text_ar", "text_ar_is_fallback", "last", "variant"},
         )
         flat = str(body).lower()
         for word in ("correctanswer", "explanation", "hint 2", "hint 3", "hint 4"):
@@ -118,6 +119,71 @@ class HintEndpointTests(HintBase):
     def test_two_calls_in_a_row_never_skip_a_level(self):
         levels = [self.hint().json()["level"], self.hint().json()["level"]]
         self.assertEqual(levels, [1, 2])
+
+    def test_many_quick_calls_never_skip_repeat_or_overfill(self):
+        levels = [self.hint().json()["level"] for _ in range(12)]
+        self.assertEqual(levels, [1, 2, 3, 4] + [4] * 8)
+        self.assertEqual(
+            list(HintUse.objects.filter(card=self.a2).order_by("id").values_list("level", flat=True)), [1, 2, 3, 4]
+        )
+
+    def test_count_and_write_run_under_the_enrollment_row_lock_inside_a_transaction(self):
+        from unittest import mock
+
+        from django.db import connection
+        from django.db.models.query import QuerySet
+
+        from services import hint_ladder
+
+        seen = {"locked": 0, "counted_in_atomic": [], "locked_before_count": []}
+        real_lock, real_count = QuerySet.select_for_update, hint_ladder.used_count
+
+        def lock(qs, *a, **k):
+            seen["locked"] += 1
+            return real_lock(qs, *a, **k)
+
+        def count(user, card):
+            seen["counted_in_atomic"].append(connection.in_atomic_block)
+            seen["locked_before_count"].append(seen["locked"])
+            return real_count(user, card)
+
+        with mock.patch.object(QuerySet, "select_for_update", lock), mock.patch.object(hint_ladder, "used_count", count):
+            self.hint()
+            self.hint()
+        self.assertEqual(seen["locked"], 2)  # one row lock per call
+        self.assertEqual(seen["locked_before_count"], [1, 2])  # lock taken before each count
+        self.assertTrue(all(seen["counted_in_atomic"]))
+
+    def test_hint_calls_are_throttled_per_user(self):
+        from unittest import mock
+
+        from django.core.cache import cache
+
+        from api.core.throttles import JourneyHintThrottle
+
+        cache.clear()
+        rates = {**JourneyHintThrottle.THROTTLE_RATES, "journey_hint": "3/min"}
+        with mock.patch.object(JourneyHintThrottle, "THROTTLE_RATES", rates):
+            codes = [self.hint().status_code for _ in range(4)]
+        cache.clear()
+        self.assertEqual(codes, [200, 200, 200, 429])
+
+    def test_empty_arabic_text_falls_back_to_english_and_is_marked(self):
+        self.set_details({"hints": [step(1), {**step(2), "text_ar": "  "}, {**step(3), "text_ar": None}]})
+        got = [self.hint().json() for _ in range(3)]
+        self.assertEqual([g["text_ar"] for g in got], ["تلميح 1", "hint 2", "hint 3"])
+        self.assertEqual([g["text_ar_is_fallback"] for g in got], [False, True, True])
+
+    def test_card_view_with_flag_off_equals_the_pre_j04a_output(self):
+        details = {"hints": [step(1)], "worked_step": step(2), "body": "keep", "correctAnswer": 1}
+        with override_settings(HINT_LADDERS_ENABLED=False):
+            for card_type in ("knowledge", "quiz"):
+                self.assertEqual(
+                    card_public.public_details(card_type, details),
+                    card_public.strip_server_only(
+                        {k: v for k, v in details.items() if card_type != "quiz" or k.lower() in card_public.QUIZ_ALLOWED_KEYS}
+                    ),
+                )
 
     def test_provider_failure_falls_back_to_default(self):
         hint_strategy.register_provider("hint_strategy", lambda user: 1 / 0)
@@ -201,6 +267,8 @@ class ServerCountsHintsTests(HintBase):
         text = out.getvalue()
         self.assertIn("shadow_rows: 1", text)
         self.assertIn("concept_mastered_decisions_that_would_flip: 0", text)
+        self.assertIn("module_check_pass_fail_that_would_flip: null (not computed: needs 04b)", text)
+        self.assertNotIn("would_flip: 0 (pass", text)
         self.assertNotIn(str(self.learner.email), text)
 
     @override_settings(HINT_LADDERS_ENABLED=False)

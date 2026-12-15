@@ -23,7 +23,10 @@ def _approved(entry):
 
 def _public(kind, entry):
     ar = entry.get("text_ar")
-    return {"kind": kind, "text": entry["text"], "text_ar": ar if isinstance(ar, str) else ""}
+    if isinstance(ar, str) and ar.strip():
+        return {"kind": kind, "text": entry["text"], "text_ar": ar, "text_ar_is_fallback": False}
+    # Empty Arabic text: serve the EN text and say so, so the page never shows a blank hint.
+    return {"kind": kind, "text": entry["text"], "text_ar": entry["text"], "text_ar_is_fallback": True}
 
 
 def ladder(card):
