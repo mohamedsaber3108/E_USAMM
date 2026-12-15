@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { withSimA11y } from './SimA11y';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Calendar, TrendingUp, Award, Users, Briefcase,
@@ -390,4 +391,4 @@ function getSeniorityProgress(seniority: string): number {
   }
 }
 
-export default CareerMapPanel;
+export default withSimA11y(CareerMapPanel, { toggle: false });

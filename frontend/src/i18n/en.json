@@ -3910,5 +3910,10 @@
     "revokeConfirm": "End this grant now? This cannot be undone.",
     "timelineLabel": "Account timeline",
     "notesLabel": "Staff notes"
+  },
+  "p27A11y": {
+    "simRegionLabel": "Simulation",
+    "simGenericLabel": "Interactive simulation. Use Tab to reach the controls, arrow keys to move between buttons, Enter to choose, Escape to leave.",
+    "reduceMotion": "Reduce motion"
   }
 }

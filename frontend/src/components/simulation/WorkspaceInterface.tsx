@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { withSimA11y } from './SimA11y';
 import { motion } from 'framer-motion';
 import { FileText, Save, Lightbulb, CheckCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -298,4 +299,4 @@ export const WorkspaceInterface: React.FC<WorkspaceInterfaceProps> = ({
   );
 };
 
-export default WorkspaceInterface;
+export default withSimA11y(WorkspaceInterface);

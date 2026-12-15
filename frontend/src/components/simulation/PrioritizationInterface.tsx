@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { withSimA11y } from './SimA11y';
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -315,4 +316,4 @@ export const PrioritizationInterface: React.FC<PrioritizationInterfaceProps> = (
   );
 };
 
-export default PrioritizationInterface;
+export default withSimA11y(PrioritizationInterface);

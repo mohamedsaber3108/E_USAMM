@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { withSimA11y } from './SimA11y';
 import { useTranslation } from 'react-i18next';
 import { TrendingUp, TrendingDown, AlertCircle } from 'lucide-react';
 
@@ -168,4 +169,4 @@ const ConsequenceReveal = ({ evaluation, maxPhaseScore = 30, onContinue }: Conse
   );
 };
 
-export default ConsequenceReveal;
+export default withSimA11y(ConsequenceReveal);
