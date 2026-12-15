@@ -1,5 +1,6 @@
 {
   "adminCourses": {
+    "draft_ai": "Arabic is an AI draft, waiting for owner review",
     "seoDescription": "Admin course management and AI generation",
     "title": "Course Management",
     "subtitle": "Manage courses and AI-powered content generation",
@@ -72,7 +73,10 @@
       "empty": "No requests at the moment",
       "by": "By",
       "approve": "Approve",
-      "reject": "Reject"
+      "reject": "Reject",
+      "statusPending": "Pending",
+      "statusApproved": "Approved",
+      "statusRejected": "Rejected"
     },
     "toast": {
       "statusUpdated": "Course status updated",
@@ -91,6 +95,7 @@
     }
   },
   "adminCertificates": {
+    "draft_ai": "Arabic is an AI draft, waiting for owner review",
     "title": "Certificate Management",
     "subtitle": "View certificates and manage templates",
     "unauthorized": "Unauthorized",

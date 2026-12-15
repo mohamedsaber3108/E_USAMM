@@ -297,6 +297,13 @@ export default function AdminCourses() {
     return value;
   };
 
+  const requestStatusLabel = (value: string) => {
+    if (value === 'pending') return t('adminCourses.requests.statusPending');
+    if (value === 'approved') return t('adminCourses.requests.statusApproved');
+    if (value === 'rejected') return t('adminCourses.requests.statusRejected');
+    return value;
+  };
+
   const handleGenerate = (e: React.FormEvent) => {
     e.preventDefault();
     if (!genForm.title.trim()) {
@@ -723,7 +730,7 @@ export default function AdminCourses() {
                                 variant="outline"
                                 className={STATUS_COLORS[request.status] || ''}
                               >
-                                <Bdi>{request.status}</Bdi>
+                                <Bdi>{requestStatusLabel(request.status)}</Bdi>
                               </Badge>
                             </div>
                             {request.description && (
