@@ -1,585 +1,557 @@
-# E-USAM PROGRESS (status 2026-12-15)
+# E-USAM PROGRESS: verified handover (2026-12-15, written 23:xx UTC)
 
-Done = merged to main and CI green; live state from the supervisor.
-Sources: `full-status-20261215.md` (256 rows, read-only audit at main `925afb88`), newer build reports, `RELEASE-GROUPS.md`. Not re-run by the writer: nothing was tested, fetched or pushed. GitHub and CI state is UNVERIFIED by the writer.
+This file replaces the earlier progress file. Every status below was matched to git on this host (`git -C /home/ec2-user/projects/E_USAMM`, ref `origin/main` = `925afb88c28ab41ac553c7f2c9e8c28626c36b6c`). Nothing was fetched, pushed, merged, deployed or run on a server. Tests are quoted from build reports and were NOT re-run by the writer. The local `origin/*` refs were not refreshed, so GitHub may hold newer commits or PRs.
 
 ## 1. Morning summary
 
-**Live now:** release 15 (`29d17ac2`). Release 16 is merged to main (`925afb88`, tag `release-20261215-16`) but NOT live: the owner run rolled back to r15; the fixed sheet (fix-3) waits for your retry.
+- **Live now:** release 15, `29d17ac2` (supervisor statement, not checked from here). Release 16 (`release-20261215-16`, `925afb88`, PR 431) is on `main` but NOT live. The owner run rolled back to r15. The fixed sheet (r16 fix-3) waits for your retry. See `DEPLOY.md` section 1.
+- **Done: 0 of 256.** Rule: Done = merged to main AND tests pass AND checked. No task meets it. Tonight no merges are allowed, so 0 is expected.
+- **Built: 50 of 256 = 19.5%.** **Remaining: 206 of 256 = 80.5%** (195 not started = 76.2%, plus 11 blocked on you = 4.3%).
+- **Counting rule:** Built = every PARTIAL row. 49 of the 50 have code committed on a branch and a build report that names tests. The 50th, WT-VAL-0, is a report only (nothing in the repo); it is counted PARTIAL, so Built without it is 49 of 256 = 19.1%. An empty branch counts as Not started (`feat-g1k-card-blocks`). "Built" is never "Done": partial is not done. Percent = count / 256 (the 256 PR items of `PACK-BUILD-ADR.md`).
 
-**Done:** 0 of 256 items are Done (nothing is merged and CI-green by the pack rule). Overall: **0.0% Done**, 18.0% in progress (46 items built, judged, in a PR or in a batch), 4.3% blocked on you (11), 77.7% not started (199). Status at 11:50.
-
-**Update 11:50 (all built, none merged; flags OFF):**
-- J05 doer-effect KPI: `eusam/feat-j05-doer-kpi`, head `7012a6cd`. Review, fix-1, full-diff review APPROVE-WITH-LOWS. Migration admin_ai 0018. Gate 12 WARN only. Before ON: a doer crash must not abort the health run; a flag-off rerun keeps stale values.
-- I1a + I1b + I1c admin AI plans and approvals: `eusam/feat-i1-agent-plans`, head `33e1b982` (on J05 + REG merge). 3 judges MERGE-WITH-LOWS, fix-1 (10 fixes), delta APPROVE. Migration admin_ai 0019. Flag `ADMIN_COPILOT_WRITE_ENABLED` OFF.
-- J15 A/B experiments backend: `eusam/feat-j15-experiments`, head `f8da3f67`. 3 judges, fix-1, delta APPROVE. Migration analytics 0006. Flag `EXPERIMENTS_ENABLED` OFF. Admin page not built yet.
-- J13a LiaScript import backend: `eusam/feat-j13a-lia-import`, built `355d3a83`. 3 judges MERGE-WITH-LOWS. Fix-1 is being tested. Migration knowledge 0015. Drafts only.
-- E3 offline deck bundle: `eusam/feat-e3-offline-bundle`, being built.
-- PR 434 (RG1 part 2): head `ffa81cc8`, CI green on Postgres. Waits for you and the release order.
-- Disk: about 3 GB free again; builds run one at a time. OA-04 (grow to 100 GB) stays open.
-
-**Update 08:25 (all built and judged, none merged, flags OFF):**
-- E4 room points: branch `eusam/feat-e4-room-points`, head `4fd80b56`. 3 judges MERGE-WITH-LOWS, fix-1, delta APPROVE. Flag `ROOM_POINTS_ENABLED` OFF. Before ON: XPRule rows and the learning-events flag. The exit-ticket feed is not built (no model). The log verb "attempted" stays (a change needs a migration).
-- G2 card AI judge: `eusam/feat-g2-card-ai-judge`, head `319460b0`. 3 judges MERGE-WITH-LOWS, fix-1, delta APPROVE. Flag `CARD_AI_JUDGE_ENABLED` OFF. Before ON: A6 calibration, a real-model smoke test, the full suite.
-- G4 domain packs: `eusam/feat-g4-domain-packs`, head `c3de30d3`. Review APPROVE-WITH-LOWS. 11 draft packs; the Arabic is machine-drafted. You must review them before any pack goes live.
-- H1 simulation content checks: `eusam/feat-h1-content-checks`, head `288280f9`. Review APPROVE-WITH-LOWS. Report only, no caller yet (I7).
-- J05 doer-effect KPI: `eusam/feat-j05-doer-kpi`, head `0ed00d38`. Fix-1 in progress (gate 12 must never FAIL; practice cards counted).
-- PR 434 (RG1 part 2 batch): Postgres CI failed (campaign row lock, h5p test connection, billing guard). Fix head `50a3cdb8`, delta APPROVE, sent to chat-3 to push. Merge waits for green CI and the release order.
-- Disk: root volume 98% full at 08:10 (OA-04).
-
-**Built since the audit (🟡 only, none merged):**
-- RG1 part 2: branch `eusam/release-rg1b-batch`, head `9f0a9507`. It has 9 W1 heads, CLOSE-1 (`554f2e5d`) and a flags fix. Delta judge: APPROVE. Sheet "sheet rg1b fix-1" is approved. chat-3 is opening it as a PR (no merge yet).
-- PR 432 (RG1 part 1) is at head `2966be85` after a CI nav-test fix.
-- W2, local and judged:
-  - REG-2 `f7fcb63d` and REG-1b `671a3b0c`: each approved.
-  - B1a `b9cca130`, B1b `6f05da24`, B1c `2f646d2e`: each had 3 judges plus a delta.
-  - E5 `3e005641`: approved. Needs the DejaVu font on the server.
-  - C9 `536481df`: 3 judges.
-  - E4: in progress.
-- J07a `05f49e98` is in RG1 part 2.
-- `RELEASE-GROUPS.md` holds the release order.
-
-**Blocked and why:**
-- Email: SES DKIM and production access (OA-01, OA-02).
-- Secrets: rotation of leaked keys (OA-03, OA-33).
-- Disk: root volume near full (OA-04).
-- Tests: 5 test accounts (OA-05) and a staging host (OA-06, OA-WT10).
-- Live classroom (E7, E8, H6): needs OA-36 (Channels, ASGI).
-- Arabic gate AR13: needs you to read the AI-written Arabic help (OA-AR10).
-
-**You must do (short):** retry the r16 paste (section 5). Then do the items in section 3.
-
-**How to deploy:** section 5. Order: r16, RG1 part 1, RG0, RG1 part 2. Only paste the reviewed sheets. A sheet with a PENDING sha refuses to run.
-
-**Risk:** most item branches exist only on this host (local), not on GitHub. A host wipe would lose them. The Lead pushes them.
-
-## 2. Checklist of every task
-
-Legend: ✅ Done (merged, CI green) / 🟡 In progress (built or judged, not merged) / ❌ Not started / ⛔ Blocked on owner.
-Nothing is ✅ until merged.
-
-### 2.1 Totals (256 items)
-
-| State | Count | Share |
+| Status | Count | Share of 256 |
 |---|---|---|
-| ✅ Done | 0 | 0.0% |
-| 🟡 In progress | 46 | 18.0% |
-| ⛔ Blocked | 11 | 4.3% |
-| ❌ Not started | 199 | 77.7% |
+| DONE (merged + tests pass + checked) | 0 | 0.0% |
+| PARTIAL (built, stage in the row) | 50 | 19.5% |
+| NOT STARTED | 195 | 76.2% |
+| BLOCKED (needs you) | 11 | 4.3% |
+| Total | 256 | 100% |
 
-- Change since the audit (30 / 11 / 215): B1b, B1c, C9, E4, E5 and CLOSE-1 moved from ❌ to 🟡 (J07a, REG-2 were already 🟡). That gave 36 / 11 / 209.
-- Change at 08:25: G2, G4, H1 and J05 moved from ❌ to 🟡 (E4 was already counted). Net 40 / 11 / 205.
-- Change at 11:50: I1a, I1b, I1c, J15, J13a and E3 moved from ❌ to 🟡 (J05 was already counted). Net 46 / 11 / 199.
-- Extra row outside the 256: REG-1b (WT flags registry) 🟡, judged and approved.
-- Merged 0%, deployed 0%.
-- Older 306-task sync (main `9fbc25f8`): 159 merged by code presence (52.0%), 138 deployed, 6 live. UNVERIFIED: it counted code, not tests.
+Where the 50 PARTIAL tasks sit (exact stage):
 
-### 2.2 Registry and close-out (10)
-
-| Id | Task | State | Note |
-|---|---|---|---|
-| REG-1 | W1 registry | 🟡 | PR 432 |
-| REG-2 | W2 registry | 🟡 | judged, approved; `f7fcb63d`; local `eusam/chore-reg2-w2-registry` |
-| REG-3 | W3 registry | ❌ | |
-| REG-4 | W4 registry | ❌ | |
-| REG-5 | W5 registry | ❌ | |
-| CLOSE-1 | Wave 1 close | 🟡 | batch; `554f2e5d`; RG1 part 2 |
-| CLOSE-2 | Wave 2 close | ❌ | |
-| CLOSE-3 | Wave 3 close | ❌ | |
-| CLOSE-4 | Wave 4 close | ❌ | |
-| CLOSE-5 | Wave 5 close | ❌ | |
-
-### 2.3 Programs, B (12)
-
-| Id | Task | State | Note |
-|---|---|---|---|
-| B1a | Builder brief and outline | 🟡 | `b9cca130`; 3 judges plus delta; local (W2) |
-| B1b | Builder per-session job | 🟡 | `6f05da24`; 3 judges plus delta; local (W2) |
-| B1c | Builder price band, cost log | 🟡 | `2f646d2e`; 3 judges plus delta; local (W2) |
-| B2 | Builder wizard UI | ❌ | |
-| B3 | Cohort admin page | 🟡 | PR 432 |
-| B4 | Register button, roster | ❌ | |
-| B6 | Owner overview | ❌ | |
-| B7 | Manual costs page | ❌ | |
-| B8a | Sponsor CRM backend | ❌ | |
-| B8b | Sponsor page | ❌ | |
-| B9 | Pilot script | ❌ | |
-| B10 | Playwright 7 roles | ❌ | |
-
-### 2.4 Learner ops and email, C (13)
-
-| Id | Task | State | Note |
-|---|---|---|---|
-| C1 | Learner 360 page | ❌ | |
-| C2 | Segments, funnels backend | 🟡 | judged, fixed; RG1 part 2 |
-| C3 | Timeline entries | ❌ | |
-| C4a | Campaign models | 🟡 | judged, fixed; RG1 part 2 |
-| C4b | Campaign engine | 🟡 | judged, fixed; RG1 part 2 |
-| C4c | Campaign send path | 🟡 | judged, fixed; RG1 part 2 |
-| C5a | Inbox fetch | ❌ | |
-| C5b | Inbox classify, AI draft | ❌ | |
-| C6 | Inbox page | ❌ | |
-| C7 | Approval Center UI | ❌ | |
-| C8 | Pause and daily digest | ❌ | S0 check first |
-| C9 | Feedback via outbox | 🟡 | `536481df`; 3 judges; local (W2) |
-| C10 | Assessments page | ❌ | |
-
-### 2.5 Admin commerce, D (7)
-
-| Id | Task | State | Note |
-|---|---|---|---|
-| D1 | Mount people import | ❌ | |
-| D2 | AdminUsers filters | ❌ | S0 check first |
-| D3 | Scheduled sends | ❌ | S0 check first |
-| D4 | Calendar page | ❌ | |
-| D5 | Partner attribution | 🟡 | judged, fixed; RG1 part 2 |
-| D6 | Sale schedule, renewal notice | ❌ | |
-| D7 | Second approval for price changes | ❌ | |
-
-### 2.6 Live decks, E (8)
-
-| Id | Task | State | Note |
-|---|---|---|---|
-| E1 | Program deck settings | 🟡 | PR 432 |
-| E2 | Deck grammar validator | 🟡 | PR 432 |
-| E3 | Offline bundle | 🟡 | In progress: being built, not merged. `eusam/feat-e3-offline-bundle` |
-| E4 | Room points feed | 🟡 | In progress: built and judged, not merged. `eusam/feat-e4-room-points` `4fd80b56`; flag OFF; exit-ticket feed not built |
-| E5 | PDF handout | 🟡 | `3e005641`; approved; needs DejaVu font on server |
-| E6 | Admin deck list | ❌ | |
-| E7 | Live monitor | ⛔ | OA-36 |
-| E8 | Load test | ⛔ | OA-36 |
-
-### 2.7 Wiring and ops (10)
-
-| Id | Task | State | Note |
-|---|---|---|---|
-| WIRE-AUDIT | Backend with no UI list | 🟡 | PR 432 |
-| WG-1 | Grader queue page | ❌ | |
-| WG-2 | Segments page | ❌ | |
-| WG-3 | Automations page | ❌ | |
-| WG-4 | People-import pages | ❌ | |
-| WG-5 | Campaign page | ❌ | |
-| WG-6 | Funnel and heatmap UI | ❌ | |
-| WG-7 | Cohort tabs wired | ❌ | |
-| OPS-ASGI | nginx WebSocket and ASGI PR | ❌ | |
-| C5a-dep | `imapclient` dependency PR | ❌ | |
-
-### 2.8 Card richness, G (19)
-
-| Id | Task | State |
+| Stage | Tasks | Count |
 |---|---|---|
-| G1a | Blocks: metric panel, toggle compare, and 4 more | ❌ |
-| G1b | Blocks: failure injector, decision tree, framework builder | ❌ |
-| G1c | Blocks: annotated chart, equation build | ❌ |
-| G1d | Block: code trace stepper | ❌ |
-| G1e | Block: terminal sim | ❌ |
-| G1f | Block: network graph | ❌ |
-| G1g | Block: map layer | ❌ |
-| G1h | Block: physics mini | ❌ |
-| G1i | Block: 3D model | ❌ |
-| G1j | Blocks: document annotate, conversation sim, persona card | ❌ |
-| G1k | Blocks: self-explanation, confidence slider, and 3 more | ❌ |
-| G2 | AI judge for cards | 🟡 In progress: built and judged, not merged. `eusam/feat-g2-card-ai-judge` `319460b0`; flag OFF |
-| G3 | Lesson rule and generator loop | ❌ |
-| G4 | Domain packs (draft) | 🟡 In progress: built and judged, not merged. `eusam/feat-g4-domain-packs` `c3de30d3`; 11 draft packs, owner review needed |
-| G5 | Exemplars (draft) | ❌ |
-| G6 | Admin patterns page | ❌ |
-| G7 | CI regression test | ❌ |
-| G8 | Diagram styles | ❌ |
-| G9 | Playwright snapshots | ❌ |
+| In open PR 432 (head `2966be85`), not merged | J01, REG-1, WIRE-AUDIT, AR1, AR2, AR3, AR4, AR5, B3, E1, E2, AR12a, J03 | 13 |
+| In open PR 434 (head `ffa81cc8`), not merged | C2, C4a, C4b, C4c, D5, J04a, J08a, J06, J10, AR6a, AR6b, J07a, B1a, CLOSE-1 | 14 |
+| Branch on GitHub, no PR known | E3, E4, G2, G4, H1, I1a, I1b, I1c, J05, J13a, J15, G1a, G1j, J04b, J07b, REG-2 | 16 |
+| Local only, not on GitHub | B1b, B1c, C9, E5, WT-01, WT-03 | 6 |
+| Report only, nothing in repo | WT-VAL-0 | 1 |
 
-### 2.9 Simulations v3, H (21)
+What changed since the last file (11:50): G1a, G1j, J04b and J07b are built and tested (reports at 12:01 to 12:44); E3 and J13a have fix-1 commits; B1a, CLOSE-1 and the other RG1b items are now inside PR 434 (the old file said local). REG-1b (WT flags registry, `eusam/chore-reg1b-wt-flags` `671a3b0c`) is built but is not one of the 256 rows.
 
-| Id | Task | State |
+Nothing outside the 256 rows is counted.
+
+## 2. What is missing, why, and what each needs
+
+| Group | Not started | Why not built | What it needs |
+|---|---|---|---|
+| Registry and close (REG-3..5, CLOSE-2..5) | 7 | Each closes a wave that has not merged | The wave merged first |
+| Programs (B2, B4, B6, B7, B8a, B8b, B9, B10) | 8 | Wave 2 to 6; depend on B1a..c and B3 merged | PR 432 and PR 434 merged |
+| Learner ops and email (C1, C3, C5a, C5b, C6, C7, C8, C10) | 8 | Depend on C4 chain (PR 434) and S0 checks | PR 434 merged. Mail send needs SES production (OA-01, OA-02) |
+| Admin commerce (D1, D2, D3, D4, D6, D7) | 6 | D2, D3 need an S0 duplicate check first | PR 434; AR5 from PR 432 |
+| Live decks (E6) | 1 | After E1 to E4 merge | PR 432 |
+| Wiring (WG-1..7, OPS-ASGI, C5a-dep) | 9 | Pages for backends not merged yet; OPS-ASGI is a Lead PR | Backends merged. OPS-ASGI also needs OA-36 |
+| Card richness (G1b..G1i, G1k, G3, G5..G9) | 15 | Wave 2 to 6 | G1a, G1j, G2 merged first |
+| Simulations v3 (H2..H5, H4b, H7, H8, H9a..k, H10) | 19 | Wave 3 to 6 | H1 merged; exemplars need owner review of content |
+| Admin AI Copilot (I2a..I12) | 20 | Depend on I1 (not merged) | I1 merged; high-risk tools need 3 judges |
+| P27 learning science (J02, J09, J11, J12, J13b, J14, J16..J20) | 13 | Depend on J01, J03, J05 merged | PR 432 and PR 434 merged |
+| Arabic admin (AR7a..AR12b except done) | 17 | Wave 2 to 4 | PR 432 merged (loader, parity test) |
+| Website WT | 72 | Waves 1 to 6; 3 of 82 are built | Registry REG-1 merged; WT-DOCS follow the code |
+
+Why most is not built: one heavy test run fits on this host at a time (memory and disk: root disk about 3 GB free at 11:50, OA-04), every built item needs judges and a CI run on a fresh base, and no merge is allowed tonight, so stacked work cannot start from merged code. Items marked BLOCKED need an owner decision (section 4).
+
+## 3. Blocked (11): what each needs
+
+| Task | Needs |
+|---|---|
+| E7, E8, H6 | OA-36: approval for Channels and ASGI (live class over WebSocket) |
+| WT-32, WT-36a, WT-44a | OA-WT9: licence read and OK for `@axe-core/playwright`, `web-vitals`, `pywebpush` |
+| WT-44a, WT-44b | OA-WT3: VAPID key names and opt-in wording |
+| WT-52a, WT-52b | OA-WT10: a staging environment |
+| WT-54 | OA-WT6: sound assets and licence |
+| AR13 | OA-AR10: you read the AI-written Arabic admin help and approve it |
+
+Specs under `docs/kiro-pack/`: there is no `tasks.md` and no `.kiro/specs` folder (find over the worktree returned none). The task list is the 256 rows of `PACK-BUILD-ADR.md` plus the P19..P26 "next" specs. P00 to P18 task status was not re-audited (the older sync report counts 159 of 306 older tasks merged by code presence, 52%, not by tests; UNVERIFIED).
+
+## 4. Needs from me
+
+No secret values here. Never paste values in chat.
+
+| Id | What | What to give |
 |---|---|---|
-| H1 | Content checks | 🟡 In progress: built and judged, not merged. `eusam/feat-h1-content-checks` `288280f9`; report only, no caller yet (I7) |
-| H2 | Element kit in briefing | ❌ |
-| H3 | Studio editors, version diff | ❌ |
-| H4 | Playtest report page | ❌ |
-| H4b | Migration queue view | ❌ |
-| H5 | Instructor run, teaching note | ❌ |
-| H6 | Teams (real time) | ⛔ OA-36 |
-| H7 | Convert pipeline | ❌ |
-| H8 | Migration job to v3 | ❌ |
-| H9a | Exemplars: marketing | ❌ |
-| H9b | Exemplars: business strategy | ❌ |
-| H9c | Exemplars: data | ❌ |
-| H9d | Exemplars: cybersecurity | ❌ |
-| H9e | Exemplars: product | ❌ |
-| H9f | Exemplars: entrepreneurship | ❌ |
-| H9g | Exemplars: freelancing | ❌ |
-| H9h | Exemplars: design and UX | ❌ |
-| H9i | Exemplars: soft skills | ❌ |
-| H9j | Exemplars: AI and ML | ❌ |
-| H9k | Exemplars: diverse | ❌ |
-| H10 | Simulation test suite | ❌ |
+| r16 retry | Paste the fixed r16 sheet again | `DEPLOY.md` section 1, parts 01 to 06, R, R2, 09 to 16 |
+| Account usage limit | The AI account usage limit stopped or slowed the helper chats (from the handover order; not verified by the writer) | Raise the limit or tell the Lead when it resets |
+| Trust mode | Shell approval cards stall helpers because nobody clicks them (from the handover order) | Turn on Trust mode for the workers, or confirm they stay read-only |
+| OA-01 | SES Easy DKIM for `usamif.com` | Create the identity in AWS SES (eu-north-1), add the 3 CNAME records in Hostinger DNS, say when it shows Successful |
+| OA-02 | SES production access | Request it in SES. Then `SES_PRODUCTION_READY=yes`. No mail flag before this |
+| OA-03, OA-33 | Rotate leaked keys (AWS key ids ending `7LON`, `JKLB`, `SECRET_KEY`, Postgres password) | New key in IAM; type it only at a hidden server prompt. Old key inactive only after a PASS |
+| OA-04 | Root disk almost full | Snapshot, resize in EC2, then grow the filesystem on the host. Say done |
+| OA-05 | 5 test accounts: Free, Plus, Pro, Org, Super Admin | Names `E2E_FREE_EMAIL`, `E2E_FREE_PASSWORD` and the same for PLUS, PRO, ORG, ADMIN in the server env file |
+| OA-06, OA-WT10 | Staging host decision and cost | Pick the option; the doc recommends a small new EC2 (about 30 to 40 USD/month) |
+| OA-36 | Channels and ASGI | Approve or decline (blocks E7, E8, H6) |
+| OA-WT9, OA-WT3, OA-WT6 | Licence read, VAPID names, sound assets | See section 3 |
+| OA-AR10 | Read the AI-written Arabic admin help (marked `draft_ai`) | Approve or change each string. Unblocks AR13 |
+| G4 review | 11 draft domain packs, Arabic is machine-drafted | Read and approve before any pack goes live |
+| E5 font | DejaVu font on the host for the Arabic PDF | Install the font package or give the path |
+| Other owner questions | OA-08 (enrol 3 staff in MFA first), OA-15 (payments to live), P27 questions 3, 5, 9, 10, 11 (defaults taken, section 5) | Confirm or change |
 
-### 2.10 Admin AI Copilot, I (23)
-
-| Id | Task | State |
-|---|---|---|
-| I1a | Plan model | 🟡 In progress: built and judged, not merged. `eusam/feat-i1-agent-plans` `33e1b982`; admin_ai 0019; flag OFF |
-| I1b | Plan lifecycle service | 🟡 In progress: same branch and head as I1a |
-| I1c | Approval model, rights | 🟡 In progress: same branch and head as I1a |
-| I2a | Executor | ❌ |
-| I2b | Undo | ❌ |
-| I2c | Audit | ❌ |
-| I3a | Read tools: catalogue, analytics | ❌ |
-| I3b | Read tools: KB, pricing, flags | ❌ |
-| I4a | Draft tools: course | ❌ |
-| I4b | Draft tools: simulation | ❌ |
-| I4c | Draft tools: program, cohort, decks | ❌ |
-| I5a | High risk: price, promo, bundle | ❌ |
-| I5b | High risk: import | ❌ |
-| I5c | High risk: campaign send | ❌ |
-| I5d | High risk: publish | ❌ |
-| I5e | High risk: flags | ❌ |
-| I6 | Copilot write path | ❌ |
-| I7 | Quality gate wrapper | ❌ |
-| I8 | Copilot page | ❌ |
-| I9 | Security tests | ❌ |
-| I10 | Memory, recipes, cost | ❌ |
-| I11 | P26 gate | ❌ |
-| I12 | AI Control Copilot tab | ❌ |
-
-### 2.11 P27 learning science, J (25)
-
-| Id | Task | State | Note |
-|---|---|---|---|
-| J01 (P27-01) | Plumbing: flags, keys, licences | 🟡 | PR 432 |
-| J02 | FSRS review queue | ❌ | |
-| J03 (P27-03) | BKT core | 🟡 | PR 432; not benchmarked vs pyBKT |
-| J04a | Hints backend | 🟡 | judged, fixed; RG1 part 2 |
-| J04b | Hints frontend | ❌ | |
-| J05 | Doer KPI | 🟡 In progress: built and judged, not merged. `eusam/feat-j05-doer-kpi` `7012a6cd`; admin_ai 0018 | |
-| J06 | Masar tutor pedagogy | 🟡 | RG1 part 2 |
-| J07a | A11y kit (axe) | 🟡 | judged; `05f49e98`; RG1 part 2 |
-| J07b | A11y for simulation visuals | ❌ | |
-| J08a | H5P model, upload, approve | 🟡 | judged, fixed; RG1 part 2 |
-| J08b | H5P player, sandbox | ❌ | |
-| J08c | H5P block, xAPI | ❌ | |
-| J09 | Ink story block | ❌ | |
-| J10 | LiaScript parser | 🟡 | judged, fixes 1 and 2; RG1 part 2 |
-| J11 | Today's review UI | ❌ | |
-| J12 | BKT persistence | ❌ | |
-| J13a | LiaScript import backend | 🟡 | In progress: built, fix-1 testing, not merged. `eusam/feat-j13a-lia-import` `355d3a83`; knowledge 0015; drafts only |
-| J13b | LiaScript import UI | ❌ | |
-| J14 | Learning gain | ❌ | |
-| J15 | A/B experiments | 🟡 In progress: built and judged, not merged. `eusam/feat-j15-experiments` `f8da3f67`; analytics 0006; flag OFF; admin page not built | |
-| J16 | FSRS pilot prep | ❌ | |
-| J17 | Hint pilot content | ❌ | |
-| J18 | Masar golden set | ❌ | |
-| J19 | H5P and ink pilot content | ❌ | |
-| J20 | QA and release | ❌ | |
-
-### 2.12 Arabic admin, AR (26)
-
-| Id | Task | State | Note |
-|---|---|---|---|
-| AR1 | Gate in report mode, helpers | 🟡 | PR 432 |
-| AR2 | Side-file loader, parity test | 🟡 | PR 432 |
-| AR3 | Per-user admin language | 🟡 | PR 432 |
-| AR4 | Admin shell strings | 🟡 | PR 432 |
-| AR5 | Fix 44 baseline keys | 🟡 | PR 432 |
-| AR6a | Courses, Certificates pages | 🟡 | RG1 part 2 |
-| AR6b | Notifications, Bundles pages | 🟡 | RG1 part 2 |
-| AR7a | Standards, Roadmaps, and 2 more | ❌ | |
-| AR7b | Cohort, Practice, Programs | ❌ | |
-| AR7c | Masar, Scenarios, SimulationDaily | ❌ | |
-| AR8 | Dashboard, Challenges, and 2 more | ❌ | |
-| AR9a | AIControl, Finance, and 2 more | ❌ | |
-| AR9b | Integrations, Flags, and 2 more | ❌ | |
-| AR9c | Approvals, Inbox, and 2 more | ❌ | |
-| AR9d | Packages, Pricing, and 2 more | ❌ | |
-| AR10a | Help, group a | ❌ | |
-| AR10b | Help, group b | ❌ | |
-| AR10c | Help, group c | ❌ | |
-| AR10d | Help, group d | ❌ | |
-| AR11a | RTL pass, files 1-7 | ❌ | |
-| AR11b | RTL pass, files 8-14 | ❌ | |
-| AR11c | RTL pass, files 15-21 | ❌ | |
-| AR11d | RTL pass, files 22-28 | ❌ | |
-| AR12a | Staff error codes | 🟡 | PR 432 |
-| AR12b | Staff language middleware | ❌ | |
-| AR13 | Flip Arabic gate to fail | ⛔ | OA-AR10 |
-
-### 2.13 Website transformation, WT (82)
-
-| Id | Task | State | Note |
-|---|---|---|---|
-| WT-01 | Real `/sitemap.xml` | 🟡 | judged; RG0 |
-| WT-02a | SEO shell route | ❌ | |
-| WT-02b | Bot routing in nginx | ❌ | |
-| WT-03 | Dark-mode 404 | 🟡 | judged; RG0; flag OFF |
-| WT-04 | Colour tokens | ❌ | |
-| WT-05a | Type scale | ❌ | |
-| WT-05b | Font swap | ❌ | |
-| WT-06 | Motion tokens | ❌ | |
-| WT-07 | Lint guard raw colours | ❌ | |
-| WT-08 | Share image, icons | ❌ | |
-| WT-09 | SEO fixes, noindex | ❌ | |
-| WT-10 | Page titles | ❌ | |
-| WT-11 | One service-worker rule | ❌ | |
-| WT-12 | Accessible icon names | ❌ | |
-| WT-13 | Nested interactive fix | ❌ | |
-| WT-14 | Live regions | ❌ | |
-| WT-15 | Error boundaries | ❌ | |
-| WT-16 | Query retry, toast rules | ❌ | |
-| WT-17 | Button cursor | ❌ | |
-| WT-18a | Lazy widgets | ❌ | |
-| WT-18b | Bundle budget script | ❌ | |
-| WT-18c | Fast admin transitions | ❌ | |
-| WT-19 | LazyMotion sweep 1 | ❌ | |
-| WT-20 | LazyMotion sweep 2 | ❌ | |
-| WT-21 | LazyMotion sweep 3 | ❌ | |
-| WT-22 | Save-data setting | ❌ | |
-| WT-23 | Route prefetch | ❌ | |
-| WT-24 | Streak freeze and repair | ❌ | |
-| WT-25a | Free preview endpoint | ❌ | |
-| WT-25b | Free preview route | ❌ | |
-| WT-26 | Learner notes | ❌ | |
-| WT-27a | Arabic search backend | ❌ | |
-| WT-27b | Search filters UI | ❌ | |
-| WT-28 | EmptyState component | ❌ | |
-| WT-29 | EmptyState, first pages | ❌ | |
-| WT-30 | EmptyState, next pages | ❌ | |
-| WT-31a | Certificate share image | ❌ | |
-| WT-31b | Share, LinkedIn buttons | ❌ | |
-| WT-32 | Playwright axe helper | ⛔ | OA-WT9 |
-| WT-33 | Focus not obscured | ❌ | |
-| WT-34 | Drag alternatives | ❌ | |
-| WT-35 | Paste, password managers | ❌ | |
-| WT-36a | Field performance reporter | ⛔ | OA-WT9 |
-| WT-36b | Client health page | ❌ | |
-| WT-37 | Learner command palette | ❌ | |
-| WT-38 | Player shortcuts | ❌ | |
-| WT-39 | Reading preferences | ❌ | |
-| WT-40 | Reduce-motion setting | ❌ | |
-| WT-41a | Placement API | ❌ | |
-| WT-41b | Placement onboarding UI | ❌ | |
-| WT-42 | Learner digest | ❌ | |
-| WT-43 | Path graph | ❌ | |
-| WT-44a | Push backend | ⛔ | OA-WT9, OA-WT3 |
-| WT-44b | Push service worker | ⛔ | OA-WT3 |
-| WT-45 | Saved views | ❌ | |
-| WT-46a | Client error reporter | ❌ | |
-| WT-46b | Client errors admin | ❌ | |
-| WT-47 | Token sweep a | ❌ | |
-| WT-48 | Token sweep b | ❌ | |
-| WT-49 | Token sweep c | ❌ | |
-| WT-50 | RTL fixes | ❌ | |
-| WT-51 | Auth flow, landing | ❌ | |
-| WT-52a | Route guard check | ⛔ | OA-WT10 |
-| WT-52b | Route guard fix | ⛔ | OA-WT10 |
-| WT-52c | Link reload fix | ❌ | |
-| WT-53 | Prototype: text-to-speech | ❌ | |
-| WT-54 | Prototype: sound | ⛔ | OA-WT6 |
-| WT-55 | Prototype: view transitions | ❌ | |
-| WT-DOCS-1a | Move 3 audit files | ❌ | |
-| WT-DOCS-1b | Create 13 docs | ❌ | |
-| WT-DOCS-2 | Docs group 2 | ❌ | |
-| WT-DOCS-3 | Docs group 3 | ❌ | |
-| WT-DOCS-4 | Docs group 4 | ❌ | |
-| WT-DOCS-5 | Docs group 5 | ❌ | |
-| WT-DOCS-6 | Docs group 6 | ❌ | |
-| WT-VAL-0 | Live baseline | 🟡 | report only; not in repo |
-| WT-VAL-1 | Validation 1 | ❌ | |
-| WT-VAL-2 | Validation 2 | ❌ | |
-| WT-VAL-3 | Validation 3 | ❌ | |
-| WT-VAL-4 | Validation 4 | ❌ | |
-| WT-VAL-5 | Validation 5 | ❌ | |
-| WT-VAL-6 | Validation 6 | ❌ | |
-
-### 2.14 Where each 🟡 item sits
-
-| Group | Items | State |
-|---|---|---|
-| r16 (PR 431) | batch merged to main `925afb88` | merged, not live, not a pack item |
-| RG1 part 1 (PR 432, head `2966be85`) | J01, REG-1, WIRE-AUDIT, AR1-AR5, B3, E1, E2, AR12a, J03 (13) | open PR, CI fixed at this head |
-| RG0 | WT-01, WT-03 | judged, not pushed |
-| RG1 part 2 (`eusam/release-rg1b-batch`, head `9f0a9507`) | C4a-c, C2, D5, J04a, J08a, J06, J10, AR6a, AR6b, J07a, CLOSE-1 (9 W1 heads plus CLOSE-1 plus flags fix) | delta judge APPROVE; sheet "sheet rg1b fix-1" approved; chat-3 opening a PR (not merged) |
-| W2 (local, judged) | REG-2, REG-1b, B1a, B1b, B1c, E5, C9 | judged; not pushed |
-| W2 (local, judged, flags OFF) | E4 `4fd80b56`, G2 `319460b0`, G4 `c3de30d3`, H1 `288280f9` | judged; not pushed |
-| W2 (local, judged, flags OFF) | J05 `7012a6cd`, I1a-c `33e1b982`, J15 `f8da3f67` | judged; not pushed |
-| W2 (in progress) | J13a `355d3a83` (fix-1 testing), E3 (building) | not merged |
-
-## 3. Needs from me
-
-No secret values in this list. Never paste values in chat.
-
-| Id | What is missing | Where it is used | What to give |
-|---|---|---|---|
-| OA-01 | SES DKIM for `usamif.com` | all platform email; gates OA-02 | In AWS SES (eu-north-1) create the identity with Easy DKIM. Add its 3 CNAME records in Hostinger DNS. Say when SES shows "Successful". |
-| OA-02 | SES production access | mail automations, mailbox pools, campaigns send; OA-11, OA-39 | AWS SES, Account dashboard, "Request production access". Use the text in `docs/OWNER_ACTIONS.md`. Say when it is granted. Then set `SES_PRODUCTION_READY=yes` for the email cutover. |
-| OA-03 | Old secrets still valid (AWS key ending `7LON`, 2 more) | safety | IAM: make the key inactive. Wait a day, then delete. Remove it from `~/.aws/credentials` and `~/.bashrc` on the server. Say "done". |
-| OA-04 | Grow the root disk to 100 GB (98% full at 08:10, about 3 GB free at 11:50; doc says 60 to 120 GB; you ordered 100) | builds, tests, backups | EC2: snapshot the volume, modify size, then on the host run `lsblk`, `sudo growpart /dev/nvme0n1 1`, `sudo xfs_growfs -d /`, `df -h /`. Say "done". |
-| OA-05 | 5 test accounts: Free, Plus, Pro, Org, Super Admin | Playwright role matrix, gates | Create the 5 accounts and grant packages. Put the 10 E2E_* names (`E2E_FREE_EMAIL`, `E2E_FREE_PASSWORD` and the same for PLUS, PRO, ORG, ADMIN) in the server env file. Say "ready". |
-| OA-06 | Staging host decision and cost | P12, migration tests, WT-52 | Pick A (new small EC2, about 30 to 40 USD/month), B or C. Doc recommends A. Tell the Lead the host name. |
-| OA-33 | Rotate the secrets shown in chat on 2026-12-09: AWS key ending `JKLB`, `SECRET_KEY`, Postgres password | safety | Create the new AWS key in IAM and say "new key ready". The Lead gives a hidden-prompt command. Old key goes inactive only after PASS. |
-| New AWS key | New access key for the SES and Bedrock IAM user (part of OA-33) | AI calls and email | Create it in IAM. Type it only at the hidden server prompt. Never in chat. |
-| OA-WT10 | Staging environment for the route-guard work | WT-52a, WT-52b, login parts of WT-VAL-1 to 6 | Same decision as OA-06. |
-| OA-AR10 | Read the AI-written Arabic admin help (marked `draft_ai`) | AR10a-d, CLOSE-1..5 keys; AR13 gate flip | Read the review sheet. Mark each string approve or change. Say "approved". |
-| OA-02 (SES production) | See OA-02 above | SES production for r16 mail flags | Same as OA-02. |
-| G4 review | Review the 11 draft domain packs and their Arabic text (machine-drafted) | G4 `c3de30d3`; no pack goes live before this | Read each pack and its Arabic. Mark approve or change. Say "approved". |
-| DejaVu font (E5) | PDF handout (E5) needs the DejaVu font on the server | E5 Arabic PDF | Install the DejaVu font package on the host (or tell the Lead the font path). Say "done". |
-| SES production (OA-02) before mail flags | No mail flag may go ON before SES production access | campaigns, feedback mail (C9), all mail flags | Finish OA-01 and OA-02 first. Then the Lead switches mail flags ON one at a time. |
-| r16 retry paste | Paste the fixed sheet again on the host | r16 deploy | Section 5, group 1. |
-
-Also open, from the audit: OA-36 (Channels and ASGI approval; E7, E8, H6), OA-WT9 (licence read for 3 packages), OA-WT3 (VAPID key names), OA-WT6 (sound assets), OA-08 (enrol 3 staff in MFA before `ADMIN_MFA_REQUIRED`), OA-15 (payments to live), P27 questions 3, 5, 9, 10, 11 (defaults taken, see section 4).
-
-## 4. Decisions I made (defaults taken, owner may change)
+## 5. Decisions I made (defaults taken; owner may change)
 
 | Decision | Reason |
 |---|---|
-| P27 Q3: review limit 10 per day free, 30 per day paid | Keeps load and AI spend low; one registry row to change. |
-| P27 Q5 | Default taken in the P27 plan; see `P27-PLAN.md` section 11. |
-| P27 Q9: H5P content licences CC BY and CC0 only | Avoids licence risk. |
-| P27 Q10: paid only | H5P and the review queue gate on paid packages. |
-| P27 Q11: serve H5P from the same site at `/h5p-content/` | One origin, simpler CSP; needs an nginx proxy rule. |
-| axe-core instead of vitest-axe (chat-3) | Reviewer decision for the J07a accessibility kit. |
-| Lone `<` and `>` kept in the LiaScript (J10) parser | Plain text must not be lost; judged OK. |
-| Session AI (B1b) runs only on a human-approved outline | A draft outline returns 409 with EN and AR text. Lead decision. |
-| RG1 shipped in two parts | PR 432 first (small, safe); the C, D, B1a, J batch second. |
-| An unknown model price shows as "unknown", not 0 (B1c cost log) | A zero would hide real spend. |
-| E5 uses its own Arabic shaping (no new dependency) | Avoids a new package and licence read; needs the DejaVu font on the server. |
-| Order: r16 -> RG1 p1 -> RG0 -> RG1 p2 | Same as the next row; RG1 ships in two parts. |
-| Release order r16, RG1 part 1, RG0, RG1 part 2 | Agreed with the supervisor; RG0 changes nginx, so it goes after the DB-light RG1 part 1. |
-| `WT_DARK_404_ENABLED` OFF in RG0 | Turn ON in a later tag after EN and AR screenshots. |
-| No new flag turned ON for RG1 part 1 | The 18 RG1 flags have no reader (grep). Only `DECKS_ENABLED` has one. |
-| `users 0019` has `db_default=False` | r16 code can still insert profiles after a rollback. |
-| `kb.url_fetch`, `CARD_QUALITY_BLOCKING`, `PROGRAMS_CERT_RULES_ENABLED` stay OFF | SSRF not reviewed; blocking publish is an owner call; cert rules need a one-cohort test. |
-| `LIVE_REALTIME_ENABLED` stays OFF | No Channels package approved (OA-36); live class uses polling. |
-| `ops.mailboxes_max` default 5 | Spec names no number. |
-| `ADMIN_SESSION_IDLE_MINUTES` default 30 | Spec names no number. |
-| Live join: sign-in always required, no guests | ADR left it open; safer. |
-| P27 permission codes are role-only, sensitivity high | Default; Lead may change. |
-| Deploy by owner-run paste sheets only | No `deploy.yml`, no workflow scope. |
+| Status uses only DONE / PARTIAL / NOT STARTED / BLOCKED; PARTIAL always names the stage | Owner handover order. Partial is never counted as done |
+| No task is DONE | Owner rule: no merges tonight; nothing is merged |
+| An empty branch (`feat-g1k-card-blocks`, same commit as G1j) counts as NOT STARTED | It has no commit of its own |
+| "On GitHub" is read from local `origin/*` refs only | No network allowed. May be stale |
+| PR numbers: only 431 (merged), 432 and 434 are confirmed from reports and head shas matching local refs. Other branches: "no PR known" | No `gh` access; do not guess numbers |
+| DEPLOY.md: only the reviewed r16 sheet is copied; later releases stay PENDING with no sha | A sheet with a PENDING line refuses to run |
+| P27 Q3: review limit 10 per day free, 30 per day paid; Q9 licences CC BY and CC0 only; Q10 paid only; Q11 serve H5P at `/h5p-content/` from the same site | Defaults in `P27-PLAN.md`; one registry row each to change |
+| axe-core instead of vitest-axe (J07a); lone `<` and `>` kept in the LiaScript parser (J10) | Reviewer decisions |
+| Session AI in the program builder runs only on a human-approved outline (B1b); unknown model price shows "unknown", not 0 (B1c) | Lead decisions |
+| E5 uses its own Arabic shaping (no new package) | Avoids a new licence read; needs the DejaVu font |
+| Release order r16, RG1 part 1 (PR 432), RG0, RG1 part 2 (PR 434) | RG0 changes nginx, so it goes after the DB-light PR 432 |
+| `WT_DARK_404_ENABLED` OFF; `kb.url_fetch`, `CARD_QUALITY_BLOCKING`, `PROGRAMS_CERT_RULES_ENABLED`, `LIVE_REALTIME_ENABLED` stay OFF | No review, owner call, or no approval (OA-36) |
+| `users 0019` has `db_default=False` | r16 code can still insert profiles after a rollback |
+| Deploy only by owner-run paste sheets | No `deploy.yml`, no workflow scope |
 
-## 5. Deploy commands
+## 6. Every task (256 rows)
 
-The reviewed sheets are the commands. Nothing new was written here. Host `ubuntu@ip-172-31-34-239`. Use ONE SSH session per group. Paste each part ONCE and wait for the prompt. If a part prints `STOP`, do not paste the next part. Send the STOP line, then open a new SSH session and start at part 01.
+Status words: DONE, PARTIAL (with the exact stage), NOT STARTED, BLOCKED. "Pushed to GitHub?" = the PR number, or the branch state. Tests are quoted from build reports (not re-run). Item ids and wave order come from `PACK-BUILD-ADR.md`.
 
-Verify URL for every group: https://edu.usamif.com/api/v1/health/ . Expect `"status": "healthy"`, `"migrations_pending": false` and the commit below.
+### REG and CLOSE (10)
 
-Base folder: `/home/ec2-user/projects/usam-ops-status/outputs/eusam/`
+| Task | Status | Branch and head | Pushed to GitHub? (PR) | Notes |
+|---|---|---|---|---|
+| REG-1 W1 registry (flags, entitlement keys, permission codes) | PARTIAL: in open PR 432, not merged | eusam/chore-reg1-w1-registry 65e4f1fc | PR 432 (branch eusam/release-rg1-batch, head 2966be85) | reg1-build.md |
+| REG-2 W2 registry | PARTIAL: branch on GitHub, no PR known, not merged | eusam/chore-reg2-w2-registry f7fcb63d | commit is inside GitHub branch eusam/feat-i1-agent-plans; own branch not on GitHub, no PR | reg2-build.md |
+| REG-3 W3 registry (cron lines C8, D3) | NOT STARTED | - | no | W3 start |
+| REG-4 W4 registry | NOT STARTED | - | no | W4 start |
+| REG-5 W5 registry (+WT-53..55 keys) | NOT STARTED | - | no | W5 start |
+| CLOSE-1 Wave 1 route recount, help keys | PARTIAL: in open PR 434 (RG1b), not merged | eusam/release-rg1b-batch 554f2e5d | PR 434 (branch eusam/release-rg1b-batch, head ffa81cc8) | close1-build.md |
+| CLOSE-2 Wave 2 close | NOT STARTED | - | no | After W2 |
+| CLOSE-3 Wave 3 close | NOT STARTED | - | no | After W3 |
+| CLOSE-4 Wave 4 close | NOT STARTED | - | no | After W4 |
+| CLOSE-5 Wave 5 close | NOT STARTED | - | no | After W5 |
 
-### 5.1 Group 1: r16
+### Phase B, programs (12)
 
-- Sheet: `DEPLOY-release-16.md`. Paste parts: `DEPLOY-release-16-parts/part-NN.md`.
-- Tag `release-20261215-16`, sha `925afb88c28ab41ac553c7f2c9e8c28626c36b6c`. Known, not PENDING. Sheet version: r16 fix-3.
-- Live before: r15 `29d17ac2`. All 19 r16 migrations are already in the database (the earlier run rolled back code only), so use the resume path (R, R2).
-- Paste order: `01`, `02`, `03`, `04`, `05`, `06`, `R`, `R2`, `09`, `10`, `11`, `12`, `13`, `14`, `15`, `16`. Each ONCE. Do not paste 07, 08 (R and R2 replace them) or 17 to 20 (undo).
-- Note: `part-00.md` (the index) still says "02 to 08" for checks. Follow this order.
-- Expected lines:
-  - after 01: `SHEET r16 fix-3 PART 01 LOADED`, `CONFIG SAVED: release-20261215-16 925afb88...`, `SUMMARY|part=0|result=PASS|r16_tag=release-20261215-16|r16_sha=925afb88c28ab41ac553c7f2c9e8c28626c36b6c`
-  - after 02 and 03: `SHEET r16 fix-3 PART 02 LOADED`, `SHEET r16 fix-3 PART 03 LOADED`
-  - after R2: `PART R PASS. Dump: ...` and `SUMMARY|part=R|result=PASS|start=<r15 sha>|steps=r16|r16_migrations_already_applied=...|dump=...|flags=PASS|dup_refs=0|COUNTS|...`
-  - after 16: `PART 2 PASS: deployed 925afb88...` and `SUMMARY|final|result=PASS|start=29d17ac2...|end=925afb88...|migrations_applied=0 ...|health=200+commit+migrations_pending_false|live_checks=...|verify_production=...`
-- Expect health commit: `925afb8`.
-- Send the `SUMMARY|part=0`, `SUMMARY|part=R` and `SUMMARY|final` lines back to the Lead.
-- Rollback: the sheet rolls back by itself on a failed step and prints `ROLLED BACK` or `ROLLBACK FAILED`. It restores code, `release.env` and web root; the database is kept (additive). By hand, code only: block B1 in `DEPLOY-release-16-flags-and-urls.md`. Database restore: parts 17 to 20 (type `RESTORE`); result line `SUMMARY|part=3|result=PASS`.
-- Flags and URLs: `DEPLOY-release-16-flags-and-urls.md` (read it all; section A4 holds the `flag_on` helper block, paste it once per session). Only after `PART 2 PASS`, one at a time, wait for `FLAG_ON_PASS`; each prints `SUMMARY|part=flags|flag=NAME|result=PASS`.
+| Task | Status | Branch and head | Pushed to GitHub? (PR) | Notes |
+|---|---|---|---|---|
+| B1a Program builder: brief and outline | PARTIAL: in open PR 434 (RG1b), not merged | eusam/feat-b1a-program-builder b9cca130 | PR 434 (branch eusam/release-rg1b-batch, head ffa81cc8) | programs 0020; 3 judges + fix (b1a-fix1.md). Real Postgres lock and real model not tested |
+| B1b Builder per-session job, fix queue | PARTIAL: local only, not on GitHub, not merged | eusam/feat-b1b-builder-sessions 6f05da24 | no (local only) | 3 judges + delta (PROGRESS log) |
+| B1c Builder price band, cost log | PARTIAL: local only, not on GitHub, not merged | eusam/feat-b1c-builder-pricing 2f646d2e | no (local only) | 3 judges + delta. Unknown model price shows unknown, not 0 |
+| B2 Builder wizard UI | NOT STARTED | - | no | W3, after B1a-c |
+| B3 Cohort admin page, 9 tab shells | PARTIAL: in open PR 432, not merged | eusam/feat-b3-cohort-admin-shells 385e0a57 | PR 432 (branch eusam/release-rg1-batch, head 2966be85) | b3-build.md |
+| B4 Register button, roster tab | NOT STARTED | - | no | W3, after B3, WG-7, WG-4 |
+| B6 Owner overview, sponsor aggregate | NOT STARTED | - | no | W3, after B4 |
+| B7 Manual instructor/venue costs, cost page | NOT STARTED | - | no | W4, after B1c, B8a |
+| B8a Sponsor CRM and proposals backend | NOT STARTED | - | no | W3, after B1a |
+| B8b Sponsor/proposal page | NOT STARTED | - | no | W4, after B8a |
+| B9 Pilot script | NOT STARTED | - | no | W6 |
+| B10 Playwright 7 roles, GATE-S3..S7 screenshots | NOT STARTED | - | no | W6 |
 
-Check only first:
+### Phase C, learner ops and email (13)
 
-```bash
-for N in PROGRAMS_ENABLED EMAIL_UNSUBSCRIBE_LIVE PEOPLE_IMPORT_ENABLED MAILBOX_ADMIN_API_ENABLED JOURNEY_V2_ENABLED SIM_ENGINE_V2_ENABLED PRACTICE_V2_ENABLED; do echo "CHECK|$N|$(flag_read $N)"; done
-for K in masar.programs masar.staff_assistant ai.agent; do echo "CHECK|$K|$(dbflag_read $K)"; done
-```
+| Task | Status | Branch and head | Pushed to GitHub? (PR) | Notes |
+|---|---|---|---|---|
+| C1 Learner 360 page | NOT STARTED | - | no | W5, after C3, D2, J12 |
+| C2 Segments, funnels, heatmap backend | PARTIAL: in open PR 434 (RG1b), not merged | eusam/feat-c2-segments-funnels e80374d1 | PR 434 (branch eusam/release-rg1b-batch, head ffa81cc8) | 3 judges + fix (c2-fix1.md). Small-count privacy rule NOT built; flag must stay OFF |
+| C3 Timeline entries | NOT STARTED | - | no | W4, after C4a, C8 |
+| C4a Campaign models (notifications 0008) | PARTIAL: in open PR 434 (RG1b), not merged | eusam/feat-c4a-campaign-models 9857fc1b | PR 434 (branch eusam/release-rg1b-batch, head ffa81cc8) | notifications 0008; c4a-build.md |
+| C4b Campaign engine | PARTIAL: in open PR 434 (RG1b), not merged | eusam/feat-c4b-campaign-engine b170e202 | PR 434 (branch eusam/release-rg1b-batch, head ffa81cc8) | c4b-build.md |
+| C4c Campaign send path | PARTIAL: in open PR 434 (RG1b), not merged | eusam/feat-c4c-campaign-send-path 17d5cd79 | PR 434 (branch eusam/release-rg1b-batch, head ffa81cc8) | c4c-build.md, c4-fix1.md. Mail stays OFF until SES production |
+| C5a Inbox fetch, link, strip quotes | NOT STARTED | - | no | W2, after C4c, C5a-dep |
+| C5b Inbox classify and AI draft | NOT STARTED | - | no | W3, after C5a |
+| C6 Inbox page (extends AdminInbox) | NOT STARTED | - | no | W4, after C5b, AR9c |
+| C7 Approval Center UI | NOT STARTED | - | no | W3, after AR9c |
+| C8 Pause and daily digest | NOT STARTED | - | no | W3 S0 first |
+| C9 Feedback via outbox | PARTIAL: local only, not on GitHub, not merged | eusam/feat-c9-feedback-outbox 536481df | no (local only) | 3 judges (PROGRESS log). Mail: SES production first |
+| C10 Assessments page | NOT STARTED | - | no | W4, after C9, WG-1 |
 
-Group 1, programs (undo: `flag_set NAME false`):
+### Phase D, admin commerce (7)
 
-```bash
-flag_on PROGRAMS_COHORTS_ENABLED PROGRAMS_ENABLED
-flag_on PROGRAMS_VERSIONS_ENABLED PROGRAMS_ENABLED
-flag_on PROGRAMS_MATERIALS_ENABLED PROGRAMS_COHORTS_ENABLED
-flag_on PROGRAMS_LEARNER_PATH_ENABLED PROGRAMS_MATERIALS_ENABLED
-flag_on PROGRAMS_LEARNER_STATE_ENABLED PROGRAMS_COHORTS_ENABLED
-flag_on PROGRAMS_DASHBOARD_ENABLED PROGRAMS_COHORTS_ENABLED
-flag_on PROGRAMS_SPONSORS_ENABLED PROGRAMS_COHORTS_ENABLED
-```
+| Task | Status | Branch and head | Pushed to GitHub? (PR) | Notes |
+|---|---|---|---|---|
+| D1 Mount people import in course and campaign pages | NOT STARTED | - | no | W3 |
+| D2 AdminUsers filters and UI | NOT STARTED | - | no | W2 S0 first, after AR5 |
+| D3 Scheduled sends, prospect sequence | NOT STARTED | - | no | W5 S0 first |
+| D4 Calendar page | NOT STARTED | - | no | W5, after D3 |
+| D5 Partner attribution (payments 0018) | PARTIAL: in open PR 434 (RG1b), not merged | eusam/feat-d5-partner-attribution 6a8d94d0 | PR 434 (branch eusam/release-rg1b-batch, head ffa81cc8) | payments 0018; d5-fix1.md: 16 tests pass (report) |
+| D6 New-order sale schedule, renewal notice | NOT STARTED | - | no | W4, after AR9d, D5 |
+| D7 Second approval for price changes | NOT STARTED | - | no | W5, after D6 |
 
-Group 2, staff pages and r16 features (undo: env `flag_set NAME false`; DB `dbflag_set key False`):
+### Phase E, live decks (8)
 
-```bash
-flag_on OPS_LIVE_TRACKING_ENABLED
-dbflag_on ops_live_tracking_enabled
-dbflag_on ops_mailboxes_enabled
-dbflag_on people_import_enabled
-dbflag_on admin_session_list
-dbflag_on integrations_rotation
-flag_on PROMO_BATCH_TOOLS_ENABLED
-flag_on SIM_PUBLISH_GATE_ENABLED
-flag_on SIM_DAILY_ENABLED SIM_ENGINE_V2_ENABLED
-flag_on OPS_AT_RISK_ENABLED
-flag_on EMAIL_AI_TEMPLATE_DRAFTS_ENABLED
-```
+| Task | Status | Branch and head | Pushed to GitHub? (PR) | Notes |
+|---|---|---|---|---|
+| E1 Program deck settings (decks 0005) | PARTIAL: in open PR 432, not merged | eusam/feat-e1-program-deck-settings 6339ecce | PR 432 (branch eusam/release-rg1-batch, head 2966be85) | decks 0005; e1-build.md |
+| E2 Deck grammar validator, Quality Bar hook | PARTIAL: in open PR 432, not merged | eusam/feat-e2-deck-grammar 6323c6d9 | PR 432 (branch eusam/release-rg1-batch, head 2966be85) | e2-build.md; no caller of run_quality_bar yet |
+| E3 Offline bundle | PARTIAL: branch on GitHub, no PR known, not merged | eusam/feat-e3-offline-bundle 1c833075 | branch on GitHub, no PR known | E3-build.md, E3-fix-1.md: 13 vitest pass (report). Build flag VITE_DECK_OFFLINE default OFF. No judge verdict file found |
+| E4 Room points and tracking feed | PARTIAL: branch on GitHub, no PR known, not merged | eusam/feat-e4-room-points 4fd80b56 | branch on GitHub, no PR known | 3 judges + fix + delta APPROVE (PROGRESS log). E4-fix-1.md: 227 tests (report). Exit-ticket feed NOT built |
+| E5 PDF handout | PARTIAL: local only, not on GitHub, not merged | eusam/feat-e5-pdf-handout 3e005641 | no (local only) | Approved. Needs DejaVu font on the host |
+| E6 Admin deck list | NOT STARTED | - | no | W3 |
+| E7 Live monitor and report | BLOCKED | - | no | Needs owner: needs GATE-ASGI / OA-36 |
+| E8 Load test and Playwright | BLOCKED | - | no | Needs owner: needs GATE-ASGI / OA-36 |
 
-Group 3, course access gate. Run this first; switch ON only if the last line is `READY|yes`. Undo: `dbflag_set entitlements.course_access False` (instant). If a learner gets a 403 on a paid course, undo first and tell the Lead.
+### Wiring gaps and ops (9)
 
-```bash
-( cd "$R/backend" && env -u AWS_ACCESS_KEY_ID -u AWS_SECRET_ACCESS_KEY $DJ "$PY" manage.py check_course_access_readiness 2>&1 | tail -30 )
-dbflag_on entitlements.course_access
-```
+| Task | Status | Branch and head | Pushed to GitHub? (PR) | Notes |
+|---|---|---|---|---|
+| WIRE-AUDIT List merged backend with no UI | PARTIAL: in open PR 432, not merged | eusam/docs-wire-audit 503683f5 | PR 432 (branch eusam/release-rg1-batch, head 2966be85) | wire-audit-build.md |
+| WG-1 Grader queue page | NOT STARTED | - | no | W3 |
+| WG-2 Segments page | NOT STARTED | - | no | W2, after C2 |
+| WG-3 Automations page | NOT STARTED | - | no | W2 |
+| WG-4 People-import pages (`/admin/people-import`) | NOT STARTED | - | no | W2 |
+| WG-5 Campaign page | NOT STARTED | - | no | W2, after C4c |
+| WG-6 Funnel and heatmap UI | NOT STARTED | - | no | W2, after C2 |
+| WG-7 Cohort tabs wired to endpoints | NOT STARTED | - | no | W2, after B3 |
+| OPS-ASGI nginx WebSocket + systemd ASGI deploy PR | NOT STARTED | - | no | W3 (Lead) |
+| C5a-dep `imapclient` dependency PR | NOT STARTED | - | no | W2 |
 
-Group 4, AI spend. First open https://edu.usamif.com/admin/ai-control and check "Budgets & Limits" shows the cap. Undo: `flag_set NAME false`.
+### Phase G, card richness (19)
 
-```bash
-flag_on DECKS_ENABLED
-flag_on PROGRAMS_MASAR_CONTEXT_ENABLED PROGRAMS_COHORTS_ENABLED
-```
+| Task | Status | Branch and head | Pushed to GitHub? (PR) | Notes |
+|---|---|---|---|---|
+| G1a Blocks: metric_panel, toggle_compare, scale_stepper, tradeoff_matrix, layered_zoom, timeline_scrub | PARTIAL: branch on GitHub, no PR known, not merged | eusam/feat-g1a-card-blocks 43bbe291 | branch on GitHub, no PR known | G1a-build.md. Blocks already existed; added AI templates and tests (10 backend, vitest per block). No judge found |
+| G1b Blocks: failure_injector, decision_tree, framework_builder (dagre) | NOT STARTED | - | no | W2, after J08b |
+| G1c Blocks: annotated_chart, equation_build (KaTeX) | NOT STARTED | - | no | W2, after G1b |
+| G1d Block: code_trace_stepper (Shiki) | NOT STARTED | - | no | W3 |
+| G1e Block: terminal_sim (xterm) | NOT STARTED | - | no | W3 |
+| G1f Block: network_graph (Cytoscape) | NOT STARTED | - | no | W3 |
+| G1g Block: map_layer (MapLibre) | NOT STARTED | - | no | W3 |
+| G1h Block: physics_mini (Matter.js) | NOT STARTED | - | no | W3 |
+| G1i Block: model_3d (three.js, optional) | NOT STARTED | - | no | W3 |
+| G1j Blocks: document_annotate, conversation_sim, persona_card | PARTIAL: branch on GitHub, no PR known, not merged | eusam/feat-g1j-card-blocks 86efd55c | branch on GitHub, no PR known | G1j-build.md: 18 backend + 42 vitest pass (report). Stacked on G1a |
+| G1k Blocks: self_explanation, confidence_slider, source_note, expert_tip, common_mistake | NOT STARTED | eusam/feat-g1k-card-blocks 86efd55c (points at the G1j commit, no own commit) | no | Branch name only; zero commits of its own (git log shows G1j head) |
+| G2 AI judge for cards | PARTIAL: branch on GitHub, no PR known, not merged | eusam/feat-g2-card-ai-judge 319460b0 | branch on GitHub, no PR known | G2-fix-1.md: 75 tests OK (report). Flag OFF; real-model smoke test not done |
+| G3 Lesson rule and generator loop | NOT STARTED | - | no | W3, after G2, E2, J05 |
+| G4 Domain packs (draft data) | PARTIAL: branch on GitHub, no PR known, not merged | eusam/feat-g4-domain-packs c3de30d3 | branch on GitHub, no PR known | G4-build.md: 4 tests OK. 11 draft packs; Arabic machine-drafted, owner must review |
+| G5 Exemplars (draft) | NOT STARTED | - | no | W3 |
+| G6 Admin patterns page | NOT STARTED | - | no | W4 |
+| G7 CI regression test | NOT STARTED | - | no | W4 |
+| G8 Diagram styles | NOT STARTED | - | no | W4 |
+| G9 Playwright snapshots | NOT STARTED | - | no | W6 |
 
-Candidates (all in the tag):
+### Phase H, simulations v3 (21)
 
-```bash
-flag_on ADMIN_ACCESS_ENABLED
-dbflag_on admin_access_enabled
-dbflag_on kb.embeddings
-```
+| Task | Status | Branch and head | Pushed to GitHub? (PR) | Notes |
+|---|---|---|---|---|
+| H1 Content checks | PARTIAL: branch on GitHub, no PR known, not merged | eusam/feat-h1-content-checks 288280f9 | branch on GitHub, no PR known | H1-build.md: 18 tests OK. No caller yet (needs I7) |
+| H2 Element kit in briefing | NOT STARTED | - | no | W3 |
+| H3 Studio editors, version diff, rollback | NOT STARTED | - | no | W4 |
+| H4 Playtest report page | NOT STARTED | - | no | W4 |
+| H4b Migration queue view, badge, post-launch checks | NOT STARTED | - | no | W5 |
+| H5 Instructor run, teaching note | NOT STARTED | - | no | W3 |
+| H6 Teams (real time) | BLOCKED | - | no | Needs owner: needs GATE-ASGI / OA-36 |
+| H7 Convert pipeline | NOT STARTED | - | no | W3 |
+| H8 Migration job to v3 | NOT STARTED | - | no | W4 |
+| H9a Exemplars: marketing | NOT STARTED | - | no | W5 |
+| H9b Exemplars: business strategy | NOT STARTED | - | no | W5 |
+| H9c Exemplars: data | NOT STARTED | - | no | W5 |
+| H9d Exemplars: cybersecurity | NOT STARTED | - | no | W5 |
+| H9e Exemplars: product | NOT STARTED | - | no | W5 |
+| H9f Exemplars: entrepreneurship | NOT STARTED | - | no | W5 |
+| H9g Exemplars: freelancing | NOT STARTED | - | no | W5 |
+| H9h Exemplars: design and UX | NOT STARTED | - | no | W5 |
+| H9i Exemplars: soft skills, leadership | NOT STARTED | - | no | W5 |
+| H9j Exemplars: AI and ML | NOT STARTED | - | no | W5 |
+| H9k Exemplars: diverse | NOT STARTED | - | no | W5 |
+| H10 Simulation test suite | NOT STARTED | - | no | W6 |
 
-After the last flag, restart the workers once:
+### Phase I, Admin AI Copilot (23)
 
-```bash
-for U in eusam-rq-worker eusam-rq-email-worker; do if systemctl list-unit-files "$U.service" --no-legend 2>/dev/null | grep -q "$U"; then sudo systemctl restart "$U" && echo "$U restarted"; fi; done
-```
+| Task | Status | Branch and head | Pushed to GitHub? (PR) | Notes |
+|---|---|---|---|---|
+| I1a Plan model (admin_ai 0019) | PARTIAL: branch on GitHub, no PR known, not merged | eusam/feat-i1-agent-plans 33e1b982 | branch on GitHub, no PR known | admin_ai 0019. I1-fix-1.md: api.admin_ai 717 tests OK (report). 3 judges + fix + delta |
+| I1b Plan lifecycle service | PARTIAL: branch on GitHub, no PR known, not merged | eusam/feat-i1-agent-plans 33e1b982 | branch on GitHub, no PR known | same branch and head as I1a |
+| I1c Approval model, rights intersection | PARTIAL: branch on GitHub, no PR known, not merged | eusam/feat-i1-agent-plans 33e1b982 | branch on GitHub, no PR known | same branch and head as I1a |
+| I2a Executor | NOT STARTED | - | no | W3, after J14 |
+| I2b Undo | NOT STARTED | - | no | W3 |
+| I2c Audit | NOT STARTED | - | no | W3 |
+| I3a Read tools: catalogue, analytics, reports | NOT STARTED | - | no | W3 |
+| I3b Read tools: KB, pricing, cohorts, flags | NOT STARTED | - | no | W3 |
+| I4a Draft tools: course | NOT STARTED | - | no | W4 |
+| I4b Draft tools: simulation | NOT STARTED | - | no | W4 |
+| I4c Draft tools: program, cohort, decks | NOT STARTED | - | no | W4 |
+| I5a High risk: price, promo, bundle | NOT STARTED | - | no | W5 |
+| I5b High risk: import | NOT STARTED | - | no | W5 |
+| I5c High risk: campaign send | NOT STARTED | - | no | W5 |
+| I5d High risk: publish and unpublish | NOT STARTED | - | no | W5 |
+| I5e High risk: flags | NOT STARTED | - | no | W5 |
+| I6 Copilot write path | NOT STARTED | - | no | W5 |
+| I7 Quality gate wrapper | NOT STARTED | - | no | W5 |
+| I8 New page `AdminCopilot.tsx` (`/admin/ai`) | NOT STARTED | - | no | W5 |
+| I9 Security tests | NOT STARTED | - | no | W6 |
+| I10 Per-admin memory, recipes, cost before run | NOT STARTED | - | no | W5 |
+| I11 P26 gate (Tester) | NOT STARTED | - | no | W6 |
+| I12 AI Control "Copilot" tab, banner, redirect | NOT STARTED | - | no | W5 |
 
-Do NOT turn ON: `kb.url_fetch`, `CARD_QUALITY_BLOCKING`, `PROGRAMS_CERT_RULES_ENABLED`, `LIVE_REALTIME_ENABLED`, `ADMIN_MFA_REQUIRED`, `PAYMENTS_ENABLED`, `PROGRAMS_AUTOMATIONS_ENABLED`, `MAILBOX_POOLS_ENABLED`, `AI_VAULT_ENABLED`. Full list: section A5 of the flags file.
+### Phase J, P27 learning-science (25)
 
-Set manually: the flags above (after PASS); the SES items (OA-01, OA-02) before any mail flag; `entitlements.course_access` only on `READY|yes`.
+| Task | Status | Branch and head | Pushed to GitHub? (PR) | Notes |
+|---|---|---|---|---|
+| J01 Plumbing: flags, entitlement keys, licences, learner-data registry | PARTIAL: in open PR 432, not merged | eusam/feat-p27-01-plumbing 7814dfaf | PR 432 (branch eusam/release-rg1-batch, head 2966be85) | Reviewer APPROVE (memory log). Report p27-01-build.md |
+| J02 FSRS review queue backend | NOT STARTED | - | no | W2 |
+| J03 BKT core (pure) | PARTIAL: in open PR 432, not merged | eusam/feat-p27-03-bkt-core a767f29d | PR 432 (branch eusam/release-rg1-batch, head 2966be85) | Reviewer APPROVE (memory log). Not benchmarked against pyBKT |
+| J04a Hints backend (learning 0002) | PARTIAL: in open PR 434 (RG1b), not merged | eusam/feat-j04a-p27-04a 848836b6 | PR 434 (branch eusam/release-rg1b-batch, head ffa81cc8) | learning 0002; j04a-fix1.md |
+| J04b Hints frontend | PARTIAL: branch on GitHub, no PR known, not merged | eusam/feat-j04b-hints-ui 4674809c | branch on GitHub, no PR known | J04b-fix-1.md: 36 backend + 19 vitest pass (report). Needs J04a (PR 434) first |
+| J05 Doer KPI (gate 12) | PARTIAL: branch on GitHub, no PR known, not merged | eusam/feat-j05-doer-kpi 7012a6cd | branch on GitHub, no PR known | admin_ai 0018. J05-fix-1.md: 24 + 39 tests OK. Full suites and lint not run |
+| J06 Masar tutor pedagogy | PARTIAL: in open PR 434 (RG1b), not merged | eusam/feat-j06-p27-06 d7d64e28 | PR 434 (branch eusam/release-rg1b-batch, head ffa81cc8) | j06-build.md: no real-model run yet |
+| J07a A11y kit (axe) | PARTIAL: in open PR 434 (RG1b), not merged | eusam/feat-j07a-a11y-kit 05f49e98 | PR 434 (branch eusam/release-rg1b-batch, head ffa81cc8) | j07a-build.md; axe-core is a dev package |
+| J07b A11y for simulation visuals | PARTIAL: branch on GitHub, no PR known, not merged | eusam/feat-j07b-sim-a11y 7b66224d | branch on GitHub, no PR known | J07b-fix-1.md: 29 vitest pass (report). Needs J07a (PR 434) first |
+| J08a H5P model, upload, approve | PARTIAL: in open PR 434 (RG1b), not merged | eusam/feat-j08a-p27-08a 1e857e9c | PR 434 (branch eusam/release-rg1b-batch, head ffa81cc8) | courses 0129; j08a-fix1.md: 43 tests pass (report) |
+| J08b H5P player, sandbox, nginx, CSP | NOT STARTED | - | no | W2 |
+| J08c `h5p_embed` block, xAPI | NOT STARTED | - | no | W4 |
+| J09 `ink_story` block | NOT STARTED | - | no | W5 |
+| J10 LiaScript parser | PARTIAL: in open PR 434 (RG1b), not merged | eusam/feat-j10-p27-10 2050bd61 | PR 434 (branch eusam/release-rg1b-batch, head ffa81cc8) | j10-fix2.md: 38 tests pass (report) |
+| J11 Today's review UI | NOT STARTED | - | no | W3 |
+| J12 BKT persistence, nightly fit | NOT STARTED | - | no | W3 |
+| J13a LiaScript import backend (knowledge 0015) | PARTIAL: branch on GitHub, no PR known, not merged | eusam/feat-j13a-lia-import 041a18e6 | branch on GitHub, no PR known | knowledge 0015. J13a-fix-1.md: 32 tests + 449 route tests OK (report). 3 judges; fix-1 delta not found |
+| J13b LiaScript import admin UI | NOT STARTED | - | no | W4 |
+| J14 Learning gain (proxy) | NOT STARTED | - | no | W3 |
+| J15 A/B experiments | PARTIAL: branch on GitHub, no PR known, not merged | eusam/feat-j15-experiments f8da3f67 | branch on GitHub, no PR known | analytics 0006. J15-fix-1.md: 35 tests OK. Admin page not built |
+| J16 FSRS pilot prep | NOT STARTED | - | no | W4 |
+| J17 Hint pilot content (draft) | NOT STARTED | - | no | W4 |
+| J18 Masar golden set and run log | NOT STARTED | - | no | W4 |
+| J19 H5P and ink pilot content | NOT STARTED | - | no | W5 |
+| J20 QA and release | NOT STARTED | - | no | W6 |
 
-### 5.2 Group 2: RG1 part 1 (PR 432)
+### Arabic admin (26)
 
-- Sheet: `DEPLOY-release-rg1.md`. Parts: `DEPLOY-release-rg1-parts/part-NN.md`. Index: `part-00.md`. Version: rg1 fix-2.
-- Tag and sha: **PENDING**. PR 432 head is `2966be85` and it is not merged. The Lead fills part 01 after merge. While PENDING, the sheet refuses to run. Do not paste it.
-- Paste order: `01`, `02`, `03`, `04` to `08` (must end `PART 1 PASS`), `09` to `16` (must end `PART 2 PASS`). Each ONCE, one session. Parts 17 to 20 are the undo (type `RESTORE`).
-- Expected lines: after 01 `SUMMARY|part=0|result=PASS|rg1_tag=...|rg1_sha=...`; after 08 `SUMMARY|part=1|result=PASS|start=<r16 sha>|rg1=<sha>|dump=...|flags=PASS|dup_refs=0`; after 16 `SUMMARY|final|result=PASS|...|verify_production=...`.
-- Migrations: users 0019, decks 0005 (2). If both are already applied, part 13 prints `already applied (resume)`.
-- Health commit to expect: the RG1 sha (PENDING).
-- After PASS only (parts 21 to 25): 21 and 22 define the flag helpers; 23 asks for an email (paste it ALONE; the email is typed hidden and never printed); 24 seeds the registry and sets one account to Arabic (`SUMMARY|part=post|result=PASS|seed=ok|ar3=ok`); 25 only prints checks.
-- Flags to turn ON: none needed to see the new screens. Optional: `flag_on DECKS_ENABLED` only if part 25 prints `CHECK|DECKS_ENABLED|FLAGVALUE False` and you want decks (AI spend). Undo: `flag_set DECKS_ENABLED false`. Leave the other 18 RG1 flags OFF (no reader). Details: `DEPLOY-release-rg1-flags-and-urls.md`.
-- Where to look: `/admin/programs/<programId>/deck-settings`, the admin language toggle in the side bar, the cohort page.
-- Rollback: the sheet's part 16 returns to r16 `925afb88` by itself. By hand: parts 17 to 20 (type `RESTORE`; data written since is lost).
-- Set manually: the owner email (part 23, hidden); nothing else.
+| Task | Status | Branch and head | Pushed to GitHub? (PR) | Notes |
+|---|---|---|---|---|
+| AR1 Gate in report mode, helpers (DirIcon, formatAdmin, Bdi) | PARTIAL: in open PR 432, not merged | eusam/feat-ar1-admin-i18n-gate 2c285531 | PR 432 (branch eusam/release-rg1-batch, head 2966be85) | ar1-build.md |
+| AR2 Side-file loader, parity test, adminHelp | PARTIAL: in open PR 432, not merged | eusam/feat-ar2-i18n-loader 33340539 | PR 432 (branch eusam/release-rg1-batch, head 2966be85) | ar2-build.md |
+| AR3 Per-user admin language (users 0019) | PARTIAL: in open PR 432, not merged | eusam/feat-ar3-admin-language 2770da7a | PR 432 (branch eusam/release-rg1-batch, head 2966be85) | users 0019; db_default fix bc9ea866 after review; ar3-build.md |
+| AR4 Admin shell strings | PARTIAL: in open PR 432, not merged | eusam/feat-ar4-admin-shell-strings 82770cef | PR 432 (branch eusam/release-rg1-batch, head 2966be85) | Reviewer APPROVE (memory log); ar4-build.md |
+| AR5 Fix 44 admin baseline keys | PARTIAL: in open PR 432, not merged | eusam/fix-ar5-admin-baseline-keys 9e15cdaf | PR 432 (branch eusam/release-rg1-batch, head 2966be85) | ar5-build.md |
+| AR6a Courses, Certificates pages in Arabic | PARTIAL: in open PR 434 (RG1b), not merged | eusam/feat-ar6a-admin-arabic 71af0ffe | PR 434 (branch eusam/release-rg1b-batch, head ffa81cc8) | ar6a-build.md |
+| AR6b Notifications, Bundles pages in Arabic | PARTIAL: in open PR 434 (RG1b), not merged | eusam/feat-ar6b-admin-arabic 3799a913 | PR 434 (branch eusam/release-rg1b-batch, head ffa81cc8) | ar6b-build.md |
+| AR7a ContentStandards, Roadmaps, LearningPaths, LeaderboardAnalytics | NOT STARTED | - | no | W2 |
+| AR7b CohortDashboard, PracticeTemplates, Programs | NOT STARTED | - | no | W2 |
+| AR7c Masar, Scenarios, SimulationDaily | NOT STARTED | - | no | W2 |
+| AR8 Dashboard, Challenges, SimulationGenerator, Knowledge | NOT STARTED | - | no | W2 |
+| AR9a AIControl, Finance, Backup, SystemHealth | NOT STARTED | - | no | W2 |
+| AR9b Integrations, FeatureFlags, Sessions, StaffMFA | NOT STARTED | - | no | W2 |
+| AR9c Approvals, Inbox, Mailboxes, LiveNow | NOT STARTED | - | no | W2 |
+| AR9d Packages, Pricing, PromoCodes, Audit | NOT STARTED | - | no | W2 |
+| AR10a Page and field help, group a | NOT STARTED | - | no | W3 |
+| AR10b Page and field help, group b | NOT STARTED | - | no | W3 |
+| AR10c Page and field help, group c | NOT STARTED | - | no | W3 |
+| AR10d Page and field help, group d | NOT STARTED | - | no | W3 |
+| AR11a RTL pass, files 1-7 | NOT STARTED | - | no | W4 |
+| AR11b RTL pass, files 8-14 | NOT STARTED | - | no | W4 |
+| AR11c RTL pass, files 15-21 | NOT STARTED | - | no | W4 |
+| AR11d RTL pass, files 22-28 | NOT STARTED | - | no | W4 |
+| AR12a Staff error codes (backend half 1) | PARTIAL: in open PR 432, not merged | eusam/feat-ar12a-staff-error-codes 3d9a0870 | PR 432 (branch eusam/release-rg1-batch, head 2966be85) | ar12a-build.md |
+| AR12b Staff language middleware, `.po` files | NOT STARTED | - | no | W4 |
+| AR13 Flip Arabic gate to fail | BLOCKED | - | no | Needs owner: OA-AR10 |
 
-### 5.3 Group 3: RG0
+### Website transformation WT (68 PRs + 7 docs + 7 validation = 82)
 
-- Sheet: `DEPLOY-release-rg0.md`. Parts: `DEPLOY-release-rg0-parts/part-NN.md`. Index: `part-00.md`. Version: rg0 fix-1.
-- Contents: WT-01 sitemap, WT-03 dark 404 (OFF). 0 migrations. Changes the nginx file.
-- Tags and shas: **PENDING** (RG0 branches are not pushed). Goes live AFTER r16 and RG1 part 1. The sheet refuses to run while PENDING.
-- Paste order: `01`, `02`, `03`, `04` to `09` (must end `PART 1 PASS`), `10` to `19` (must end `PART 2 PASS`). Each ONCE, one session. Part 14 is run-once. Parts 20 to 22 are the undo (type `UNDO`). Part 23 undoes nginx only.
-- Expected lines: `SUMMARY|part=0|result=PASS|rg1_sha=...|rg0_tag=...|rg0_sha=...|wt03_on=no`; `SUMMARY|part=1|result=PASS|...|nginx_diff_lines=N`; `SUMMARY|part=nginx|diff_lines=N|changed=...|sitemap=PASS`; `SUMMARY|final|result=PASS|...|migrations_applied=0|migrations_already_applied=0|nginx_diff_lines=N|sitemap=PASS|...`.
-- Health commit to expect: the RG0 sha (PENDING).
-- Flags to turn ON: none. `WT03_ON` stays `no` (WT-03 is OFF). Undo for WT-03: nothing to undo.
-- Look at: https://edu.usamif.com/sitemap.xml (XML with `<urlset>`), https://edu.usamif.com/robots.txt (last line `Sitemap: https://edu.usamif.com/sitemap.xml`), and any wrong URL (the old 404 look).
-- Rollback: parts 20, 21, 22 (type `UNDO`) put back the RG1 code, web root and nginx file. Part 23 alone puts back the nginx file. No database restore needed.
-- Set manually: nothing. The live nginx path was not seen by the writer.
+| Task | Status | Branch and head | Pushed to GitHub? (PR) | Notes |
+|---|---|---|---|---|
+| WT-01 Real `/sitemap.xml` (nginx + view) | PARTIAL: local only, not on GitHub, not merged | eusam/feat-wt01-sitemap 32ff4667 | no (local only) | wt-01-build.md, wt-01-https-test.md. For RG0 |
+| WT-02a SEO shell route (Django) | NOT STARTED | - | no | W1, after REG-1 |
+| WT-02b Bot routing in nginx | NOT STARTED | - | no | W1, after WT-01, WT-02a |
+| WT-03 Dark-mode 404 readable | PARTIAL: local only, not on GitHub, not merged | eusam/fix-wt03-dark-404 3e10db3b | no (local only) | wt-03-build.md. Flag OFF. For RG0 |
+| WT-04 Colour tokens and dark values | NOT STARTED | - | no | W0 |
+| WT-05a Type scale, Arabic line height | NOT STARTED | - | no | W1 |
+| WT-05b Font swap and preload | NOT STARTED | - | no | W1 |
+| WT-06 Motion token system | NOT STARTED | - | no | W1 |
+| WT-07 Lint guard for raw colours | NOT STARTED | - | no | W1 |
+| WT-08 Share image, icons, manifest | NOT STARTED | - | no | W1 |
+| WT-09 SEO component fixes, noindex list | NOT STARTED | - | no | W1 |
+| WT-10 Page titles on learner pages | NOT STARTED | - | no | W3 |
+| WT-11 One service-worker rule | NOT STARTED | - | no | W2 |
+| WT-12 Accessible names for icon controls | NOT STARTED | - | no | W1 |
+| WT-13 Nested interactive fix, logical classes | NOT STARTED | - | no | W3 |
+| WT-14 Live regions, spinner role | NOT STARTED | - | no | W3 |
+| WT-15 Error boundaries | NOT STARTED | - | no | W2 |
+| WT-16 Query retry and toast rules | NOT STARTED | - | no | W2 |
+| WT-17 Button cursor, no-custom-cursor test | NOT STARTED | - | no | W1 |
+| WT-18a Lazy widgets | NOT STARTED | - | no | W2 |
+| WT-18b Bundle budget script | NOT STARTED | - | no | W2 |
+| WT-18c Fast admin page transitions | NOT STARTED | - | no | W2 |
+| WT-19 LazyMotion sweep 1 | NOT STARTED | - | no | W4 |
+| WT-20 LazyMotion sweep 2 | NOT STARTED | - | no | W4 |
+| WT-21 LazyMotion sweep 3 | NOT STARTED | - | no | W6 |
+| WT-22 Save-data setting | NOT STARTED | - | no | W3 |
+| WT-23 Route prefetch | NOT STARTED | - | no | W5 |
+| WT-24 Streak freeze and repair (gamification 0013) | NOT STARTED | - | no | W3 |
+| WT-25a Free preview endpoint | NOT STARTED | - | no | W4 |
+| WT-25b Free preview player route | NOT STARTED | - | no | W4 |
+| WT-26 Learner notes (learning 0005) | NOT STARTED | - | no | W4 |
+| WT-27a Arabic-aware search backend (courses 0130) | NOT STARTED | - | no | W3 |
+| WT-27b Search filters UI | NOT STARTED | - | no | W3 |
+| WT-28 EmptyState component | NOT STARTED | - | no | W1 |
+| WT-29 EmptyState on first pages | NOT STARTED | - | no | W4 |
+| WT-30 EmptyState on next pages | NOT STARTED | - | no | W5 |
+| WT-31a Certificate share image | NOT STARTED | - | no | W4 |
+| WT-31b Share and LinkedIn buttons | NOT STARTED | - | no | W4 |
+| WT-32 Playwright axe helper | BLOCKED | - | no | Needs owner: OA-WT9 (licence read, chat-3 OK) |
+| WT-33 Focus not obscured, target size | NOT STARTED | - | no | W3 |
+| WT-34 Drag alternatives | NOT STARTED | - | no | W4 |
+| WT-35 Paste and password-manager support | NOT STARTED | - | no | W4 |
+| WT-36a Field performance reporter (analytics 0008) | BLOCKED | - | no | Needs owner: OA-WT9 |
+| WT-36b Client health admin page | NOT STARTED | - | no | W4, after WT-36a |
+| WT-37 Learner command palette actions | NOT STARTED | - | no | W5 |
+| WT-38 Player keyboard shortcuts (opt-in) | NOT STARTED | - | no | W5 |
+| WT-39 Reading preferences | NOT STARTED | - | no | W4 |
+| WT-40 Reduce-motion setting | NOT STARTED | - | no | W3 |
+| WT-41a Placement API (learning 0006) | NOT STARTED | - | no | W5 |
+| WT-41b Placement onboarding UI | NOT STARTED | - | no | W5 |
+| WT-42 Learner digest (S0-gated) | NOT STARTED | - | no | W5 |
+| WT-43 Path graph | NOT STARTED | - | no | W5 |
+| WT-44a Push backend (notifications 0013) | BLOCKED | - | no | Needs owner: OA-WT9, OA-WT3 (VAPID names) |
+| WT-44b Push service worker and opt-in | BLOCKED | - | no | Needs owner: OA-WT3 |
+| WT-45 Saved views (admin_ai 0024) | NOT STARTED | - | no | W5 |
+| WT-46a Client error reporter backend (analytics 0009) | NOT STARTED | - | no | W4 |
+| WT-46b Client errors admin section | NOT STARTED | - | no | W4 |
+| WT-47 Token sweep, area a | NOT STARTED | - | no | W3 |
+| WT-48 Token sweep, area b | NOT STARTED | - | no | W5 |
+| WT-49 Token sweep, area c | NOT STARTED | - | no | W5 |
+| WT-50 RTL fixes (RT3, RT4, RT5) | NOT STARTED | - | no | W5 |
+| WT-51 Auth flow, landing after sign-up | NOT STARTED | - | no | W3 |
+| WT-52a Route/guard S0 check (read-only) | BLOCKED | - | no | Needs owner: OA-WT10 (staging) |
+| WT-52b Route guard fix | BLOCKED | - | no | Needs owner: OA-WT10 |
+| WT-52c `<a href>` reload fix | NOT STARTED | - | no | W4 |
+| WT-53 Prototype: server text-to-speech (OPP-19) | NOT STARTED | - | no | W6 |
+| WT-54 Prototype: sound (OPP-29) | BLOCKED | - | no | Needs owner: OA-WT6 (sound assets, licence) |
+| WT-55 Prototype: view transitions (OPP-28) | NOT STARTED | - | no | W6 |
+| WT-DOCS-1a Move 3 audit files to docs/, banner | NOT STARTED | - | no | W1, after WT-VAL-1 |
+| WT-DOCS-1b Create the other 13 docs | NOT STARTED | - | no | W1 |
+| WT-DOCS-2 Docs update, group 2 (+S2 live check) | NOT STARTED | - | no | W2 |
+| WT-DOCS-3 Docs update, group 3 | NOT STARTED | - | no | W3 |
+| WT-DOCS-4 Docs update, group 4 | NOT STARTED | - | no | W4 |
+| WT-DOCS-5 Docs update, group 5 | NOT STARTED | - | no | W5 |
+| WT-DOCS-6 Docs update, group 6, final "Not built" list | NOT STARTED | - | no | W6 |
+| WT-VAL-0 Baseline of live site before RG0 | PARTIAL: report only, nothing in repo | - | no | reports/wt-val-0-baseline.md; must be committed as docs/benchmarks/wt/baseline.md in a PR |
+| WT-VAL-1 Validation, group 1 | NOT STARTED | - | no | After CLOSE-1 |
+| WT-VAL-2 Validation, group 2 | NOT STARTED | - | no | After CLOSE-2 |
+| WT-VAL-3 Validation, group 3 | NOT STARTED | - | no | After CLOSE-3 |
+| WT-VAL-4 Validation, group 4 | NOT STARTED | - | no | After CLOSE-4 |
+| WT-VAL-5 Validation, group 5 | NOT STARTED | - | no | After CLOSE-5 |
+| WT-VAL-6 Validation, group 6 | NOT STARTED | - | no | After W6 |
 
-### 5.4 Group 4: RG1 part 2
+## 7. Local branches with commits not on origin/main
 
-- Contents: C4a-c, C2, D5, J04a, J08a, J06, J10, AR6a, AR6b, J07a, CLOSE-1 (9 W1 heads plus CLOSE-1 plus a flags fix). Branch `eusam/release-rg1b-batch`, head `9f0a9507`. Delta judge APPROVE.
-- PR 434: head `ffa81cc8`, CI green on Postgres (11:50). Merge waits for you and the release order.
-- Sheet: "sheet rg1b fix-1" is approved. Tag and sha: **PENDING** until merge. The sheet refuses to run while PENDING. Do not run anything for this group yet; it goes after RG0.
-- Migrations expected: notifications 0008, payments 0018, programs 0020, learning 0002, courses 0129.
-- Flags (all OFF): `EMAIL_CAMPAIGNS_ENABLED`, `OPS_SEGMENTS_ENABLED`, `PARTNER_ATTRIBUTION_ENABLED`, `PROGRAMS_BUILDER_ENABLED` (AI spend), `HINT_WEIGHTS_MODE` shadow only, `H5P_EMBED_ENABLED`, `MASAR_TUTOR_PEDAGOGY_ENABLED`, `LIA_IMPORT_ENABLED`. Names come from build reports, not code. Campaign sending stays OFF until SES production (OA-02).
-- Verify URL: https://edu.usamif.com/api/v1/health/ with the new sha (PENDING).
-- After RG0 merges, main is merged into this branch with a plain merge, then re-judged on the conflicts only.
+Read with `git for-each-ref` and `git rev-list --count origin/main..<branch>` on `/home/ec2-user/projects/E_USAMM`. "On GitHub" uses the local `origin/*` refs (not fetched). A PR number is listed only where a report and the head sha agree (432, 434); for every other branch no PR is known (not checked on GitHub).
+
+| Branch | Full head sha | Commits ahead of origin/main | On GitHub? (local ref) | PR |
+|---|---|---|---|---|
+| eusam/chore-deploy-release-1-script | b0d087801f290f1bf1474b1596261a420616e95b | 3 | NO | none known |
+| eusam/chore-deploy-release-2-script | 55629a521cbc8eec6de62fc73699b49d08824bb1 | 1 | NO | none known |
+| eusam/chore-deploy-release-3-script | 5219e58d0f2e6825672e431270c16e9f1bd2050a | 1 | NO | none known |
+| eusam/chore-deploy-release-4-script | 64c7cd383a4db874fcd5993d5cce6dd56c6feaf0 | 2 | yes, same head on origin/eusam/chore-deploy-release-4-script | none known |
+| eusam/chore-deploy-release-5-script | 48e6fb5ca8d28b03e889a93a9603bf21f6b5e645 | 3 | yes, same head on origin/eusam/chore-deploy-release-5-script | none known |
+| eusam/chore-deploy-release-6-script | 1dbb9e40fc263f14730335cacc5522e46b26c228 | 6 | yes, same head on origin/eusam/chore-deploy-release-6-script | none known |
+| eusam/chore-deploy-release-7-script | b4ba634731b203a9ac0eb5eb140d395f4b816a78 | 7 | yes, same head on origin/eusam/chore-deploy-release-7-script | none known |
+| eusam/chore-deploy-release-8-script | 463ced5cfe6c0d72145432f6554d525b9e43cd23 | 8 | yes, same head on origin/eusam/chore-deploy-release-8-script | none known |
+| eusam/chore-flags-on-v1 | e7bf1f0b9bdc61d8714a85b432f42c10d6f3fc8c | 1 | yes, same head on origin/eusam/chore-flags-on-v1 | none known |
+| eusam/chore-reg1-w1-registry | 65e4f1fcba6ab988b23ed0461b3eadcb9a45f324 | 4 | only inside origin/eusam/feat-e3-offline-bundle | none known |
+| eusam/chore-reg1b-wt-flags | 671a3b0c5c11b97b8719b5578fc8bc9bc307f4d7 | 36 | only inside origin/eusam/feat-i1-agent-plans | none known |
+| eusam/chore-reg2-w2-registry | f7fcb63d6e02ffafca8ff51f2dc80e4d063a9656 | 35 | only inside origin/eusam/feat-i1-agent-plans | none known |
+| eusam/docs-progress-20261215 | b1a9d476e14944789f415d5ad48210d04f5d3ff4 | 6 | yes, same head on origin/eusam/docs-progress-20261215 | none known |
+| eusam/docs-wire-audit | 503683f56c3b3c491403a7ab1940cd4f076aac29 | 1 | only inside origin/eusam/feat-e3-offline-bundle | none known |
+| eusam/feat-ar1-admin-i18n-gate | 2c2855313fcfe3d590396c023797136d46f232e0 | 2 | only inside origin/eusam/feat-e3-offline-bundle | none known |
+| eusam/feat-ar12a-staff-error-codes | 3d9a0870b16ffb31c33899aa3558de5d20509768 | 1 | only inside origin/eusam/feat-e3-offline-bundle | none known |
+| eusam/feat-ar2-i18n-loader | 33340539ff5e1073e449d943fb6f52777b535f8d | 5 | only inside origin/eusam/feat-e3-offline-bundle | none known |
+| eusam/feat-ar3-admin-language | 2770da7a6bef66eee23599877f7ae745d6481fd1 | 6 | only inside origin/eusam/feat-e3-offline-bundle | none known |
+| eusam/feat-ar4-admin-shell-strings | 82770cefa7eccb44a67cdcba945b22ea074359d4 | 7 | only inside origin/eusam/feat-e3-offline-bundle | none known |
+| eusam/feat-ar6a-admin-arabic | 71af0ffeec6d9848301f871f485ff85c56dcf93d | 35 | only inside origin/eusam/feat-e3-offline-bundle | none known |
+| eusam/feat-ar6b-admin-arabic | 3799a913f92e81917806473da79dd43536bb459a | 36 | only inside origin/eusam/feat-e3-offline-bundle | none known |
+| eusam/feat-b1a-program-builder | b9cca130817658be6015daf385cadebf062fe673 | 36 | only inside origin/eusam/feat-e3-offline-bundle | none known |
+| eusam/feat-b1b-builder-sessions | 6f05da24448ba85bd651d6fbf720689ac535a575 | 38 | NO | none known |
+| eusam/feat-b1c-builder-pricing | 2f646d2ee739d5cdd3da078bf0aae20c2f723f14 | 40 | NO | none known |
+| eusam/feat-b3-cohort-admin-shells | 385e0a57fd5a82757cb5f7b673361843cd8b3348 | 6 | only inside origin/eusam/feat-e3-offline-bundle | none known |
+| eusam/feat-c2-segments-funnels | e80374d1d47a7cc8586994f87e64f83506af0552 | 2 | only inside origin/eusam/feat-e3-offline-bundle | none known |
+| eusam/feat-c4a-campaign-models | 9857fc1bf8be5c476a99f3851f6196c5e47cf5dd | 1 | only inside origin/eusam/feat-e3-offline-bundle | none known |
+| eusam/feat-c4b-campaign-engine | b170e2025762a0c9f2b4b0e2d812d742d6a15742 | 2 | only inside origin/eusam/feat-e3-offline-bundle | none known |
+| eusam/feat-c4c-campaign-send-path | 17d5cd792d2addba114938e439264190ad8372d4 | 4 | only inside origin/eusam/feat-e3-offline-bundle | none known |
+| eusam/feat-c9-feedback-outbox | 536481dfeddae9fe8ec698541e84c07e0e639c1a | 69 | NO | none known |
+| eusam/feat-d5-partner-attribution | 6a8d94d01459059032bf229e718a22e4b281d346 | 2 | only inside origin/eusam/feat-e3-offline-bundle | none known |
+| eusam/feat-e1-program-deck-settings | 6339ecce9ef1be304e3e4bfb2a7d90a9cf41a7ad | 1 | only inside origin/eusam/feat-e3-offline-bundle | none known |
+| eusam/feat-e2-deck-grammar | 6323c6d9115683d13da5b34ade1eb51514b236ab | 2 | only inside origin/eusam/feat-e3-offline-bundle | none known |
+| eusam/feat-e3-offline-bundle | 1c833075465af98a1a54876e5abe5efb7c314a8d | 72 | yes, same head on origin/eusam/feat-e3-offline-bundle | none known |
+| eusam/feat-e4-room-points | 4fd80b56cdabd7de41ec64fcd587fb161838cdde | 70 | yes, same head on origin/eusam/feat-e4-room-points | none known |
+| eusam/feat-e5-pdf-handout | 3e0056415d29ce4ba87a644b0a51d85d1a224dee | 37 | NO | none known |
+| eusam/feat-g1a-card-blocks | 43bbe291f6d4fb7e72f15ab2229e2263777d6081 | 71 | yes, same head on origin/eusam/feat-g1a-card-blocks | none known |
+| eusam/feat-g1j-card-blocks | 86efd55c997983bb348828523c1182d916bb5334 | 72 | yes, same head on origin/eusam/feat-g1j-card-blocks | none known |
+| eusam/feat-g1k-card-blocks | 86efd55c997983bb348828523c1182d916bb5334 | 72 | only inside origin/eusam/feat-g1j-card-blocks | none known |
+| eusam/feat-g2-card-ai-judge | 319460b03efe915693de07b096fa7da8683f5595 | 70 | yes, same head on origin/eusam/feat-g2-card-ai-judge | none known |
+| eusam/feat-g4-domain-packs | c3de30d31c63ce1af447b20c007728ce2ee6d596 | 69 | yes, same head on origin/eusam/feat-g4-domain-packs | none known |
+| eusam/feat-h1-content-checks | 288280f9f801d162d12af63ebd4daa69360d4a87 | 69 | yes, same head on origin/eusam/feat-h1-content-checks | none known |
+| eusam/feat-i1-agent-plans | 33e1b9823d9192cdc0389f0f691c46498573b611 | 75 | yes, same head on origin/eusam/feat-i1-agent-plans | none known |
+| eusam/feat-j04a-p27-04a | 848836b673c12fff39816ecb652ed484fe6f7ebd | 36 | only inside origin/eusam/feat-e3-offline-bundle | none known |
+| eusam/feat-j04b-hints-ui | 4674809c0717ecb217f9993028bbc8d1fbee7b6b | 72 | yes, same head on origin/eusam/feat-j04b-hints-ui | none known |
+| eusam/feat-j05-doer-kpi | 7012a6cd632d23485fa416f635d0e8422954dd7e | 70 | yes, same head on origin/eusam/feat-j05-doer-kpi | none known |
+| eusam/feat-j06-p27-06 | d7d64e2823ebc6fe35ed481831c39300a74143bf | 35 | only inside origin/eusam/feat-e3-offline-bundle | none known |
+| eusam/feat-j07a-a11y-kit | 05f49e9843822402964c0983ad854fe7e7570827 | 35 | only inside origin/eusam/feat-e3-offline-bundle | none known |
+| eusam/feat-j07b-sim-a11y | 7b66224d0e289c201e9629acc4491027d4f72a0b | 72 | yes, same head on origin/eusam/feat-j07b-sim-a11y | none known |
+| eusam/feat-j08a-p27-08a | 1e857e9c428f0a1d7e56cd34ccb4c0cddce28ada | 38 | only inside origin/eusam/feat-e3-offline-bundle | none known |
+| eusam/feat-j10-p27-10 | 2050bd61a860342d9446fdcf812f56ba8d5678a1 | 37 | only inside origin/eusam/feat-e3-offline-bundle | none known |
+| eusam/feat-j13a-lia-import | 041a18e60510b737d372bb586f3695f335194979 | 72 | yes, same head on origin/eusam/feat-j13a-lia-import | none known |
+| eusam/feat-j15-experiments | f8da3f673e3c4bee7a110fc23df22469a94d0331 | 72 | yes, same head on origin/eusam/feat-j15-experiments | none known |
+| eusam/feat-p14-next | 854482a8b2a88e856dc856c6b55ff362cc1bb833 | 1 | yes, same head on origin/eusam/feat-p14-next | none known |
+| eusam/feat-p15-t6-ingestion | c688da2aca0e91c0b18220c9db1c8cc296ea2a8c | 1 | yes, same head on origin/eusam/feat-p15-t6-ingestion | none known |
+| eusam/feat-p27-01-plumbing | 7814dfaf3dd726152544e9a537da68f92c9cdfc7 | 3 | only inside origin/eusam/feat-e3-offline-bundle | none known |
+| eusam/feat-p27-03-bkt-core | a767f29d49612782f6db1e6c78d7118aa1086e18 | 1 | only inside origin/eusam/feat-e3-offline-bundle | none known |
+| eusam/feat-wt01-sitemap | 32ff4667187088d6b7b3b16a9e1cdba6c5a09938 | 2 | NO | none known |
+| eusam/fix-ar5-admin-baseline-keys | 9e15cdaf736b16cc0c7e33751cefcae8a1d4a49f | 6 | only inside origin/eusam/feat-e3-offline-bundle | none known |
+| eusam/fix-wt03-dark-404 | 3e10db3b5264fbdafb4f025b3a0a9d28934f23ac | 1 | NO | none known |
+| eusam/release-rg1-batch | 2966be855df70b6871ec2e3413e53faab39a7057 | 35 | yes, same head on origin/eusam/release-rg1-batch | PR 432 |
+| eusam/release-rg1b-batch | ffa81cc8b71a840a64d114db9e256a1585efe4e8 | 70 | yes, same head on origin/eusam/release-rg1b-batch | PR 434 |
+
+Branches chat-3 must push by their own name (not on GitHub under their own name, or the remote copy differs): 38
+
+- eusam/chore-deploy-release-1-script b0d087801f290f1bf1474b1596261a420616e95b (NO)
+- eusam/chore-deploy-release-2-script 55629a521cbc8eec6de62fc73699b49d08824bb1 (NO)
+- eusam/chore-deploy-release-3-script 5219e58d0f2e6825672e431270c16e9f1bd2050a (NO)
+- eusam/chore-reg1-w1-registry 65e4f1fcba6ab988b23ed0461b3eadcb9a45f324 (only inside origin/eusam/feat-e3-offline-bundle)
+- eusam/chore-reg1b-wt-flags 671a3b0c5c11b97b8719b5578fc8bc9bc307f4d7 (only inside origin/eusam/feat-i1-agent-plans)
+- eusam/chore-reg2-w2-registry f7fcb63d6e02ffafca8ff51f2dc80e4d063a9656 (only inside origin/eusam/feat-i1-agent-plans)
+- eusam/docs-wire-audit 503683f56c3b3c491403a7ab1940cd4f076aac29 (only inside origin/eusam/feat-e3-offline-bundle)
+- eusam/feat-ar1-admin-i18n-gate 2c2855313fcfe3d590396c023797136d46f232e0 (only inside origin/eusam/feat-e3-offline-bundle)
+- eusam/feat-ar12a-staff-error-codes 3d9a0870b16ffb31c33899aa3558de5d20509768 (only inside origin/eusam/feat-e3-offline-bundle)
+- eusam/feat-ar2-i18n-loader 33340539ff5e1073e449d943fb6f52777b535f8d (only inside origin/eusam/feat-e3-offline-bundle)
+- eusam/feat-ar3-admin-language 2770da7a6bef66eee23599877f7ae745d6481fd1 (only inside origin/eusam/feat-e3-offline-bundle)
+- eusam/feat-ar4-admin-shell-strings 82770cefa7eccb44a67cdcba945b22ea074359d4 (only inside origin/eusam/feat-e3-offline-bundle)
+- eusam/feat-ar6a-admin-arabic 71af0ffeec6d9848301f871f485ff85c56dcf93d (only inside origin/eusam/feat-e3-offline-bundle)
+- eusam/feat-ar6b-admin-arabic 3799a913f92e81917806473da79dd43536bb459a (only inside origin/eusam/feat-e3-offline-bundle)
+- eusam/feat-b1a-program-builder b9cca130817658be6015daf385cadebf062fe673 (only inside origin/eusam/feat-e3-offline-bundle)
+- eusam/feat-b1b-builder-sessions 6f05da24448ba85bd651d6fbf720689ac535a575 (NO)
+- eusam/feat-b1c-builder-pricing 2f646d2ee739d5cdd3da078bf0aae20c2f723f14 (NO)
+- eusam/feat-b3-cohort-admin-shells 385e0a57fd5a82757cb5f7b673361843cd8b3348 (only inside origin/eusam/feat-e3-offline-bundle)
+- eusam/feat-c2-segments-funnels e80374d1d47a7cc8586994f87e64f83506af0552 (only inside origin/eusam/feat-e3-offline-bundle)
+- eusam/feat-c4a-campaign-models 9857fc1bf8be5c476a99f3851f6196c5e47cf5dd (only inside origin/eusam/feat-e3-offline-bundle)
+- eusam/feat-c4b-campaign-engine b170e2025762a0c9f2b4b0e2d812d742d6a15742 (only inside origin/eusam/feat-e3-offline-bundle)
+- eusam/feat-c4c-campaign-send-path 17d5cd792d2addba114938e439264190ad8372d4 (only inside origin/eusam/feat-e3-offline-bundle)
+- eusam/feat-c9-feedback-outbox 536481dfeddae9fe8ec698541e84c07e0e639c1a (NO)
+- eusam/feat-d5-partner-attribution 6a8d94d01459059032bf229e718a22e4b281d346 (only inside origin/eusam/feat-e3-offline-bundle)
+- eusam/feat-e1-program-deck-settings 6339ecce9ef1be304e3e4bfb2a7d90a9cf41a7ad (only inside origin/eusam/feat-e3-offline-bundle)
+- eusam/feat-e2-deck-grammar 6323c6d9115683d13da5b34ade1eb51514b236ab (only inside origin/eusam/feat-e3-offline-bundle)
+- eusam/feat-e5-pdf-handout 3e0056415d29ce4ba87a644b0a51d85d1a224dee (NO)
+- eusam/feat-g1k-card-blocks 86efd55c997983bb348828523c1182d916bb5334 (only inside origin/eusam/feat-g1j-card-blocks)
+- eusam/feat-j04a-p27-04a 848836b673c12fff39816ecb652ed484fe6f7ebd (only inside origin/eusam/feat-e3-offline-bundle)
+- eusam/feat-j06-p27-06 d7d64e2823ebc6fe35ed481831c39300a74143bf (only inside origin/eusam/feat-e3-offline-bundle)
+- eusam/feat-j07a-a11y-kit 05f49e9843822402964c0983ad854fe7e7570827 (only inside origin/eusam/feat-e3-offline-bundle)
+- eusam/feat-j08a-p27-08a 1e857e9c428f0a1d7e56cd34ccb4c0cddce28ada (only inside origin/eusam/feat-e3-offline-bundle)
+- eusam/feat-j10-p27-10 2050bd61a860342d9446fdcf812f56ba8d5678a1 (only inside origin/eusam/feat-e3-offline-bundle)
+- eusam/feat-p27-01-plumbing 7814dfaf3dd726152544e9a537da68f92c9cdfc7 (only inside origin/eusam/feat-e3-offline-bundle)
+- eusam/feat-p27-03-bkt-core a767f29d49612782f6db1e6c78d7118aa1086e18 (only inside origin/eusam/feat-e3-offline-bundle)
+- eusam/feat-wt01-sitemap 32ff4667187088d6b7b3b16a9e1cdba6c5a09938 (NO)
+- eusam/fix-ar5-admin-baseline-keys 9e15cdaf736b16cc0c7e33751cefcae8a1d4a49f (only inside origin/eusam/feat-e3-offline-bundle)
+- eusam/fix-wt03-dark-404 3e10db3b5264fbdafb4f025b3a0a9d28934f23ac (NO)
+
+
+Notes for chat-3:
+- Branches that are ahead but are only a stack of others: `eusam/feat-b1b-builder-sessions` contains B1a, `eusam/feat-b1c-builder-pricing` contains B1b, and the W2 branches are cut from RG1b `ffa81cc8` or later. Push order should follow section 6 stages: PR 432, PR 434, then the stacked branches.
+- `eusam/chore-reg1b-wt-flags` (REG-1b) and `eusam/chore-reg2-w2-registry` (REG-2) are inside `eusam/feat-i1-agent-plans` only.
+- `eusam/feat-g1k-card-blocks` has no commit of its own (same sha as G1j).
+- Older branches (`chore-deploy-release-1..8-script`, `feat-p14-next`, `feat-p15-t6-ingestion`, `chore-flags-on-v1`) are from earlier work and are not part of the 256.
+- Uncommitted or untracked files exist in these worktrees (not part of any branch head): `/home/ec2-user/projects/E_USAMM` (1 tracked change, branch `eusam/docs-kiro-pack`), `/home/ec2-user/worktrees/eusam-p10` and `eusam-pl-p03` (1 tracked change each), and 7 worktrees with 1 untracked file each (`eusam-ar1`, `eusam-ar12a`, `eusam-ar5`, `eusam-c4a`, `eusam-d5`, `eusam-e1`, `eusam-rg1-int`). Contents were not inspected.
+- This docs branch `eusam/docs-progress-20261215` has local commits not pushed (the two files in this commit and the earlier updates).
+
+## 8. Not counted in the 256 (parked, outside this plan)
+
+P19 to P26 owner tasks (A-T3 Langfuse; A4-T2 paid cohort signup; A5-T6 inbox reading link; A9-T4 Arabic PDF; privacy text; service-account JSON; Gmail read; pilot gates; ADMIN_MFA_REQUIRED), P27 owner questions, website owner questions OA-WT1, OA-WT2, OA-WT4, OA-WT5, OA-WT7, OA-WT8, and the hard stops of `00_EXECUTE_NOW_PROMPT.md` section 6 (payments to live, first-time legal text). Source: `full-status-20261215.md` section (c). Not re-read line by line.
+
+## 9. What I could not verify
+
+1. GitHub: PR state, CI results, and whether branches were pushed after the last local fetch. No network.
+2. Live server state (r15 live, r16 not live) comes from the supervisor.
+3. Test results: quoted from build and fix reports under `/home/ec2-user/projects/usam-ops-status/outputs/eusam/reports/`. I read the first part of each report and its test lines; I did not re-run any test, build or lint. Most runs were targeted, not full suites.
+4. Judge verdicts: taken from the earlier status log and report names. I did not open judge files.
+5. P00 to P18 status, and the older 306-task count.
+6. The wave labels in NOT STARTED rows come from the ADR via the 11:50 audit; not re-derived.
