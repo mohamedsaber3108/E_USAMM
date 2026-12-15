@@ -55,6 +55,8 @@ MODULES = (
     ("ops_approvals_enabled", "ops", False),
     ("people_import_enabled", "ops", False),
     ("users_bulk_enabled", "ops", False),
+    # P06-S2-T02, T06: role builder and masked user directory. Off. Read from settings.ADMIN_ACCESS_ENABLED.
+    ("admin_access_enabled", "ops", False),
     # P06-S2-T12/T13: admin security pages. Off. Read by api/users/staff_sessions.py and
     # api/admin_ai/integrations.py. The sidebar entry needs the flag (compared without case).
     ("admin_session_list", "security", False),
