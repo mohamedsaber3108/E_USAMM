@@ -272,6 +272,10 @@ class TutorSessionViewSet(viewsets.ModelViewSet):
                 {"detail": _("Course not found.")}, status=status.HTTP_404_NOT_FOUND
             )
 
+        from api.courses import access_gate
+
+        access_gate.require_course_access(request, course)  # RQ-104b; flag off: no-op
+
         session = TutorSession.objects.create(user=request.user, course=course)
 
         from api.courses.guided import tutor_card
@@ -286,6 +290,10 @@ class TutorSessionViewSet(viewsets.ModelViewSet):
     def send_message(self, request, pk=None):
         """Send a message in the tutor session"""
         session = self.get_object()
+        from api.courses import access_gate
+
+        # RQ-104b: answers about a gated course's content need access. Flag off: no-op.
+        access_gate.require_course_access(request, session.course)
 
         serializer = TutorMessageSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)

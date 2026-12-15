@@ -100,8 +100,8 @@ describe('grouped sidebar', () => {
     renderNav();
     const nav = screen.getByRole('navigation');
     expect(await within(nav).findByRole('link', { name: 'adminNav.items.opsApprovals' })).toBeTruthy();
-    // Flag is on but the page does not exist yet, so the entry is not rendered.
-    expect(within(nav).queryByRole('link', { name: 'adminNav.items.opsLive' })).toBeNull();
+    // Live now has a page (RQ-001) and its flag is on, so it shows. Entries without a page stay hidden.
+    expect(within(nav).getByRole('link', { name: 'adminNav.items.opsLive' }).getAttribute('href')).toBe('/admin/ops/live');
     expect(within(nav).queryByRole('link', { name: 'adminNav.items.opsSegments' })).toBeNull();
   });
 

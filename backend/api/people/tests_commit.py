@@ -263,9 +263,12 @@ class ApprovalTests(Base):
         from api.ops.models import ApprovalRequest
         approvals.decide(ApprovalRequest.objects.get(pk=aid), self.boss, True)
         r = self.commit(bid, action="contact", adults_attested=False, reason="other action")
-        self.assertEqual(r.status_code, 202)
-        self.assertTrue(r.json()["approval_required"])
-        self.assertNotEqual(r.json()["approval_id"], aid)
+        # Fix r1: the approved request is kept as it is. A commit for another action is refused
+        # and does not replace batch.approval_id; the approved action still runs.
+        self.assertEqual((r.status_code, r.json()["code"]), (409, "approval_other_settings"))
+        self.assertEqual(ImportBatch.objects.get(pk=bid).approval_id, aid)
+        r = self.commit(bid, reason="r")
+        self.assertEqual((r.status_code, r.json()["status"]), (202, "committing"))
 
     def test_rejected_approval_does_not_start(self):
         bid, _ = self.make(paste(8))

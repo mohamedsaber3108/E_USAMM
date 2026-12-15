@@ -10,6 +10,8 @@ import AdminUserInsights from '@/components/admin/AdminUserInsights';
 import AdminUserPackages from '@/components/admin/AdminUserPackages';
 import UserAILimitPanel from '@/components/admin/aiCost/UserAILimitPanel';
 import BulkOverrideBar from '@/components/admin/aiCost/BulkOverrideBar';
+import PeopleImport from '@/components/admin/PeopleImport';
+import { useEnabledFlags } from '@/admin/design/useEnabledFlags';
 import SEO from '@/components/SEO';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -350,6 +352,7 @@ export default function AdminUsers() {
   const [selectedUser, setSelectedUser] = useState<AdminUser | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [importOpen, setImportOpen] = useState(false);
   const [confirmAction, setConfirmAction] = useState<{
     type: 'toggle_active' | 'toggle_staff';
     user: AdminUser;
@@ -374,6 +377,9 @@ export default function AdminUsers() {
   }, [isAuthenticated, authLoading, navigate]);
 
   const isAdmin = user?.is_staff || user?.is_superuser;
+  // The import is hidden until the server flag people_import_enabled is on (default off).
+  const { isOn } = useEnabledFlags(Boolean(isAdmin));
+  const importEnabled = isOn('PEOPLE_IMPORT_ENABLED');
 
   // Fetch stats
   const { data: stats } = useQuery({
@@ -491,6 +497,23 @@ export default function AdminUsers() {
           {t('admin.users.subtitle', 'Manage platform users, roles, and permissions')}
         </p>
       </motion.div>
+
+      {/* P24-A1-T8: people import, behind the people_import_enabled flag */}
+      {importEnabled && (
+        importOpen ? (
+          <PeopleImport canGrant={!!user?.is_superuser} onClose={() => setImportOpen(false)} />
+        ) : (
+          <div className="mb-8">
+            <button
+              type="button"
+              onClick={() => setImportOpen(true)}
+              className="rounded-md bg-teal-600 px-3 py-2 text-sm font-medium text-white hover:bg-teal-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600"
+            >
+              {t('peopleImport.open')}
+            </button>
+          </div>
+        )
+      )}
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">

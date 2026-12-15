@@ -59,10 +59,10 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     // P20-A7: entries without routeReady are not rendered. A later wave adds the Route in App.tsx and sets routeReady: true.
     key: 'learnerOps',
     items: [
-      { labelKey: 'opsLive', path: '/admin/ops/live', icon: 'analytics', flag: 'OPS_LIVE_TRACKING_ENABLED' },
+      { labelKey: 'opsLive', path: '/admin/ops/live', icon: 'analytics', flag: 'OPS_LIVE_TRACKING_ENABLED', routeReady: true },
       { labelKey: 'opsLearner360', path: '/admin/ops/learner-360', icon: 'users', flag: 'OPS_LEARNER_360_ENABLED' },
       { labelKey: 'opsSegments', path: '/admin/ops/segments', icon: 'users', flag: 'OPS_SEGMENTS_ENABLED' },
-      { labelKey: 'opsMailboxes', path: '/admin/ops/mailboxes', icon: 'notifications', flag: 'OPS_MAILBOXES_ENABLED' },
+      { labelKey: 'opsMailboxes', path: '/admin/ops/mailboxes', icon: 'notifications', flag: 'OPS_MAILBOXES_ENABLED', routeReady: true },
       { labelKey: 'opsAutomations', path: '/admin/ops/automations', icon: 'generator', flag: 'OPS_AUTOMATIONS_ENABLED' },
       { labelKey: 'opsInbox', path: '/admin/ops/inbox', icon: 'notifications', flag: 'OPS_INBOX_ENABLED' },
       // Reuses the existing approvals page; only the menu entry is gated.
@@ -85,6 +85,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     items: [
       { labelKey: 'simulationGenerator', path: '/admin/simulations/generate', icon: 'generator' },
       { labelKey: 'simulationScenarios', path: '/admin/simulations/scenarios', icon: 'generator' },
+      { labelKey: 'simulationDaily', path: '/admin/simulations/daily', icon: 'generator' },
     ],
   },
   {
@@ -103,6 +104,8 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { labelKey: 'aiControl', path: '/admin/ai-control', icon: 'integrations' },
       { labelKey: 'aiInsights', path: '/admin/ai-control/insights', icon: 'analytics' },
       { labelKey: 'staffMfa', path: '/admin/staff-mfa', icon: 'flags' },
+      // P06-S2-T13: shown only while the admin_session_list switch is on (it is off by default).
+      { labelKey: 'adminSessions', path: '/admin/security/sessions', icon: 'users', flag: 'ADMIN_SESSION_LIST', routeReady: true },
       { labelKey: 'backup', path: '/admin/backup', icon: 'backup' },
     ],
   },

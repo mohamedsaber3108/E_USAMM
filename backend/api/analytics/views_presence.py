@@ -42,14 +42,22 @@ class HeartbeatView(_FlagGated):
         return Response(status=204)
 
 
+def _initials(user):
+    letters = [(getattr(user, n, "") or "").strip()[:1] for n in ("first_name", "last_name")]
+    return "".join(letters).upper()
+
+
 class OnlineNowView(_FlagGated):
-    """Staff only. ?q= filters by email text, ?limit= caps the list (default 100, max 500)."""
+    """Staff only. ?limit= caps the list (default 100, max 500). Super admins also get
+    "email" per row and may filter with ?q= (email text); for other staff both are ignored."""
 
     permission_classes = [IsAdminUser]
 
     def get(self, request):
         rows = presence.online_now().order_by("-last_seen")
-        q = (request.query_params.get("q") or "").strip()
+        # Email text (shown and searchable) is for super admins only. Other staff get initials.
+        is_super = bool(request.user.is_superuser)
+        q = (request.query_params.get("q") or "").strip() if is_super else ""
         if q:
             rows = rows.filter(user__email__icontains=q)
         try:
@@ -61,13 +69,14 @@ class OnlineNowView(_FlagGated):
             if row.user_id in seen:
                 continue
             seen.add(row.user_id)
-            results.append(
-                {
-                    "user_id": row.user_id,
-                    "email": row.user.email,
-                    "last_seen": row.last_seen,
-                    "minutes_today": row.minutes,
-                    "sessions_today": row.sessions,
-                }
-            )
+            item = {
+                "user_id": row.user_id,
+                "initials": _initials(row.user),
+                "last_seen": row.last_seen,
+                "minutes_today": row.minutes,
+                "sessions_today": row.sessions,
+            }
+            if is_super:
+                item["email"] = row.user.email
+            results.append(item)
         return Response({"count": len(results), "results": results[:limit]})
