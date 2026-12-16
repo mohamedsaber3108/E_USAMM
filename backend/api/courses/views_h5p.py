@@ -27,7 +27,8 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from api.core.audit import record
-from services import entitlements, h5p_package
+from api.courses import access_gate
+from services import h5p_package
 from services.p27_flags import flag_on
 
 from .models import Course, CourseEnrollment, H5PPackage
@@ -154,7 +155,7 @@ class H5PSignedUrlView(_FlagAfterAuth):
         user = request.user
         if not (user.is_staff or CourseEnrollment.objects.filter(user=user, course=course).exists()):
             return _fail("not enrolled", "not_enrolled", 403)
-        if not entitlements.has(user, "cards.h5p"):
+        if not access_gate.feature_on(user, "cards.h5p"):
             # Fallback, no URL. 402 so the front end shows the plain fallback or an upsell.
             return _fail("entitlement required", "entitlement_required", 402, feature="cards.h5p", url=None)
         token, expires = h5p_package.make_token(pkg)
