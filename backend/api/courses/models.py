@@ -5,7 +5,11 @@ Course Management Models - USAM Platform
 Supports card-based gamified learning with video, documents, and interactive content
 """
 
-from django.db import models
+import shutil
+
+from django.db import models, transaction
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.utils.translation import gettext_lazy as _
 from api.core.models import TimeStampedModel
@@ -339,6 +343,11 @@ class Course(TimeStampedModel):
     )
     description_ar = models.TextField(blank=True, verbose_name="Description (Arabic)")
 
+    # WT-27a: folded title/subtitle text for Arabic-tolerant search. Null until backfilled.
+    search_normalized = models.CharField(
+        max_length=1000, null=True, blank=True, db_index=True, editable=False
+    )
+
     # RICH METADATA
     preview_video_url = models.URLField(blank=True, help_text="YouTube or Vimeo URL")
     estimated_hours = models.DecimalField(max_digits=4, decimal_places=1, default=0)
@@ -473,6 +482,10 @@ class Course(TimeStampedModel):
         from api.courses import publish_guard
 
         publish_guard.before_save(self, kwargs.get("update_fields"))
+        if kwargs.get("update_fields") is None:
+            from api.core.search_normalize import course_search_text
+
+            self.search_normalized = course_search_text(self)
         super().save(*args, **kwargs)
         publish_guard.after_save(self)
 
@@ -2181,3 +2194,69 @@ class AssessmentAttempt(models.Model):
 
     def __str__(self):
         return f"{self.user.email} - Attempt {self.attempt_number} ({self.status})"
+
+
+class H5PPackage(models.Model):
+    """P27-08a: an uploaded H5P package. Draft until a human approves. Never served unless approved.
+
+    Files live in a private folder (see services/h5p_package.py), never under MEDIA_ROOT.
+    """
+
+    STATUS_DRAFT = "draft"
+    STATUS_APPROVED = "approved"
+    STATUS_REJECTED = "rejected"
+    STATUS_CHOICES = [(STATUS_DRAFT, "Draft"), (STATUS_APPROVED, "Approved"), (STATUS_REJECTED, "Rejected")]
+
+    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name="h5p_packages")
+    title = models.CharField(max_length=200, blank=True)
+    sha256 = models.CharField(max_length=64, db_index=True)
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=STATUS_DRAFT, db_index=True)
+    main_library = models.CharField(max_length=100, blank=True)
+    library_list = models.JSONField(default=list, blank=True)
+    licence = models.CharField(max_length=200, blank=True)
+    source_url = models.CharField(max_length=500, blank=True)
+    # Attribution carried from the package's own h5p.json (CC BY needs it). Empty when the package has none.
+    package_licence = models.CharField(max_length=100, blank=True)
+    author = models.CharField(max_length=300, blank=True)
+    attribution_source = models.CharField(max_length=500, blank=True)
+    licence_url = models.CharField(max_length=500, blank=True)
+    reject_reasons = models.JSONField(default=list, blank=True)
+    attested_by = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    reviewed_by = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    approved_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-id"]
+        constraints = [models.UniqueConstraint(fields=["course", "sha256"], name="uniq_h5p_course_sha256")]
+
+    def __str__(self):
+        return f"H5P {self.pk} ({self.status})"
+
+
+@receiver(post_delete, sender=H5PPackage)
+def _remove_h5p_files(sender, instance, **kwargs):
+    """Delete the unpacked files with the row (also when a course delete cascades). Runs after commit."""
+    from services import h5p_package
+
+    pid = instance.pk
+    transaction.on_commit(lambda: shutil.rmtree(h5p_package.package_dir(pid), ignore_errors=True))
+
+
+class H5PXapiEvent(models.Model):
+    """P27-08a: one xAPI statement a learner's player sent (written by P27-08c). Private learner data.
+
+    Always self-reported. It never feeds mastery, BKT, FSRS, XP, certificates or gating.
+    Listed in services/learner_data_registry.py.
+    """
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="h5p_xapi_events")
+    package = models.ForeignKey(H5PPackage, on_delete=models.CASCADE, related_name="xapi_events")
+    verb_id = models.CharField(max_length=40)
+    score_scaled = models.FloatField(null=True, blank=True)  # null = the statement had no score
+    self_reported = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-id"]
+        indexes = [models.Index(fields=["user", "package"], name="h5p_xapi_user_pkg_idx")]

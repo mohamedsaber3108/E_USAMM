@@ -492,6 +492,10 @@ export interface CourseHealthRow {
   enrolled: number;
   completed: number;
   bad_card_ids: number[];
+  // P27-05: present on every row; doer_ratio is null when there is no learner activity.
+  doer_ratio?: number | null;
+  doer_low?: boolean;
+  doer_self_reported_n?: number;
 }
 export const aiInsightsApi = {
   searchQueries: () => client.get<SearchQueryReport>('/admin/ai-control/search-queries/'),
