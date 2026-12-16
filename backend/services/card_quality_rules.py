@@ -40,6 +40,7 @@ GRADED_NO_CONCEPT = "graded_no_concept"
 GRADED_NO_OPTION_FEEDBACK = "graded_no_option_feedback"
 ICAP_SHARE_OUT_OF_RANGE = "icap_share_out_of_range"
 OPTION_COUNT_MISMATCH = "option_count_mismatch"
+HINT_LADDER_INVALID = "hint_ladder_invalid"
 
 
 @dataclass(frozen=True)
@@ -173,6 +174,34 @@ def check_option_parity(cards: Iterable[dict]) -> list:
     return out
 
 
+def _step_ok(step) -> bool:
+    return isinstance(step, dict) and all(
+        isinstance(step.get(k), str) and step[k].strip() for k in ("text", "text_ar")
+    )
+
+
+def check_hint_ladders(cards: Iterable[dict]) -> list:
+    """P27-04a: a card that has a "hints" list needs 2 to 3 steps with EN and AR text (worked_step likewise)."""
+    out = []
+    for c in cards:
+        details = c.get("details")
+        if not isinstance(details, dict) or ("hints" not in details and "worked_step" not in details):
+            continue
+        hints, worked = details.get("hints", []), details.get("worked_step")
+        bad = (
+            not isinstance(hints, list) or not 2 <= len(hints) <= 3 or not all(_step_ok(h) for h in hints)
+            or (worked is not None and not _step_ok(worked))
+        )
+        if bad:
+            cid = c.get("card_id", "")
+            out.append(CardWarning(
+                HINT_LADDER_INVALID, cid,
+                f"Card {cid} needs 2 to 3 hints, each with English and Arabic text (and a complete worked step if present).",
+                f"البطاقة {cid} تحتاج من تلميحين إلى ثلاثة، لكل منها نص إنجليزي وعربي (وخطوة محلولة كاملة إن وُجدت).",
+            ))
+    return out
+
+
 def check_lesson(cards: list) -> list:
     """Run every rule on the ordered cards of one lesson."""
     return (
@@ -181,6 +210,7 @@ def check_lesson(cards: list) -> list:
         + check_graded_items(cards)
         + check_icap_share(cards)
         + check_option_parity(cards)
+        + check_hint_ladders(cards)
     )
 
 

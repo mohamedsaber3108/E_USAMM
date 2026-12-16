@@ -97,12 +97,17 @@ REGISTRY = [
     ("programs.ai_builder", "AI program builder", "bool", "none", "or", False, "program builder brief and outline (B1a); consumes AI credits"),
     ("programs.live_decks", "Live lecture decks", "bool", "none", "or", False, "program deck settings (E1)"),
     ("ops.campaigns", "Email campaigns", "bool", "none", "or", False, "campaign models, engine and send path (C4a to C4c)"),
+    # REG-2 (pack wave W2): named in the P20 (A7) and P21 (A8) packs; admin and organisation capabilities, off for every package.
+    ("ops.inbox_ai", "AI inbox", "bool", "none", "or", False, "inbox fetch, link and reply parsing (C5a)"),
+    ("programs.deck_ai_builder", "AI deck builder", "bool", "none", "or", False, "per-session lecture decks in the program builder (B1b); consumes AI credits"),
 ]
 
 # Keys from this registry that are not in docs/kiro-pack/P13B_ENTITLEMENT_ENGINE.md (see tests_registry.py).
 P27_KEYS = ("review.items_per_day", "cards.h5p", "cards.ink_story")
 # Pack wave W1 keys (REG-1), same reason.
 W1_KEYS = ("programs.ai_builder", "programs.live_decks", "ops.campaigns")
+# Pack wave W2 keys (REG-2), same reason.
+W2_KEYS = ("ops.inbox_ai", "programs.deck_ai_builder")
 
 ALIASES = {"practice.problems_per_day": "practice.items_per_day"}
 
