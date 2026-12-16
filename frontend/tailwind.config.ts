@@ -1,22 +1,45 @@
 import type { Config } from "tailwindcss";
 
 // WT-05a type scale used only when VITE_WT_TYPE_SCALE=1 (class html.wt-type-scale).
-// Each step: [font size px, Latin line height px, Arabic line height px, Latin letter spacing em].
+// Each step: [font size px, Latin line height px, Arabic line height px].
 // Arabic line heights are INFERRED (more room for marks), not read from an audit.
 // src/index.css repeats these values as --wt-* variables; typeScale.test.ts keeps them equal.
 export const wtTypeScale = {
-  xs: [12, 18, 22, 0.01],
-  sm: [13, 18, 24, 0],
-  base: [15, 22, 28, 0],
-  lg: [17, 26, 30, 0],
-  xl: [20, 28, 34, 0],
-  "2xl": [24, 32, 38, 0],
-  "3xl": [30, 38, 44, 0],
-  "4xl": [36, 44, 52, -0.01],
-  "5xl": [48, 56, 64, -0.01],
-  "6xl": [60, 68, 76, -0.01],
-  "7xl": [72, 80, 88, -0.01],
+  xs: [12, 18, 22],
+  sm: [13, 18, 24],
+  base: [15, 22, 28],
+  lg: [17, 26, 30],
+  xl: [20, 28, 34],
+  "2xl": [24, 32, 38],
+  "3xl": [30, 38, 44],
+  "4xl": [36, 44, 52],
+  "5xl": [48, 56, 64],
+  "6xl": [60, 68, 76],
+  "7xl": [72, 80, 88],
 } as const;
+
+// Sizes used when the flag is OFF (today's values). They are the var() fallbacks below.
+export const wtOffScale = {
+  xs: [11, 16],
+  sm: [13, 18],
+  base: [15, 22],
+  lg: [17, 26],
+  xl: [20, 28],
+  "2xl": [24, 32],
+  "3xl": [30, 38],
+  "4xl": [36, 44],
+  "5xl": [48, 56],
+  "6xl": [60, 68],
+  "7xl": [72, 80],
+} as const;
+
+// Tailwind reads the variables itself, so text-N, md:text-N and leading-* / tracking-* keep Tailwind's normal order.
+const wtFontSize = Object.fromEntries(
+  Object.entries(wtOffScale).map(([k, [fs, lh]]) => [
+    k,
+    [`var(--wt-fs-${k}, ${fs}px)`, { lineHeight: `var(--wt-lh-${k}, ${lh}px)` }],
+  ]),
+) as Record<string, [string, { lineHeight: string }]>;
 
 export default {
   darkMode: ["class"],
@@ -46,17 +69,7 @@ export default {
         'arabic-heading': ['"IBM Plex Sans Arabic"', '"IBM Plex Sans"', 'sans-serif'],
       },
       fontSize: {
-        'xs': ['11px', { lineHeight: '16px' }],
-        'sm': ['13px', { lineHeight: '18px' }],
-        'base': ['15px', { lineHeight: '22px' }],
-        'lg': ['17px', { lineHeight: '26px' }],
-        'xl': ['20px', { lineHeight: '28px' }],
-        '2xl': ['24px', { lineHeight: '32px' }],
-        '3xl': ['30px', { lineHeight: '38px' }],
-        '4xl': ['36px', { lineHeight: '44px' }],
-        '5xl': ['48px', { lineHeight: '56px' }],
-        '6xl': ['60px', { lineHeight: '68px' }],
-        '7xl': ['72px', { lineHeight: '80px' }],
+        ...wtFontSize,
         'h1': 'clamp(36px, 5vw, 48px)',
         'h2': 'clamp(28px, 4vw, 36px)',
         'h3': 'clamp(20px, 3vw, 24px)',
