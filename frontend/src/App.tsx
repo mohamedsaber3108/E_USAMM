@@ -146,9 +146,15 @@ const AdminPackages = lazy(() => import("./pages/AdminPackages"));
 // WT-18a: build variable VITE_WT_LAZY_WIDGETS unset = the eager components above, as before.
 // Set = lazy chunks; the off branch is dropped at build time so the eager imports leave the entry chunk.
 // The test is written inline (not through a helper) so the bundler can fold it to a constant.
-const WelcomeOverlay = import.meta.env.VITE_WT_LAZY_WIDGETS === 'true' ? lazy(() => import("@/components/WelcomeOverlay")) : WelcomeOverlayEager;
-const MasarCompanion = import.meta.env.VITE_WT_LAZY_WIDGETS === 'true' ? lazy(() => import("@/components/MasarCompanion")) : MasarCompanionEager;
-const PWAPrompt = import.meta.env.VITE_WT_LAZY_WIDGETS === 'true' ? lazy(() => import("@/components/PWAPrompt")) : PWAPromptEager;
+// fix1: each dynamic import has its own catch, so a failed chunk renders nothing and never blanks the app,
+// whatever VITE_WT_ERROR_BOUNDARY says. shortcut: a rejected import stays rejected until reload (React.lazy caches it).
+const widgetLoadFailed = (name: string) => (error: unknown): { default: () => null } => {
+  console.error(`[WT-18a] widget chunk failed to load: ${name}`, error);
+  return { default: () => null };
+};
+const WelcomeOverlay = import.meta.env.VITE_WT_LAZY_WIDGETS === 'true' ? lazy(() => import("@/components/WelcomeOverlay").catch(widgetLoadFailed("WelcomeOverlay"))) : WelcomeOverlayEager;
+const MasarCompanion = import.meta.env.VITE_WT_LAZY_WIDGETS === 'true' ? lazy(() => import("@/components/MasarCompanion").catch(widgetLoadFailed("MasarCompanion"))) : MasarCompanionEager;
+const PWAPrompt = import.meta.env.VITE_WT_LAZY_WIDGETS === 'true' ? lazy(() => import("@/components/PWAPrompt").catch(widgetLoadFailed("PWAPrompt"))) : PWAPromptEager;
 
 const queryClient = new QueryClient(createQueryClientConfig()); // WT-16: unset build variable = old options
 
