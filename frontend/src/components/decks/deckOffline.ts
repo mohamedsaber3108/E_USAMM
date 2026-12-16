@@ -1,4 +1,3 @@
-import client from '@/api/client';
 import type { DeckPresent } from '@/api/decks';
 
 // The rules live in public/sw-deck-policy.js so the service worker and the app share them.
@@ -21,7 +20,8 @@ export function deckOfflineSupported(): boolean {
 
 /** Path the app calls for this deck. It is the cache key: a bare path, no headers, no tokens. */
 export function presentKey(deckId: number): string {
-  const base = String(client.defaults.baseURL ?? '/api/v1').replace(/\/+$/, '');
+  // Same value as api/client.ts. Not imported: AuthContext loads this file, and the client pulls in i18n.
+  const base = String(import.meta.env.VITE_API_URL || '/api/v1').replace(/\/+$/, '');
   const path = base.startsWith('http') ? new URL(base).pathname.replace(/\/+$/, '') : base;
   return `${path}/decks/${deckId}/present/`;
 }
