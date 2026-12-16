@@ -62,14 +62,14 @@ describe('AdminSessions', () => {
     renderPage();
     expect((await screen.findAllByTestId('session-row')).length).toBe(2);
     expect(screen.getByText('adminSessions.yours')).toBeTruthy();
-    expect(screen.getAllByRole('button', { name: 'adminSessions.end' }).length).toBe(1);
+    expect(screen.getAllByRole('button', { name: /ar9b\.sessions\.endFor/ }).length).toBe(1);
   });
 
   it('ends a session with a reason, then refreshes', async () => {
     vi.mocked(adminApi.staffSessions.list).mockResolvedValue({ data: { results: rows } } as never);
     vi.mocked(adminApi.staffSessions.end).mockResolvedValue({ data: { id: 2, ended: true } } as never);
     renderPage();
-    fireEvent.click(await screen.findByRole('button', { name: 'adminSessions.end' }));
+    fireEvent.click(await screen.findByRole('button', { name: /ar9b\.sessions\.endFor/ }));
     const confirm = screen.getByText('adminSessions.confirm') as HTMLButtonElement;
     expect(confirm.disabled).toBe(true); // reason needed
     fireEvent.change(screen.getByLabelText('adminSessions.reasonLabel'), { target: { value: 'lost laptop' } });
@@ -83,7 +83,7 @@ describe('AdminSessions', () => {
     vi.mocked(adminApi.staffSessions.list).mockResolvedValue({ data: { results: rows } } as never);
     vi.mocked(adminApi.staffSessions.end).mockRejectedValue({ response: { status: 403, data: { code: 'mfa_step_up_required' } } });
     renderPage();
-    fireEvent.click(await screen.findByRole('button', { name: 'adminSessions.end' }));
+    fireEvent.click(await screen.findByRole('button', { name: /ar9b\.sessions\.endFor/ }));
     fireEvent.change(screen.getByLabelText('adminSessions.reasonLabel'), { target: { value: 'x' } });
     fireEvent.click(screen.getByText('adminSessions.confirm'));
     expect((await screen.findByRole('alert')).textContent).toBe('adminSessions.stepUpNeeded');
@@ -105,7 +105,7 @@ describe('AdminSessions', () => {
     vi.mocked(adminApi.staffSessions.list).mockResolvedValue({ data: { results: rows } } as never);
     vi.mocked(adminApi.staffSessions.end).mockRejectedValue({ response: { status: 403, data: { detail: 'You do not have permission.' } } });
     renderPage();
-    fireEvent.click(await screen.findByRole('button', { name: 'adminSessions.end' }));
+    fireEvent.click(await screen.findByRole('button', { name: /ar9b\.sessions\.endFor/ }));
     fireEvent.change(screen.getByLabelText('adminSessions.reasonLabel'), { target: { value: 'x' } });
     fireEvent.click(screen.getByText('adminSessions.confirm'));
     expect((await screen.findByRole('alert')).textContent).toBe('adminSessions.noPermission');
@@ -114,7 +114,7 @@ describe('AdminSessions', () => {
   it('the confirm box says the person is signed out now', async () => {
     vi.mocked(adminApi.staffSessions.list).mockResolvedValue({ data: { results: rows } } as never);
     renderPage();
-    fireEvent.click(await screen.findByRole('button', { name: 'adminSessions.end' }));
+    fireEvent.click(await screen.findByRole('button', { name: /ar9b\.sessions\.endFor/ }));
     expect(screen.getByTestId('sessions-signout-now').textContent).toContain('adminSessions.signOutNow');
     expect((en as any).adminSessions.signOutNow).toMatch(/signed out right away/);
     expect((ar as any).adminSessions.signOutNow).toContain('فورًا');

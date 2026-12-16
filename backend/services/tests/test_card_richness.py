@@ -132,6 +132,37 @@ class ScoreTest(SimpleTestCase):
         self.assertFalse(mixed["passes"])
 
 
+def _spec_card(card_id, data):
+    beat = {"id": "b1", "block": "metric_panel", "text": {"en": "t", "ar": "ن"}, "ops": [], "reveal": "auto", "data": data}
+    return {"card_id": card_id, "spec": {"elements": [], "beats": [beat]}}
+
+
+class A11yMissingTest(SimpleTestCase):
+    ALT = {"en": "A chart", "ar": "رسم"}
+
+    def test_description_in_both_languages_is_clean(self):
+        self.assertEqual(rich.a11y_missing(_spec_card("c", {"alt": self.ALT})), [])
+
+    def test_missing_or_half_description_is_reported(self):
+        self.assertEqual(rich.a11y_missing(_spec_card("c", {})), ["b1"])
+        self.assertEqual(rich.a11y_missing(_spec_card("c", {"alt": {"en": "A chart", "ar": " "}})), ["b1"])
+
+    def test_card_without_spec_or_with_plain_block_is_clean(self):
+        self.assertEqual(rich.a11y_missing(thin()), [])
+        plain = _spec_card("c", None)
+        plain["spec"]["beats"][0]["block"] = "explainer_canvas"
+        self.assertEqual(rich.a11y_missing(plain), [])
+
+    def test_findings_are_warning_lines_and_do_not_change_the_score(self):
+        bad, good = _spec_card("bad", {}), _spec_card("good", {"alt": self.ALT})
+        result = rich.score_course_cards([bad, good])
+        self.assertEqual([m["card_id"] for m in result["a11y_missing"]], ["bad"])
+        lines = rich.a11y_findings(result)
+        self.assertEqual(len(lines), 1)
+        self.assertTrue(lines[0].startswith("Accessibility:"))
+        self.assertEqual(rich.score_card(bad)["score"], rich.score_card(good)["score"])
+
+
 class GateAndPublishTest(CourseFixtureMixin, TestCase):
     def test_gate_not_run_without_cards(self):
         self.assertEqual(qb.gate_11_richness(self._make(cards=0))["status"], "not_run")

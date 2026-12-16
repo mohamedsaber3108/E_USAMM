@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
@@ -146,6 +146,7 @@ export default function AdminPrograms() {
                   <th className="text-start py-2">{tx('Title', 'العنوان')}</th>
                   <th className="text-start py-2">{tx('Status', 'الحالة')}</th>
                   <th className="text-start py-2">{tx('Items', 'العناصر')}</th>
+                  <th className="text-start py-2"><span className="sr-only">{tx('Deck settings', 'إعدادات المحاضرات')}</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -160,6 +161,11 @@ export default function AdminPrograms() {
                       <Badge variant="outline">{statusLabel(r.status)}</Badge>
                     </td>
                     <td className="py-2">{r.item_count}</td>
+                    <td className="py-2">
+                      <Link to={`/admin/programs/${r.id}/deck-settings`} className="text-teal-700 underline">
+                        {tx('Deck settings', 'إعدادات المحاضرات')}
+                      </Link>
+                    </td>
                   </tr>
                 ))}
               </tbody>

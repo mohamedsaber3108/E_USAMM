@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Loader2, Plug, AlertTriangle, CheckCircle2, CircleDashed, CircleAlert, Info } from 'lucide-react';
 import { useAdminGuard, AdminPageHeader, AdminLoadingSkeleton } from '@/components/admin/AdminShared';
+import { Bdi } from '@/components/ui/Bdi';
 
 // A group the page does not list is not shown; add it here when the API adds one.
 const GROUPS = ['payments', 'sign_in', 'api'] as const;
@@ -32,14 +33,20 @@ const ROTATION_BADGE: Record<RotationState, string> = {
 
 function RotationRow({ label, state, ageDays, hasDate }: { label: string; state: RotationState; ageDays: number | null; hasDate: boolean }) {
   const { t } = useTranslation();
+  const stateLabels: Record<RotationState, string> = {
+    ok: t('adminIntegrations.rotation.state.ok'),
+    stale: t('adminIntegrations.rotation.state.stale'),
+    unknown: t('adminIntegrations.rotation.state.unknown'),
+    not_set: t('adminIntegrations.rotation.state.not_set'),
+  };
   return (
     <li className="flex items-center justify-between gap-2 text-sm" data-testid="rotation-row">
-      <span className="text-start">{label}</span>
+      <span className="text-start"><Bdi>{label}</Bdi></span>
       <span className="flex shrink-0 items-center gap-2">
         <span className="text-xs text-gray-500 dark:text-gray-400">
           {hasDate && ageDays !== null ? t('adminIntegrations.rotation.ageDays', { count: ageDays }) : t('adminIntegrations.rotation.neverRecorded')}
         </span>
-        <Badge className={ROTATION_BADGE[state] ?? ROTATION_BADGE.unknown}>{t(`adminIntegrations.rotation.state.${state}`)}</Badge>
+        <Badge className={ROTATION_BADGE[state] ?? ROTATION_BADGE.unknown}>{stateLabels[state] ?? <Bdi>{state}</Bdi>}</Badge>
       </span>
     </li>
   );
@@ -110,6 +117,26 @@ export default function AdminIntegrations() {
   if (!isAdmin) return <Navigate to="/" replace />;
 
   const rows: AdminIntegration[] = data?.integrations ?? [];
+  const groupLabels: Record<(typeof GROUPS)[number], string> = {
+    payments: t('adminIntegrations.groups.payments'),
+    sign_in: t('adminIntegrations.groups.sign_in'),
+    api: t('adminIntegrations.groups.api'),
+  };
+  const stateLabels: Record<IntegrationState, string> = {
+    set: t('adminIntegrations.state.set'),
+    partial: t('adminIntegrations.state.partial'),
+    not_set: t('adminIntegrations.state.not_set'),
+  };
+  const serviceLabels: Record<string, string> = {
+    stripe: t('adminIntegrations.services.stripe'),
+    paymob: t('adminIntegrations.services.paymob'),
+    fawry: t('adminIntegrations.services.fawry'),
+    bank_of_alexandria: t('adminIntegrations.services.bank_of_alexandria'),
+    cognito: t('adminIntegrations.services.cognito'),
+    google_oauth: t('adminIntegrations.services.google_oauth'),
+    github_oauth: t('adminIntegrations.services.github_oauth'),
+    career_api: t('adminIntegrations.services.career_api'),
+  };
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -163,7 +190,7 @@ export default function AdminIntegrations() {
             return (
               <section key={group} aria-labelledby={`int-group-${group}`}>
                 <h2 id={`int-group-${group}`} className="mb-3 text-xl font-semibold text-gray-900 dark:text-white text-start">
-                  {t(`adminIntegrations.groups.${group}`)}
+                  {groupLabels[group]}
                 </h2>
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                   {items.map((row) => {
@@ -173,11 +200,11 @@ export default function AdminIntegrations() {
                         <CardHeader className="pb-3">
                           <div className="flex items-center justify-between gap-2">
                             <CardTitle className="text-base text-start">
-                              {t(`adminIntegrations.services.${row.key}`, { defaultValue: row.key })}
+                              {serviceLabels[row.key] ?? <Bdi>{row.key}</Bdi>}
                             </CardTitle>
                             <Badge className={`shrink-0 gap-1 ${STATE_BADGE[row.state] ?? STATE_BADGE.not_set}`}>
                               <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                              {t(`adminIntegrations.state.${row.state}`)}
+                              {stateLabels[row.state] ?? <Bdi>{row.state}</Bdi>}
                             </Badge>
                           </div>
                         </CardHeader>

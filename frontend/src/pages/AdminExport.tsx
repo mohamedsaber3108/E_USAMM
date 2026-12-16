@@ -45,8 +45,8 @@ export default function AdminExport() {
           </label>
           <label className="block text-sm">{t('adminExport.format')}
             <select className={inputClass} value={format} onChange={(e) => setFormat(e.target.value as 'csv' | 'xlsx')}>
-              <option value="csv">CSV</option>
-              <option value="xlsx">XLSX</option>
+              <option value="csv">{'CSV'}</option>
+              <option value="xlsx">{'XLSX'}</option>
             </select>
           </label>
           <p className="text-xs text-gray-500">{t('adminExport.rules')}</p>

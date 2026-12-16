@@ -1,0 +1,8 @@
+{
+  "ar9b": {
+    "draft_ai": "AI-written Arabic draft, waiting for owner review",
+    "sessions": {
+      "endFor": "End the session of {{email}}"
+    }
+  }
+}
