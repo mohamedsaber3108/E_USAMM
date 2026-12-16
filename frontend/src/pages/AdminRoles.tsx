@@ -59,13 +59,70 @@ export default function AdminRoles() {
   if (!isAdmin) return <Navigate to="/" replace />;
 
   // Plain words for a code: a written sentence where one exists, else "<action> <object>" from the code parts.
+  // Static keys, so the keys can be searched and checked. A code the server adds later shows its raw word.
+  const riskText: Record<string, string> = {
+    export: t('adminRoles.risk.export'), pii: t('adminRoles.risk.pii'), access: t('adminRoles.risk.access'),
+    money: t('adminRoles.risk.money'), ai: t('adminRoles.risk.ai'),
+  };
+  const riskTag: Record<string, string> = {
+    export: t('adminRoles.riskTag.export'), pii: t('adminRoles.riskTag.pii'), access: t('adminRoles.riskTag.access'),
+    money: t('adminRoles.riskTag.money'), ai: t('adminRoles.riskTag.ai'),
+  };
+  const sensitivityText: Record<string, string> = {
+    low: t('adminRoles.sensitivity.low'), medium: t('adminRoles.sensitivity.medium'),
+    high: t('adminRoles.sensitivity.high'), critical: t('adminRoles.sensitivity.critical'),
+  };
+  const areaText: Record<string, string> = {
+    users: t('adminRoles.area.users'), audit: t('adminRoles.area.audit'), ops: t('adminRoles.area.ops'),
+    analytics: t('adminRoles.area.analytics'), courses: t('adminRoles.area.courses'), careers: t('adminRoles.area.careers'),
+    gamification: t('adminRoles.area.gamification'), notifications: t('adminRoles.area.notifications'),
+    simulations: t('adminRoles.area.simulations'), programs: t('adminRoles.area.programs'), cards: t('adminRoles.area.cards'),
+    finance: t('adminRoles.area.finance'), pricing: t('adminRoles.area.pricing'), legal: t('adminRoles.area.legal'),
+    ai_agent: t('adminRoles.area.ai_agent'),
+  };
+  const actionText: Record<string, string> = {
+    view: t('adminRoles.perm.action.view'), list: t('adminRoles.perm.action.list'), create: t('adminRoles.perm.action.create'),
+    edit: t('adminRoles.perm.action.edit'), unpublish: t('adminRoles.perm.action.unpublish'), archive: t('adminRoles.perm.action.archive'),
+    restore: t('adminRoles.perm.action.restore'), assign: t('adminRoles.perm.action.assign'), import: t('adminRoles.perm.action.import'),
+    run: t('adminRoles.perm.action.run'), publish: t('adminRoles.perm.action.publish'), delete: t('adminRoles.perm.action.delete'),
+    approve: t('adminRoles.perm.action.approve'), export: t('adminRoles.perm.action.export'), refund: t('adminRoles.perm.action.refund'),
+    configure: t('adminRoles.perm.action.configure'),
+  };
+  const objectText: Record<string, string> = {
+    user: t('adminRoles.perm.object.user'), grant: t('adminRoles.perm.object.grant'), session: t('adminRoles.perm.object.session'),
+    log: t('adminRoles.perm.object.log'), flag: t('adminRoles.perm.object.flag'), backup: t('adminRoles.perm.object.backup'),
+    report: t('adminRoles.perm.object.report'), course: t('adminRoles.perm.object.course'), bundle: t('adminRoles.perm.object.bundle'),
+    certificate: t('adminRoles.perm.object.certificate'), roadmap: t('adminRoles.perm.object.roadmap'),
+    challenge: t('adminRoles.perm.object.challenge'), message: t('adminRoles.perm.object.message'),
+    simulation: t('adminRoles.perm.object.simulation'), program: t('adminRoles.perm.object.program'), card: t('adminRoles.perm.object.card'),
+  };
+  const explicitText: Record<string, string> = {
+    finance_payment_view: t('adminRoles.perm.explicit.finance_payment_view'),
+    finance_payment_refund: t('adminRoles.perm.explicit.finance_payment_refund'),
+    finance_refund_approve: t('adminRoles.perm.explicit.finance_refund_approve'),
+    pricing_price_edit: t('adminRoles.perm.explicit.pricing_price_edit'),
+    finance_currency_configure: t('adminRoles.perm.explicit.finance_currency_configure'),
+    finance_subscription_configure: t('adminRoles.perm.explicit.finance_subscription_configure'),
+    finance_report_export: t('adminRoles.perm.explicit.finance_report_export'),
+    finance_reconciliation_run: t('adminRoles.perm.explicit.finance_reconciliation_run'),
+    legal_policy_publish: t('adminRoles.perm.explicit.legal_policy_publish'),
+    legal_privacy_approve: t('adminRoles.perm.explicit.legal_privacy_approve'),
+    ai_agent_use: t('adminRoles.perm.explicit.ai_agent_use'),
+    ai_agent_plan: t('adminRoles.perm.explicit.ai_agent_plan'),
+    ai_agent_approve: t('adminRoles.perm.explicit.ai_agent_approve'),
+    pricing_view: t('adminRoles.perm.explicit.pricing_view'),
+    pricing_package_edit: t('adminRoles.perm.explicit.pricing_package_edit'),
+    pricing_package_publish: t('adminRoles.perm.explicit.pricing_package_publish'),
+    pricing_override_grant: t('adminRoles.perm.explicit.pricing_override_grant'),
+    users_pii_reveal: t('adminRoles.perm.explicit.users_pii_reveal'),
+  };
   const meaning = (p: AccessPermission) => {
-    const explicit = t(`adminRoles.perm.explicit.${p.code.replace(/\./g, '_')}`, { defaultValue: '' });
+    const explicit = explicitText[p.code.replace(/\./g, '_')];
     if (explicit) return explicit;
     const [, obj, action] = p.code.split('.');
     return t('adminRoles.perm.compose', {
-      action: t(`adminRoles.perm.action.${action}`, { defaultValue: action }),
-      object: t(`adminRoles.perm.object.${obj}`, { defaultValue: obj }),
+      action: actionText[action] ?? action,
+      object: objectText[obj] ?? obj,
     });
   };
   const risky = (perms.data ?? []).filter((p) => p.risk && form?.perms.includes(p.code));
@@ -143,13 +200,13 @@ export default function AdminRoles() {
                 <div role="alert" data-testid="risk-banner" className="rounded-md border border-amber-400 bg-amber-50 dark:bg-amber-900/20 p-2 text-xs">
                   <p className="font-medium">{t('adminRoles.riskBanner', { count: risky.length })}</p>
                   <ul className="list-disc ps-5">
-                    {risky.map((p) => <li key={p.code}>{meaning(p)}: {t(`adminRoles.risk.${p.risk}`)}</li>)}
+                    {risky.map((p) => <li key={p.code}>{meaning(p)}: {riskText[p.risk as string] ?? p.risk}</li>)}
                   </ul>
                 </div>
               )}
               {Object.entries(groups).map(([area, list]) => (
                 <fieldset key={area} className="border border-gray-200 dark:border-gray-700 rounded-md p-2">
-                  <legend className="px-1 text-sm font-medium">{t(`adminRoles.area.${area}`, { defaultValue: area })}</legend>
+                  <legend className="px-1 text-sm font-medium">{areaText[area] ?? area}</legend>
                   <div className="grid gap-1">
                     {list.map((p) => (
                       <label key={p.code} className={`flex items-start gap-2 text-xs ${p.can_give ? '' : 'opacity-50'}`}>
@@ -158,10 +215,10 @@ export default function AdminRoles() {
                         <span>
                           <span className="block">{meaning(p)}</span>
                           <bdi dir="ltr" className="font-mono text-gray-500">{p.code}</bdi>{' '}
-                          <span className="text-gray-500">{t(`adminRoles.sensitivity.${p.sensitivity}`)}</span>
+                          <span className="text-gray-500">{sensitivityText[p.sensitivity] ?? p.sensitivity}</span>
                           {p.risk && (
                             <span className="ms-1 rounded bg-amber-100 dark:bg-amber-900/40 px-1 text-amber-900 dark:text-amber-200">
-                              {t(`adminRoles.riskTag.${p.risk}`)}
+                              {riskTag[p.risk] ?? p.risk}
                             </span>
                           )}
                         </span>
@@ -195,7 +252,7 @@ export default function AdminRoles() {
                   return (
                     <li key={c} className="text-xs px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-800">
                       {p ? meaning(p) : ''} <bdi dir="ltr" className="font-mono text-gray-500">{c}</bdi>
-                      {p?.risk && <span className="ms-1 text-amber-800 dark:text-amber-300">({t(`adminRoles.riskTag.${p.risk}`)})</span>}
+                      {p?.risk && <span className="ms-1 text-amber-800 dark:text-amber-300">({riskTag[p.risk] ?? p.risk})</span>}
                     </li>
                   );
                 })}

@@ -11,6 +11,9 @@ import { listData } from '@/lib/listData';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { DirIcon } from '@/components/ui/DirIcon';
+import { Bdi } from '@/components/ui/Bdi';
+import { fmtDate, fmtNumber } from '@/lib/formatAdmin';
 import {
   Award,
   FileText,
@@ -96,7 +99,7 @@ function StatCard({
   color,
 }: {
   title: string;
-  value: number;
+  value: string;
   icon: React.ElementType;
   color: string;
 }) {
@@ -111,7 +114,9 @@ function StatCard({
           <div className="flex items-start justify-between">
             <div>
               <p className="text-sm font-medium text-gray-500 dark:text-gray-400">{title}</p>
-              <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">{value}</p>
+              <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">
+                <Bdi>{value}</Bdi>
+              </p>
             </div>
             <div className={`p-3 rounded-lg ${color}`}>
               <Icon className="w-5 h-5" />
@@ -151,10 +156,10 @@ function EmptyState({ message, icon: Icon }: { message: string; icon: React.Elem
 
 export default function AdminCertificates() {
   const navigate = useNavigate();
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language;
   const { user, isLoading: authLoading } = useAuth();
   const queryClient = useQueryClient();
-  const isAr = i18n.language === 'ar';
   const isAdmin = user?.is_staff === true;
 
   const [statusFilter, setStatusFilter] = useState<string>('all');
@@ -193,12 +198,12 @@ export default function AdminCertificates() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-certificates'] });
-      toast.success(isAr ? 'تم إلغاء الشهادة بنجاح' : 'Certificate revoked successfully');
+      toast.success(t('adminCertificates.toast.revoked'));
       setRevokeTarget(null);
       setRevokeReason('');
     },
     onError: () => {
-      toast.error(isAr ? 'فشل إلغاء الشهادة' : 'Failed to revoke certificate');
+      toast.error(t('adminCertificates.toast.revokeFailed'));
     },
   });
 
@@ -210,10 +215,10 @@ export default function AdminCertificates() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-certificates'] });
-      toast.success(isAr ? 'تم استعادة الشهادة بنجاح' : 'Certificate restored successfully');
+      toast.success(t('adminCertificates.toast.restored'));
     },
     onError: () => {
-      toast.error(isAr ? 'فشل استعادة الشهادة' : 'Failed to restore certificate');
+      toast.error(t('adminCertificates.toast.restoreFailed'));
     },
   });
 
@@ -225,10 +230,10 @@ export default function AdminCertificates() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-certificate-templates'] });
-      toast.success(isAr ? 'تم تعيين القالب الافتراضي' : 'Default template set');
+      toast.success(t('adminCertificates.toast.defaultSet'));
     },
     onError: () => {
-      toast.error(isAr ? 'فشل تعيين القالب الافتراضي' : 'Failed to set default template');
+      toast.error(t('adminCertificates.toast.defaultFailed'));
     },
   });
 
@@ -239,10 +244,10 @@ export default function AdminCertificates() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-certificate-templates'] });
-      toast.success(isAr ? 'تم حذف القالب' : 'Template deleted');
+      toast.success(t('adminCertificates.toast.deleted'));
     },
     onError: () => {
-      toast.error(isAr ? 'فشل حذف القالب' : 'Failed to delete template');
+      toast.error(t('adminCertificates.toast.deleteFailed'));
     },
   });
 
@@ -252,9 +257,9 @@ export default function AdminCertificates() {
       <div className="container mx-auto px-4 py-16 text-center">
         <ShieldOff className="w-16 h-16 text-red-400 mx-auto mb-4" />
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-          {isAr ? 'غير مصرح' : 'Unauthorized'}
+          {t('adminCertificates.unauthorized')}
         </h1>
-        <p className="text-gray-500">{isAr ? 'هذه الصفحة للمشرفين فقط' : 'This page is for administrators only'}</p>
+        <p className="text-gray-500">{t('adminCertificates.adminsOnly')}</p>
       </div>
     );
   }
@@ -262,26 +267,29 @@ export default function AdminCertificates() {
   const totalCertificates = certificates.length;
   const validCerts = certificates.filter(c => c.status === 'valid').length;
   const revokedCerts = certificates.filter(c => c.status === 'revoked').length;
-  const activeTemplates = templates.filter(t => t.is_active).length;
+  const activeTemplates = templates.filter(tpl => tpl.is_active).length;
+
+  const thStart = 'text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400';
 
   return (
     <>
-      <SEO title={isAr ? 'إدارة الشهادات' : 'Certificate Management'} />
+      <SEO title={t('adminCertificates.title')} />
       <div className="container mx-auto px-4 py-8">
         {/* Header */}
         <div className="flex items-center gap-4 mb-6">
           <button
             onClick={() => navigate('/admin')}
+            aria-label={t('adminCertificates.back')}
             className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
           >
-            <ArrowLeft className="w-5 h-5" />
+            <DirIcon><ArrowLeft className="w-5 h-5" /></DirIcon>
           </button>
           <div>
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-              {isAr ? 'إدارة الشهادات' : 'Certificate Management'}
+              {t('adminCertificates.title')}
             </h1>
             <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-              {isAr ? 'عرض الشهادات وإدارة القوالب' : 'View certificates and manage templates'}
+              {t('adminCertificates.subtitle')}
             </p>
           </div>
         </div>
@@ -289,26 +297,26 @@ export default function AdminCertificates() {
         {/* Stats */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           <StatCard
-            title={isAr ? 'إجمالي الشهادات' : 'Total Certificates'}
-            value={totalCertificates}
+            title={t('adminCertificates.stats.total')}
+            value={fmtNumber(totalCertificates, lang)}
             icon={Award}
             color="bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400"
           />
           <StatCard
-            title={isAr ? 'شهادات صالحة' : 'Valid Certificates'}
-            value={validCerts}
+            title={t('adminCertificates.stats.valid')}
+            value={fmtNumber(validCerts, lang)}
             icon={ShieldCheck}
             color="bg-green-50 text-green-600 dark:bg-green-900/30 dark:text-green-400"
           />
           <StatCard
-            title={isAr ? 'شهادات ملغاة' : 'Revoked Certificates'}
-            value={revokedCerts}
+            title={t('adminCertificates.stats.revoked')}
+            value={fmtNumber(revokedCerts, lang)}
             icon={ShieldOff}
             color="bg-red-50 text-red-600 dark:bg-red-900/30 dark:text-red-400"
           />
           <StatCard
-            title={isAr ? 'قوالب نشطة' : 'Active Templates'}
-            value={activeTemplates}
+            title={t('adminCertificates.stats.templates')}
+            value={fmtNumber(activeTemplates, lang)}
             icon={Palette}
             color="bg-purple-50 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400"
           />
@@ -319,11 +327,11 @@ export default function AdminCertificates() {
           <TabsList>
             <TabsTrigger value="certificates">
               <Award className="w-4 h-4 me-2" />
-              {isAr ? 'الشهادات' : 'Certificates'}
+              {t('adminCertificates.tabs.certificates')}
             </TabsTrigger>
             <TabsTrigger value="templates">
               <Palette className="w-4 h-4 me-2" />
-              {isAr ? 'القوالب' : 'Templates'}
+              {t('adminCertificates.tabs.templates')}
             </TabsTrigger>
           </TabsList>
 
@@ -333,7 +341,7 @@ export default function AdminCertificates() {
               <CardHeader>
                 <div className="flex flex-col sm:flex-row justify-between gap-4">
                   <CardTitle className="text-lg">
-                    {isAr ? 'جميع الشهادات الصادرة' : 'All Issued Certificates'}
+                    {t('adminCertificates.list.title')}
                   </CardTitle>
                   <div className="flex gap-2 flex-wrap">
                     {/* Search */}
@@ -341,9 +349,11 @@ export default function AdminCertificates() {
                       <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                       <input
                         type="text"
-                        placeholder={isAr ? 'بحث...' : 'Search...'}
+                        placeholder={t('adminCertificates.list.search')}
+                        aria-label={t('adminCertificates.list.search')}
                         value={searchQuery}
                         onChange={e => setSearchQuery(e.target.value)}
+                        dir="auto"
                         className="ps-9 pe-3 py-2 border rounded-lg text-sm bg-white dark:bg-gray-800 dark:border-gray-600 w-48"
                       />
                     </div>
@@ -351,11 +361,12 @@ export default function AdminCertificates() {
                     <select
                       value={statusFilter}
                       onChange={e => setStatusFilter(e.target.value)}
+                      aria-label={t('adminCertificates.cols.status')}
                       className="border rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-800 dark:border-gray-600"
                     >
-                      <option value="all">{isAr ? 'الكل' : 'All'}</option>
-                      <option value="valid">{isAr ? 'صالحة' : 'Valid'}</option>
-                      <option value="revoked">{isAr ? 'ملغاة' : 'Revoked'}</option>
+                      <option value="all">{t('adminCertificates.list.filterAll')}</option>
+                      <option value="valid">{t('adminCertificates.list.filterValid')}</option>
+                      <option value="revoked">{t('adminCertificates.list.filterRevoked')}</option>
                     </select>
                   </div>
                 </div>
@@ -367,7 +378,7 @@ export default function AdminCertificates() {
                   </div>
                 ) : certificates.length === 0 ? (
                   <EmptyState
-                    message={isAr ? 'لا توجد شهادات' : 'No certificates found'}
+                    message={t('adminCertificates.list.empty')}
                     icon={Award}
                   />
                 ) : (
@@ -375,30 +386,14 @@ export default function AdminCertificates() {
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b dark:border-gray-700">
-                          <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                            {isAr ? 'المعرف' : 'Certificate ID'}
-                          </th>
-                          <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                            {isAr ? 'المستخدم' : 'User'}
-                          </th>
-                          <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                            {isAr ? 'الدورة' : 'Course'}
-                          </th>
-                          <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                            {isAr ? 'الدرجة' : 'Score'}
-                          </th>
-                          <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                            {isAr ? 'التنزيلات' : 'Downloads'}
-                          </th>
-                          <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                            {isAr ? 'التاريخ' : 'Issued'}
-                          </th>
-                          <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                            {isAr ? 'الحالة' : 'Status'}
-                          </th>
-                          <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                            {isAr ? 'الإجراءات' : 'Actions'}
-                          </th>
+                          <th className={thStart}>{t('adminCertificates.cols.id')}</th>
+                          <th className={thStart}>{t('adminCertificates.cols.user')}</th>
+                          <th className={thStart}>{t('adminCertificates.cols.course')}</th>
+                          <th className={thStart}>{t('adminCertificates.cols.score')}</th>
+                          <th className={thStart}>{t('adminCertificates.cols.downloads')}</th>
+                          <th className={thStart}>{t('adminCertificates.cols.issued')}</th>
+                          <th className={thStart}>{t('adminCertificates.cols.status')}</th>
+                          <th className={thStart}>{t('adminCertificates.cols.actions')}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -410,30 +405,30 @@ export default function AdminCertificates() {
                             className="border-b dark:border-gray-700/50 hover:bg-gray-50 dark:hover:bg-gray-800/50"
                           >
                             <td className="py-3 px-2">
-                              <span className="font-mono text-xs">{cert.certificate_id}</span>
+                              <Bdi className="font-mono text-xs" dir="ltr">{cert.certificate_id}</Bdi>
                             </td>
                             <td className="py-3 px-2">
                               <div>
                                 <p className="font-medium text-gray-900 dark:text-white">
-                                  {cert.user.first_name} {cert.user.last_name}
+                                  <Bdi>{cert.user.first_name} {cert.user.last_name}</Bdi>
                                 </p>
-                                <p className="text-xs text-gray-500">{cert.user.email}</p>
+                                <p className="text-xs text-gray-500"><Bdi dir="ltr">{cert.user.email}</Bdi></p>
                               </div>
                             </td>
                             <td className="py-3 px-2 max-w-[200px] truncate">
-                              {cert.course.title}
+                              <Bdi>{cert.course.title}</Bdi>
                             </td>
                             <td className="py-3 px-2">
-                              {cert.final_score != null ? `${cert.final_score}%` : '—'}
+                              {cert.final_score != null ? <Bdi>{`${fmtNumber(cert.final_score, lang)}%`}</Bdi> : '—'}
                             </td>
                             <td className="py-3 px-2">
                               <span className="inline-flex items-center gap-1">
                                 <Download className="w-3 h-3" />
-                                {cert.download_count}
+                                <Bdi>{fmtNumber(cert.download_count, lang)}</Bdi>
                               </span>
                             </td>
                             <td className="py-3 px-2 text-xs text-gray-500">
-                              {new Date(cert.issued_date).toLocaleDateString(isAr ? 'ar' : 'en')}
+                              <Bdi>{fmtDate(cert.issued_date, lang)}</Bdi>
                             </td>
                             <td className="py-3 px-2">
                               <Badge
@@ -441,8 +436,8 @@ export default function AdminCertificates() {
                                 className={STATUS_COLORS[cert.status] || 'bg-gray-100 text-gray-700'}
                               >
                                 {cert.status === 'valid'
-                                  ? (isAr ? 'صالحة' : 'Valid')
-                                  : (isAr ? 'ملغاة' : 'Revoked')}
+                                  ? t('adminCertificates.status.valid')
+                                  : t('adminCertificates.status.revoked')}
                               </Badge>
                             </td>
                             <td className="py-3 px-2">
@@ -452,7 +447,7 @@ export default function AdminCertificates() {
                                   className="text-red-600 hover:text-red-700 text-xs font-medium inline-flex items-center gap-1"
                                 >
                                   <XCircle className="w-3.5 h-3.5" />
-                                  {isAr ? 'إلغاء' : 'Revoke'}
+                                  {t('adminCertificates.actions.revoke')}
                                 </button>
                               ) : (
                                 <button
@@ -461,7 +456,7 @@ export default function AdminCertificates() {
                                   className="text-green-600 hover:text-green-700 text-xs font-medium inline-flex items-center gap-1 disabled:opacity-50"
                                 >
                                   <RotateCcw className="w-3.5 h-3.5" />
-                                  {isAr ? 'استعادة' : 'Restore'}
+                                  {t('adminCertificates.actions.restore')}
                                 </button>
                               )}
                             </td>
@@ -480,7 +475,7 @@ export default function AdminCertificates() {
             <Card>
               <CardHeader>
                 <CardTitle className="text-lg">
-                  {isAr ? 'قوالب الشهادات' : 'Certificate Templates'}
+                  {t('adminCertificates.templates.title')}
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -490,7 +485,7 @@ export default function AdminCertificates() {
                   </div>
                 ) : templates.length === 0 ? (
                   <EmptyState
-                    message={isAr ? 'لا توجد قوالب' : 'No templates found'}
+                    message={t('adminCertificates.templates.empty')}
                     icon={Palette}
                   />
                 ) : (
@@ -511,10 +506,10 @@ export default function AdminCertificates() {
                             <div className="flex items-start justify-between">
                               <div>
                                 <h3 className="font-semibold text-gray-900 dark:text-white">
-                                  {template.name}
+                                  <Bdi>{template.name}</Bdi>
                                 </h3>
                                 {template.description && (
-                                  <p className="text-xs text-gray-500 mt-1 line-clamp-2">
+                                  <p className="text-xs text-gray-500 mt-1 line-clamp-2" dir="auto">
                                     {template.description}
                                   </p>
                                 )}
@@ -523,7 +518,7 @@ export default function AdminCertificates() {
                                 {template.is_default && (
                                   <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200 text-[10px]">
                                     <Star className="w-3 h-3 me-1" />
-                                    {isAr ? 'افتراضي' : 'Default'}
+                                    {t('adminCertificates.templates.default')}
                                   </Badge>
                                 )}
                                 <Badge
@@ -532,7 +527,9 @@ export default function AdminCertificates() {
                                     ? 'bg-green-50 text-green-700 border-green-200 text-[10px]'
                                     : 'bg-gray-50 text-gray-500 border-gray-200 text-[10px]'}
                                 >
-                                  {template.is_active ? (isAr ? 'نشط' : 'Active') : (isAr ? 'معطل' : 'Inactive')}
+                                  {template.is_active
+                                    ? t('adminCertificates.templates.active')
+                                    : t('adminCertificates.templates.inactive')}
                                 </Badge>
                               </div>
                             </div>
@@ -541,21 +538,23 @@ export default function AdminCertificates() {
                             <div className="grid grid-cols-2 gap-2 text-xs text-gray-500">
                               <div className="flex items-center gap-1">
                                 <Layout className="w-3 h-3" />
-                                {template.orientation === 'landscape' ? (isAr ? 'أفقي' : 'Landscape') : (isAr ? 'عمودي' : 'Portrait')}
+                                {template.orientation === 'landscape'
+                                  ? t('adminCertificates.templates.landscape')
+                                  : t('adminCertificates.templates.portrait')}
                               </div>
                               <div className="flex items-center gap-1">
                                 <FileText className="w-3 h-3" />
-                                {isAr ? 'استخدامات:' : 'Used:'} {template.usage_count}
+                                {t('adminCertificates.templates.used')} <Bdi>{fmtNumber(template.usage_count, lang)}</Bdi>
                               </div>
                               <div className="flex items-center gap-1">
                                 {template.show_qr_code && <CheckCircle className="w-3 h-3 text-green-500" />}
                                 {!template.show_qr_code && <XCircle className="w-3 h-3 text-gray-400" />}
-                                QR
+                                {t('adminCertificates.templates.qr')}
                               </div>
                               <div className="flex items-center gap-1">
                                 {template.show_trophy && <CheckCircle className="w-3 h-3 text-green-500" />}
                                 {!template.show_trophy && <XCircle className="w-3 h-3 text-gray-400" />}
-                                {isAr ? 'كأس' : 'Trophy'}
+                                {t('adminCertificates.templates.trophy')}
                               </div>
                             </div>
 
@@ -564,20 +563,20 @@ export default function AdminCertificates() {
                               <div
                                 className="w-5 h-5 rounded-full border border-gray-200"
                                 style={{ backgroundColor: template.primary_color }}
-                                title={isAr ? 'اللون الرئيسي' : 'Primary color'}
+                                title={t('adminCertificates.templates.primaryColor')}
                               />
                               <div
                                 className="w-5 h-5 rounded-full border border-gray-200"
                                 style={{ backgroundColor: template.secondary_color }}
-                                title={isAr ? 'اللون الثانوي' : 'Secondary color'}
+                                title={t('adminCertificates.templates.secondaryColor')}
                               />
                               <div
                                 className="w-5 h-5 rounded-full border border-gray-200"
                                 style={{ backgroundColor: template.text_color }}
-                                title={isAr ? 'لون النص' : 'Text color'}
+                                title={t('adminCertificates.templates.textColor')}
                               />
                               <span className="ms-auto text-[10px] text-gray-400">
-                                {template.signature_name}
+                                <Bdi>{template.signature_name}</Bdi>
                               </span>
                             </div>
 
@@ -590,13 +589,13 @@ export default function AdminCertificates() {
                                   className="text-xs px-2 py-1 rounded bg-amber-50 text-amber-700 hover:bg-amber-100 disabled:opacity-50 inline-flex items-center gap-1"
                                 >
                                   <Star className="w-3 h-3" />
-                                  {isAr ? 'تعيين افتراضي' : 'Set Default'}
+                                  {t('adminCertificates.actions.setDefault')}
                                 </button>
                               )}
                               {template.usage_count === 0 && !template.is_default && (
                                 <button
                                   onClick={() => {
-                                    if (confirm(isAr ? 'هل أنت متأكد من حذف هذا القالب؟' : 'Delete this template?')) {
+                                    if (confirm(t('adminCertificates.templates.confirmDelete'))) {
                                       deleteTemplateMutation.mutate(template.id);
                                     }
                                   }}
@@ -604,7 +603,7 @@ export default function AdminCertificates() {
                                   className="text-xs px-2 py-1 rounded bg-red-50 text-red-600 hover:bg-red-100 disabled:opacity-50 inline-flex items-center gap-1"
                                 >
                                   <XCircle className="w-3 h-3" />
-                                  {isAr ? 'حذف' : 'Delete'}
+                                  {t('adminCertificates.actions.delete')}
                                 </button>
                               )}
                             </div>
@@ -628,18 +627,20 @@ export default function AdminCertificates() {
               className="bg-white dark:bg-gray-900 rounded-xl p-6 w-full max-w-md mx-4 shadow-xl"
             >
               <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
-                {isAr ? 'إلغاء الشهادة' : 'Revoke Certificate'}
+                {t('adminCertificates.revokeModal.title')}
               </h3>
               <p className="text-sm text-gray-500 mb-1">
-                <span className="font-mono text-xs">{revokeTarget.certificate_id}</span>
+                <Bdi className="font-mono text-xs" dir="ltr">{revokeTarget.certificate_id}</Bdi>
               </p>
               <p className="text-sm text-gray-500 mb-4">
-                {revokeTarget.user.first_name} {revokeTarget.user.last_name} — {revokeTarget.course.title}
+                <Bdi>{revokeTarget.user.first_name} {revokeTarget.user.last_name}</Bdi> — <Bdi>{revokeTarget.course.title}</Bdi>
               </p>
               <textarea
                 value={revokeReason}
                 onChange={e => setRevokeReason(e.target.value)}
-                placeholder={isAr ? 'سبب الإلغاء (اختياري)' : 'Reason for revocation (optional)'}
+                placeholder={t('adminCertificates.revokeModal.reason')}
+                aria-label={t('adminCertificates.revokeModal.reason')}
+                dir="auto"
                 className="w-full border rounded-lg p-3 text-sm mb-4 bg-white dark:bg-gray-800 dark:border-gray-600 resize-none"
                 rows={3}
               />
@@ -648,7 +649,7 @@ export default function AdminCertificates() {
                   onClick={() => { setRevokeTarget(null); setRevokeReason(''); }}
                   className="px-4 py-2 text-sm rounded-lg border hover:bg-gray-50 dark:hover:bg-gray-800"
                 >
-                  {isAr ? 'إلغاء' : 'Cancel'}
+                  {t('adminCertificates.actions.cancel')}
                 </button>
                 <button
                   onClick={() => revokeMutation.mutate({ id: revokeTarget.id, reason: revokeReason })}
@@ -656,7 +657,7 @@ export default function AdminCertificates() {
                   className="px-4 py-2 text-sm rounded-lg bg-red-600 text-white hover:bg-red-700 disabled:opacity-50 inline-flex items-center gap-2"
                 >
                   {revokeMutation.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
-                  {isAr ? 'تأكيد الإلغاء' : 'Confirm Revoke'}
+                  {t('adminCertificates.actions.confirmRevoke')}
                 </button>
               </div>
             </motion.div>

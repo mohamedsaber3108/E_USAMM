@@ -173,10 +173,39 @@ def _close_approval(row):
         approvals.mark_executed(req, req.requested_by)
 
 
+def requeue(row_id):
+    """Put one failed or blocked row back so release can try again (campaign retry, C4b).
+
+    Only an auto row (back to queued) or a row whose approval is still approved (back to
+    pending_approval) can go again. Returns True when the row is ready to release.
+    """
+    with transaction.atomic():
+        row = OutboxEmail.objects.select_for_update(of=("self",)).select_related("approval").get(pk=row_id)
+        if row.status not in ("failed", "blocked"):
+            return False
+        if row.mode == "auto":
+            row.status = "queued"
+        elif row.approval_id and row.approval.status == "approved":
+            row.status = "pending_approval"
+        else:
+            return False
+        row.save(update_fields=["status", "updated_at"])
+        return True
+
+
 def release_ready(limit=100):
-    """Release every auto-queued and approved row. Returns {status: count}."""
+    """Release every auto-queued and approved row. Returns {status: count}.
+
+    Campaign rows are skipped: campaign_engine.dispatch releases them within the mailbox
+    limits and quiet hours.
+    """
+    from .models_campaign import CampaignRecipient
+
+    campaign_rows = CampaignRecipient.objects.filter(outbox__isnull=False).values("outbox_id")
     ids = list(
-        OutboxEmail.objects.filter(status__in=("queued", "pending_approval")).values_list("pk", flat=True)[:limit]
+        OutboxEmail.objects.filter(status__in=("queued", "pending_approval"))
+        .exclude(pk__in=campaign_rows)
+        .values_list("pk", flat=True)[:limit]
     )
     counts = {}
     for pk in ids:

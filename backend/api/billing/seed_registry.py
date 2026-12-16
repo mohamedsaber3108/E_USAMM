@@ -87,7 +87,22 @@ REGISTRY = [
     ("cards.bilingual_side_by_side", "Side-by-side EN/AR", "bool", "none", "or", True, "side-by-side EN/AR view"),
     # P20-A2-T7: how many mailboxes the owner may connect (default taken, owner may change)
     ("ops.mailboxes_max", "Mailboxes allowed", "int", "none", "max", 5, "admin mailboxes page (api/v1/admin/mailboxes/ list shows the limit)"),
+    # P27-01: not in the P13B pack tables. Paid packages get the paid values later (owner confirms, TODO).
+    # Rows reach the database only when `manage.py seed_entitlement_registry` runs (no data migration).
+    ("review.items_per_day", "Review queue items per day", "int", "day", "max", 10, "GET /api/v1/learning/review/today/ and rate (P27-02); free 10, paid 30 TODO owner"),
+    ("cards.h5p", "H5P embed cards", "bool", "none", "or", False, "signed H5P content URL mint (P27-08a), h5p_embed block (P27-08c)"),
+    ("cards.ink_story", "Ink story cards", "bool", "none", "or", False, "ink_story block (P27-09)"),
+    # REG-1 (pack wave W1): not in the P13B tables, named in the P19, P20 and P21 packs (A12, A7, A8).
+    # Admin and organisation capabilities, so off for every package until the owner sets a value.
+    ("programs.ai_builder", "AI program builder", "bool", "none", "or", False, "program builder brief and outline (B1a); consumes AI credits"),
+    ("programs.live_decks", "Live lecture decks", "bool", "none", "or", False, "program deck settings (E1)"),
+    ("ops.campaigns", "Email campaigns", "bool", "none", "or", False, "campaign models, engine and send path (C4a to C4c)"),
 ]
+
+# Keys from this registry that are not in docs/kiro-pack/P13B_ENTITLEMENT_ENGINE.md (see tests_registry.py).
+P27_KEYS = ("review.items_per_day", "cards.h5p", "cards.ink_story")
+# Pack wave W1 keys (REG-1), same reason.
+W1_KEYS = ("programs.ai_builder", "programs.live_decks", "ops.campaigns")
 
 ALIASES = {"practice.problems_per_day": "practice.items_per_day"}
 

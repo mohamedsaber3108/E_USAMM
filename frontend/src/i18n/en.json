@@ -1,5 +1,5 @@
 {
-  "decks": { "loading": "Loading the deck...", "failed": "The deck could not be loaded.", "forbidden": "You cannot open this deck in presenter mode. Only the deck owner or staff can.", "empty": "This deck has no cards yet.", "cardOf": "Card {{n}} of {{total}}", "prev": "Back", "next": "Next", "black": "Black screen", "blackOn": "Screen is black. Press B or click to show it again.", "fullscreen": "Full screen", "navigation": "Deck navigation", "openConsole": "Open presenter console", "openPresenter": "Open presenter view", "keysHelp": "Keys: Right arrow or Space next, Left arrow back, B black screen, T timer, F full screen.", "consoleKeysHelp": "Keys: Right arrow or Space next card, Left arrow back, T pause or resume the timer.", "console": { "title": "Presenter console", "timer": "Timer", "elapsed": "{{elapsed}} of {{plan}} planned", "over": "Over the planned time", "pause": "Pause", "resume": "Resume", "reset": "Reset", "current": "Current card", "notes": "Speaker notes", "noNotes": "No notes for this card.", "next": "Next card", "lastCard": "This is the last card." }, "study": { "title": "Self-study", "selfCheck": "Check yourself. This answer is not graded here.", "done": "You reached the end of this deck." } },
+  "decks": { "offline": { "save": "Save for offline use", "saving": "Saving...", "saved": "Saved on this device. It is removed when you sign out.", "remove": "Remove the offline copy", "failed": "The deck could not be saved for offline use." }, "loading": "Loading the deck...", "failed": "The deck could not be loaded.", "forbidden": "You cannot open this deck in presenter mode. Only the deck owner or staff can.", "empty": "This deck has no cards yet.", "cardOf": "Card {{n}} of {{total}}", "prev": "Back", "next": "Next", "black": "Black screen", "blackOn": "Screen is black. Press B or click to show it again.", "fullscreen": "Full screen", "navigation": "Deck navigation", "openConsole": "Open presenter console", "openPresenter": "Open presenter view", "keysHelp": "Keys: Right arrow or Space next, Left arrow back, B black screen, T timer, F full screen.", "consoleKeysHelp": "Keys: Right arrow or Space next card, Left arrow back, T pause or resume the timer.", "console": { "title": "Presenter console", "timer": "Timer", "elapsed": "{{elapsed}} of {{plan}} planned", "over": "Over the planned time", "pause": "Pause", "resume": "Resume", "reset": "Reset", "current": "Current card", "notes": "Speaker notes", "noNotes": "No notes for this card.", "next": "Next card", "lastCard": "This is the last card." }, "study": { "title": "Self-study", "selfCheck": "Check yourself. This answer is not graded here.", "done": "You reached the end of this deck." } },
   "liveJoin": { "link": "Join a live class", "title": "Join a live class", "codeLabel": "Class code", "codeHint": "Type the 8-character code shown on the screen.", "join": "Join", "joining": "Joining...", "notFound": "That code did not work. Check it, or ask for the new code.", "gone": "This class is no longer available. It may have ended, or it is not open to you.", "full": "This class is full.", "tooMany": "Too many tries. Wait a minute and try again.", "unavailable": "Live classes are not open right now.", "failed": "Something went wrong. Please try again.", "you": "You are participant {{n}}", "waiting": "Waiting for the presenter...", "paused": "The presenter paused the class. Answers are closed.", "ended": "This class has ended. Thank you for joining.", "lost": "Connection lost. Trying again...", "stale": "The presenter moved on. Your answer was not saved.", "closed": "Answers are closed right now.", "choiceTitle": "Choose an answer", "option": "Option {{n}}", "choiceSaved": "Your answer is saved. You can change it.", "textLabel": "Share a thought", "textSend": "Send", "textSent": "Sent. The presenter reviews it before others see it.", "textLimit": "You reached the limit for this card.", "shared": "Shared by the class", "leave": "Leave" },
   "programPath": { "title": "Your learning path", "loading": "Loading your path...", "unavailable": "This page is not open for you.", "failed": "The path could not be loaded.", "empty": "Nothing has been released yet. Check back soon.", "materials": "Materials", "sessions": "Sessions", "noSessions": "No sessions yet.", "open": "Open", "openDeck": "Open the deck", "kind": { "slides": "Slides", "reading": "Reading", "video": "Video", "link": "Link", "file": "File", "deck": "Deck" }, "teach": { "title": "Teach this cohort", "loading": "Loading...", "unavailable": "Only the instructors of this cohort and staff can open this page.", "failed": "The page could not be loaded.", "materials": "Materials", "sessions": "Sessions", "empty": "No materials yet.", "released": "Visible to learners", "notReleased": "Hidden from learners", "deckMissing": "The deck was removed.", "deckStatus": "Deck status: {{status}}", "needsApproval": "AI deck waiting for approval", "decksOff": "Decks are switched off.", "present": "Present", "console": "Presenter console", "draft": "draft", "published": "published", "cancelled": "Cancelled", "unpublished": "Not published" } },
   "dashboard": { "continue": { "title": "Continue where you stopped", "progress": "{{pct}} percent done", "button": "Continue", "empty": "You have no course in progress.", "browse": "Browse courses" } },
@@ -689,6 +689,9 @@
     "loadError": "Could not load the backup status."
   },
   "nav": {
+    "challenges": "Challenges",
+    "knowledge": "Knowledge Library",
+    "learningPaths": "Learning Paths",
     "home": "Home",
     "courses": "Courses",
     "categories": "Categories",
@@ -929,6 +932,52 @@
     "enrollFailed": "Enrollment failed."
   },
   "auth": {
+    "backToLogin": "Back to Sign In",
+    "cancelLogin": "Cancel and sign in again",
+    "checkEmail": "Check Your Email",
+    "clickLinkToReset": "Click the link in the email to reset your password. The link expires in 24 hours.",
+    "codeResent": "Verification code resent. Check your email.",
+    "confirmNewPassword": "Confirm New Password",
+    "connecting": "Connecting...",
+    "continueWithGitHub": "Continue with GitHub",
+    "emailVerified": "Email verified successfully! You can now sign in.",
+    "forgotPasswordFailed": "Failed to send reset link.",
+    "forgotPasswordSubtitle": "Enter your email and we'll send you a reset link.",
+    "invalidResetLink": "Invalid Reset Link",
+    "invalidResetLinkMsg": "This password reset link is invalid or has expired. Please request a new one.",
+    "mfaAppSubtitle": "Enter the code from your authenticator app.",
+    "mfaCode": "Authentication Code",
+    "mfaFailed": "Invalid code. Please try again.",
+    "mfaSmsSubtitle": "Enter the code sent to your phone via SMS.",
+    "mfaTitle": "Two-Factor Authentication",
+    "newPassword": "New Password",
+    "noMfaSession": "No MFA session active. Please sign in first.",
+    "orContinueWith": "Or continue with",
+    "passwordResetSuccess": "Password Reset!",
+    "passwordResetSuccessMsg": "Your password has been changed. Redirecting to login...",
+    "passwordTooShort": "Password must be at least 8 characters.",
+    "rememberPassword": "Remember your password?",
+    "requestNewLink": "Request New Link",
+    "resendCode": "Didn't get the code? Resend",
+    "resendFailed": "Failed to resend code.",
+    "resendIn": "Resend code in",
+    "resending": "Resending...",
+    "resetFailed": "Password reset failed. The link may have expired.",
+    "resetLinkSent": "We've sent a password reset link to",
+    "resetPasswordBtn": "Reset Password",
+    "resetPasswordSubtitle": "Choose a new password for your account.",
+    "resetPasswordTitle": "Reset Password",
+    "resetting": "Resetting...",
+    "sendResetLink": "Send Reset Link",
+    "sending": "Sending...",
+    "socialLoginFailed": "Social login failed.",
+    "tryDifferentEmail": "Try a different email",
+    "verificationCode": "Verification Code",
+    "verificationFailed": "Verification failed. Please try again.",
+    "verifyBtn": "Verify",
+    "verifyEmail": "Verify Your Email",
+    "verifyEmailSubtitle": "Enter the 6-digit code we sent to your email.",
+    "verifying": "Verifying...",
     "welcomeBack": "Welcome back",
     "signInSubtitle": "Sign in to continue learning",
     "brandTagline": "Learn by doing, one card at a time.",
@@ -1270,9 +1319,51 @@
     }
   },
   "admin": {
+    "accessDenied": "Access Denied",
+    "accessDeniedDesc": "You need administrator privileges to view this page.",
     "users": {
       "superuserOnly": "Only a super admin can change this.",
-      "changeFailed": "Could not update the user."
+      "changeFailed": "Could not update the user.",
+      "actions": "Actions",
+      "activate": "Activate",
+      "activateDesc": "This will allow {{email}} to log in again.",
+      "active": "Active",
+      "activeToday": "Active Today",
+      "confirmActivate": "Activate User?",
+      "confirmDeactivate": "Deactivate User?",
+      "confirmMakeStaff": "Grant Staff Role?",
+      "confirmRemoveStaff": "Remove Staff Role?",
+      "courses": "Courses",
+      "deactivate": "Deactivate",
+      "deactivateDesc": "This will prevent {{email}} from logging in.",
+      "inactive": "Inactive",
+      "joined": "Joined",
+      "lastLogin": "Last Login",
+      "level": "Level",
+      "makeStaff": "Make staff",
+      "makeStaffDesc": "This will grant admin privileges to {{email}}.",
+      "member": "Member",
+      "never": "Never",
+      "newThisWeek": "New This Week",
+      "noResults": "No users match your search",
+      "noUsers": "No users found",
+      "of": "of",
+      "removeStaff": "Remove staff",
+      "removeStaffDesc": "This will remove admin privileges from {{email}}.",
+      "role": "Role",
+      "searchPlaceholder": "Search by email or name...",
+      "showing": "Showing",
+      "staff": "Staff",
+      "staffMembers": "Staff Members",
+      "status": "Status",
+      "subtitle": "Manage platform users, roles, and permissions",
+      "title": "User Management",
+      "total": "total",
+      "totalUsers": "Total Users",
+      "user": "User",
+      "userDetails": "User Details",
+      "usersList": "Users",
+      "xp": "XP"
     },
     "bundles": {
       "pricingPermissionNeeded": "You need the pricing permission to change prices."
@@ -1762,6 +1853,8 @@
     "seoDescription": "Track your achievements and unlock new badges as you progress through your learning journey."
   },
   "myLearning": {
+    "pageTitle": "My Learning | E-USAM",
+    "pageDescription": "Track your enrolled courses, progress and certificates.",
     "title": "My Learning",
     "welcome": "Welcome back",
     "trackProgress": "Track your learning progress",
@@ -2016,6 +2109,7 @@
     }
   },
   "player": {
+    "playingCourse": "Playing course: {{title}}",
     "guided": { "badge": "Guided", "next": "Next card", "open": "Open next card", "locked": "Finish the earlier cards first", "lockedLabel": "Locked card: {{title}}. Finish the earlier cards first.", "allDone": "All cards done", "nowGuided": "This course now opens cards in order. Cards you finished stay open.", "nowBrowse": "This course now lets you open any card.", "dismiss": "Dismiss" },
     "cardNotRevealed": "Open the card first, then answer it.",
     "needEnroll": "You need to enroll first.",
@@ -2230,6 +2324,7 @@
     "dismiss": "Not now"
   },
   "common": {
+    "close": "Close",
     "accessDenied": "Access denied",
     "accessDeniedBody": "You do not have permission to view this page. This area is only for administrators.",
     "backToDashboard": "Back to dashboard",
@@ -2335,6 +2430,10 @@
     "browseCourses": "Browse Courses"
   },
   "bundles": {
+    "completed": "Completed",
+    "completedBadge": "Completed",
+    "simulations": "Simulations",
+    "startSimulation": "Start Simulation",
     "title": "Learning Bundles",
     "seo": {
       "title": "Learning Bundles | E-USAM",
@@ -2357,6 +2456,7 @@
       "dataAnalysis": "Data Analysis"
     },
     "card": {
+      "simulations": "{{count}} simulations",
       "courses": "{{count}} courses",
       "hours": "{{count}} hours",
       "enrolled": "{{count}} enrolled",
@@ -2548,6 +2648,7 @@
     "startTourDesc": "Take a guided tour to learn how to use E-USAM"
   },
   "sim": {
+    "continue": "Continue",
     "viewHistory": "View My History",
     "title": "Digital Simulations",
     "subtitle": "Practice real-world decision-making in immersive scenarios. Learn by doing, not just watching",
@@ -3075,6 +3176,7 @@
     }
   },
   "simDetail": {
+    "starting": "Starting...",
     "notFound": "Simulation not found",
     "backToList": "Back to Simulations",
     "backToSimulations": "Back to Simulations",
@@ -3093,6 +3195,9 @@
     "viewLeaderboard": "View Leaderboard"
   },
   "simHistory": {
+    "decisions": "{{count}} decisions",
+    "hints": "{{count}} hints",
+    "emptyDescription": "Start your first simulation to practice real-world scenarios and build your skills.",
     "title": "Simulation History",
     "subtitle": "Review your past simulation sessions and track your progress",
     "fetchError": "Failed to load simulation history",

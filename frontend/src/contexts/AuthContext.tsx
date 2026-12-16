@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { authApi } from '@/api';
+import { clearLearnerCaches } from '@/components/decks/deckOffline';
 
 interface User {
   id: number;
@@ -8,6 +9,7 @@ interface User {
   last_name: string;
   is_staff?: boolean;
   is_superuser?: boolean;
+  profile?: { language?: string; language_set?: boolean };
 }
 
 interface AuthContextType {
@@ -87,7 +89,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logout = async () => {
-    await authApi.logout();
+    try {
+      await authApi.logout();
+    } finally {
+      // Runs even if the logout request fails: saved decks and cached API replies must not outlive the session.
+      await clearLearnerCaches().catch(() => undefined);
+    }
     setUser(null);
   };
 
