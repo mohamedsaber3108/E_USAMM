@@ -14,8 +14,12 @@ function useErrorText() {
   const { t } = useTranslation();
   const { pick } = useLocalized();
   return (err: unknown): string => {
-    const d = (err as { response?: { data?: { detail?: string; detail_ar?: string } } } | null)?.response?.data;
-    return pick(d?.detail, d?.detail_ar) || t('b3.actionError');
+    const d = (err as { response?: { data?: { code?: string; detail?: string; detail_ar?: string } } } | null)?.response?.data;
+    // The server puts a bare field name (for example "key") in detail for invalid_field: show a plain line instead.
+    if (d?.code === 'invalid_field') return t('b3.invalidField');
+    if (d?.code === 'already_pinned') return t('b3.version.alreadyPinned');
+    const text = pick(d?.detail, d?.detail_ar);
+    return text && !/^[a-z_]+$/.test(text) ? text : t('b3.actionError');
   };
 }
 
@@ -70,6 +74,7 @@ export function AttendancePanel({ cohortId, sessionId }: { cohortId: number; ses
                       type="button"
                       className={PRESS}
                       aria-pressed={r.status === s}
+                      aria-label={t('b3.rowAction', { action: label, who: r.email })}
                       disabled={mark.isPending}
                       onClick={() => mark.mutate({ user: r.user, status: s })}
                     >
@@ -115,10 +120,10 @@ export function AtRiskPanel({ cohortId }: { cohortId: number }) {
               <Bdi dir="ltr">{r.email}</Bdi>
               <span>{pick(r.reason_en, r.reason_ar)}</span>
               <Bdi>{fmtDate(r.created_at, lang)}</Bdi>
-              <button type="button" className={PRESS} disabled={close.isPending} onClick={() => close.mutate({ id: r.id, status: 'done' })}>
+              <button type="button" className={PRESS} aria-label={t('b3.rowAction', { action: t('b3.atRisk.done'), who: r.email })} disabled={close.isPending} onClick={() => close.mutate({ id: r.id, status: 'done' })}>
                 {t('b3.atRisk.done')}
               </button>
-              <button type="button" className={PRESS} disabled={close.isPending} onClick={() => dismiss(r.id)}>
+              <button type="button" className={PRESS} aria-label={t('b3.rowAction', { action: t('b3.atRisk.dismiss'), who: r.email })} disabled={close.isPending} onClick={() => dismiss(r.id)}>
                 {t('b3.atRisk.dismiss')}
               </button>
             </li>
@@ -159,7 +164,8 @@ export function VersionPanel({ cohortId, programId }: { cohortId: number; progra
   const { t } = useTranslation();
   const { lang, pick } = useLocalized();
   const errText = useErrorText();
-  const [done, setDone] = useState(false);
+  // null: nothing to say. 'offered': waits for a second super admin. 'pinned': the cohort took it at once.
+  const [done, setDone] = useState<'offered' | 'pinned' | null>(null);
   const q = useQuery({
     queryKey: ['admin-cohort-versions', programId],
     queryFn: async () => (await client.get<{ results: Version[] }>(`/programs/admin/programs/${programId}/versions/`)).data,
@@ -169,11 +175,11 @@ export function VersionPanel({ cohortId, programId }: { cohortId: number; progra
   const offer = useMutation({
     mutationFn: async (versionId: number) =>
       (await client.post(`/programs/admin/cohorts/${cohortId}/version/`, { version_id: versionId })).data,
-    onSuccess: () => setDone(true),
+    onSuccess: (data: { result?: string } | undefined) => setDone(data?.result === 'pinned' ? 'pinned' : data?.result === 'offered' ? 'offered' : null),
   });
   const rows = q.data?.results ?? [];
   const send = (v: Version) => {
-    setDone(false);
+    setDone(null);
     if (window.confirm(t('b3.version.confirmOffer', { number: v.number }))) offer.mutate(v.id);
   };
   return (
@@ -209,7 +215,8 @@ export function VersionPanel({ cohortId, programId }: { cohortId: number; progra
           </tbody>
         </table>
       </TabState>
-      {done && <p role="status">{t('b3.version.offered')}</p>}
+      {done === 'offered' && <p role="status">{t('b3.version.offered')}</p>}
+      {done === 'pinned' && <p role="status">{t('b3.version.pinned')}</p>}
       <Alert text={offer.isError ? errText(offer.error) : null} />
     </section>
   );

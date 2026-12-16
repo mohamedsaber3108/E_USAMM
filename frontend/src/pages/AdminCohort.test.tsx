@@ -198,6 +198,7 @@ describe('AdminCohort tabs', () => {
   });
 });
 
+const calls = (url: string) => get.mock.calls.filter((c) => c[0] === url).length;
 const fail = (status: number, data?: unknown) => Object.assign(new Error('x'), { response: { status, data } });
 
 describe('AdminCohort actions (WG-7)', () => {
@@ -207,11 +208,45 @@ describe('AdminCohort actions (WG-7)', () => {
     fireEvent.click(await screen.findByRole('tab', { name: 'Sessions' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Mark attendance' }));
     expect(await screen.findByText('lina@example.com')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Present' }));
-    await waitFor(() => expect(post).toHaveBeenCalledWith('/programs/admin/cohorts/7/sessions/1/attendance/', { user: 31, status: 'present' }));
+    const roll = '/programs/admin/cohorts/7/sessions/1/attendance/';
+    expect(calls(roll)).toBe(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Present: lina@example.com' }));
+    await waitFor(() => expect(post).toHaveBeenCalledWith(roll, { user: 31, status: 'present' }));
+    // The roll is read again after the mark.
+    await waitFor(() => expect(calls(roll)).toBe(2));
     post.mockRejectedValueOnce(fail(404, { code: 'not_a_member', detail: 'Not a member', detail_ar: 'ليس عضوا' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Absent' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Absent: lina@example.com' }));
     expect((await screen.findByRole('alert')).textContent).toBe('Not a member');
+  });
+
+  it('names the row in every Present, Done and Dismiss button, in English and Arabic', async () => {
+    for (const lng of ['en', 'ar']) {
+      lang = lng;
+      const b3 = (lng === 'ar' ? arB3 : enB3).b3;
+      const { unmount } = show();
+      fireEvent.click(await screen.findByRole('tab', { name: lng === 'ar' ? AR_TABS.tracking : 'Tracking' }));
+      expect(await screen.findByRole('button', { name: `${b3.atRisk.done}: lina@example.com` })).toBeTruthy();
+      expect(screen.getByRole('button', { name: `${b3.atRisk.dismiss}: lina@example.com` })).toBeTruthy();
+      fireEvent.click(screen.getByRole('tab', { name: lng === 'ar' ? AR_TABS.sessions : 'Sessions' }));
+      fireEvent.click(await screen.findByRole('button', { name: b3.attendance.show }));
+      expect(await screen.findByRole('button', { name: `${b3.tracking.present}: lina@example.com` })).toBeTruthy();
+      unmount();
+    }
+  });
+
+  it('shows a plain line, not the raw field name, when the server refuses a field', async () => {
+    for (const lng of ['en', 'ar']) {
+      lang = lng;
+      const b3 = (lng === 'ar' ? arB3 : enB3).b3;
+      patch.mockRejectedValueOnce(fail(400, { code: 'invalid_field', detail: 'key', detail_ar: 'key' }));
+      const { unmount } = show();
+      fireEvent.click(await screen.findByRole('tab', { name: lng === 'ar' ? AR_TABS.settings : 'Settings' }));
+      fireEvent.click(await screen.findByRole('button', { name: b3.automations.turnOff }));
+      const text = (await screen.findByRole('alert')).textContent;
+      expect(text).toBe(b3.invalidField);
+      expect(text).not.toContain('key');
+      unmount();
+    }
   });
 
   it('attendance shows its own empty and flag-off states', async () => {
@@ -228,13 +263,18 @@ describe('AdminCohort actions (WG-7)', () => {
     show();
     fireEvent.click(await screen.findByRole('tab', { name: 'Tracking' }));
     await screen.findByText('No activity');
-    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    const list = '/programs/admin/cohorts/7/at-risk-tasks/';
+    const before = calls(list);
+    fireEvent.click(screen.getByRole('button', { name: 'Done: lina@example.com' }));
     await waitFor(() => expect(patch).toHaveBeenCalledWith('/programs/admin/cohorts/7/at-risk-tasks/4/', { status: 'done' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    await waitFor(() => expect(calls(list)).toBe(before + 1));
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss: lina@example.com' }));
     expect(ask).toHaveBeenCalledTimes(1);
     expect(patch).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    expect(calls(list)).toBe(before + 1);
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss: lina@example.com' }));
     await waitFor(() => expect(patch).toHaveBeenLastCalledWith('/programs/admin/cohorts/7/at-risk-tasks/4/', { status: 'dismissed' }));
+    await waitFor(() => expect(calls(list)).toBe(before + 2));
   });
 
   it('at-risk shows flag-off (404) and forbidden (403) messages', async () => {
@@ -251,6 +291,8 @@ describe('AdminCohort actions (WG-7)', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Turn off' }));
     await waitFor(() => expect(patch).toHaveBeenCalledWith('/programs/admin/cohorts/7/automations/', { key: 'welcome', enabled: false }));
     expect(await screen.findByRole('button', { name: 'Turn on' })).toBeTruthy();
+    // The list comes from the PATCH reply, so no second GET of it is needed.
+    expect(calls('/programs/admin/cohorts/7/automations/')).toBe(1);
   });
 
   it('lists program versions and offers only a published one after confirming', async () => {
@@ -275,8 +317,19 @@ describe('AdminCohort actions (WG-7)', () => {
     fireEvent.click(btn);
     expect(post).not.toHaveBeenCalled();
     fireEvent.click(btn);
-    expect((await screen.findByRole('alert')).textContent).toBe('Already pinned');
+    expect((await screen.findByRole('alert')).textContent).toBe(enB3.b3.version.alreadyPinned);
+    expect(screen.queryByText(enB3.b3.version.offered)).toBeNull();
     expect(ask).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not say "sent" when the server pinned the version at once', async () => {
+    post.mockResolvedValue({ data: { result: 'pinned' } });
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    show();
+    fireEvent.click(await screen.findByRole('tab', { name: 'Settings' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Offer to this cohort' }));
+    expect(await screen.findByText(enB3.b3.version.pinned)).toBeTruthy();
+    expect(screen.queryByText(enB3.b3.version.offered)).toBeNull();
   });
 
   it('versions flag off (404) shows the plain message', async () => {

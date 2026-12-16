@@ -82,6 +82,8 @@
       "note": "Turning one on sends nothing by itself. Sending also needs the platform switches."
     },
     "actionError": "The change was not saved.",
+    "rowAction": "{{action}}: {{who}}",
+    "invalidField": "One of the values is not valid.",
     "attendance": {
       "title": "Attendance",
       "show": "Mark attendance",
@@ -104,7 +106,9 @@
       "published": "Published",
       "offer": "Offer to this cohort",
       "confirmOffer": "Offer version {{number}} to this cohort?",
-      "offered": "The version was sent to this cohort."
+      "offered": "The version was sent to this cohort.",
+      "pinned": "This cohort now uses this version.",
+      "alreadyPinned": "This cohort already uses this version."
     }
   }
 }
