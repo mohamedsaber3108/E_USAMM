@@ -1,0 +1,254 @@
+{
+  "adminChallenges": {
+    "draft_ai": "مسودة عربية كتبها الذكاء الاصطناعي، تنتظر مراجعة المالك",
+    "loading": "جاري التحميل...",
+    "loadingList": "جاري تحميل التحديات...",
+    "backToChallenges": "العودة إلى التحديات",
+    "backToAdmin": "لوحة تحكم المشرف",
+    "title": "إدارة التحديات",
+    "total": "إجمالي التحديات: {{n}}",
+    "new": "تحدٍّ جديد",
+    "empty": "لا توجد تحديات بعد. أنشئ أول تحدٍّ الآن.",
+    "xp": "نقطة خبرة",
+    "activate": "تفعيل",
+    "pause": "إيقاف مؤقت",
+    "complete": "إنهاء",
+    "participantsBtn": "المشاركون",
+    "duplicate": "نسخ",
+    "edit": "تعديل",
+    "delete": "حذف",
+    "confirmDelete": "هل تريد حذف هذا التحدي؟",
+    "actions": {
+      "complete_courses": "إكمال دورات",
+      "complete_bundles": "إكمال باقات",
+      "complete_roadmap": "إكمال مسار تعلم",
+      "earn_certificates": "الحصول على شهادات",
+      "reach_xp": "بلوغ هدف نقاط الخبرة",
+      "maintain_streak": "الحفاظ على سلسلة الأيام",
+      "complete_simulations": "إكمال محاكاة",
+      "complete_domain": "إكمال مجال",
+      "earn_badges": "كسب شارات",
+      "complete_cards": "إكمال بطاقات",
+      "custom": "مخصص"
+    },
+    "status": {
+      "draft": "مسودة",
+      "scheduled": "مجدول",
+      "active": "نشط",
+      "paused": "متوقف مؤقتًا",
+      "completed": "مكتمل",
+      "cancelled": "ملغى"
+    },
+    "form": {
+      "editTitle": "تعديل التحدي",
+      "createTitle": "إنشاء تحدٍّ",
+      "title": "العنوان بالإنجليزية *",
+      "titleAr": "العنوان بالعربية",
+      "description": "الوصف *",
+      "icon": "الأيقونة",
+      "color": "اللون",
+      "actionType": "نوع الإجراء *",
+      "targetCount": "العدد المستهدف *",
+      "startsAt": "يبدأ في *",
+      "endsAt": "ينتهي في *",
+      "status": "الحالة",
+      "visibility": "الظهور",
+      "visibilityPublic": "عام",
+      "visibilityEnrolled": "للمسجلين فقط",
+      "visibilityInvited": "للمدعوين فقط",
+      "recurrence": "التكرار",
+      "recurrenceNone": "مرة واحدة",
+      "recurrenceDaily": "يوميًا",
+      "recurrenceWeekly": "أسبوعيًا",
+      "recurrenceMonthly": "شهريًا",
+      "xpReward": "مكافأة نقاط الخبرة *",
+      "maxParticipants": "الحد الأقصى للمشاركين",
+      "unlimitedHint": "0 يعني بلا حد",
+      "minLevel": "الحد الأدنى للمستوى",
+      "rewardTitle": "لقب المكافأة",
+      "rewardPlaceholder": "مثال: بطل",
+      "featured": "مميز",
+      "saving": "جاري الحفظ...",
+      "update": "تحديث التحدي",
+      "create": "إنشاء التحدي",
+      "cancel": "إلغاء"
+    },
+    "participants": {
+      "title": "المشاركون",
+      "count": "عدد المشاركين: {{n}}",
+      "user": "المستخدم",
+      "progress": "التقدم",
+      "status": "الحالة",
+      "joined": "تاريخ الانضمام",
+      "empty": "لا يوجد مشاركون بعد"
+    }
+  },
+  "adminKnowledgePage": {
+    "draft_ai": "مسودة عربية كتبها الذكاء الاصطناعي، تنتظر مراجعة المالك",
+    "adminOnly": "هذه الصفحة للمشرفين فقط",
+    "title": "مكتبة المعرفة",
+    "seoDescription": "إدارة مصادر المعرفة ومراجعة ما يولده الذكاء الاصطناعي",
+    "subtitle": "إدارة المصادر والمراجع ومراجعة ما يولده الذكاء الاصطناعي",
+    "back": "رجوع",
+    "loading": "جاري التحميل...",
+    "ms": "مللي ثانية",
+    "stats": {
+      "sources": "المصادر",
+      "collections": "المجموعات",
+      "pending": "بانتظار المراجعة",
+      "total": "إجمالي التوليدات"
+    },
+    "tabs": {
+      "sources": "المصادر",
+      "collections": "المجموعات",
+      "review": "طابور المراجعة",
+      "audits": "كل السجلات"
+    },
+    "types": {
+      "all": "كل الأنواع",
+      "book": "كتاب",
+      "paper": "ورقة بحثية",
+      "article": "مقال",
+      "url": "مورد ويب",
+      "video": "فيديو",
+      "standard": "معيار",
+      "documentation": "توثيق"
+    },
+    "auditStatus": {
+      "approved": "تمت الموافقة",
+      "auto_approved": "موافقة تلقائية",
+      "rejected": "مرفوض",
+      "pending": "قيد الانتظار"
+    },
+    "sources": {
+      "title": "مصادر المعرفة",
+      "add": "إضافة مصدر",
+      "search": "ابحث في المصادر...",
+      "typeFilter": "تصفية حسب نوع المصدر",
+      "empty": "لا توجد مصادر بعد. أضف أول مصدر معرفة.",
+      "open": "فتح رابط المصدر"
+    },
+    "collections": {
+      "title": "مجموعات المصادر",
+      "add": "إضافة مجموعة",
+      "empty": "لا توجد مجموعات بعد.",
+      "sourceCount": "عدد المصادر: {{n}}"
+    },
+    "review": {
+      "title": "بانتظار المراجعة ({{n}})",
+      "empty": "تمت مراجعة كل التوليدات. لا شيء معلق.",
+      "generation": "التوليد رقم {{id}}",
+      "temp": "درجة الحرارة",
+      "tokens": "الرموز",
+      "time": "الزمن",
+      "score": "الدرجة",
+      "noScore": "غير متاح",
+      "content": "المحتوى",
+      "approve": "موافقة",
+      "reject": "رفض",
+      "rejectPrompt": "سبب الرفض:"
+    },
+    "audits": {
+      "title": "سجل التوليد",
+      "empty": "لم يُسجَّل أي توليد بعد.",
+      "model": "النموذج",
+      "status": "الحالة",
+      "date": "التاريخ"
+    }
+  },
+  "adminSimGenerator": {
+    "draft_ai": "مسودة عربية كتبها الذكاء الاصطناعي، تنتظر مراجعة المالك",
+    "title": "مولّد المحاكاة بالذكاء الاصطناعي",
+    "steps": {
+      "configure": "الإعداد",
+      "review": "المراجعة",
+      "done": "تم"
+    },
+    "form": {
+      "domain": "المجال *",
+      "selectDomain": "اختر المجال",
+      "specialization": "التخصص *",
+      "specializationPlaceholder": "مثال: التسويق بالأداء، هندسة الأوامر",
+      "difficulty": "مستوى الصعوبة *",
+      "simulationType": "نوع المحاكاة *",
+      "objectives": "أهداف التعلم *",
+      "objectivePlaceholder": "مثال: تقييم مؤشرات التسويق وتحسين الحملات",
+      "objectiveN": "هدف التعلم رقم {{n}}",
+      "addObjective": "إضافة هدف تعلم آخر",
+      "context": "سياق السيناريو (اختياري)",
+      "contextPlaceholder": "أضف سياقًا إضافيًا للسيناريو (نوع الشركة، القطاع، القيود، وغيرها)",
+      "generating": "جاري التوليد والتقييم...",
+      "generate": "توليد معاينة"
+    },
+    "domains": {
+      "marketing": "التسويق",
+      "aiMl": "الذكاء الاصطناعي وتعلم الآلة",
+      "programming": "البرمجة",
+      "product": "إدارة المنتجات",
+      "design": "تصميم واجهات وتجربة المستخدم",
+      "business": "الأعمال",
+      "data": "البيانات والتحليلات",
+      "cybersecurity": "الأمن السيبراني",
+      "softSkills": "المهارات الشخصية"
+    },
+    "levels": {
+      "beginner": "مبتدئ",
+      "intermediate": "متوسط",
+      "advanced": "متقدم"
+    },
+    "types": {
+      "scenario": "سيناريو قرار",
+      "debug": "تحدي إصلاح الأخطاء",
+      "incident": "الاستجابة للحوادث",
+      "conversation": "تفاوض أو محادثة",
+      "campaign": "بناء حملة",
+      "caseStudy": "دراسة حالة",
+      "audit": "تدقيق أو مراجعة",
+      "build": "بناء أو إنشاء"
+    },
+    "inputModes": {
+      "choice": "اختيار",
+      "text": "نص",
+      "ai_chat": "محادثة ذكاء اصطناعي",
+      "mixed": "مختلط"
+    },
+    "errors": {
+      "generate": "فشل التوليد",
+      "confirm": "فشل التأكيد",
+      "failedTitle": "فشل التوليد"
+    },
+    "preview": {
+      "backToForm": "العودة إلى النموذج",
+      "phasesCount": "عدد المراحل: {{n}}",
+      "endingsCount": "عدد النهايات: {{n}}",
+      "role": "الدور",
+      "phases": "المراحل ({{n}})",
+      "terminal": "نهائية",
+      "regenerate": "إعادة التوليد",
+      "saving": "جاري الحفظ...",
+      "confirm": "تأكيد وحفظ",
+      "saveAnyway": "احفظ رغم ذلك (دون الحد الأدنى)"
+    },
+    "quality": {
+      "score": "درجة الجودة",
+      "passes": "تجاوزت الحد الأدنى",
+      "below": "دون الحد الأدنى (المطلوب {{n}})",
+      "phaseVariety": "تنوع المراحل",
+      "choiceDiversity": "تنوع الخيارات",
+      "consequenceDepth": "عمق العواقب",
+      "aiPromptQuality": "جودة أوامر الذكاء الاصطناعي",
+      "objectiveAlignment": "توافق الأهداف",
+      "recommendationsOne": "توصية واحدة",
+      "recommendationsMany": "عدد التوصيات: {{n}}",
+      "arabic": "جودة اللغة العربية"
+    },
+    "done": {
+      "created": "تم إنشاء المحاكاة بنجاح!",
+      "titleLabel": "العنوان:",
+      "slug": "المعرّف:",
+      "phases": "المراحل:",
+      "review": "المراجعة في لوحة الإدارة",
+      "another": "توليد محاكاة أخرى"
+    }
+  }
+}
