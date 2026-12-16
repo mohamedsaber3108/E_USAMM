@@ -15,7 +15,7 @@ shortcut: no dedicated last-activity column yet; add one if these three signals 
 from datetime import timedelta
 
 from django.contrib.auth import get_user_model
-from django.db.models import Exists, OuterRef, Q
+from django.db.models import Count, Exists, OuterRef, Q
 from django.utils import timezone
 
 MAX_DAYS = 365
@@ -59,6 +59,22 @@ def validate_definition(definition):
         if lang not in LANGUAGES:
             raise ValueError("language must be one of " + ", ".join(LANGUAGES))
         return {"kind": kind, "language": lang}
+    # C2 (P20-A1 T7): the rest of the spec list.
+    if kind == "payment_failed":
+        return {"kind": kind, "days": _int(definition, "days", 1, MAX_DAYS, 30)}
+    if kind == "abandoned_checkout":
+        return {"kind": kind, "hours": _int(definition, "hours", 1, 24 * 30, 24),
+                "days": _int(definition, "days", 1, MAX_DAYS, 30)}
+    if kind == "low_quiz_scores":
+        return {"kind": kind, "max_score": _int(definition, "max_score", 1, 100, 50),
+                "days": _int(definition, "days", 1, MAX_DAYS, 30)}
+    if kind == "missed_sessions":
+        return {"kind": kind, "min_missed": _int(definition, "min_missed", 1, 50, 1),
+                "days": _int(definition, "days", 1, MAX_DAYS, 30)}
+    if kind == "by_program":
+        return {"kind": kind, "program_id": _int(definition, "program_id", 1, 2**31 - 1)}
+    if kind == "by_cohort":
+        return {"kind": kind, "cohort_id": _int(definition, "cohort_id", 1, 2**31 - 1)}
     raise ValueError("unknown segment kind")
 
 
@@ -87,7 +103,9 @@ def _active_since(cutoff):
 def build_queryset(definition, now=None):
     """Users matching `definition`, newest account first. One SQL statement."""
     from api.billing.models import UserPackage
-    from api.courses.models import Certificate, CourseEnrollment
+    from api.courses.models import AssessmentAttempt, Certificate, CourseEnrollment
+    from api.payments.models import Order
+    from api.programs.models import ProgramEnrollment
     from api.users.models import UserTagLink
 
     d = validate_definition(definition)
@@ -134,6 +152,38 @@ def build_queryset(definition, now=None):
         users = users.filter(Exists(UserTagLink.objects.filter(user=OuterRef("pk"), tag_id=d["tag_id"])))
     elif kind == "by_language":
         users = users.filter(profile__language=d["language"])
+    elif kind == "payment_failed":
+        users = users.filter(Exists(Order.objects.filter(
+            user=OuterRef("pk"), status="failed", created_at__gte=now - timedelta(days=d["days"]))))
+    elif kind == "abandoned_checkout":
+        # An unpaid order (or a cancelled one) that is old enough, with no paid order made after it.
+        later_paid = Order.objects.filter(
+            user=OuterRef("user"), status="paid", created_at__gte=OuterRef("created_at"))
+        left = Order.objects.filter(
+            user=OuterRef("pk"),
+            status__in=("created", "pending", "requires_action", "processing", "cancelled"),
+            created_at__lte=now - timedelta(hours=d["hours"]),
+            created_at__gte=now - timedelta(days=d["days"]),
+        ).exclude(Exists(later_paid))
+        users = users.filter(Exists(left))
+    elif kind == "low_quiz_scores":
+        users = users.filter(Exists(AssessmentAttempt.objects.filter(
+            user=OuterRef("pk"), status__in=("submitted", "passed", "failed"),
+            score__lt=d["max_score"], submitted_at__gte=now - timedelta(days=d["days"]))))
+    elif kind == "missed_sessions":
+        # Only sessions where staff marked the learner absent. No mark means nothing is claimed.
+        users = users.annotate(_missed=Count("session_attendance", filter=Q(
+            session_attendance__status="absent",
+            session_attendance__session__is_cancelled=False,
+            session_attendance__session__starts_at__gte=now - timedelta(days=d["days"]),
+            session_attendance__session__starts_at__lte=now,
+        ))).filter(_missed__gte=d["min_missed"])
+    elif kind == "by_program":
+        users = users.filter(Exists(ProgramEnrollment.objects.filter(
+            user=OuterRef("pk"), program_id=d["program_id"], status__in=("active", "completed"))))
+    elif kind == "by_cohort":
+        users = users.filter(Exists(ProgramEnrollment.objects.filter(
+            user=OuterRef("pk"), cohort_id=d["cohort_id"], status__in=("active", "completed"))))
     return users.order_by("-date_joined", "-pk")
 
 

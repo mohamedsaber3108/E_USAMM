@@ -12,6 +12,7 @@ from django.db.models import Q
 from django.contrib.auth import get_user_model
 from api.core.permissions import IsInGroup
 
+from api.admin_ai import staff_codes
 from .models import Notification, NotificationPreference, EmailLog
 from .serializers import (
     NotificationSerializer,
@@ -257,7 +258,7 @@ class AdminNotificationViewSet(viewsets.ModelViewSet):
         try:
             user = User.objects.get(id=data['user_id'])
         except User.DoesNotExist:
-            return Response({'error': 'User not found'}, status=status.HTTP_404_NOT_FOUND)
+            return Response(staff_codes.with_code({'error': 'User not found'}, "error", "admin_ai.invalid_request"), status=status.HTTP_404_NOT_FOUND)
 
         notification = Notification.objects.create(
             user=user,
@@ -278,7 +279,7 @@ class AdminNotificationViewSet(viewsets.ModelViewSet):
         body = request.data.get('body', '')
         action_url = request.data.get('action_url', '')
         if not title or not body:
-            return Response({'error': 'title and body are required'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(staff_codes.with_code({'error': 'title and body are required'}, "error", "admin_ai.invalid_request"), status=status.HTTP_400_BAD_REQUEST)
 
         users = User.objects.filter(is_active=True)
         notifications = [
