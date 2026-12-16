@@ -1,5 +1,6 @@
 // Motion values shared by components (same numbers as styles/motion-tokens.json and motion-tokens.css).
 import tokens from "@/styles/motion-tokens.json";
+import { bezier } from "./pageTransition";
 
 const toMs = (v: string) => parseFloat(v);
 
@@ -13,8 +14,8 @@ export const EASINGS = tokens.easing;
 
 /** Cubic-bezier control points for framer-motion, parsed from EASINGS. */
 export const EASING_POINTS = Object.fromEntries(
-  Object.entries(tokens.easing).map(([k, v]) => [k, v.replace(/[^0-9.,-]/g, "").split(",").map(Number)]),
-) as Record<keyof typeof tokens.easing, number[]>;
+  Object.entries(tokens.easing).map(([k, v]) => [k, bezier(v)]),
+) as Record<keyof typeof tokens.easing, [number, number, number, number]>;
 
 /** Distance steps (px strings, plus the dialog start scale). */
 export const DISTANCES = tokens.distance;

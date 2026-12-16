@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import tokens from "@/styles/motion-tokens.json";
 import config from "../../tailwind.config";
@@ -49,6 +49,28 @@ describe("WT-06 motion token system", () => {
     for (const k of Object.keys(tokens.easing)) expect(ext.transitionTimingFunction[k]).toBe(`var(--usam-motion-easing-${k})`);
     expect(ext.transitionDuration.hover).toBe("var(--usam-motion-duration-hover)");
     expect(ext.transitionTimingFunction.drawer).toBe("var(--usam-motion-easing-drawer)");
+  });
+
+  it("easing points are the exact numbers from the CSS strings", () => {
+    expect(EASING_POINTS).toEqual({
+      standard: [0.22, 1, 0.36, 1],
+      drawer: [0.32, 0.72, 0, 1],
+      exit: [0.4, 0, 1, 1],
+    });
+    for (const [k, v] of Object.entries(EASINGS)) {
+      expect(v).toBe(`cubic-bezier(${EASING_POINTS[k as keyof typeof EASING_POINTS].join(", ")})`);
+    }
+  });
+
+  it("no new transition: all in src/styles (baseline: mobile.css has 3, to be fixed later)", () => {
+    const dir = resolve(__dirname, "../styles");
+    const baseline: Record<string, number> = { "mobile.css": 3 };
+    const found: Record<string, number> = {};
+    for (const f of readdirSync(dir).filter((n) => n.endsWith(".css"))) {
+      const n = (readFileSync(resolve(dir, f), "utf8").match(/transition(-property)?\s*:\s*all\b/g) ?? []).length;
+      if (n) found[f] = n;
+    }
+    expect(found).toEqual(baseline);
   });
 
   it("index.css has no transition: all and keeps the global reduced-motion rule", () => {
