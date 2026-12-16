@@ -119,6 +119,27 @@ def _clarity(card) -> int:
     return pts
 
 
+def a11y_missing(card: dict) -> List[str]:
+    """P27-07a: ids of element-block beats that have no text description (``alt``) in English or Arabic.
+
+    The frontend reads the description from ``beat.data.alt``. The server already asks for it
+    at save time; this finds specs that bypassed that check. Report only, never part of the score.
+    """
+    from services.scene_spec import DATA_BLOCKS
+
+    spec = card.get("spec")
+    beats = spec.get("beats") if isinstance(spec, dict) else None
+    out = []
+    for beat in beats if isinstance(beats, list) else []:
+        if not isinstance(beat, dict) or beat.get("block") not in DATA_BLOCKS:
+            continue
+        data = beat.get("data")
+        alt = data.get("alt") if isinstance(data, dict) else None
+        if not (isinstance(alt, dict) and _filled(alt.get("en")) and _filled(alt.get("ar"))):
+            out.append(str(beat.get("id", "")))
+    return out
+
+
 def score_card(card: dict, following: Iterable[dict] = ()) -> Dict:
     """Score one card. ``following`` are the cards after it in the same lesson (only 2 are read)."""
     d = _details(card)
@@ -179,6 +200,7 @@ def score_course_cards(cards: List[dict], lesson_ids: List = None) -> Dict:
         "lessons_below": sum(1 for lesson in lessons if not lesson["passes"]),
         "average": round(sum(s["score"] for s in all_cards) / len(all_cards), 1) if all_cards else 0.0,
         "lessons": lessons,
+        "a11y_missing": [{"card_id": c.get("card_id", ""), "beats": m} for c in cards for m in [a11y_missing(c)] if m],
     }
 
 
@@ -217,6 +239,14 @@ def blocking_enabled() -> bool:
     from django.conf import settings
 
     return bool(getattr(settings, "CARD_RICHNESS_BLOCKING", False))
+
+
+def a11y_findings(result: Dict) -> List[str]:
+    """WARN lines for blocks without a text description. Always a warning, never blocking."""
+    return [
+        f"Accessibility: card {m['card_id']} has block(s) {', '.join(m['beats'])} without a text description (EN and AR)."
+        for m in result.get("a11y_missing", [])
+    ]
 
 
 def course_findings(result: Dict) -> List[str]:

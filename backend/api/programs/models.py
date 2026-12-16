@@ -347,3 +347,6 @@ from .models_assessment import GradeDispute, GradeSuggestion, IntegrityFlag  # n
 from .models_automation import CohortAutomation  # noqa: E402,F401
 from .models_certrules import CertificateRule  # noqa: E402,F401
 from .models_sponsor import SeatAssignment, SeatPool, Sponsor  # noqa: E402,F401
+from .models_builder import (  # noqa: E402,F401
+    BuilderCostLog, BuilderJob, BuilderOutline, BuilderPriceBand, BuilderSessionJob,
+)
