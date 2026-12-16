@@ -6,6 +6,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { cn } from '@/lib/utils';
+import { useSaveData } from '@/lib/dataSaver';
 
 // Image size presets matching backend
 export const IMAGE_SIZES = {
@@ -64,13 +65,16 @@ export function OptimizedImage({
   height,
   className,
   containerClassName,
-  priority = false,
+  priority: priorityProp = false,
   placeholder,
   fallback,
   objectFit = 'cover',
   onLoad,
   onError,
 }: OptimizedImageProps) {
+  // WT-22: with Save data on, nothing loads eagerly; images wait until they are near the screen.
+  const saveData = useSaveData();
+  const priority = priorityProp && !saveData;
   const [isLoaded, setIsLoaded] = useState(false);
   const [hasError, setHasError] = useState(false);
   const [isInView, setIsInView] = useState(priority);
