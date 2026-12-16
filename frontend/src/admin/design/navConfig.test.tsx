@@ -108,6 +108,21 @@ describe('grouped sidebar', () => {
     expect(within(nav).queryByRole('link', { name: 'adminNav.items.opsSegments' })).toBeNull();
   });
 
+  it('shows the Campaigns link when ops_campaigns_enabled is in the flag list', async () => {
+    flagState.on = ['ops_campaigns_enabled'];
+    renderNav();
+    const nav = screen.getByRole('navigation');
+    expect((await within(nav).findByRole('link', { name: 'adminNav.items.opsCampaigns' })).getAttribute('href')).toBe('/admin/ops/campaigns');
+  });
+
+  it('hides the Campaigns link when the flag is absent from the list', async () => {
+    flagState.on = ['ops_approvals_enabled'];
+    renderNav();
+    const nav = screen.getByRole('navigation');
+    await within(nav).findByRole('link', { name: 'adminNav.items.opsApprovals' });
+    expect(within(nav).queryByRole('link', { name: 'adminNav.items.opsCampaigns' })).toBeNull();
+  });
+
   it('renders every group and marks the active item', () => {
     renderNav('/admin/courses');
     for (const g of ADMIN_NAV_GROUPS.filter((x) => x.key !== 'learnerOps')) {

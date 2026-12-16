@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -8,7 +8,7 @@ import { mailboxApi } from '@/api';
 import { useAuth } from '@/contexts/AuthContext';
 
 // Email campaigns (P20 C4, WG-5). Staff only. Every campaign API answers 404 while
-// EMAIL_CAMPAIGNS_ENABLED is off, and 403 when the staff user lacks ops.campaigns.manage,
+// EMAIL_CAMPAIGNS_ENABLED is off (the sidebar entry uses the OPS_CAMPAIGNS_ENABLED module flag), and 403 when the staff user lacks ops.campaigns.manage,
 // .approve or .send. This page never sends mail by itself: "Start send" is offered only for a
 // campaign a DIFFERENT staff user approved, and the server still stores each mail in the outbox,
 // where the mail settings and the outbox approval path decide what leaves. Mode "auto" is not offered.
@@ -67,6 +67,9 @@ const MODES = ['draft', 'approve_each', 'approve_batch'];
 const STATUSES = ['draft', 'pending_approval', 'approved', 'scheduled', 'sending', 'paused', 'completed', 'cancelled', 'failed'];
 const REPORT_FIELDS = ['total', 'sent', 'failed', 'bounced', 'unsubscribed', 'queued', 'pending', 'suppressed', 'skipped', 'blocked'] as const;
 const CANCELLABLE = ['draft', 'pending_approval', 'approved', 'scheduled', 'sending', 'paused'];
+// shortcut: the preview API sends no min group, so this copies the WG-2 default (5); use its min_group if the API adds it.
+const MIN_GROUP = 5;
+const focusOnMount = (el: HTMLElement | null) => el?.focus();
 const statusOf = (e: unknown) => (e as { response?: { status?: number } } | null)?.response?.status;
 const inputCls = 'w-full rounded-md border border-gray-300 dark:border-gray-600 bg-transparent px-3 py-2 text-sm';
 const btnCls = 'rounded-md border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm font-medium disabled:opacity-50';
@@ -118,6 +121,7 @@ function CampaignForm({ initial, submitLabel, onSubmit, ctx }: { initial: FormVa
   const { t } = useTranslation();
   const [v, setV] = useState<FormValues>(initial);
   const set = <K extends keyof FormValues>(k: K, val: FormValues[K]) => setV((p) => ({ ...p, [k]: val }));
+  const uid = useId();
   const submit = (e: FormEvent) => {
     e.preventDefault();
     onSubmit(v);
@@ -130,28 +134,34 @@ function CampaignForm({ initial, submitLabel, onSubmit, ctx }: { initial: FormVa
       </label>
       <label className="text-sm">
         {t('adminCampaigns.fTemplate')}
-        <input className={inputCls} dir="ltr" value={v.template_key} maxLength={60} required onChange={(e) => set('template_key', e.target.value)} />
-        <span className="text-xs text-muted-foreground">{t('adminCampaigns.fTemplateHelp')}</span>
+        <input className={inputCls} dir="ltr" value={v.template_key} maxLength={60} required aria-describedby={`${uid}-tpl`} onChange={(e) => set('template_key', e.target.value)} />
+        <span id={`${uid}-tpl`} className="block text-xs text-muted-foreground">{t('adminCampaigns.fTemplateHelp')}</span>
       </label>
       <label className="text-sm">
         {t('adminCampaigns.fSegment')}
-        <select className={inputCls} value={v.segment_id} onChange={(e) => set('segment_id', e.target.value)}>
+        <select className={inputCls} value={v.segment_id} aria-describedby={`${uid}-seg`} onChange={(e) => set('segment_id', e.target.value)}>
           <option value="">{t('adminCampaigns.fNone')}</option>
           {ctx.segOptions.filter((s) => !s.invalid).map((s) => (
             <option key={s.id} value={s.id}>{s.name}</option>
           ))}
         </select>
-        {ctx.segmentsError && <span className="text-xs text-muted-foreground">{t('adminCampaigns.segmentsUnavailable')}</span>}
+        <span id={`${uid}-seg`} className="block text-xs text-muted-foreground">
+          {ctx.segmentsError && `${t('adminCampaigns.segmentsUnavailable')} `}
+          {!v.segment_id && t('adminCampaigns.segmentNoneNote')}
+        </span>
       </label>
       <label className="text-sm">
         {t('adminCampaigns.fMailbox')}
-        <select className={inputCls} value={v.mailbox_id} onChange={(e) => set('mailbox_id', e.target.value)}>
+        <select className={inputCls} value={v.mailbox_id} aria-describedby={`${uid}-box`} onChange={(e) => set('mailbox_id', e.target.value)}>
           <option value="">{t('adminCampaigns.fNone')}</option>
           {ctx.boxOptions.map((m) => (
             <option key={m.id} value={m.id}>{m.display_name || m.name}</option>
           ))}
         </select>
-        {ctx.mailboxesError && <span className="text-xs text-muted-foreground">{t('adminCampaigns.mailboxesUnavailable')}</span>}
+        <span id={`${uid}-box`} className="block text-xs text-muted-foreground">
+          {ctx.mailboxesError && `${t('adminCampaigns.mailboxesUnavailable')} `}
+          {!v.mailbox_id && t('adminCampaigns.mailboxNoneNote')}
+        </span>
       </label>
       <label className="text-sm">
         {t('adminCampaigns.fMode')}
@@ -186,6 +196,9 @@ export default function AdminCampaigns() {
   const qc = useQueryClient();
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [confirmCancel, setConfirmCancel] = useState(false);
+  const [confirmSend, setConfirmSend] = useState(false);
+  const [newCount, setNewCount] = useState(0); // keys the new-campaign form, so it resets after every create
+  const detailHeading = useRef<HTMLHeadingElement>(null);
   const [recipients, setRecipients] = useState<Record<number, number>>({});
   const [sendForm, setSendForm] = useState<{ id: number; v: FormValues } | null>(null);
   const nf = new Intl.NumberFormat(i18n.language);
@@ -198,6 +211,7 @@ export default function AdminCampaigns() {
     if (own) return own;
     const s = statusOf(e);
     if (s === 403) return t('adminCampaigns.err403');
+    if (s === 429) return t('adminCampaigns.err429');
     if (s === 404) return t('adminCampaigns.off');
     return t('adminCampaigns.errGeneric');
   };
@@ -225,6 +239,11 @@ export default function AdminCampaigns() {
     retry: false,
   });
 
+  // Move focus to the detail heading when a campaign opens, so keyboard and screen reader users land on it.
+  useEffect(() => {
+    if (selectedId !== null) detailHeading.current?.focus();
+  }, [selectedId, selected !== null]);
+
   const refresh = () => {
     qc.invalidateQueries({ queryKey: KEY });
     qc.invalidateQueries({ queryKey: ['admin-campaign-report'] });
@@ -242,6 +261,7 @@ export default function AdminCampaigns() {
     mutationFn: async (v: FormValues) => (await client.post<Campaign>(BASE, bodyOf(v))).data,
     onSuccess: (c) => {
       toast.success(t('adminCampaigns.created'));
+      setNewCount((n) => n + 1);
       setSelectedId(c.id);
       refresh();
     },
@@ -276,7 +296,10 @@ export default function AdminCampaigns() {
       const b = bodyOf(a.v);
       return (await client.post(`${BASE}${a.id}/send/`, { send_at: b.send_at, timezone: b.timezone, quiet_hours_enabled: b.quiet_hours_enabled })).data;
     },
-    onSuccess: done(t('adminCampaigns.done_send')),
+    onSuccess: () => {
+      setConfirmSend(false);
+      done(t('adminCampaigns.done_send'))();
+    },
     onError: fail,
   });
 
@@ -309,6 +332,9 @@ export default function AdminCampaigns() {
   const isCreator = !!c && !!user && c.created_by === user.id;
   const approvedByOther = !!c && c.approved_by !== null && c.approved_by !== c.created_by;
   const scheduleDue = !!c && c.status === 'scheduled' && (!c.send_at || new Date(c.send_at).getTime() <= Date.now());
+  const statusLabel = (s: string) => (STATUSES.includes(s) ? t(`adminCampaigns.status_${s}`) : s);
+  const recipientsText = (id: number) =>
+    recipients[id] < MIN_GROUP ? t('adminCampaigns.recipientsHidden', { count: MIN_GROUP }) : t('adminCampaigns.recipients', { n: nf.format(recipients[id]) });
   const sendValues = c && sendForm?.id === c.id ? sendForm.v : c ? initialValues(c) : null;
 
   return wrap(
@@ -321,9 +347,9 @@ export default function AdminCampaigns() {
             {list.data.map((row) => (
               <li key={row.id} className="flex flex-wrap items-center gap-3 text-sm" data-testid={`campaign-${row.id}`}>
                 <span className="font-medium">{row.name}</span>
-                <span className="rounded-full bg-gray-100 dark:bg-gray-800 px-2 py-0.5 text-xs">{t(`adminCampaigns.status_${STATUSES.includes(row.status) ? row.status : 'draft'}`)}</span>
+                <span className="rounded-full bg-gray-100 dark:bg-gray-800 px-2 py-0.5 text-xs">{statusLabel(row.status)}</span>
                 <span className="text-xs text-muted-foreground">{t(`adminCampaigns.mode_${MODES.includes(row.send_mode) ? row.send_mode : 'draft'}`)}</span>
-                <button type="button" className={btnCls} onClick={() => { setSelectedId(row.id); setConfirmCancel(false); }}>
+                <button type="button" className={btnCls} onClick={() => { setSelectedId(row.id); setConfirmCancel(false); setConfirmSend(false); }}>
                   {t('adminCampaigns.open', { name: row.name })}
                 </button>
               </li>
@@ -334,9 +360,9 @@ export default function AdminCampaigns() {
 
       {c && (
         <section aria-labelledby="camp-detail-title" data-testid="campaign-detail" className="space-y-4 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
-          <h2 id="camp-detail-title" className="text-lg font-semibold">{c.name}</h2>
+          <h2 id="camp-detail-title" ref={detailHeading} tabIndex={-1} className="text-lg font-semibold">{c.name}</h2>
           <dl className="grid gap-2 sm:grid-cols-3 text-sm">
-            <div><dt className="text-gray-500">{t('adminCampaigns.fStatus')}</dt><dd data-testid="campaign-status">{t(`adminCampaigns.status_${STATUSES.includes(c.status) ? c.status : 'draft'}`)}</dd></div>
+            <div><dt className="text-gray-500">{t('adminCampaigns.fStatus')}</dt><dd data-testid="campaign-status">{statusLabel(c.status)}</dd></div>
             <div><dt className="text-gray-500">{t('adminCampaigns.fMode')}</dt><dd>{t(`adminCampaigns.mode_${MODES.includes(c.send_mode) ? c.send_mode : 'draft'}`)}</dd></div>
             <div><dt className="text-gray-500">{t('adminCampaigns.fTemplate')}</dt><dd dir="ltr">{c.template_key}</dd></div>
             <div><dt className="text-gray-500">{t('adminCampaigns.fSendAt')}</dt><dd>{when(c.send_at)}</dd></div>
@@ -355,13 +381,13 @@ export default function AdminCampaigns() {
                 <button type="button" className={btnCls} disabled={busy} onClick={() => testSend.mutate(c.id)}>{t('adminCampaigns.testSend')}</button>
               </>
             )}
-            {recipients[c.id] !== undefined && <span role="status" className="text-sm">{t('adminCampaigns.recipients', { n: nf.format(recipients[c.id]) })}</span>}
+            {recipients[c.id] !== undefined && <span role="status" className="text-sm">{recipientsText(c.id)}</span>}
           </div>
           {c.status !== 'completed' && c.status !== 'cancelled' && c.status !== 'failed' && <p className="text-xs text-muted-foreground">{t('adminCampaigns.testNote')}</p>}
 
           {c.status === 'draft' && (
             <div>
-              <button type="button" className={btnCls} disabled={busy} onClick={() => act.mutate({ id: c.id, verb: 'submit' })}>{t('adminCampaigns.submit')}</button>
+              <button type="button" className={btnCls} disabled={busy || c.segment === null} onClick={() => act.mutate({ id: c.id, verb: 'submit' })}>{t('adminCampaigns.submit')}</button>
               {c.send_mode === 'draft' && <p className="text-xs text-muted-foreground mt-1">{t('adminCampaigns.draftModeNote')}</p>}
             </div>
           )}
@@ -399,16 +425,35 @@ export default function AdminCampaigns() {
                       {t('adminCampaigns.fQuiet')}
                     </label>
                   </div>
-                  <button type="button" className={btnCls} disabled={busy} onClick={() => send.mutate({ id: c.id, v: sendValues })}>
-                    {sendValues.send_at ? t('adminCampaigns.startScheduled') : t('adminCampaigns.startSend')}
-                  </button>
+                  {confirmSend ? (
+                    <div ref={focusOnMount} tabIndex={-1} className="flex flex-wrap items-center gap-2" role="group" aria-label={t('adminCampaigns.confirmSendAsk')}>
+                      <span className="text-sm">
+                        {recipients[c.id] !== undefined && recipients[c.id] >= MIN_GROUP
+                          ? t('adminCampaigns.confirmSendAskN', { n: nf.format(recipients[c.id]) })
+                          : t('adminCampaigns.confirmSendAsk')}
+                      </span>
+                      <button type="button" className={btnCls} disabled={busy} onClick={() => send.mutate({ id: c.id, v: sendValues })}>{t('adminCampaigns.confirmSendYes')}</button>
+                      <button type="button" className={btnCls} onClick={() => setConfirmSend(false)}>{t('adminCampaigns.confirmSendNo')}</button>
+                    </div>
+                  ) : (
+                    <button type="button" className={btnCls} disabled={busy} onClick={() => setConfirmSend(true)}>
+                      {sendValues.send_at ? t('adminCampaigns.startScheduled') : t('adminCampaigns.startSend')}
+                    </button>
+                  )}
+                  {sendValues.send_at && <p className="text-xs text-muted-foreground">{t('adminCampaigns.scheduleNoCron')}</p>}
                   <p className="text-xs text-muted-foreground">{t('adminCampaigns.outboxNote')}</p>
                 </>
               )}
             </div>
           )}
 
-          {c.status === 'scheduled' && !scheduleDue && <p className="text-sm">{t('adminCampaigns.scheduledFor', { when: when(c.send_at) })}</p>}
+          {c.status === 'scheduled' && !scheduleDue && (
+            <div>
+              <p className="text-sm">{t('adminCampaigns.scheduledFor', { when: when(c.send_at) })}</p>
+              <p className="text-xs text-muted-foreground">{t('adminCampaigns.scheduledNoCron')}</p>
+            </div>
+          )}
+          {c.status === 'paused' && <p className="text-sm" data-testid="paused-note">{t('adminCampaigns.pausedNote')}</p>}
           {(c.status === 'sending' || scheduleDue) && (
             <div>
               <button type="button" className={btnCls} disabled={busy} onClick={() => act.mutate({ id: c.id, verb: 'send-next-batch' })}>{t('adminCampaigns.nextBatch')}</button>
@@ -418,7 +463,7 @@ export default function AdminCampaigns() {
 
           {CANCELLABLE.includes(c.status) &&
             (confirmCancel ? (
-              <div className="flex flex-wrap items-center gap-2" role="alertdialog" aria-label={t('adminCampaigns.cancelAsk')}>
+              <div ref={focusOnMount} tabIndex={-1} className="flex flex-wrap items-center gap-2" role="group" aria-label={t('adminCampaigns.cancelAsk')}>
                 <span className="text-sm">{t('adminCampaigns.cancelAsk')}</span>
                 <button type="button" className={btnCls} disabled={busy} onClick={() => act.mutate({ id: c.id, verb: 'cancel' })}>{t('adminCampaigns.cancelYes')}</button>
                 <button type="button" className={btnCls} onClick={() => setConfirmCancel(false)}>{t('adminCampaigns.cancelNo')}</button>
@@ -447,7 +492,7 @@ export default function AdminCampaigns() {
 
       <section aria-labelledby="camp-new-title">
         <h2 id="camp-new-title" className="text-lg font-semibold mb-2">{t('adminCampaigns.newTitle')}</h2>
-        <CampaignForm ctx={ctx} key={`new-${list.data?.length ?? 0}`} initial={initialValues()} submitLabel={t('adminCampaigns.create')} onSubmit={(v) => create.mutate(v)} />
+        <CampaignForm ctx={ctx} key={`new-${newCount}`} initial={initialValues()} submitLabel={t('adminCampaigns.create')} onSubmit={(v) => create.mutate(v)} />
       </section>
     </div>,
   );
