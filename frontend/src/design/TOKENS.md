@@ -37,7 +37,7 @@ Hard-coded palette in Tailwind (not variables): see section 8.
 - Switch: class strategy, `tailwind.config.ts:4` (`darkMode: ["class"]`). The `dark` class is set on the root element.
 - Override block: `.dark` at `src/index.css:81-118`.
 - Overridden (same names as light): background 82, foreground 83, card 85-86, popover 88-89, primary 91-92, secondary 94-95, muted 97-98, accent 100-101, destructive 103-104, border 106, input 107, ring 108, sidebar-* 110-117.
-- NOT overridden in `.dark` (they keep light values): `--success`, `--warning`, `--info`, `--card-red/green/blue/yellow/black`, `--deep-teal`, `--light-gray`, `--medium-gray`, `--accent-teal`, `--pure-black`, `--radius`. Check contrast before using these on dark surfaces.
+- NOT overridden in `.dark` (they keep light values): `--light-gray`, `--medium-gray`, `--pure-black`, `--radius`. Check contrast before using these on dark surfaces. (`--success`, `--warning`, `--info`, `--card-*`, `--deep-teal`, `--accent-teal` got dark values in WT-04, see section 9.)
 - Dark-only hard-coded rules for the onboarding popover: `src/index.css:397, 409, 420, 464, 473, 488-491`.
 
 ## 3. Spacing
@@ -280,3 +280,36 @@ Pattern: `rgba?\(` in `src/**/*.{ts,tsx,css}`. **34 values in 6 files.**
 | Total | about 2988 |
 
 Palette lines are lines, hex and rgb are values, so the total mixes units. Counts were taken with grep on 2026-12-05; they do not exclude comments or test files, except where named.
+
+## 9. Semantic tokens (WT-04)
+
+Added to `src/index.css` (`:root` and `.dark`) and mapped in `tailwind.config.ts`. No existing value changed. No page uses them yet. Test: `src/design/tokens.test.ts` (every variable has both values; contrast on the pairs below). Colours are HSL triplets used as `hsl(var(--name))`.
+
+| Variable | Light | Dark | Tailwind |
+|---|---|---|---|
+| `--surface-1` / `-2` / `-3` | `0 0% 100%` / `180 15% 97%` / `180 12% 93%` | `178 50% 6%` / `178 40% 10%` / `178 30% 15%` | `bg-surface-1` ... |
+| `--text-1` / `-2` / `-3` | `180 70% 13%` / `180 20% 25%` / `180 10% 35%` | `0 0% 95%` / `0 0% 78%` / `0 0% 65%` | `text-text-1` ... |
+| `--border-subtle` / `--border-strong` | `180 8% 52%` / `180 12% 35%` | `178 12% 50%` / `178 15% 68%` | `border-subtle`, `border-strong` |
+| `--state-success` (+`-bg`) | `160 84% 18%` / `160 50% 94%` | `160 70% 70%` / `160 50% 12%` | `text-state-success`, `bg-state-success-bg` |
+| `--state-warning` (+`-bg`) | `30 90% 20%` / `40 90% 93%` | `40 90% 70%` / `38 60% 12%` | same pattern |
+| `--state-danger` (+`-bg`) | `0 70% 35%` / `0 80% 95%` | `0 90% 80%` / `0 50% 14%` | same pattern |
+| `--state-info` (+`-bg`) | `217 80% 35%` / `217 85% 95%` | `217 95% 80%` / `217 50% 14%` | same pattern |
+| `--focus-ring` | `178 70% 13%` | `178 55% 70%` | `ring-focus` |
+| `--target-min` | `24px` | `24px` | `min-w-target`, `min-h-target` |
+| `--shadow-1/2/3` | soft black shadows | stronger black shadows | `shadow-level-1/2/3` |
+| `--z-base/sticky/dropdown/overlay/modal/toast` | `0/10/20/30/40/50` | same | `z-base` ... `z-toast` |
+
+Dark values added for existing variables (light values unchanged):
+
+| Variable | Dark |
+|---|---|
+| `--success` | `160 70% 45%` |
+| `--warning` | `38 92% 55%` |
+| `--info` | `217 91% 68%` |
+| `--card-red/green/blue/yellow/black` | `0 72% 58%`, `160 70% 45%`, `217 91% 68%`, `45 93% 55%`, `0 0% 85%` |
+| `--deep-teal` | `178 55% 70%` (same idea as dark `--primary`: light teal for text and fills on dark) |
+| `--accent-teal` | `178 45% 30%` (dark teal, so it stays a soft fill on dark) |
+
+Contrast rules tested: text pairs 4.5:1 (text-1/2/3 on surface-1/2/3; state text on its `-bg` and on surface-1; dark `--deep-teal` on `--background`); border and focus ring 3:1 (borders on surface-1 and surface-2; focus ring on all three surfaces).
+
+Caution: `--deep-teal` and `--accent-teal` now change in dark mode, so `usam-teal` and `usam-accent` classes change colour there. Check pages that use them before the next token PR.
