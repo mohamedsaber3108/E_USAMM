@@ -22,7 +22,7 @@ vi.mock('@/contexts/AuthContext', () => ({
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string, d?: unknown) => (typeof d === 'string' ? d : key),
-    i18n: { language: 'en' },
+    i18n: { language: 'en', dir: () => 'ltr' },
   }),
 }));
 vi.mock('@/components/SEO', () => ({ default: () => null }));

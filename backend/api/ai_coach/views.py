@@ -37,6 +37,7 @@ from api.programs import flags as program_flags
 from api.programs import masar_log
 from api.programs import program_context
 from services import ai_switches, ai_usage_log
+from services import masar_pedagogy, p27_flags
 
 logger = logging.getLogger(__name__)
 
@@ -768,13 +769,22 @@ class TutorHelpView(APIView):
             masar_settings.refund(request.user, ticket)
             raise
 
+        # P27-06: scripted prompt. Auth ran first (IsAuthenticated). Flag off adds no kwarg, so the call is as before.
+        # "attempted" is a server fact (CardAttempt row); a client flag or draft is never read.
+        extra = {}
+        if p27_flags.flag_on("MASAR_TUTOR_PEDAGOGY_ENABLED"):
+            raw_card_id = request.data.get("card_id")
+            extra["pedagogy_attempted"] = masar_pedagogy.has_attempt(request.user, raw_card_id)
+
         ai_service = get_ai_service()
         try:
             if hint_prompt:
                 with ai_budget.for_user(request.user.id):  # T-05c per-user daily cap
-                    result = ai_service.tutor_respond(card_content, question, context, program_prompt=hint_prompt)
+                    result = ai_service.tutor_respond(
+                        card_content, question, context, program_prompt=hint_prompt, **extra
+                    )
             else:
-                result = ai_service.tutor_respond(card_content, question, context)
+                result = ai_service.tutor_respond(card_content, question, context, **extra)
         except Exception:
             masar_settings.refund(request.user, ticket)  # AI call raised: give the unit back
             raise
