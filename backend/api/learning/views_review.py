@@ -32,7 +32,9 @@ from rest_framework.views import APIView
 
 from api.core.throttles import JourneyAttemptThrottle
 
-from services import entitlements, fsrs_scheduler, learning_events, review_caps, review_seed
+from api.courses.access_gate import enforce_feature
+
+from services import fsrs_scheduler, learning_events, review_caps, review_seed
 from services.p27_flags import flag_on, review_queue_allowed
 
 from .models import ReviewItem, ReviewLog
@@ -171,7 +173,7 @@ class ReviewRateView(ReviewBase):
                 idempotency_key=key,
             )
             # Raises EntitlementDenied (402) at the cap; the atomic block then undoes the log.
-            entitlements.enforce(
+            enforce_feature(
                 request.user, "review.items_per_day", units=1, idempotency_key=f"review-rate:{log.pk}"
             )
             item.state, item.step = after["state"], after["step"]
