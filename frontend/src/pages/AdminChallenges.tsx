@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
 import client from '@/api/client';
 import { listData } from '@/lib/listData';
-import { fmtDate, fmtNumber } from '@/lib/formatAdmin';
+import { fmtNumber } from '@/lib/formatAdmin';
 import { Bdi } from '@/components/ui/Bdi';
 import { DirIcon } from '@/components/ui/DirIcon';
 import { Card, CardContent } from '@/components/ui/card';
@@ -401,7 +401,7 @@ export default function AdminChallenges() {
                     <Badge variant="outline" className={STATUS_COLORS[p.status] || ''}>{statusLabel(p.status)}</Badge>
                   </td>
                   <td className="py-3 px-4 text-end text-sm text-gray-500">
-                    <Bdi>{fmtDate(p.joined_at, lang)}</Bdi>
+                    <Bdi>{new Date(p.joined_at).toLocaleDateString()}</Bdi>
                   </td>
                 </tr>
               ))}
@@ -462,7 +462,7 @@ export default function AdminChallenges() {
                     <div className="flex items-center gap-4 text-sm text-gray-500">
                       <span className="flex items-center gap-1"><Target className="w-3 h-3" />{actionLabel(c.action_type)} × <Bdi>{fmtNumber(c.target_count, lang)}</Bdi></span>
                       <span className="flex items-center gap-1"><Zap className="w-3 h-3" /><Bdi>{fmtNumber(c.xp_reward, lang)}</Bdi> {t('adminChallenges.xp')}</span>
-                      <span className="flex items-center gap-1"><Calendar className="w-3 h-3" /><Bdi>{fmtDate(c.starts_at, lang)}</Bdi> {lang.startsWith('ar') ? '←' : '→'} <Bdi>{fmtDate(c.ends_at, lang)}</Bdi></span>
+                      <span className="flex items-center gap-1"><Calendar className="w-3 h-3" /><Bdi>{new Date(c.starts_at).toLocaleDateString()}</Bdi> {lang.startsWith('ar') ? '←' : '→'} <Bdi>{new Date(c.ends_at).toLocaleDateString()}</Bdi></span>
                     </div>
                   </div>
                   <div className="flex items-center gap-1">

@@ -10,7 +10,7 @@ import client from '@/api/client';
 import { useTranslation } from 'react-i18next';
 import { Bdi } from '@/components/ui/Bdi';
 import { DirIcon } from '@/components/ui/DirIcon';
-import { fmtDate, fmtNumber } from '@/lib/formatAdmin';
+import { fmtNumber } from '@/lib/formatAdmin';
 import KnowledgeManagerPanels from '@/components/admin/KnowledgeManagerPanels';
 import KnowledgeActivationPanel from '@/components/admin/KnowledgeActivationPanel';
 import KnowledgeAssetsPanel from '@/components/admin/KnowledgeAssetsPanel';
@@ -446,7 +446,7 @@ export default function AdminKnowledge() {
                               </Badge>
                             </div>
                             <span className="text-xs text-gray-500">
-                              <Bdi>{fmtDate(audit.created_at, lang)}</Bdi>
+                              <Bdi>{new Date(audit.created_at).toLocaleDateString()}</Bdi>
                             </span>
                           </div>
                           <div className="grid grid-cols-4 gap-2 text-xs text-gray-600 mb-3">
@@ -541,7 +541,7 @@ export default function AdminKnowledge() {
                               <td className="py-2 px-2"><Bdi>{fmtNumber(audit.quality_score, lang)}</Bdi></td>
                               <td className="py-2 px-2"><Bdi dir="ltr">{fmtNumber(audit.generation_time_ms, lang)} {t('adminKnowledgePage.ms')}</Bdi></td>
                               <td className="py-2 px-2 text-gray-500">
-                                <Bdi>{fmtDate(audit.created_at, lang)}</Bdi>
+                                <Bdi>{new Date(audit.created_at).toLocaleDateString()}</Bdi>
                               </td>
                             </tr>
                           ))}
