@@ -63,14 +63,12 @@ class StaticSitemap(Sitemap):
 
     def items(self):
         return [
+            # WT-01: only public, indexable pages that exist as SPA routes.
+            # Sign-in pages and signed-in tools are left out.
             ("home", "/"),
             ("courses", "/courses"),
-            ("login", "/login"),
-            ("register", "/register"),
-            ("career-paths", "/career-paths"),
-            ("leaderboard", "/leaderboard"),
-            ("certificates", "/certificates"),
-            ("ai-coach", "/ai-coach"),
+            ("categories", "/categories"),
+            ("careers", "/careers"),
         ]
 
     def location(self, obj):
@@ -80,12 +78,8 @@ class StaticSitemap(Sitemap):
         priorities = {
             "home": 1.0,
             "courses": 0.9,
-            "login": 0.5,
-            "register": 0.5,
-            "career-paths": 0.7,
-            "leaderboard": 0.6,
-            "certificates": 0.6,
-            "ai-coach": 0.7,
+            "categories": 0.7,
+            "careers": 0.7,
         }
         return priorities.get(obj[0], 0.5)
 
