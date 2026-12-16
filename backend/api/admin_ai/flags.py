@@ -86,6 +86,14 @@ MODULES = (
     ("wt_font_preload_enabled", "ui", False),  # WT-05b (real switch: build variable VITE_WT_FONT_PRELOAD)
     ("wt_share_assets_enabled", "ui", False),  # WT-08
     ("wt_button_cursor_enabled", "ui", False),  # WT-17
+    # REG-3 (pack wave W3): same rule, all off, none read by code yet. Append only.
+    ("wt_page_titles_enabled", "ui", False),  # WT-10
+    ("wt_nesting_fix_enabled", "ui", False),  # WT-13
+    ("wt_live_regions_enabled", "ui", False),  # WT-14
+    ("wt_motion_data_enabled", "ui", False),  # WT-22, WT-40
+    ("wt_search_v2_enabled", "ui", False),  # WT-27b
+    ("wt_target_size_enabled", "ui", False),  # WT-33
+    ("wt_auth_flow_enabled", "ui", False),  # WT-51
 )
 
 DEFAULTS = {key: default for key, _group, default in MODULES}

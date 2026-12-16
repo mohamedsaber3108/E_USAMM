@@ -113,4 +113,12 @@ REGISTRY = [
     Feature("wt_share_assets", "WT_SHARE_ASSETS_ENABLED"),  # WT-08
     Feature("wt_button_cursor", "WT_BUTTON_CURSOR_ENABLED"),  # WT-17
     Feature("inbox_ai", None, None, None, None, "ops.inbox_ai"),  # C5a (flag: existing ops_inbox_enabled module; no env flag named in the plan)
+    # REG-3 (pack wave W3 website-transformation flags). Frontend switches, so no API path, nav or package key.
+    Feature("wt_page_titles", "WT_PAGE_TITLES_ENABLED"),  # WT-10
+    Feature("wt_nesting_fix", "WT_NESTING_FIX_ENABLED"),  # WT-13
+    Feature("wt_live_regions", "WT_LIVE_REGIONS_ENABLED"),  # WT-14
+    Feature("wt_motion_data", "WT_MOTION_DATA_ENABLED"),  # WT-22, WT-40
+    Feature("wt_search_v2", "WT_SEARCH_V2_ENABLED"),  # WT-27b
+    Feature("wt_target_size", "WT_TARGET_SIZE_ENABLED"),  # WT-33
+    Feature("wt_auth_flow", "WT_AUTH_FLOW_ENABLED"),  # WT-51
 ]

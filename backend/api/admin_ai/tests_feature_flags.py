@@ -57,6 +57,8 @@ class FeatureFlagTests(TestCase):
                 "wt_lazy_widgets_enabled", "wt_fast_transitions_enabled")  # REG-2 (W2), off and not read by code yet
         off += ("wt_seo_shell_enabled", "wt_type_scale_enabled", "wt_font_preload_enabled",
                 "wt_share_assets_enabled", "wt_button_cursor_enabled")  # REG-1b (W1 WT), off and not read by code yet
+        off += ("wt_page_titles_enabled", "wt_nesting_fix_enabled", "wt_live_regions_enabled", "wt_motion_data_enabled",
+                "wt_search_v2_enabled", "wt_target_size_enabled", "wt_auth_flow_enabled")  # REG-3 (W3 WT), off and not read by code yet
         self.assertTrue(all(m["enabled"] for m in mods if m["key"] not in off))
         self.assertFalse(next(m for m in mods if m["key"] == "learning_events")["enabled"])
         self.assertFalse(next(m for m in mods if m["key"] == "entitlements.enforce")["enabled"])
