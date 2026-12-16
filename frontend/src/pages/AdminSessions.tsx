@@ -8,7 +8,6 @@ import { MonitorSmartphone } from 'lucide-react';
 import { useAdminGuard, AdminPageHeader, AdminLoadingSkeleton } from '@/components/admin/AdminShared';
 import StaffStepUp from '@/components/admin/StaffStepUp';
 import { Bdi } from '@/components/ui/Bdi';
-import { fmtDate } from '@/lib/formatAdmin';
 
 const btn = 'px-3 py-1.5 text-sm rounded-md bg-teal-700 text-white hover:bg-teal-800 disabled:opacity-50';
 
@@ -68,7 +67,7 @@ export default function AdminSessions() {
   const lang = i18n.language ?? 'en';
   const dir = lang.startsWith('ar') ? 'rtl' : 'ltr';
   const rows = list.data ?? [];
-  const when = (iso: string) => fmtDate(iso, lang, { withTime: true });
+  const when = (iso: string) => new Date(iso).toLocaleString(lang);
   // Static labels, so no key is built at run time. An unknown code falls back to the generic failure text.
   const errLabels: Record<string, string> = {
     stepUpNeeded: t('adminSessions.stepUpNeeded'),

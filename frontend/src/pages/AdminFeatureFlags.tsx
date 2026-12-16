@@ -10,7 +10,6 @@ import { Loader2, ToggleRight, AlertTriangle, TriangleAlert } from 'lucide-react
 import LaunchStateCard from '@/components/admin/LaunchStateCard';
 import { useAdminGuard, AdminPageHeader, AdminLoadingSkeleton } from '@/components/admin/AdminShared';
 import { Bdi } from '@/components/ui/Bdi';
-import { fmtDate } from '@/lib/formatAdmin';
 
 // Known groups, in page order. A module in any other group is shown under "other".
 const GROUPS = ['learn', 'practice', 'guidance', 'progress', 'discover'] as const;
@@ -90,7 +89,7 @@ export default function AdminFeatureFlags() {
 
   const rows: FeatureFlagModule[] = data?.modules ?? [];
   const offCount = rows.filter((r) => !r.enabled).length;
-  const fmt = (iso: string) => fmtDate(iso, i18n.language, { withTime: true });
+  const fmt = (iso: string) => new Date(iso).toLocaleString(i18n.language?.startsWith('ar') ? 'ar-EG' : 'en-US');
   const groupLabels: Record<(typeof SHOWN_GROUPS)[number], string> = {
     learn: t('adminFeatureFlags.groups.learn'),
     practice: t('adminFeatureFlags.groups.practice'),
