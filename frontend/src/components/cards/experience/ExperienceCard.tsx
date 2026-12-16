@@ -1,7 +1,7 @@
 import { Suspense, useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useReducedMotion } from 'framer-motion';
+import { useReducedMotion } from '@/lib/motionData';
 import type { CardRenderer } from '../registry';
 import type { CardRendererProps } from '../types';
 import { getBlock } from './blocks';

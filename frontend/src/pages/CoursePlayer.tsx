@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import SEO from '@/components/SEO';
 import { triggerCourseCompleted, triggerLessonCompleted } from '@/components/MasarCompanion';
 import { motion } from 'framer-motion';
+import { useReducedMotion } from '@/lib/motionData';
 import { toast } from 'sonner';
 import { Lock } from 'lucide-react';
 import { modeChangeNotice, readAndRememberMode } from '@/lib/modeChange';
@@ -43,6 +44,7 @@ export default function CoursePlayer() {
   const [quizAnswer, setQuizAnswer] = useState<number | null>(null);
   const [actionText, setActionText] = useState('');
   const [showConfetti, setShowConfetti] = useState(false);
+  const reduceMotion = !!useReducedMotion();
   const [showCompletionModal, setShowCompletionModal] = useState(false);
   const [certificate, setCertificate] = useState<Certificate | null>(null);
   // The plan does not include the certificate yet. The server keeps it and issues it later.
@@ -356,7 +358,7 @@ export default function CoursePlayer() {
       )}
 
       {/* Confetti */}
-      {showConfetti && (
+      {showConfetti && !reduceMotion && (
         <Suspense fallback={null}>
           <Confetti width={window.innerWidth} height={window.innerHeight} recycle={false} numberOfPieces={500} />
         </Suspense>

@@ -216,10 +216,12 @@ class AgentPlan(models.Model):
         (STATUS_EXPIRED, "Expired"),
     ]
     # Allowed moves. done, failed, cancelled and expired are final.
+    # approved -> proposed is the one way back: agent_plans.revise_plan uses it when a change voids approval.
+    # running -> expired: a running plan past its expiry stops (agent_plans.expire_if_due).
     TRANSITIONS = {
         STATUS_PROPOSED: {STATUS_APPROVED, STATUS_CANCELLED, STATUS_EXPIRED},
-        STATUS_APPROVED: {STATUS_RUNNING, STATUS_CANCELLED, STATUS_EXPIRED},
-        STATUS_RUNNING: {STATUS_DONE, STATUS_FAILED},
+        STATUS_APPROVED: {STATUS_PROPOSED, STATUS_RUNNING, STATUS_CANCELLED, STATUS_EXPIRED},
+        STATUS_RUNNING: {STATUS_DONE, STATUS_FAILED, STATUS_EXPIRED},
         STATUS_DONE: set(),
         STATUS_FAILED: set(),
         STATUS_CANCELLED: set(),
@@ -241,6 +243,25 @@ class AgentPlan(models.Model):
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="approved_agent_plans"
     )
     verified_at = models.DateTimeField(null=True, blank=True)
+    # I1a: autonomy, expiry and approval fields. All have safe defaults (suggest_only never runs).
+    AUTONOMY_SUGGEST_ONLY = "suggest_only"
+    AUTONOMY_PLAN_APPROVAL = "plan_approval"
+    AUTONOMY_STEP_APPROVAL = "step_approval"
+    AUTONOMY_AUTO_DRAFTS = "auto_drafts"
+    AUTONOMY_CHOICES = [
+        (AUTONOMY_SUGGEST_ONLY, "Suggest only"),
+        (AUTONOMY_PLAN_APPROVAL, "Plan approval"),
+        (AUTONOMY_STEP_APPROVAL, "Step approval"),
+        (AUTONOMY_AUTO_DRAFTS, "Auto drafts"),
+    ]
+    # Least to most permissive. A tool level may never be above the plan level.
+    AUTONOMY_ORDER = [AUTONOMY_SUGGEST_ONLY, AUTONOMY_STEP_APPROVAL, AUTONOMY_PLAN_APPROVAL, AUTONOMY_AUTO_DRAFTS]
+    autonomy = models.CharField(max_length=14, choices=AUTONOMY_CHOICES, default=AUTONOMY_SUGGEST_ONLY, db_default=AUTONOMY_SUGGEST_ONLY)
+    tool_autonomy = models.JSONField(default=dict, db_default={}, blank=True)  # tool name -> level, never above `autonomy`
+    expires_at = models.DateTimeField(null=True, blank=True)
+    plan_hash = models.CharField(max_length=64, blank=True, db_default="")  # sha256 of the steps and autonomy
+    approved_at = models.DateTimeField(null=True, blank=True)
+    approved_hash = models.CharField(max_length=64, blank=True, db_default="")  # plan_hash at the time of approval
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -271,6 +292,31 @@ class AgentPlan(models.Model):
 
     def __str__(self):
         return f"plan {self.id} {self.status}"
+
+
+class AgentStepApproval(models.Model):
+    """I1a: one approval of one step of an AgentPlan. Rows are never deleted: a changed plan sets voided_at.
+
+    plan_hash is the plan version that was approved. step_up_verified_at is the second-factor
+    time used for a high-risk step. The same time is never accepted twice on one plan.
+    """
+
+    plan = models.ForeignKey(AgentPlan, on_delete=models.CASCADE, related_name="step_approvals")
+    step_index = models.PositiveIntegerField()
+    approver = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="agent_step_approvals")
+    plan_hash = models.CharField(max_length=64)
+    high_risk = models.BooleanField(default=False)
+    step_up_verified_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    voided_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        app_label = "admin_ai"
+        ordering = ["plan_id", "step_index", "id"]
+        indexes = [models.Index(fields=["plan", "step_index"], name="admin_ai_stepappr_plan_step")]
+
+    def __str__(self):
+        return f"approval plan {self.plan_id} step {self.step_index}"
 
 
 class AgentToolCall(models.Model):
@@ -611,6 +657,10 @@ class CourseHealthReport(models.Model):
     enrolled = models.PositiveIntegerField(default=0)
     completed = models.PositiveIntegerField(default=0)
     bad_card_ids = models.JSONField(default=list, blank=True)  # at most 20 Card ids
+    # P27-05 doer KPI. Null ratio = not measured (flag off, or no learner activity yet).
+    doer_ratio = models.FloatField(null=True, blank=True)
+    doer_low = models.BooleanField(default=False, db_default=False)
+    doer_self_reported_n = models.PositiveIntegerField(default=0, db_default=0)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

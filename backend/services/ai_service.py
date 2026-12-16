@@ -1364,14 +1364,28 @@ E-USAM: Card-based gamified learning with XP, streaks, Learning Paths, and Profe
         return "\n".join(lines) if lines else "New learner — no courses started yet."
 
     def tutor_respond(
-        self, card_content: str, user_question: str, context: dict = None, program_prompt: str = None
+        self, card_content: str, user_question: str, context: dict = None, program_prompt: str = None,
+        pedagogy_attempted: bool = None,
     ) -> str:
-        """Generate AI tutor response for learning questions"""
+        """Generate AI tutor response for learning questions.
+
+        P27-06: `pedagogy_attempted` (True/False, set by TutorHelpView from a server CardAttempt check)
+        selects the scripted prompt, and only while MASAR_TUTOR_PEDAGOGY_ENABLED is on. None = old prompt.
+        """
         from services.dialect_policy import get_register_instruction
+        from services.p27_flags import flag_on
 
         register_instruction = get_register_instruction("tutor_respond")
 
-        system_prompt = f"""You are Masar (مسار), the AI tutor for E-USAM platform.
+        scripted = pedagogy_attempted is not None and flag_on("MASAR_TUTOR_PEDAGOGY_ENABLED")
+        if scripted:
+            from services import masar_pedagogy
+
+            system_prompt = masar_pedagogy.build_system_prompt(
+                masar_pedagogy.detect_lang(user_question), bool(pedagogy_attempted)
+            )
+        else:
+            system_prompt = f"""You are Masar (مسار), the AI tutor for E-USAM platform.
 Help the student understand the concept without giving away answers directly.
 Respond in the same language the student writes in.
 Be clear, encouraging, and guide them toward understanding.
@@ -1380,7 +1394,10 @@ Be clear, encouraging, and guide them toward understanding.
         if program_prompt:  # P22-A2-T2: server built, only from TutorHelpView
             system_prompt += f"\n\n{program_prompt}"
 
-        prompt = f"""The student is studying this content:
+        if scripted:
+            prompt = masar_pedagogy.build_user_prompt(card_content, user_question)
+        else:
+            prompt = f"""The student is studying this content:
 {card_content[:500]}
 
 Their question: {user_question}

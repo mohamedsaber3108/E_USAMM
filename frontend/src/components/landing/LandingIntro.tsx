@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { useReducedMotion } from '@/lib/motionData';
 import { useTranslation } from 'react-i18next';
 import UsamLogo from '@/components/brand/UsamLogo';
 import tokens from '@/styles/motion-tokens.json';

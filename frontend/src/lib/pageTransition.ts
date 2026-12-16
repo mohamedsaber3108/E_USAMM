@@ -3,7 +3,7 @@ import tokens from "@/styles/motion-tokens.json";
 // Kit values are CSS strings such as "250ms" or "8px"; framer-motion wants seconds and numbers.
 export const ms = (v: string) => parseFloat(v) / 1000;
 const px = (v: string) => parseFloat(v);
-const bezier = (v: string) =>
+export const bezier = (v: string) =>
   v.replace(/^cubic-bezier\(|\)$/g, "").split(",").map((n) => parseFloat(n)) as [number, number, number, number];
 
 /**

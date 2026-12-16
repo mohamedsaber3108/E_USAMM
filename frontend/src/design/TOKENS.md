@@ -5,12 +5,12 @@ Colour values are HSL triplets (`H S% L%`) used as `hsl(var(--name))`.
 
 ## 1. Colours (light, `:root`)
 
-Block: `src/index.css:17-79`. Tailwind mapping: `tailwind.config.ts:47-130`.
+Block: `src/index.css:17-107` (original variables 17-78, WT-04 semantic additions 80-106, see section 9). Tailwind mapping: `tailwind.config.ts:67-170` (WT-04 `surface`, `text`, `state` at 68-87; original colours from 88). Line numbers checked on branch `eusam/feat-wt04-color-tokens`.
 
 | Token | Value | index.css | Tailwind class |
 |---|---|---|---|
-| `--background` / `--foreground` | `180 15% 97%` / `180 70% 13%` | 18-19 | `background`, `foreground` (48-52) |
-| `--card` / `--card-foreground` | `0 0% 100%` / `180 70% 13%` | 21-22 | `card` (92-) |
+| `--background` / `--foreground` | `180 15% 97%` / `180 70% 13%` | 18-19 | `background`, `foreground` (91-92) |
+| `--card` / `--card-foreground` | `0 0% 100%` / `180 70% 13%` | 21-22 | `card` (132-) |
 | `--popover` / `-foreground` | `0 0% 100%` / `180 70% 13%` | 24-25 | `popover` |
 | `--primary` / `-foreground` | `178 70% 13%` / `0 0% 100%` | 27-28 | `primary` |
 | `--secondary` / `-foreground` | `180 15% 92%` / `180 70% 13%` | 30-31 | `secondary` |
@@ -27,18 +27,19 @@ Block: `src/index.css:17-79`. Tailwind mapping: `tailwind.config.ts:47-130`.
 | `--pure-black` | `0 0% 0%` | 60 | none |
 | `--medium-gray` | `0 0% 78%` | 61 | `usam-gray` |
 | `--accent-teal` | `178 45% 70%` | 62 | `usam-accent` |
-| `--card-red/green/blue/yellow/black` | `0 84% 60%`, `160 84% 39%`, `217 91% 60%`, `45 93% 47%`, `0 0% 10%` | 65-69 | `card-red` ... (96-100) |
-| `--sidebar-*` (8 tokens) | background, foreground, primary, primary-foreground, accent, accent-foreground, border, ring | 71-78 | `sidebar` (120-129) |
+| `--card-red/green/blue/yellow/black` | `0 84% 60%`, `160 84% 39%`, `217 91% 60%`, `45 93% 47%`, `0 0% 10%` | 65-69 | `card-red` ... (135-139) |
+| `--sidebar-*` (8 tokens) | background, foreground, primary, primary-foreground, accent, accent-foreground, border, ring | 71-78 | `sidebar` (160-169) |
 
 Hard-coded palette in Tailwind (not variables): see section 8.
 
 ## 2. Dark mode variables
 
 - Switch: class strategy, `tailwind.config.ts:4` (`darkMode: ["class"]`). The `dark` class is set on the root element.
-- Override block: `.dark` at `src/index.css:81-118`.
-- Overridden (same names as light): background 82, foreground 83, card 85-86, popover 88-89, primary 91-92, secondary 94-95, muted 97-98, accent 100-101, destructive 103-104, border 106, input 107, ring 108, sidebar-* 110-117.
-- NOT overridden in `.dark` (they keep light values): `--success`, `--warning`, `--info`, `--card-red/green/blue/yellow/black`, `--deep-teal`, `--light-gray`, `--medium-gray`, `--accent-teal`, `--pure-black`, `--radius`. Check contrast before using these on dark surfaces.
-- Dark-only hard-coded rules for the onboarding popover: `src/index.css:397, 409, 420, 464, 473, 488-491`.
+- Override block: `.dark` at `src/index.css:110-192`.
+- Overridden before WT-04 (same names as light): background 111, foreground 112, card 114-115, popover 117-118, primary 120-121, secondary 123-124, muted 126-127, accent 129-130, destructive 132-133, border 135, input 136, ring 137, sidebar-* 139-146.
+- NOT overridden in `.dark` (they keep light values): `--light-gray`, `--medium-gray`, `--pure-black`, `--radius`. Check contrast before using these on dark surfaces.
+- WT-04 changed how 13 existing variables look in dark mode (10 got a dark value, 3 foregrounds got a dark value). See section 9.
+- Dark-only hard-coded rules for the onboarding popover: `src/index.css:470, 482, 493, 537, 546, 561-564`.
 
 ## 3. Spacing
 
@@ -49,7 +50,7 @@ Hard-coded palette in Tailwind (not variables): see section 8.
 ## 4. Radius
 
 - Base variable: `--radius: 0.75rem` at `src/index.css:55` (not overridden in `.dark`).
-- Tailwind (`tailwind.config.ts:131-135`): `rounded-lg` = `var(--radius)` (132), `rounded-md` = `calc(var(--radius) - 2px)` (133), `rounded-sm` = `calc(var(--radius) - 4px)` (134).
+- Tailwind (`tailwind.config.ts:171-175`): `rounded-lg` = `var(--radius)` (172), `rounded-md` = `calc(var(--radius) - 2px)` (173), `rounded-sm` = `calc(var(--radius) - 4px)` (174).
 
 ## 5. Type scale
 
@@ -62,7 +63,7 @@ Fonts self-hosted, `src/index.css:2-9` (IBM Plex Sans 400-700 latin, IBM Plex Sa
 | `font-arabic` | IBM Plex Sans Arabic, IBM Plex Sans, Noto Sans Arabic, sans-serif | 27 |
 | `font-arabic-heading` | IBM Plex Sans Arabic, IBM Plex Sans, sans-serif | 28 |
 
-RTL font rule: `src/index.css:350`.
+RTL font rule: `src/index.css:422-425` (block starts at the first `[dir="rtl"]` rule, line 422).
 
 Sizes, `tailwind.config.ts:30-46` (size / line height):
 
@@ -106,13 +107,13 @@ Source of truth: `src/styles/motion-tokens.css` (same values in `src/styles/moti
 | `--usam-motion-distance-slide` | 16px | 17 |
 | `--usam-motion-dialog-scale-from` | 0.96 | 18 |
 
-- Reduced motion: `@media (prefers-reduced-motion: reduce)` sets all eight durations to `0.01ms`, `motion-tokens.css:21-31`. JSON: `motion-tokens.json` key `reducedMotion`. Another reduced-motion block: `src/index.css:319`.
+- Reduced motion: `@media (prefers-reduced-motion: reduce)` sets all eight durations to `0.01ms`, `motion-tokens.css:21-31`. JSON: `motion-tokens.json` key `reducedMotion`. Another reduced-motion block: `src/index.css:392`.
 - Tailwind utilities: `duration-hover` (`tailwind.config.ts:17`), `duration-dialog` (18), `duration-sidebar` (19), `ease-drawer` and `ease-standard` (21). Only these three durations are exposed; page-fade, stagger, chart-draw and hero have no utility.
-- Keyframes `tailwind.config.ts:136-181`; animations `182-194` use fixed `ease-out`, `linear` and `ease-in-out` times (for example `fade-in 0.5s ease-out`). They do NOT use the motion tokens. Also in `src/index.css`: shimmer 172, gradient-shift 212, `transition: all 0.15s ease` 440.
+- Keyframes `tailwind.config.ts:176-221`; animations `222-234` use fixed `ease-out`, `linear` and `ease-in-out` times (for example `fade-in 0.5s ease-out`). They do NOT use the motion tokens. Also in `src/index.css`: shimmer 245, gradient-shift 285, `transition: all 0.15s ease` 513.
 
 ## 7. Other CSS variables
 
-- `--radix-accordion-content-height` is set by Radix, used at `tailwind.config.ts:139, 143`. Not a design token.
+- `--radix-accordion-content-height` is set by Radix, used at `tailwind.config.ts:179, 182`. Not a design token.
 
 ## 8. Hard-coded colours that bypass the variables
 
@@ -120,10 +121,10 @@ Source of truth: `src/styles/motion-tokens.css` (same values in `src/styles/moti
 
 | Entry | File:line | Value |
 |---|---|---|
-| `accent.orange` | `tailwind.config.ts:84` | `hsl(25, 95%, 58%)` |
-| `accent.purple` | `tailwind.config.ts:85` | `hsl(270, 75%, 60%)` |
-| `accent.emerald` | `tailwind.config.ts:86` | `hsl(160, 84%, 45%)` |
-| `teal` 50-950 (11 steps) | `tailwind.config.ts:101-112` | fixed HSL, no variable, same in dark mode |
+| `accent.orange` | `tailwind.config.ts:124` | `hsl(25, 95%, 58%)` |
+| `accent.purple` | `tailwind.config.ts:125` | `hsl(270, 75%, 60%)` |
+| `accent.emerald` | `tailwind.config.ts:126` | `hsl(160, 84%, 45%)` |
+| `teal` 50-950 (11 steps) | `tailwind.config.ts:142-152` | fixed HSL, no variable, same in dark mode |
 | `pulse-glow` shadow | `tailwind.config.ts` keyframe `pulse-glow` | `rgba(10, 56, 54, ...)` |
 
 ### 8.2 Palette classes (`bg-white`, `text-gray-*`, ...)
@@ -234,7 +235,7 @@ Pattern: `#[0-9a-fA-F]{3,8}\b` in `src/**/*.{ts,tsx,css}`. **146 hex values in 2
 
 | File | Values | Lines |
 |---|---|---|
-| `src/index.css` | 21 | 389, 398, 406, 410, 416, 421, 426, 445 (2), 453 (2), 460, 461, 465, 466, 470, 474, 478, 485, 492 |
+| `src/index.css` | 21 | 462, 471, 479, 483, 489, 494, 499, 518 (2), 526 (2), 533, 534, 538, 539, 543, 547, 551, 558, 565 |
 | `src/components/simulation/AnalysisInterface.tsx` | 19 | 33 (6), 102, 103, 104, 105 (2), 133, 140 (2), 179, 180, 181, 182 (2) |
 | `src/pages/Landing.tsx` | 16 | 327 (3), 392, 411, 609 (2), 729 (3), 736, 819 (3), 825, 847 |
 | `src/pages/AdminDashboard.tsx` | 24 | 132, 133, 134, 169, 313 (6), 422, 426, 428, 432, 441, 444, 449, 452, 502, 503, 508, 514, 519, 520 |
@@ -259,12 +260,12 @@ Repeated values worth a token: `#0d9488` (teal), `#0a2929` / `#0d3333` / `#0f3d3
 
 ### 8.4 rgb() / rgba()
 
-Pattern: `rgba?\(` in `src/**/*.{ts,tsx,css}`. **34 values in 6 files.**
+Pattern: `rgba?\(` in `src/**/*.{ts,tsx,css}`. **40 values in 6 files** (34 before WT-04, which added six `rgb(0 0 0 / a)` shadow values in `src/index.css`).
 
 | File | Values | Lines |
 |---|---|---|
 | `src/styles/mobile.css` | 12 | 317, 679, 720, 721, 729, 743, 758, 819, 864, 922, 938, 947 |
-| `src/index.css` | 10 | 156, 161, 165, 170, 391 (2), 399 (2), 448, 455 |
+| `src/index.css` | 16 | 99, 100, 101, 182, 183, 184 (WT-04 shadows), 229, 234, 238, 243, 464 (2), 472 (2), 521, 528 |
 | `src/lib/onboarding/engine.ts` | 5 | 166, 230, 240 (2), 241 |
 | `src/lib/animations.ts` | 4 | 130, 134, 144, 149 |
 | `src/pages/Landing.tsx` | 2 | 335 (2) |
@@ -276,7 +277,49 @@ Pattern: `rgba?\(` in `src/**/*.{ts,tsx,css}`. **34 values in 6 files.**
 |---|---|
 | Palette-class lines | about 2808 |
 | Hex values | 146 |
-| rgb()/rgba() values | 34 |
-| Total | about 2988 |
+| rgb()/rgba() values | 40 |
+| Total | about 2994 |
 
 Palette lines are lines, hex and rgb are values, so the total mixes units. Counts were taken with grep on 2026-12-05; they do not exclude comments or test files, except where named.
+
+## 9. Semantic tokens (WT-04)
+
+Added to `src/index.css` (`:root` and `.dark`) and mapped in `tailwind.config.ts`. No light value changed. No existing `:root` value changed. In dark mode, 13 existing variables now have their own dark value (listed below, ADR 12.2); before WT-04 they fell back to the light value. No page uses the new semantic tokens yet. Test: `src/design/tokens.test.ts` (every variable has both values; contrast on the pairs below). Colours are HSL triplets used as `hsl(var(--name))`.
+
+| Variable | Light | Dark | Tailwind |
+|---|---|---|---|
+| `--surface-1` / `-2` / `-3` | `0 0% 100%` / `180 15% 97%` / `180 12% 93%` | `178 50% 6%` / `178 40% 10%` / `178 30% 15%` | `bg-surface-1` ... |
+| `--text-1` / `-2` / `-3` | `180 70% 13%` / `180 20% 25%` / `180 10% 35%` | `0 0% 95%` / `0 0% 78%` / `0 0% 65%` | `text-text-1` ... |
+| `--border-subtle` / `--border-strong` | `180 8% 52%` / `180 12% 35%` | `178 12% 50%` / `178 15% 68%` | `border-subtle`, `border-strong` |
+| `--state-success` (+`-bg`) | `160 84% 18%` / `160 50% 94%` | `160 70% 70%` / `160 50% 12%` | `text-state-success`, `bg-state-success-bg` |
+| `--state-warning` (+`-bg`) | `30 90% 20%` / `40 90% 93%` | `40 90% 70%` / `38 60% 12%` | same pattern |
+| `--state-danger` (+`-bg`) | `0 70% 35%` / `0 80% 95%` | `0 90% 80%` / `0 50% 14%` | same pattern |
+| `--state-info` (+`-bg`) | `217 80% 35%` / `217 85% 95%` | `217 95% 80%` / `217 50% 14%` | same pattern |
+| `--focus-ring` | `178 70% 13%` | `178 55% 70%` | `ring-focus` |
+| `--target-min` | `24px` | `24px` | `min-w-target`, `min-h-target` |
+| `--shadow-1/2/3` | soft black shadows | stronger black shadows | `shadow-level-1/2/3` |
+| `--z-base/sticky/dropdown/overlay/modal/toast` | `0/10/20/30/40/50` | same | `z-base` ... `z-toast` |
+
+Dark values for existing variables (light values unchanged). Old dark value = the light value, which was used because `.dark` had no entry.
+
+| Variable | Old dark | New dark | Real uses in `src/` |
+|---|---|---|---|
+| `--success` | `160 84% 39%` | `160 70% 45%` | many `text-success`, `bg-success` |
+| `--warning` | `38 92% 50%` | `38 92% 55%` | many `text-warning` |
+| `--info` | `217 91% 60%` | `217 91% 68%` | `text-info`, `from-info` |
+| `--card-red` | `0 84% 60%` | `0 72% 58%` | none |
+| `--card-green` | `160 84% 39%` | `160 70% 45%` | none |
+| `--card-blue` | `217 91% 60%` | `217 91% 68%` | none |
+| `--card-yellow` | `45 93% 47%` | `45 93% 55%` | none |
+| `--card-black` | `0 0% 10%` | `0 0% 85%` | none |
+| `--deep-teal` (`usam-teal`) | `178 70% 13%` | `178 55% 33%` | `CategoryFilter.tsx:12` (gradient start, with `text-white`) |
+| `--accent-teal` (`usam-accent`) | `178 45% 70%` | `178 45% 30%` | `CategoryFilter.tsx:12` (gradient end, with `text-white`) |
+| `--success-foreground` | `0 0% 100%` | `178 80% 8%` | `Simulations.tsx:340`, `SimulationHistory.tsx:259` |
+| `--warning-foreground` | `0 0% 100%` | `178 80% 8%` | none |
+| `--info-foreground` | `0 0% 100%` | `178 80% 8%` | none |
+
+Why `--deep-teal` is `178 55% 33%` and not a light teal: its only real use puts `text-white` on it, so it must stay dark enough for white text (4.56:1). It still reads as a fill on the dark page (4.03:1 on `--background`, 3:1 or more). It is not for body text on dark; use `--primary` for that.
+
+Known gap, needs a page edit (not token-fixable): hard-coded `text-white` on `bg-success` (`MyCareerPath.tsx:135`) and on `from-info` (`AICoach.tsx:53, 62`) is under 4.5:1 in dark mode. It was already under 4.5:1 before WT-04 (success 2.59, info 3.63; now 2.27 and 2.75). A token cannot fix both these and the many `text-success`/`text-info` uses on the dark page. See `.usam-ops/plan/reports/wt04-fix1.md`.
+
+Contrast rules tested: text pairs 4.5:1 (text-1/2/3 on surface-1/2/3; state text on its `-bg` and on surface-1); real dark uses 4.5:1 (success/warning/info text on `--background` and `--card`; the three foregrounds on their fills; white on `--deep-teal` and `--accent-teal`); 3:1 (`--deep-teal` on `--background`, borders on surface-1 and surface-2, focus ring on all three surfaces).
