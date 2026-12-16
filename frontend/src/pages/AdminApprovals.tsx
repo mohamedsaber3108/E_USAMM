@@ -7,12 +7,12 @@ import { adminApi, type ApprovalRow } from '@/api/admin';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Loader2, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { fmtDate } from '@/lib/formatAdmin';
+import { Bdi } from '@/components/ui/Bdi';
 import { useAdminGuard, AdminPageHeader, AdminLoadingSkeleton } from '@/components/admin/AdminShared';
 
 type View = 'pending' | 'decided';
 const NOTE_MAX = 500;
-const KNOWN_KINDS = ['export', 'refund', 'role_escalation', 'other'];
-const KNOWN_STATUSES = ['pending', 'approved', 'executed', 'rejected', 'expired', 'cancelled'];
 
 function detailOf(err: unknown): string | undefined {
   const d = (err as { response?: { data?: { detail?: unknown } } })?.response?.data?.detail;
@@ -56,9 +56,24 @@ export default function AdminApprovals() {
   if (!isAdmin) return <Navigate to="/" replace />;
 
   const rows: ApprovalRow[] = data ?? [];
-  const fmt = (iso: string) => new Date(iso).toLocaleString(i18n.language?.startsWith('ar') ? 'ar-EG' : 'en-US');
-  const label = (group: 'kinds' | 'statuses', value: string, known: string[]) =>
-    known.includes(value) ? t(`adminApprovals.${group}.${value}`) : value;
+  const fmt = (iso: string) => fmtDate(iso, i18n.language, { withTime: true });
+  const kindLabels: Record<string, string> = {
+    export: t('adminApprovals.kinds.export'),
+    refund: t('adminApprovals.kinds.refund'),
+    role_escalation: t('adminApprovals.kinds.role_escalation'),
+    other: t('adminApprovals.kinds.other'),
+  };
+  const statusLabels: Record<string, string> = {
+    pending: t('adminApprovals.statuses.pending'),
+    approved: t('adminApprovals.statuses.approved'),
+    executed: t('adminApprovals.statuses.executed'),
+    rejected: t('adminApprovals.statuses.rejected'),
+    expired: t('adminApprovals.statuses.expired'),
+    cancelled: t('adminApprovals.statuses.cancelled'),
+  };
+  // An unknown server value shows as it is.
+  const label = (map: Record<string, string>, value: string) =>
+    Object.prototype.hasOwnProperty.call(map, value) ? map[value] : value;
   const tabClass = (on: boolean) =>
     `px-4 py-2 text-sm rounded-md ${on ? 'bg-teal-700 text-white' : 'bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700'}`;
 
@@ -129,9 +144,9 @@ export default function AdminApprovals() {
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between gap-2">
                   <CardTitle className="text-base text-start">
-                    {label('kinds', r.kind, KNOWN_KINDS)} <bdi dir="ltr" className="font-mono text-sm">#{r.id}</bdi>
+                    <Bdi>{label(kindLabels, r.kind)}</Bdi> <bdi dir="ltr" className="font-mono text-sm">#{r.id}</bdi>
                   </CardTitle>
-                  <Badge className="shrink-0">{label('statuses', r.status, KNOWN_STATUSES)}</Badge>
+                  <Badge className="shrink-0"><Bdi>{label(statusLabels, r.status)}</Bdi></Badge>
                 </div>
               </CardHeader>
               <CardContent className="space-y-2 text-sm text-start">
@@ -139,7 +154,7 @@ export default function AdminApprovals() {
                   {t('adminApprovals.requestedBy')}: <bdi>{r.requested_by ?? '-'}</bdi>
                 </p>
                 <p className="break-words">
-                  {t('adminApprovals.reason')}: {r.reason}
+                  {t('adminApprovals.reason')}: <Bdi>{r.reason}</Bdi>
                 </p>
                 <p className="text-xs text-gray-500 dark:text-gray-400">
                   {t('adminApprovals.created')}: <bdi>{fmt(r.created_at)}</bdi> · {t('adminApprovals.expires')}: <bdi>{fmt(r.expires_at)}</bdi>
@@ -153,7 +168,7 @@ export default function AdminApprovals() {
                   <p>
                     {t('adminApprovals.decidedBy')}: <bdi>{r.decided_by ?? '-'}</bdi>
                     {r.decided_at && <> · <bdi>{fmt(r.decided_at)}</bdi></>}
-                    {r.decision_note && <> — <span className="break-words">{r.decision_note}</span></>}
+                    {r.decision_note && <> — <Bdi className="break-words">{r.decision_note}</Bdi></>}
                   </p>
                 )}
                 {r.status === 'pending' && r.can_decide && (

@@ -7,6 +7,8 @@ import { adminApi, type AdminInboxRow } from '@/api/admin';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Bell, Loader2 } from 'lucide-react';
+import { fmtDate, fmtNumber } from '@/lib/formatAdmin';
+import { Bdi } from '@/components/ui/Bdi';
 import { useAdminGuard, AdminPageHeader, AdminLoadingSkeleton } from '@/components/admin/AdminShared';
 
 type View = 'open' | 'acked';
@@ -41,7 +43,12 @@ export default function AdminInbox() {
   if (!isAdmin) return <Navigate to="/" replace />;
 
   const rows = data?.results ?? [];
-  const fmt = (iso: string) => new Date(iso).toLocaleString(i18n.language?.startsWith('ar') ? 'ar-EG' : 'en-US');
+  const fmt = (iso: string) => fmtDate(iso, i18n.language, { withTime: true });
+  const severityLabels: Record<AdminInboxRow['severity'], string> = {
+    info: t('adminInbox.severity.info'),
+    warning: t('adminInbox.severity.warning'),
+    critical: t('adminInbox.severity.critical'),
+  };
   const tab = (v: View) =>
     `px-3 py-1.5 text-sm rounded-md ${view === v ? 'bg-teal-700 text-white' : 'bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700'}`;
 
@@ -69,7 +76,7 @@ export default function AdminInbox() {
       <div role="group" aria-label={t('adminInbox.viewLabel')} className="mb-4 flex gap-2">
         <button type="button" aria-pressed={view === 'open'} className={tab('open')} onClick={() => setView('open')}>
           {t('adminInbox.open')}
-          {view === 'open' && data ? ` (${data.open_count})` : ''}
+          {view === 'open' && data ? ` (${fmtNumber(data.open_count, i18n.language)})` : ''}
         </button>
         <button type="button" aria-pressed={view === 'acked'} className={tab('acked')} onClick={() => setView('acked')}>
           {t('adminInbox.acked')}
@@ -98,7 +105,7 @@ export default function AdminInbox() {
                 <CardContent className="flex items-start justify-between gap-4 py-4 text-start">
                   <div className="space-y-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <Badge className={SEVERITY_CLASS[n.severity]}>{t(`adminInbox.severity.${n.severity}`)}</Badge>
+                      <Badge className={SEVERITY_CLASS[n.severity]}>{severityLabels[n.severity] ?? <Bdi>{String(n.severity)}</Bdi>}</Badge>
                       <bdi dir="ltr" className="font-mono text-xs text-gray-500 dark:text-gray-400">{n.category}</bdi>
                       {n.count > 1 && (
                         <span className="text-xs text-gray-500 dark:text-gray-400">
@@ -106,8 +113,8 @@ export default function AdminInbox() {
                         </span>
                       )}
                     </div>
-                    <p className="font-medium break-words">{n.title}</p>
-                    {n.body && <p className="text-sm text-gray-600 dark:text-gray-300 break-words">{n.body}</p>}
+                    <p className="font-medium break-words"><Bdi>{n.title}</Bdi></p>
+                    {n.body && <p className="text-sm text-gray-600 dark:text-gray-300 break-words"><Bdi>{n.body}</Bdi></p>}
                     <p className="text-xs text-gray-500 dark:text-gray-400">
                       {t('adminInbox.lastSeen')}: <bdi>{fmt(n.last_seen_at)}</bdi>
                     </p>

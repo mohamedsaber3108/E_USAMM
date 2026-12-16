@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { Mail } from 'lucide-react';
 import SEO from '@/components/SEO';
 import { mailboxApi, type MailboxRow } from '@/api';
+import { fmtDate, fmtNumber } from '@/lib/formatAdmin';
+import { Bdi } from '@/components/ui/Bdi';
 import { useAdminGuard, AdminPageHeader, AdminLoadingSkeleton } from '@/components/admin/AdminShared';
 import { useGuarded, inputClass, btnClass, primaryClass } from '@/components/admin/aiCost/useGuarded';
 
@@ -17,7 +19,13 @@ function MailboxCard({ box, onSaved }: { box: MailboxRow; onSaved: () => void })
   const { t, i18n } = useTranslation();
   const { ask, dialog } = useGuarded();
   const [secret, setSecret] = useState('');
-  const when = box.updated_at ? new Date(box.updated_at).toLocaleString(i18n.language) : t('adminMailboxes.never');
+  const when = box.updated_at ? fmtDate(box.updated_at, i18n.language, { withTime: true }) : t('adminMailboxes.never');
+  const providerLabels: Record<string, string> = {
+    gmail_oauth: t('adminMailboxes.providers.gmail_oauth'),
+    gmail_service_account: t('adminMailboxes.providers.gmail_service_account'),
+    smtp: t('adminMailboxes.providers.smtp'),
+    ses: t('adminMailboxes.providers.ses'),
+  };
 
   const save = () =>
     ask({
@@ -30,8 +38,15 @@ function MailboxCard({ box, onSaved }: { box: MailboxRow; onSaved: () => void })
         } catch (e) {
           // Plain next step instead of the raw server text.
           const s = (e as { response?: { status?: number } })?.response?.status;
-          const key = s === 403 ? 'errStepUp' : s === 503 ? 'errVault' : s === 400 ? 'errInput' : 'errOther';
-          throw { response: { data: { detail: t(`adminMailboxes.${key}`) } } };
+          const detail =
+            s === 403
+              ? t('adminMailboxes.errStepUp')
+              : s === 503
+                ? t('adminMailboxes.errVault')
+                : s === 400
+                  ? t('adminMailboxes.errInput')
+                  : t('adminMailboxes.errOther');
+          throw { response: { data: { detail } } };
         } finally {
           setSecret(''); // never keep the secret after the call, success or not
         }
@@ -46,12 +61,12 @@ function MailboxCard({ box, onSaved }: { box: MailboxRow; onSaved: () => void })
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="text-start">
-          <h2 className="text-base font-semibold">{box.display_name || box.name}</h2>
-          <p className="text-sm text-gray-600 dark:text-gray-400" dir="ltr">{box.email}</p>
+          <h2 className="text-base font-semibold"><Bdi>{box.display_name || box.name}</Bdi></h2>
+          <p className="text-sm text-gray-600 dark:text-gray-400"><Bdi dir="ltr">{box.email}</Bdi></p>
         </div>
         <div className="flex flex-wrap gap-2 text-xs">
           <span className="rounded-full bg-gray-100 dark:bg-gray-800 px-2 py-0.5">
-            {t(`adminMailboxes.providers.${box.provider}`, { defaultValue: box.provider })}
+            <Bdi>{Object.prototype.hasOwnProperty.call(providerLabels, box.provider) ? providerLabels[box.provider] : box.provider}</Bdi>
           </span>
           <span className="rounded-full bg-gray-100 dark:bg-gray-800 px-2 py-0.5">
             {box.is_active ? t('adminMailboxes.active') : t('adminMailboxes.inactive')}
@@ -69,11 +84,11 @@ function MailboxCard({ box, onSaved }: { box: MailboxRow; onSaved: () => void })
         </div>
         <div>
           <dt className="text-gray-500">{t('adminMailboxes.dailyLimit')}</dt>
-          <dd>{box.daily_send_limit}</dd>
+          <dd>{fmtNumber(box.daily_send_limit, i18n.language, { useGrouping: false })}</dd>
         </div>
         <div>
           <dt className="text-gray-500">{t('adminMailboxes.lastChecked')}</dt>
-          <dd>{when}</dd>
+          <dd><Bdi>{when}</Bdi></dd>
         </div>
       </dl>
       <div className="flex flex-wrap items-end gap-2">
