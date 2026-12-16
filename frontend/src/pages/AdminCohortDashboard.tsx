@@ -14,6 +14,7 @@ interface CohortRow {
   id: number;
   name: string;
   status: string;
+  program: number;
   program_title_en: string;
   program_title_ar: string;
   learners: number;
@@ -44,7 +45,7 @@ const MATERIAL_LABELS: Record<string, [string, string]> = {
 };
 
 export default function AdminCohortDashboard() {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const isAr = i18n.language === 'ar';
   const tx = (en: string, ar: string) => (isAr ? ar : en);
   const [picked, setPicked] = useState<number | null>(null);
@@ -110,7 +111,10 @@ export default function AdminCohortDashboard() {
                   <button type="button" className="text-teal-700 underline" onClick={() => setPicked(r.id)}>
                     {isAr && r.program_title_ar ? r.program_title_ar : r.program_title_en} / {r.name}
                   </button>{' '}
-                  <Badge variant="outline">{r.status}</Badge>
+                  <Badge variant="outline">{r.status}</Badge>{' '}
+                  <Link to={`/admin/programs/${r.program}/cohorts/${r.id}`} className="text-teal-700 underline">
+                    {t('b3.openCohort')}
+                  </Link>
                 </td>
                 <td className="py-2">{r.learners}</td>
                 <td className="py-2">{r.at_risk}</td>

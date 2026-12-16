@@ -870,24 +870,12 @@ export default function AdminUsers() {
         description={
           confirmAction?.type === 'toggle_active'
             ? confirmAction.user.is_active
-              ? t(
-                  'admin.users.deactivateDesc',
-                  `This will prevent ${confirmAction.user.email} from logging in.`
-                )
-              : t(
-                  'admin.users.activateDesc',
-                  `This will allow ${confirmAction.user.email} to log in again.`
-                )
+              ? t('admin.users.deactivateDesc', { email: confirmAction.user.email })
+              : t('admin.users.activateDesc', { email: confirmAction.user.email })
             : confirmAction?.type === 'toggle_staff'
             ? confirmAction.user.is_staff
-              ? t(
-                  'admin.users.removeStaffDesc',
-                  `This will remove admin privileges from ${confirmAction.user.email}.`
-                )
-              : t(
-                  'admin.users.makeStaffDesc',
-                  `This will grant admin privileges to ${confirmAction.user.email}.`
-                )
+              ? t('admin.users.removeStaffDesc', { email: confirmAction.user.email })
+              : t('admin.users.makeStaffDesc', { email: confirmAction.user.email })
             : ''
         }
       />
