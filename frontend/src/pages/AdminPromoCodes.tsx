@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import SEO from '@/components/SEO';
 import { Button } from '@/components/ui/button';
 import adminApi, { type PromoCodeRow, type PromoImpact } from '@/api/admin';
-import { fmtDate, fmtNumber } from '@/lib/formatAdmin';
+import { fmtNumber } from '@/lib/formatAdmin';
 import { Bdi } from '@/components/ui/Bdi';
 
 /**
@@ -159,7 +159,7 @@ export default function AdminPromoCodes() {
     r.scope_item_type && r.scope_item_ids.length
       ? `${scopeName(r.scope_item_type)} #${r.scope_item_ids.join(',')}`
       : t('promoBatch.scopeAny');
-  const when = (iso: string | null) => (iso ? <Bdi>{fmtDate(iso, i18n.language, { withTime: true })}</Bdi> : t('promoBatch.never'));
+  const when = (iso: string | null) => (iso ? <Bdi>{new Date(iso).toLocaleString(ar ? 'ar-EG' : 'en-GB')}</Bdi> : t('promoBatch.never'));
   const num = (n: number) => fmtNumber(n, i18n.language, { useGrouping: false });
 
   const copyAll = async () => {
@@ -217,9 +217,9 @@ export default function AdminPromoCodes() {
           {impact && (
             <dl className="grid max-w-xl grid-cols-2 gap-2 rounded-md border border-border p-4 text-sm" data-testid="impact">
               <dt>{t('promoBatch.orders')}</dt><dd>{num(impact.eligible_orders)}</dd>
-              <dt>{t('promoBatch.revenue')}</dt><dd>{money(impact.revenue)}</dd>
-              <dt>{t('promoBatch.discount')}</dt><dd>{money(impact.discount)}</dd>
-              <dt>{t('promoBatch.after')}</dt><dd>{money(impact.revenue_after)}</dd>
+              <dt>{t('promoBatch.revenue')}</dt><dd><Bdi>{money(impact.revenue)}</Bdi></dd>
+              <dt>{t('promoBatch.discount')}</dt><dd><Bdi>{money(impact.discount)}</Bdi></dd>
+              <dt>{t('promoBatch.after')}</dt><dd><Bdi>{money(impact.revenue_after)}</Bdi></dd>
               <dd className="col-span-2 text-muted-foreground">{t('promoBatch.estimate')}</dd>
             </dl>
           )}

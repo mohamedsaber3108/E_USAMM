@@ -1,12 +1,12 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import ar from '../i18n/ar.json';
 import en9 from '../i18n/modules/ar9d.en.json';
 import ar9 from '../i18n/modules/ar9d.ar.json';
 
-const mocks = vi.hoisted(() => ({ get: vi.fn(), packages: vi.fn(), versions: vi.fn(), features: vi.fn(), promoList: vi.fn() }));
+const mocks = vi.hoisted(() => ({ get: vi.fn(), packages: vi.fn(), versions: vi.fn(), features: vi.fn(), promoList: vi.fn(), createOne: vi.fn(), priceCourses: vi.fn(), priceFail: vi.fn() }));
 
 vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ user: { is_staff: true, is_superuser: true }, isLoading: false, isAuthenticated: true }),
@@ -25,7 +25,10 @@ vi.mock('@/components/SEO', () => ({ default: () => null }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/api/client', () => ({ default: { get: mocks.get } }));
 vi.mock('@/api/admin', () => ({
-  default: { promoBatch: { list: mocks.promoList } },
+  default: {
+    promoBatch: { list: mocks.promoList, createOne: mocks.createOne },
+    pricing: { courses: mocks.priceCourses, summary: mocks.priceFail, rates: mocks.priceFail },
+  },
 }));
 vi.mock('@/api', () => ({
   pricingAdminApi: { packages: mocks.packages, versions: mocks.versions, features: mocks.features },
@@ -34,6 +37,7 @@ vi.mock('@/api', () => ({
 import AdminAuditLog from './AdminAuditLog';
 import AdminPackages from './AdminPackages';
 import AdminPromoCodes from './AdminPromoCodes';
+import AdminPricing from './AdminPricing';
 
 const wrap = (ui: React.ReactNode) =>
   render(
@@ -61,7 +65,8 @@ describe('AR9d', () => {
     wrap(<AdminAuditLog />);
     expect((await screen.findAllByText('حذف')).length).toBeGreaterThan(0);
     expect(screen.getByText('brand_new')).toBeTruthy();
-    expect(screen.getAllByText(/2026/).length).toBeGreaterThan(0);
+    // Browser-time date with the ar-EG locale, as before AR9d (digits may be Arabic-Indic).
+    expect(screen.getAllByText(/2026|٢٠٢٦/).length).toBeGreaterThan(0);
   });
 
   it('Packages: Arabic status from a static map, unknown status shows raw', async () => {
@@ -94,6 +99,31 @@ describe('AR9d', () => {
     expect(await screen.findByText('SAVE10')).toBeTruthy();
     expect(screen.getByText(/مفعّل/)).toBeTruthy();
     expect(screen.getAllByText(/الدورات/).length).toBeGreaterThan(0);
-    expect(screen.getByText(/2026/)).toBeTruthy();
+    expect(screen.getByText(/2026|٢٠٢٦/)).toBeTruthy();
+  });
+
+  it('Promo codes: creating one code sends exactly the same body as before AR9d', async () => {
+    mocks.promoList.mockResolvedValue({ data: { results: [] } });
+    mocks.createOne.mockResolvedValue({ data: {} });
+    wrap(<AdminPromoCodes />);
+    fireEvent.change(screen.getByTestId('one-code'), { target: { value: 'NEW1' } });
+    fireEvent.change(screen.getByTestId('one-value'), { target: { value: '15' } });
+    fireEvent.click(screen.getByText(ar.promoBatch.makeOne));
+    await waitFor(() => expect(mocks.createOne).toHaveBeenCalledTimes(1));
+    expect(mocks.createOne.mock.calls[0][0]).toEqual({
+      code: 'NEW1', discount_type: 'percent', discount_value: '15', min_order_amount: '0',
+      max_uses: 1, per_user_limit: 1, starts_at: null, expires_at: null,
+      scope_item_type: '', scope_item_ids: [], first_purchase_only: false, hidden: false,
+    });
+  });
+
+  it('Pricing: the page is right-to-left in Arabic', async () => {
+    mocks.priceFail.mockRejectedValue(new Error('off'));
+    mocks.priceCourses.mockResolvedValue({
+      data: { results: [], count: 0, page: 1, page_size: 100, total_pages: 1, approved_price_points: [] },
+    });
+    const { container } = wrap(<AdminPricing />);
+    await waitFor(() => expect(mocks.priceCourses).toHaveBeenCalled());
+    expect(container.querySelector('div.min-h-screen')?.getAttribute('dir')).toBe('rtl');
   });
 });

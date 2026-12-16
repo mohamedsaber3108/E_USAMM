@@ -3,7 +3,7 @@ import { Navigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAdminGuard, AdminPageHeader, AdminLoadingSkeleton, AdminEmptyState } from '@/components/admin/AdminShared';
 import SEO from '@/components/SEO';
-import { fmtDate, fmtNumber } from '@/lib/formatAdmin';
+import { fmtNumber } from '@/lib/formatAdmin';
 import client from '@/api/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -47,6 +47,7 @@ const ACTION_COLORS: Record<string, string> = {
 export default function AdminAuditLog() {
   const { t, i18n } = useTranslation();
   const { isLoading: authLoading, isAdmin } = useAdminGuard();
+  const lang = i18n.language?.startsWith('ar') ? 'ar-EG' : 'en-US';
   const [params, setParams] = useSearchParams();
 
   const values = Object.fromEntries(
@@ -94,7 +95,9 @@ export default function AdminAuditLog() {
   if (!isAdmin) return <Navigate to="/" replace />;
 
   const badFilter = (error as { response?: { status?: number } } | null)?.response?.status === 400;
-  const fmt = (iso: string) => fmtDate(iso, i18n.language, { withTime: true });
+  // Browser time zone, as before AR9d.
+  const fmt = (iso: string) =>
+    new Date(iso).toLocaleString(lang, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
   // Static map: no run-time t() key. An unknown action shows raw.
   const actionLabel = (a: string) => {
     if (a === 'create') return t('adminAudit.actions.create');
