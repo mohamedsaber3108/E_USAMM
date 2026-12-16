@@ -226,6 +226,88 @@ SYSTEM = (
 )
 
 
+# ---------------------------------------------------------------- feedback mail (C9, A6-T4)
+
+# "reminder" is an opt-in engagement category: the outbox checks the learner's opt-out and the
+# suppression list, adds the unsubscribe headers, and the platform block keeps it unsent in production.
+FEEDBACK_CATEGORY = "reminder"
+FEEDBACK_KEY = "feedback"  # idempotency key: feedback:<grade id>:<user id>
+FEEDBACK_MAX = 2000
+_FEEDBACK_TEXT = {
+    "en": ("Feedback on your work: {title}",
+           "<p>Hi {name},</p><p>Your grade for <b>{title}</b> is ready: {points} out of {max}.</p>{feedback}"
+           "<p>Open your program to see the details.</p>"),
+    "ar": ("ملاحظات على عملك: {title}",
+           "<p>مرحباً {name}،</p><p>درجتك في <b>{title}</b> جاهزة: {points} من {max}.</p>{feedback}"
+           "<p>افتح برنامجك لترى التفاصيل.</p>"),
+}
+
+
+def feedback_release_guard(row):
+    """Outbox release hook: a stored feedback mail stops if the flag was turned off after it was stored."""
+    if (row.idempotency_key or "").startswith(FEEDBACK_KEY + ":") and not flags.feedback_mail_enabled():
+        return "PROGRAMS_FEEDBACK_MAIL_ENABLED is off"
+    return None
+
+
+def _register_guard():
+    from api.notifications import outbox
+
+    if feedback_release_guard not in outbox.RELEASE_GUARDS:
+        outbox.RELEASE_GUARDS.append(feedback_release_guard)
+
+
+_register_guard()
+
+
+def queue_feedback_mail(grade, requested_by=None):
+    """Store one feedback mail for the grade's own learner in the outbox. Never sends.
+
+    Call it only after the caller proved the actor may grade this cohort (the staff grading view
+    does). The recipient is always grade.submission.user, never a value from a request. Returns the
+    OutboxEmail, or None when nothing was stored (flag off, draft grade, opted out, suppressed,
+    inactive or minor, mode off). Logs ids only.
+    """
+    from html import escape
+
+    from api.notifications import automations, outbox, suppression, unsubscribe
+    from api.notifications.models import OutboxEmail
+
+    if not flags.feedback_mail_enabled() or grade.status != Grade.STATUS_RELEASED:
+        return None
+    submission = grade.submission
+    user = submission.user
+    if automations.skip_reason(user) is not None or not unsubscribe.is_opted_in(user, FEEDBACK_CATEGORY):
+        return None
+    if suppression.is_suppressed(user.email):
+        return None
+    key = f"{FEEDBACK_KEY}:{grade.pk}:{user.pk}"
+    if OutboxEmail.objects.filter(idempotency_key=key).exists():
+        return None
+    lang = "ar" if getattr(user.profile, "language", "en") == "ar" else "en"
+    a = submission.assignment
+    title = (a.title_ar if lang == "ar" and a.title_ar else a.title_en) or ""
+    note = (grade.feedback or "").strip()[:FEEDBACK_MAX]
+    subject_t, body_t = _FEEDBACK_TEXT[lang]
+    subject = re.sub(r"[\r\n]+", " ", subject_t.format(title=title))[:200]
+    html = body_t.format(
+        name=escape(user.first_name or ""), title=escape(title), points=grade.final_points, max=a.max_points,
+        feedback=f"<p>{escape(note)}</p>" if note else "",
+    )
+    text = re.sub(r"<[^>]+>", " ", html)
+    # The existing owner-approved footer, with the unsubscribe link in the body (as C4 does).
+    html, text = unsubscribe.add_footer(user, FEEDBACK_CATEGORY, html, text)
+    mode = outbox.resolve_mode(FEEDBACK_CATEGORY)
+    if mode == "auto":
+        mode = "approve_each"  # engagement mail is never auto
+    row = outbox.enqueue(
+        user, FEEDBACK_CATEGORY, subject, html, text, mode=mode, idempotency_key=key,
+        requested_by=requested_by if mode == "approve_each" else None,
+    )
+    logger.info("feedback mail stored (grade_id=%s, mode=%s)", grade.pk, mode)
+    return row
+
+
 class SuggestionError(Exception):
     def __init__(self, code):
         self.code = code

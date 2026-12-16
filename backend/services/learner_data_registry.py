@@ -16,6 +16,9 @@ from django.apps import apps
 LEARNER_DATA = [
     # (model label "app_label.ModelName", name of the field that points at the user)
     ("analytics.LearningEvent", "actor"),  # includes the P27 self_reported events
+    ("learning.HintUse", "user"),  # P27-04a
+    ("learning.ConceptMasteryShadow", "user"),  # P27-04a
+    ("courses.H5PXapiEvent", "user"),  # P27-08a
 ]
 
 

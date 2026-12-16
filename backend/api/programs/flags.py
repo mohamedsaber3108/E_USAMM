@@ -119,6 +119,11 @@ def integrity_enabled() -> bool:
     return _on_with_assignments("PROGRAMS_INTEGRITY_ENABLED")
 
 
+def feedback_mail_enabled() -> bool:
+    """C9 (A6-T4): mail the learner their released grade feedback, through the outbox. Off unless PROGRAMS_FEEDBACK_MAIL_ENABLED is set. Needs assignments on."""
+    return _on_with_assignments("PROGRAMS_FEEDBACK_MAIL_ENABLED")
+
+
 def masar_context_enabled() -> bool:
     """P22-A1: Masar reads the learner's own program context. Off unless PROGRAMS_MASAR_CONTEXT_ENABLED is set. Needs cohorts on."""
     value = getattr(settings, "PROGRAMS_MASAR_CONTEXT_ENABLED", None)
@@ -147,6 +152,16 @@ def cert_rules_enabled() -> bool:
     if not isinstance(value, bool):
         value = str(value).strip().lower() in _TRUE
     return value and cohorts_enabled()
+
+
+def builder_enabled() -> bool:
+    """B1a: AI program builder (staff API). Off unless PROGRAM_BUILDER_ENABLED is set. Needs programs on."""
+    value = getattr(settings, "PROGRAM_BUILDER_ENABLED", None)
+    if value is None:
+        value = os.getenv("PROGRAM_BUILDER_ENABLED", "")
+    if not isinstance(value, bool):
+        value = str(value).strip().lower() in _TRUE
+    return value and programs_enabled()
 
 
 def programs_enabled() -> bool:
