@@ -1,0 +1,175 @@
+{
+  "adminCourses": {
+    "draft_ai": "Arabic is an AI draft, waiting for owner review",
+    "seoDescription": "Admin course management and AI generation",
+    "title": "Course Management",
+    "subtitle": "Manage courses and AI-powered content generation",
+    "back": "Admin Dashboard",
+    "loading": "Loading...",
+    "stats": {
+      "total": "Total Courses",
+      "published": "Published",
+      "drafts": "Drafts",
+      "pending": "Pending Requests"
+    },
+    "tabs": {
+      "all": "All Courses",
+      "generate": "AI Generation",
+      "requests": "Requests Queue"
+    },
+    "list": {
+      "empty": "No courses yet",
+      "capped": "Showing the newest {{shown}} of {{total}} courses. Use the Django admin for the rest."
+    },
+    "cols": {
+      "title": "Title",
+      "status": "Status",
+      "difficulty": "Difficulty",
+      "cards": "Cards",
+      "learningMode": "Learning mode",
+      "created": "Created",
+      "actions": "Actions"
+    },
+    "status": {
+      "archived": "Archived",
+      "published": "Published",
+      "draft": "Draft"
+    },
+    "difficulty": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    },
+    "language": {
+      "ar": "Arabic",
+      "en": "English"
+    },
+    "mode": {
+      "browse": "Browse (all cards open)",
+      "guided": "Guided (in order)",
+      "aria": "Learning mode: {{title}}"
+    },
+    "actions": {
+      "unpublish": "Unpublish",
+      "publish": "Publish",
+      "unpublishAria": "Unpublish: {{title}}",
+      "publishAria": "Publish: {{title}}",
+      "editInDjango": "Edit in Django Admin"
+    },
+    "generate": {
+      "title": "AI Course Generation",
+      "courseTitle": "Course Title *",
+      "titlePlaceholder": "e.g., Project Management Fundamentals",
+      "description": "Description",
+      "descriptionPlaceholder": "Brief description of the desired course...",
+      "difficulty": "Difficulty",
+      "language": "Language",
+      "targetCards": "Target Card Count",
+      "generating": "Generating...",
+      "start": "Start Generation"
+    },
+    "requests": {
+      "title": "Generation Requests Queue",
+      "empty": "No requests at the moment",
+      "by": "By",
+      "approve": "Approve",
+      "reject": "Reject",
+      "statusPending": "Pending",
+      "statusApproved": "Approved",
+      "statusRejected": "Rejected"
+    },
+    "toast": {
+      "statusUpdated": "Course status updated",
+      "archived": "This course is archived. Restore it in the Django admin.",
+      "needEdit": "You need the course edit permission.",
+      "statusFailed": "Failed to update status",
+      "modeUpdated": "Learning mode updated",
+      "modeFailed": "Failed to update the learning mode",
+      "generationStarted": "Course generation started! You will be notified when complete.",
+      "generationFailed": "Failed to start generation",
+      "approved": "Request approved",
+      "approveFailed": "Failed to approve",
+      "rejected": "Request rejected",
+      "rejectFailed": "Failed to reject",
+      "titleRequired": "Title is required"
+    }
+  },
+  "adminCertificates": {
+    "draft_ai": "Arabic is an AI draft, waiting for owner review",
+    "title": "Certificate Management",
+    "subtitle": "View certificates and manage templates",
+    "unauthorized": "Unauthorized",
+    "adminsOnly": "This page is for administrators only",
+    "back": "Back to admin dashboard",
+    "stats": {
+      "total": "Total Certificates",
+      "valid": "Valid Certificates",
+      "revoked": "Revoked Certificates",
+      "templates": "Active Templates"
+    },
+    "tabs": {
+      "certificates": "Certificates",
+      "templates": "Templates"
+    },
+    "list": {
+      "title": "All Issued Certificates",
+      "search": "Search...",
+      "filterAll": "All",
+      "filterValid": "Valid",
+      "filterRevoked": "Revoked",
+      "empty": "No certificates found"
+    },
+    "cols": {
+      "id": "Certificate ID",
+      "user": "User",
+      "course": "Course",
+      "score": "Score",
+      "downloads": "Downloads",
+      "issued": "Issued",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "status": {
+      "valid": "Valid",
+      "revoked": "Revoked"
+    },
+    "actions": {
+      "revoke": "Revoke",
+      "restore": "Restore",
+      "setDefault": "Set Default",
+      "delete": "Delete",
+      "cancel": "Cancel",
+      "confirmRevoke": "Confirm Revoke"
+    },
+    "templates": {
+      "title": "Certificate Templates",
+      "empty": "No templates found",
+      "default": "Default",
+      "active": "Active",
+      "inactive": "Inactive",
+      "landscape": "Landscape",
+      "portrait": "Portrait",
+      "used": "Used:",
+      "qr": "QR",
+      "trophy": "Trophy",
+      "primaryColor": "Primary color",
+      "secondaryColor": "Secondary color",
+      "textColor": "Text color",
+      "confirmDelete": "Delete this template?"
+    },
+    "revokeModal": {
+      "title": "Revoke Certificate",
+      "reason": "Reason for revocation (optional)"
+    },
+    "toast": {
+      "revoked": "Certificate revoked successfully",
+      "revokeFailed": "Failed to revoke certificate",
+      "restored": "Certificate restored successfully",
+      "restoreFailed": "Failed to restore certificate",
+      "defaultSet": "Default template set",
+      "defaultFailed": "Failed to set default template",
+      "deleted": "Template deleted",
+      "deleteFailed": "Failed to delete template"
+    }
+  }
+}
