@@ -1,4 +1,15 @@
-# E-USAM PROGRESS: verified handover (updated 2026-12-16 evening; PR map and CI states for 432 to 447 from chat-3/accept_eval, 2026-12-16 morning; PRs 448 to 463 and heads from the Lead's brief, CI not read)
+# E-USAM PROGRESS: verified handover (refreshed 2026-12-17; PR map and CI states for 432 to 447 from chat-3/accept_eval, 2026-12-16 morning; PRs 448 to 463 from the Lead's brief of 2026-12-16)
+
+## 0. Refresh 2026-12-17 (per Lead/supervisor, not re-checked on GitHub)
+
+- **Merged to main:** PR 432 (RG1 part 1, 13 rows), PR 467 (WT-01 sitemap), PR 468 (RG0 dark 404, WT-03). Main is `87766c77`. **RG0 is complete on main.**
+- **Not deployed.** Live is still r15 `29d17ac`. The r16 tag `release-20261215-16` (`925afb88`) waits for the owner.
+- **Open PRs, all non-draft:** 433 to 466 and 469 to 489. New since the last update: 473 WT-09, 474 WT-04, 475 WT-28, 476 WT-12, 477 WT-08, 478 WT-02a, 479 WT-07, 480 WT-15, 481 WT-05a, 482 WT-17, 483 WT-16, 484 WT-06, 485 REG-3, 486 WT-05b, 487 WT-18a, 488 cron settings fix, 489 SEO on 5 account pages. PRs 464 to 466, 469 to 472, 488 and 489 are not matched to any of the 256 rows here (no row id was given), so they change no count.
+- **Release groups:** RG2 = main after PR 465. RG3 = 466, 469 to 479, 489. RG4 = 480 to 488. Deploy sheets: RG2 fix-4, RG3 fix-3, RG4 fix-5; all SHA pending.
+- **Built, no PR yet:** WT-14 live regions (head `d9a1047c`, built and reviewed). In fix/review: WT-40 motion switch, WT-02b nginx bot routing. All three are counted PARTIAL.
+- **New finding:** the 8 CRONJOBS in settings are most likely never installed on the live host. A cron-install step is a later item after PR 488.
+- **Counts now (from the Status cells of section 6): DONE 15, PARTIAL 68, NOT STARTED 162, BLOCKED 11, total 256.** The old counts (0 / 65 / 180 / 11) in the next section are from 2026-12-16 and are kept as history. Rule used: Done = merged to main + tests + checked; DONE rows are "merged, not deployed". An open PR is PARTIAL.
+- PR 432 is merged, so the 13 rows tagged "PR 432" in the older text below are now DONE. Older text in sections 1 and 7 still says "open" for PRs 432, 467 and 468; section 6 is the current truth.
 
 This file replaces the earlier progress file. Every status below was matched to git on this host (`git -C /home/ec2-user/projects/E_USAMM`, ref `origin/main` = `925afb88c28ab41ac553c7f2c9e8c28626c36b6c`). Nothing was fetched, pushed, merged, deployed or run on a server. Tests are quoted from build reports and were NOT re-run by the writer. The local `origin/*` refs were not refreshed. PR numbers, heads and CI states are copied from chat-3/accept_eval (all 15 PRs, 432 to 447 except 433, are now GREEN 3/3 after the 8 red ones were fixed); the writer did not read GitHub. All 15 are open and none is merged. PR 433 is docs at `69f7d1a8` with no checks.
 
@@ -13,11 +24,13 @@ This file replaces the earlier progress file. Every status below was matched to 
 
 | Status | Count | Share of 256 |
 |---|---|---|
-| DONE (merged + tests pass + checked) | 0 | 0.0% |
-| PARTIAL (built, stage in the row) | 65 | 25.4% |
-| NOT STARTED | 180 | 70.3% |
+| DONE (merged + tests pass + checked) | 15 | 5.9% |
+| PARTIAL (built, stage in the row) | 68 | 26.6% |
+| NOT STARTED | 162 | 63.3% |
 | BLOCKED (needs you) | 11 | 4.3% |
 | Total | 256 | 100% |
+
+(Table refreshed 2026-12-17. The bullets above it and the stage table below it are the 2026-12-16 text: 0 / 65 / 180 / 11.)
 
 Where the 65 PARTIAL tasks sit (exact stage). The first 7 rows add to 50; the last row is the 15 new rows:
 
@@ -162,9 +175,9 @@ Status words: DONE, PARTIAL (with the exact stage), NOT STARTED, BLOCKED. "Pushe
 
 | Task | Status | Branch and head | Pushed to GitHub? (PR) | Notes |
 |---|---|---|---|---|
-| REG-1 W1 registry (flags, entitlement keys, permission codes) | PARTIAL: in open PR 432, not merged | eusam/chore-reg1-w1-registry 65e4f1fc | PR 432 (branch eusam/release-rg1-batch, head 2966be85), checks GREEN (chat-3) | reg1-build.md |
+| REG-1 W1 registry (flags, entitlement keys, permission codes) | DONE: merged to main in PR 432, not deployed | eusam/chore-reg1-w1-registry 65e4f1fc | PR 432 (branch eusam/release-rg1-batch, head 2966be85), checks GREEN (chat-3) | reg1-build.md |
 | REG-2 W2 registry | PARTIAL: commit inside open PR 439 (checks GREEN, chat-3), not merged | eusam/chore-reg2-w2-registry f7fcb63d | inside PR 439 (branch eusam/feat-i1-agent-plans, head 63a8384f). Its own branch was skipped by chat-3 (head already contained in PR 439), so it has no branch or PR of its own | reg2-build.md |
-| REG-3 W3 registry (cron lines C8, D3) | NOT STARTED | - | no | W3 start |
+| REG-3 W3 registry (cron lines C8, D3) | PARTIAL: in open PR 485, not merged | head not given | PR 485 (per Lead/supervisor; CI not read) | W3 start |
 | REG-4 W4 registry | NOT STARTED | - | no | W4 start |
 | REG-5 W5 registry (+WT-53..55 keys) | NOT STARTED | - | no | W5 start |
 | CLOSE-1 Wave 1 route recount, help keys | PARTIAL: in open PR 434 (RG1b), not merged | eusam/release-rg1b-batch 554f2e5d | PR 434 (branch eusam/release-rg1b-batch, head ffa81cc8), checks GREEN (chat-3) | close1-build.md |
@@ -181,7 +194,7 @@ Status words: DONE, PARTIAL (with the exact stage), NOT STARTED, BLOCKED. "Pushe
 | B1b Builder per-session job, fix queue | PARTIAL: branch on GitHub (pushed by chat-3), no PR, not merged | eusam/feat-b1b-builder-sessions 6f05da24 | branch on GitHub (pushed by chat-3, same head), no PR opened; no CI result | judge verdict not seen (log only) |
 | B1c Builder price band, cost log | PARTIAL: branch on GitHub (pushed by chat-3), no PR, not merged | eusam/feat-b1c-builder-pricing 2f646d2e | branch on GitHub (pushed by chat-3, same head), no PR opened; no CI result | judge verdict not seen (log only). Unknown model price shows unknown, not 0 |
 | B2 Builder wizard UI | NOT STARTED | - | no | W3, after B1a-c |
-| B3 Cohort admin page, 9 tab shells | PARTIAL: in open PR 432, not merged | eusam/feat-b3-cohort-admin-shells 385e0a57 | PR 432 (branch eusam/release-rg1-batch, head 2966be85), checks GREEN (chat-3) | b3-build.md |
+| B3 Cohort admin page, 9 tab shells | DONE: merged to main in PR 432, not deployed | eusam/feat-b3-cohort-admin-shells 385e0a57 | PR 432 (branch eusam/release-rg1-batch, head 2966be85), checks GREEN (chat-3) | b3-build.md |
 | B4 Register button, roster tab | NOT STARTED | - | no | W3, after B3, WG-7, WG-4 |
 | B6 Owner overview, sponsor aggregate | NOT STARTED | - | no | W3, after B4 |
 | B7 Manual instructor/venue costs, cost page | NOT STARTED | - | no | W4, after B1c, B8a |
@@ -224,8 +237,8 @@ Status words: DONE, PARTIAL (with the exact stage), NOT STARTED, BLOCKED. "Pushe
 
 | Task | Status | Branch and head | Pushed to GitHub? (PR) | Notes |
 |---|---|---|---|---|
-| E1 Program deck settings (decks 0005) | PARTIAL: in open PR 432, not merged | eusam/feat-e1-program-deck-settings 6339ecce | PR 432 (branch eusam/release-rg1-batch, head 2966be85), checks GREEN (chat-3) | decks 0005; e1-build.md |
-| E2 Deck grammar validator, Quality Bar hook | PARTIAL: in open PR 432, not merged | eusam/feat-e2-deck-grammar 6323c6d9 | PR 432 (branch eusam/release-rg1-batch, head 2966be85), checks GREEN (chat-3) | e2-build.md; no caller of run_quality_bar yet |
+| E1 Program deck settings (decks 0005) | DONE: merged to main in PR 432, not deployed | eusam/feat-e1-program-deck-settings 6339ecce | PR 432 (branch eusam/release-rg1-batch, head 2966be85), checks GREEN (chat-3) | decks 0005; e1-build.md |
+| E2 Deck grammar validator, Quality Bar hook | DONE: merged to main in PR 432, not deployed | eusam/feat-e2-deck-grammar 6323c6d9 | PR 432 (branch eusam/release-rg1-batch, head 2966be85), checks GREEN (chat-3) | e2-build.md; no caller of run_quality_bar yet |
 | E3 Offline bundle | PARTIAL: in open PR 443 (checks GREEN, chat-3), not merged | eusam/feat-e3-offline-bundle 0db54b55 | PR 443 (branch eusam/feat-e3-offline-bundle, head 0db54b55), checks GREEN (chat-3) | E3-build.md, E3-fix-1.md: 13 vitest pass (report). Build flag VITE_DECK_OFFLINE default OFF. No judge verdict file found |
 | E4 Room points and tracking feed | PARTIAL: in open PR 435 (checks GREEN, chat-3), not merged | eusam/feat-e4-room-points fcb0b2ad | PR 435 (branch eusam/feat-e4-room-points, head fcb0b2ad), checks GREEN (chat-3) | judge verdict not seen (log only). E4-fix-1.md: 227 tests (report). Exit-ticket feed NOT built |
 | E5 PDF handout | PARTIAL: branch on GitHub (pushed by chat-3), no PR, not merged | eusam/feat-e5-pdf-handout 3e005641 | branch on GitHub (pushed by chat-3, same head), no PR opened; no CI result | Approval not seen in a file. Needs DejaVu font on the host |
@@ -237,7 +250,7 @@ Status words: DONE, PARTIAL (with the exact stage), NOT STARTED, BLOCKED. "Pushe
 
 | Task | Status | Branch and head | Pushed to GitHub? (PR) | Notes |
 |---|---|---|---|---|
-| WIRE-AUDIT List merged backend with no UI | PARTIAL: in open PR 432, not merged | eusam/docs-wire-audit 503683f5 | PR 432 (branch eusam/release-rg1-batch, head 2966be85), checks GREEN (chat-3) | wire-audit-build.md |
+| WIRE-AUDIT List merged backend with no UI | DONE: merged to main in PR 432, not deployed | eusam/docs-wire-audit 503683f5 | PR 432 (branch eusam/release-rg1-batch, head 2966be85), checks GREEN (chat-3) | wire-audit-build.md |
 | WG-1 Grader queue page | NOT STARTED | - | no | W3 |
 | WG-2 Segments page | PARTIAL: in open PR 449, not merged | branch name not recorded here | PR 449 (head not given to the writer); CI not read | wg2-engineering.md: MERGE-WITH-LOWS (judge read only, tests not re-run). Lows parked (section 8b) |
 | WG-3 Automations page | PARTIAL: in open PR 450, not merged | branch name not recorded here | PR 450 (head not given to the writer); CI not read | wg3-engineering.md: MERGE-WITH-LOWS. Lows parked (section 8b) |
@@ -330,9 +343,9 @@ Status words: DONE, PARTIAL (with the exact stage), NOT STARTED, BLOCKED. "Pushe
 
 | Task | Status | Branch and head | Pushed to GitHub? (PR) | Notes |
 |---|---|---|---|---|
-| J01 Plumbing: flags, entitlement keys, licences, learner-data registry | PARTIAL: in open PR 432, not merged | eusam/feat-p27-01-plumbing 7814dfaf | PR 432 (branch eusam/release-rg1-batch, head 2966be85), checks GREEN (chat-3) | Reviewer APPROVE not seen in a file (memory log only). Report p27-01-build.md |
+| J01 Plumbing: flags, entitlement keys, licences, learner-data registry | DONE: merged to main in PR 432, not deployed | eusam/feat-p27-01-plumbing 7814dfaf | PR 432 (branch eusam/release-rg1-batch, head 2966be85), checks GREEN (chat-3) | Reviewer APPROVE not seen in a file (memory log only). Report p27-01-build.md |
 | J02 FSRS review queue backend | NOT STARTED | - | no | W2 |
-| J03 BKT core (pure) | PARTIAL: in open PR 432, not merged | eusam/feat-p27-03-bkt-core a767f29d | PR 432 (branch eusam/release-rg1-batch, head 2966be85), checks GREEN (chat-3) | Reviewer APPROVE not seen in a file (memory log only). Not benchmarked against pyBKT |
+| J03 BKT core (pure) | DONE: merged to main in PR 432, not deployed | eusam/feat-p27-03-bkt-core a767f29d | PR 432 (branch eusam/release-rg1-batch, head 2966be85), checks GREEN (chat-3) | Reviewer APPROVE not seen in a file (memory log only). Not benchmarked against pyBKT |
 | J04a Hints backend (learning 0002) | PARTIAL: in open PR 434 (RG1b), not merged | eusam/feat-j04a-p27-04a 848836b6 | PR 434 (branch eusam/release-rg1b-batch, head ffa81cc8), checks GREEN (chat-3) | learning 0002; j04a-fix1.md |
 | J04b Hints frontend | PARTIAL: in open PR 444 (checks GREEN, chat-3), not merged | eusam/feat-j04b-hints-ui 4674809c | PR 444 (branch eusam/feat-j04b-hints-ui, head 4674809c), checks GREEN (chat-3) | J04b-fix-1.md: 36 backend + 19 vitest pass (report). Needs J04a (PR 434) first |
 | J05 Doer KPI (gate 12) | PARTIAL: in open PR 438 (checks GREEN, chat-3), not merged | eusam/feat-j05-doer-kpi af961847 | PR 438 (branch eusam/feat-j05-doer-kpi, head af961847), checks GREEN (chat-3) | admin_ai 0018. J05-fix-1.md: 24 + 39 tests OK. Full suites and lint not run |
@@ -360,11 +373,11 @@ Status words: DONE, PARTIAL (with the exact stage), NOT STARTED, BLOCKED. "Pushe
 
 | Task | Status | Branch and head | Pushed to GitHub? (PR) | Notes |
 |---|---|---|---|---|
-| AR1 Gate in report mode, helpers (DirIcon, formatAdmin, Bdi) | PARTIAL: in open PR 432, not merged | eusam/feat-ar1-admin-i18n-gate 2c285531 | PR 432 (branch eusam/release-rg1-batch, head 2966be85), checks GREEN (chat-3) | ar1-build.md |
-| AR2 Side-file loader, parity test, adminHelp | PARTIAL: in open PR 432, not merged | eusam/feat-ar2-i18n-loader 33340539 | PR 432 (branch eusam/release-rg1-batch, head 2966be85), checks GREEN (chat-3) | ar2-build.md |
-| AR3 Per-user admin language (users 0019) | PARTIAL: in open PR 432, not merged | eusam/feat-ar3-admin-language 2770da7a | PR 432 (branch eusam/release-rg1-batch, head 2966be85), checks GREEN (chat-3) | users 0019; db_default fix bc9ea866 after review; ar3-build.md |
-| AR4 Admin shell strings | PARTIAL: in open PR 432, not merged | eusam/feat-ar4-admin-shell-strings 82770cef | PR 432 (branch eusam/release-rg1-batch, head 2966be85), checks GREEN (chat-3) | Reviewer APPROVE not seen in a file (memory log only); ar4-build.md |
-| AR5 Fix 44 admin baseline keys | PARTIAL: in open PR 432, not merged | eusam/fix-ar5-admin-baseline-keys 9e15cdaf | PR 432 (branch eusam/release-rg1-batch, head 2966be85), checks GREEN (chat-3) | ar5-build.md |
+| AR1 Gate in report mode, helpers (DirIcon, formatAdmin, Bdi) | DONE: merged to main in PR 432, not deployed | eusam/feat-ar1-admin-i18n-gate 2c285531 | PR 432 (branch eusam/release-rg1-batch, head 2966be85), checks GREEN (chat-3) | ar1-build.md |
+| AR2 Side-file loader, parity test, adminHelp | DONE: merged to main in PR 432, not deployed | eusam/feat-ar2-i18n-loader 33340539 | PR 432 (branch eusam/release-rg1-batch, head 2966be85), checks GREEN (chat-3) | ar2-build.md |
+| AR3 Per-user admin language (users 0019) | DONE: merged to main in PR 432, not deployed | eusam/feat-ar3-admin-language 2770da7a | PR 432 (branch eusam/release-rg1-batch, head 2966be85), checks GREEN (chat-3) | users 0019; db_default fix bc9ea866 after review; ar3-build.md |
+| AR4 Admin shell strings | DONE: merged to main in PR 432, not deployed | eusam/feat-ar4-admin-shell-strings 82770cef | PR 432 (branch eusam/release-rg1-batch, head 2966be85), checks GREEN (chat-3) | Reviewer APPROVE not seen in a file (memory log only); ar4-build.md |
+| AR5 Fix 44 admin baseline keys | DONE: merged to main in PR 432, not deployed | eusam/fix-ar5-admin-baseline-keys 9e15cdaf | PR 432 (branch eusam/release-rg1-batch, head 2966be85), checks GREEN (chat-3) | ar5-build.md |
 | AR6a Courses, Certificates pages in Arabic | PARTIAL: in open PR 434 (RG1b), not merged | eusam/feat-ar6a-admin-arabic 71af0ffe | PR 434 (branch eusam/release-rg1b-batch, head ffa81cc8), checks GREEN (chat-3) | ar6a-build.md |
 | AR6b Notifications, Bundles pages in Arabic | PARTIAL: in open PR 434 (RG1b), not merged | eusam/feat-ar6b-admin-arabic 3799a913 | PR 434 (branch eusam/release-rg1b-batch, head ffa81cc8), checks GREEN (chat-3) | ar6b-build.md |
 | AR7a ContentStandards, Roadmaps, LearningPaths, LeaderboardAnalytics | PARTIAL: in open PR 456, not merged | eusam/feat-ar7a-admin-arabic 5e016da9 | PR 456 (head 5e016da9, per Lead); CI not read | ar7a-build.md: 27 i18n + 5 + 11 vitest pass (report). Arabic is an AI draft |
@@ -383,7 +396,7 @@ Status words: DONE, PARTIAL (with the exact stage), NOT STARTED, BLOCKED. "Pushe
 | AR11b RTL pass, files 8-14 | NOT STARTED | - | no | W4 |
 | AR11c RTL pass, files 15-21 | NOT STARTED | - | no | W4 |
 | AR11d RTL pass, files 22-28 | NOT STARTED | - | no | W4 |
-| AR12a Staff error codes (backend half 1) | PARTIAL: in open PR 432, not merged | eusam/feat-ar12a-staff-error-codes 3d9a0870 | PR 432 (branch eusam/release-rg1-batch, head 2966be85), checks GREEN (chat-3) | ar12a-build.md |
+| AR12a Staff error codes (backend half 1) | DONE: merged to main in PR 432, not deployed | eusam/feat-ar12a-staff-error-codes 3d9a0870 | PR 432 (branch eusam/release-rg1-batch, head 2966be85), checks GREEN (chat-3) | ar12a-build.md |
 | AR12b Staff language middleware, `.po` files | NOT STARTED | - | no | W4 |
 | AR13 Flip Arabic gate to fail | BLOCKED | - | no | Needs owner: OA-AR10 |
 
@@ -391,26 +404,26 @@ Status words: DONE, PARTIAL (with the exact stage), NOT STARTED, BLOCKED. "Pushe
 
 | Task | Status | Branch and head | Pushed to GitHub? (PR) | Notes |
 |---|---|---|---|---|
-| WT-01 Real `/sitemap.xml` (nginx + view) | PARTIAL: branch on GitHub (pushed by chat-3), no PR, not merged | eusam/feat-wt01-sitemap 32ff4667 | branch on GitHub (pushed by chat-3, same head), no PR opened; no CI result | wt-01-build.md, wt-01-https-test.md. For RG0 |
-| WT-02a SEO shell route (Django) | NOT STARTED | - | no | W1, after REG-1 |
-| WT-02b Bot routing in nginx | NOT STARTED | - | no | W1, after WT-01, WT-02a |
-| WT-03 Dark-mode 404 readable | PARTIAL: branch on GitHub (pushed by chat-3), no PR, not merged | eusam/fix-wt03-dark-404 3e10db3b | branch on GitHub (pushed by chat-3, same head), no PR opened; no CI result | wt-03-build.md. Flag OFF. For RG0 |
-| WT-04 Colour tokens and dark values | NOT STARTED | - | no | W0 |
-| WT-05a Type scale, Arabic line height | NOT STARTED | - | no | W1 |
-| WT-05b Font swap and preload | NOT STARTED | - | no | W1 |
-| WT-06 Motion token system | NOT STARTED | - | no | W1 |
-| WT-07 Lint guard for raw colours | NOT STARTED | - | no | W1 |
-| WT-08 Share image, icons, manifest | NOT STARTED | - | no | W1 |
-| WT-09 SEO component fixes, noindex list | NOT STARTED | - | no | W1 |
+| WT-01 Real `/sitemap.xml` (nginx + view) | DONE: merged to main in PR 467, not deployed | eusam/feat-wt01-sitemap 32ff4667 | PR 467 merged (per Lead/supervisor, not re-checked on GitHub) | wt-01-build.md, wt-01-https-test.md. For RG0 |
+| WT-02a SEO shell route (Django) | PARTIAL: in open PR 478, not merged | head not given | PR 478 (per Lead/supervisor; CI not read) | W1, after REG-1 |
+| WT-02b Bot routing in nginx | PARTIAL: built, in fix/review, no PR yet | head not given | no PR (per Lead/supervisor) | W1, after WT-01, WT-02a |
+| WT-03 Dark-mode 404 readable | DONE: merged to main in PR 468 (RG0 dark 404), not deployed | eusam/fix-wt03-dark-404 3e10db3b | PR 468 merged (per Lead/supervisor, not re-checked on GitHub) | wt-03-build.md. Flag OFF. For RG0 |
+| WT-04 Colour tokens and dark values | PARTIAL: in open PR 474, not merged | head not given | PR 474 (per Lead/supervisor; CI not read) | W0 |
+| WT-05a Type scale, Arabic line height | PARTIAL: in open PR 481, not merged | head not given | PR 481 (per Lead/supervisor; CI not read) | W1 |
+| WT-05b Font swap and preload | PARTIAL: in open PR 486, not merged | head not given | PR 486 (per Lead/supervisor; CI not read) | W1 |
+| WT-06 Motion token system | PARTIAL: in open PR 484, not merged | head not given | PR 484 (per Lead/supervisor; CI not read) | W1 |
+| WT-07 Lint guard for raw colours | PARTIAL: in open PR 479, not merged | head not given | PR 479 (per Lead/supervisor; CI not read) | W1 |
+| WT-08 Share image, icons, manifest | PARTIAL: in open PR 477, not merged | head not given | PR 477 (per Lead/supervisor; CI not read) | W1 |
+| WT-09 SEO component fixes, noindex list | PARTIAL: in open PR 473, not merged | head not given | PR 473 (per Lead/supervisor; CI not read) | W1 |
 | WT-10 Page titles on learner pages | NOT STARTED | - | no | W3 |
 | WT-11 One service-worker rule | NOT STARTED | - | no | W2 |
-| WT-12 Accessible names for icon controls | NOT STARTED | - | no | W1 |
+| WT-12 Accessible names for icon controls | PARTIAL: in open PR 476, not merged | head not given | PR 476 (per Lead/supervisor; CI not read) | W1 |
 | WT-13 Nested interactive fix, logical classes | NOT STARTED | - | no | W3 |
-| WT-14 Live regions, spinner role | NOT STARTED | - | no | W3 |
-| WT-15 Error boundaries | NOT STARTED | - | no | W2 |
-| WT-16 Query retry and toast rules | NOT STARTED | - | no | W2 |
-| WT-17 Button cursor, no-custom-cursor test | NOT STARTED | - | no | W1 |
-| WT-18a Lazy widgets | NOT STARTED | - | no | W2 |
+| WT-14 Live regions, spinner role | PARTIAL: built and reviewed, no PR yet (local) | head d9a1047c (per Lead) | no PR (per Lead/supervisor) | W3 |
+| WT-15 Error boundaries | PARTIAL: in open PR 480, not merged | head not given | PR 480 (per Lead/supervisor; CI not read) | W2 |
+| WT-16 Query retry and toast rules | PARTIAL: in open PR 483, not merged | head not given | PR 483 (per Lead/supervisor; CI not read) | W2 |
+| WT-17 Button cursor, no-custom-cursor test | PARTIAL: in open PR 482, not merged | head not given | PR 482 (per Lead/supervisor; CI not read) | W1 |
+| WT-18a Lazy widgets | PARTIAL: in open PR 487, not merged | head not given | PR 487 (per Lead/supervisor; CI not read) | W2 |
 | WT-18b Bundle budget script | NOT STARTED | - | no | W2 |
 | WT-18c Fast admin page transitions | NOT STARTED | - | no | W2 |
 | WT-19 LazyMotion sweep 1 | NOT STARTED | - | no | W4 |
@@ -424,7 +437,7 @@ Status words: DONE, PARTIAL (with the exact stage), NOT STARTED, BLOCKED. "Pushe
 | WT-26 Learner notes (learning 0005) | NOT STARTED | - | no | W4 |
 | WT-27a Arabic-aware search backend (courses 0130) | NOT STARTED | - | no | W3 |
 | WT-27b Search filters UI | NOT STARTED | - | no | W3 |
-| WT-28 EmptyState component | NOT STARTED | - | no | W1 |
+| WT-28 EmptyState component | PARTIAL: in open PR 475, not merged | head not given | PR 475 (per Lead/supervisor; CI not read) | W1 |
 | WT-29 EmptyState on first pages | NOT STARTED | - | no | W4 |
 | WT-30 EmptyState on next pages | NOT STARTED | - | no | W5 |
 | WT-31a Certificate share image | NOT STARTED | - | no | W4 |
@@ -438,7 +451,7 @@ Status words: DONE, PARTIAL (with the exact stage), NOT STARTED, BLOCKED. "Pushe
 | WT-37 Learner command palette actions | NOT STARTED | - | no | W5 |
 | WT-38 Player keyboard shortcuts (opt-in) | NOT STARTED | - | no | W5 |
 | WT-39 Reading preferences | NOT STARTED | - | no | W4 |
-| WT-40 Reduce-motion setting | NOT STARTED | - | no | W3 |
+| WT-40 Reduce-motion setting | PARTIAL: built, in fix/review, no PR yet | head not given | no PR (per Lead/supervisor) | W3 |
 | WT-41a Placement API (learning 0006) | NOT STARTED | - | no | W5 |
 | WT-41b Placement onboarding UI | NOT STARTED | - | no | W5 |
 | WT-42 Learner digest (S0-gated) | NOT STARTED | - | no | W5 |
@@ -581,4 +594,5 @@ P19 to P26 owner tasks (A-T3 Langfuse; A4-T2 paid cohort signup; A5-T6 inbox rea
 3. Test results: quoted from build and fix reports under `/home/ec2-user/projects/usam-ops-status/outputs/eusam/reports/`. Test counts in the Notes cells are what the reports say, read from the first part of each report only. They may be partial and targeted, not full suites. Some reports name no count. Nothing was re-run (no test, build or lint), and the fix commits that made PRs 435 to 441 and 443 green are not covered by those reports.
 4. Judge and reviewer verdicts: taken from the earlier status log and memory. No judge or reviewer file was opened, so Notes say "verdict not seen".
 5. P00 to P18 status, and the older 306-task count.
+7. 2026-12-17 refresh: merges of PRs 432, 467, 468, main `87766c77`, PRs 473 to 489, the release groups and the cron finding are from the Lead/supervisor and were not re-checked on GitHub. Heads and CI of PRs 473 to 487 were not given. "Checked" for DONE rows means merged with green tests per chat-3; no post-deploy check exists because nothing is deployed. What PRs 464 to 466, 469 to 472, 488 and 489 contain was not given.
 6. The wave labels in NOT STARTED rows come from the ADR via the 11:50 audit; not re-derived.
