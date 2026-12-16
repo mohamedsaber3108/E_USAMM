@@ -123,6 +123,9 @@ class UserProfile(models.Model):
     learning_pace = models.CharField(
         max_length=20, choices=PACE_CHOICES, default="moderate"
     )
+    # True once the user (or an owner command) chose a language. Until then `language`
+    # is only the default "en" and must not override the browser's choice.
+    language_set = models.BooleanField(default=False, db_default=False)
     timezone = models.CharField(max_length=50, default="UTC")
 
     # Notifications

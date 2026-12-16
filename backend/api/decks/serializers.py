@@ -1,9 +1,35 @@
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
-from .models import Deck, DeckSettings
+from .models import Deck, DeckSettings, ProgramDeckSettings
 
 LANGS = {"en", "ar"}
+
+
+class ProgramDeckSettingsSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ProgramDeckSettings
+        fields = ["lectures_count", "lecture_minutes", "cards_per_lecture", "density", "interaction_level", "languages"]
+
+    def validate_lectures_count(self, v):
+        if not 1 <= v <= 200:
+            raise serializers.ValidationError("Use 1 to 200 lectures.")
+        return v
+
+    def validate_lecture_minutes(self, v):
+        if not 5 <= v <= 240:
+            raise serializers.ValidationError("Use 5 to 240 minutes.")
+        return v
+
+    def validate_cards_per_lecture(self, v):
+        if not 1 <= v <= 200:
+            raise serializers.ValidationError("Use 1 to 200 cards.")
+        return v
+
+    def validate_languages(self, v):
+        if not isinstance(v, list) or not v or any(x not in LANGS for x in v):
+            raise serializers.ValidationError('Use a non-empty list from "en", "ar".')
+        return sorted(set(v))
 
 
 class DeckSettingsSerializer(serializers.ModelSerializer):
