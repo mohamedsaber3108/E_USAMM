@@ -11,7 +11,8 @@
  */
 import { createContext, createElement, forwardRef, useContext } from 'react';
 import type { ComponentType } from 'react';
-import { motion as framerMotion, useReducedMotion } from 'framer-motion';
+import { motion as framerMotion } from 'framer-motion';
+import { useReducedMotion } from './motionData';
 
 export const LoopPauseContext = createContext(false);
 
