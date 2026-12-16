@@ -3910,5 +3910,10 @@
     "revokeConfirm": "End this grant now? This cannot be undone.",
     "timelineLabel": "Account timeline",
     "notesLabel": "Staff notes"
+  },
+  "p27Doer": {
+    "low": "Low doing share",
+    "ratio": "Doing share: {{percent}}% of learner activity is practice, not reading",
+    "selfReported": "{{count}} self-reported activity counted as doing"
   }
 }
