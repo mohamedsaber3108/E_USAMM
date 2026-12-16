@@ -256,12 +256,12 @@ class AgentPlan(models.Model):
     ]
     # Least to most permissive. A tool level may never be above the plan level.
     AUTONOMY_ORDER = [AUTONOMY_SUGGEST_ONLY, AUTONOMY_STEP_APPROVAL, AUTONOMY_PLAN_APPROVAL, AUTONOMY_AUTO_DRAFTS]
-    autonomy = models.CharField(max_length=14, choices=AUTONOMY_CHOICES, default=AUTONOMY_SUGGEST_ONLY)
-    tool_autonomy = models.JSONField(default=dict, blank=True)  # tool name -> level, never above `autonomy`
+    autonomy = models.CharField(max_length=14, choices=AUTONOMY_CHOICES, default=AUTONOMY_SUGGEST_ONLY, db_default=AUTONOMY_SUGGEST_ONLY)
+    tool_autonomy = models.JSONField(default=dict, db_default={}, blank=True)  # tool name -> level, never above `autonomy`
     expires_at = models.DateTimeField(null=True, blank=True)
-    plan_hash = models.CharField(max_length=64, blank=True)  # sha256 of the steps and autonomy
+    plan_hash = models.CharField(max_length=64, blank=True, db_default="")  # sha256 of the steps and autonomy
     approved_at = models.DateTimeField(null=True, blank=True)
-    approved_hash = models.CharField(max_length=64, blank=True)  # plan_hash at the time of approval
+    approved_hash = models.CharField(max_length=64, blank=True, db_default="")  # plan_hash at the time of approval
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

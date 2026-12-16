@@ -23,13 +23,14 @@ class Migration(migrations.Migration):
                     ("auto_drafts", "Auto drafts"),
                 ],
                 default="suggest_only",
+                db_default="suggest_only",
                 max_length=14,
             ),
         ),
         migrations.AddField(
             model_name="agentplan",
             name="tool_autonomy",
-            field=models.JSONField(blank=True, default=dict),
+            field=models.JSONField(blank=True, default=dict, db_default={}),
         ),
         migrations.AddField(
             model_name="agentplan",
@@ -39,7 +40,7 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name="agentplan",
             name="plan_hash",
-            field=models.CharField(blank=True, max_length=64),
+            field=models.CharField(blank=True, max_length=64, db_default=""),
         ),
         migrations.AddField(
             model_name="agentplan",
@@ -49,7 +50,7 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name="agentplan",
             name="approved_hash",
-            field=models.CharField(blank=True, max_length=64),
+            field=models.CharField(blank=True, max_length=64, db_default=""),
         ),
         migrations.CreateModel(
             name="AgentStepApproval",
