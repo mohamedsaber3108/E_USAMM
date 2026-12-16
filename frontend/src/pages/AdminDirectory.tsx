@@ -104,9 +104,13 @@ export default function AdminDirectory() {
           {d ? (
             <Card><CardContent className="space-y-3 py-4 text-start" data-testid="dir-detail">
               <div role="tablist" aria-label={t('adminDirectory.tabs')} className="flex gap-2">
-                {(['overview', 'access', 'learning'] as Tab[]).map((k) => (
+                {([
+                  ['overview', t('adminDirectory.tab.overview')],
+                  ['access', t('adminDirectory.tab.access')],
+                  ['learning', t('adminDirectory.tab.learning')],
+                ] as [Tab, string][]).map(([k, text]) => (
                   <button key={k} type="button" role="tab" aria-selected={tab === k} className={btnClass} onClick={() => setTab(k)}>
-                    {t(`adminDirectory.tab.${k}`)}
+                    {text}
                   </button>
                 ))}
               </div>
