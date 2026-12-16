@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { useEffect } from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { HelmetProvider } from 'react-helmet-async';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import VerifyEmail from './VerifyEmail';
 import MFAVerify from './MFAVerify';
@@ -31,9 +32,11 @@ function SeedMfa() {
 
 const renderPage = (ui: React.ReactNode) =>
   render(
-    <MemoryRouter>
-      <AuthProvider>{ui}</AuthProvider>
-    </MemoryRouter>,
+    <HelmetProvider>
+      <MemoryRouter>
+        <AuthProvider>{ui}</AuthProvider>
+      </MemoryRouter>
+    </HelmetProvider>,
   );
 
 const type = (id: string, value: string) =>
