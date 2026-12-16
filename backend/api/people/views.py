@@ -2,6 +2,7 @@
 
 preview/                          POST  parse and check, writes nothing (PR1, T4 statuses)
 options/                          GET   courses, tags, tag segments, packages for the action pickers
+batches/                          GET   my batches still inside the 24 hour undo window (no rows)
 batches/                          POST  save the preview as a batch
 batches/<id>/                     GET   status, counts, progress (?rows=1 adds the rows)
 batches/<id>/rows/<row_no>/       PATCH fix one row inline
@@ -17,6 +18,7 @@ from collections.abc import Mapping
 from django.conf import settings
 from django.db import transaction
 from django.http import Http404, HttpResponse
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import IsAdminUser
@@ -108,6 +110,7 @@ class ImportPreviewView(StaffImportView):
 
 
 OPTION_CAP = 500
+LIST_CAP = 20
 
 
 class OptionsView(StaffImportView):
@@ -142,6 +145,14 @@ class OptionsView(StaffImportView):
 
 class BatchListView(StaffImportView):
     parser_classes = [JSONParser, MultiPartParser, FormParser]
+
+    def get(self, request):
+        """Finished batches that can still be undone (inside the 24 hour window). Counts only, no rows."""
+        now = timezone.now()
+        rows = service.scoped(request.user).filter(
+            status="committed", undo_deadline__gt=now,
+        ).order_by("-committed_at", "-pk")[:LIST_CAP]
+        return Response({"results": [batch_data(b) | {"committed_at": b.committed_at} for b in rows]})
 
     def post(self, request):
         try:

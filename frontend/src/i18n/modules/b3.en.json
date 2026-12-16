@@ -1,0 +1,114 @@
+{
+  "b3": {
+    "title": "Cohort",
+    "titleNamed": "Cohort: {{name}}",
+    "back": "Back to cohorts",
+    "openCohort": "Open cohort admin",
+    "loading": "Loading...",
+    "tabsLabel": "Cohort sections",
+    "tabs": {
+      "overview": "Overview",
+      "roster": "Roster",
+      "sessions": "Sessions",
+      "materials": "Materials",
+      "assignments": "Assignments",
+      "communications": "Communications",
+      "tracking": "Tracking",
+      "certificates": "Certificates",
+      "settings": "Settings"
+    },
+    "state": {
+      "off": "This section is not turned on yet.",
+      "forbidden": "This section is for staff and instructors.",
+      "error": "This section could not be loaded.",
+      "empty": "Nothing here yet."
+    },
+    "empty": {
+      "communications": "No cohort messages are available here yet. The campaign page will show the messages sent to this cohort.",
+      "certificates": "No certificate data is available for this cohort yet. Certificate rules are set per program."
+    },
+    "overview": {
+      "funnel": "Funnel",
+      "progress": "Progress",
+      "learners": "Learners"
+    },
+    "roster": {
+      "seats": "Seats taken: {{taken}} of {{capacity}}",
+      "seatsOpen": "Seats taken: {{taken}}",
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "status": "Status",
+      "progress": "Progress"
+    },
+    "sessions": {
+      "title": "Session",
+      "starts": "Starts",
+      "mode": "Mode",
+      "published": "Published",
+      "cancelled": "Cancelled",
+      "draft": "Draft"
+    },
+    "materials": {
+      "title": "Material",
+      "kind": "Kind",
+      "visibility": "Visibility"
+    },
+    "assignments": {
+      "title": "Assignment",
+      "due": "Due",
+      "points": "Points",
+      "visibility": "Visibility"
+    },
+    "tracking": {
+      "states": "Learner states",
+      "attendance": "Attendance",
+      "session": "Session",
+      "present": "Present",
+      "absent": "Absent",
+      "excused": "Excused",
+      "unmarked": "Not marked",
+      "rate": "Rate",
+      "atRisk": "At risk",
+      "learnerId": "Learner {{id}}"
+    },
+    "settings": {
+      "automations": "Automations",
+      "key": "Automation",
+      "enabled": "On",
+      "mode": "Send mode",
+      "yes": "On",
+      "no": "Off",
+      "note": "Turning one on sends nothing by itself. Sending also needs the platform switches."
+    },
+    "actionError": "The change was not saved.",
+    "rowAction": "{{action}}: {{who}}",
+    "invalidField": "One of the values is not valid.",
+    "attendance": {
+      "title": "Attendance",
+      "show": "Mark attendance",
+      "hide": "Close"
+    },
+    "atRisk": {
+      "done": "Done",
+      "dismiss": "Dismiss",
+      "confirmDismiss": "Dismiss this at-risk task? It will leave the open list."
+    },
+    "automations": {
+      "action": "Action",
+      "turnOn": "Turn on",
+      "turnOff": "Turn off"
+    },
+    "version": {
+      "title": "Program versions",
+      "number": "Version",
+      "changelog": "Changes",
+      "published": "Published",
+      "offer": "Offer to this cohort",
+      "confirmOffer": "Offer version {{number}} to this cohort?",
+      "offered": "The version was sent to this cohort.",
+      "pinned": "This cohort now uses this version.",
+      "alreadyPinned": "This cohort already uses this version."
+    }
+  }
+}

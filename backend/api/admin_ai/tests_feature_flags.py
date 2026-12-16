@@ -47,9 +47,12 @@ class FeatureFlagTests(TestCase):
                "ops_approvals_enabled", "people_import_enabled", "users_bulk_enabled",
                "admin_access_enabled"}
         # Every Learner Ops nav flag is listed, so it can be switched, and starts off.
+        ops |= {"ops_campaigns_enabled", "ops_funnels_enabled"}  # REG-1 (W1)
         self.assertEqual({m["key"] for m in mods if m["group"] == "ops"}, ops)
         self.assertFalse(any(m["enabled"] for m in mods if m["key"] in ops))
         off += tuple(ops)
+        off += ("programs_builder_enabled", "live_decks_enabled", "promo_partner_attribution_enabled",
+                "admin_language_enabled")  # REG-1 (W1), off and not read by code yet
         self.assertTrue(all(m["enabled"] for m in mods if m["key"] not in off))
         self.assertFalse(next(m for m in mods if m["key"] == "learning_events")["enabled"])
         self.assertFalse(next(m for m in mods if m["key"] == "entitlements.enforce")["enabled"])
