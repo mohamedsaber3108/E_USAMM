@@ -945,6 +945,11 @@ class AdminUsersView(APIView):
             if not tag.isdigit():
                 return Response(staff_codes.with_code({'error': 'tag must be a tag id'}, "error", "admin_ai.invalid_request"), status=status.HTTP_400_BAD_REQUEST)
             qs = qs.filter(tag_links__tag_id=int(tag))
+        if with_tags:
+            try:
+                qs = users_bulk.filter_users(qs, request.query_params)
+            except users_bulk.BulkRefused as exc:
+                return Response(staff_codes.with_code({'error': str(exc)}, "error", "admin_ai.invalid_request"), status=status.HTTP_400_BAD_REQUEST)
 
         total = qs.count()
         start = (page - 1) * page_size
