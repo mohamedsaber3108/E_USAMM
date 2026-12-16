@@ -78,6 +78,33 @@ class CourseCategoryViewSet(viewsets.ReadOnlyModelViewSet):
 COURSE_CATALOG_CACHE_TTL = 300  # 5 minutes
 
 
+class ArabicTolerantSearchFilter(filters.SearchFilter):
+    """WT-27a. Flag off (anything but exactly True): the stock SearchFilter.
+    Flag on: each term matches the folded column OR the old icontains fields, so
+    rows with an empty column still match as before. Query capped at 100 chars."""
+
+    def filter_queryset(self, request, queryset, view):
+        from django.conf import settings
+
+        if getattr(settings, "WT_SEARCH_V2_ENABLED", False) is not True:
+            return super().filter_queryset(request, queryset, view)
+        from api.core.search_normalize import MAX_QUERY_CHARS, normalize_ar
+
+        raw = request.query_params.get(self.search_param, "")[:MAX_QUERY_CHARS]
+        terms = raw.replace(",", " ").split()
+        if not terms:
+            return queryset
+        for term in terms:
+            q = models.Q()
+            for field in view.search_fields:
+                q |= models.Q(**{f"{field}__icontains": term})
+            folded = normalize_ar(term)
+            if folded:
+                q |= models.Q(search_normalized__contains=folded)
+            queryset = queryset.filter(q)
+        return queryset
+
+
 class CourseViewSet(viewsets.ReadOnlyModelViewSet):
     """
     Public course listing and detail.
@@ -87,7 +114,7 @@ class CourseViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [AllowAny]
     filter_backends = [
         DjangoFilterBackend,
-        filters.SearchFilter,
+        ArabicTolerantSearchFilter,
         filters.OrderingFilter,
     ]
     filterset_class = CourseFilter

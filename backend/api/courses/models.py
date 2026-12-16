@@ -343,6 +343,11 @@ class Course(TimeStampedModel):
     )
     description_ar = models.TextField(blank=True, verbose_name="Description (Arabic)")
 
+    # WT-27a: folded title/subtitle text for Arabic-tolerant search. Null until backfilled.
+    search_normalized = models.CharField(
+        max_length=1000, null=True, blank=True, db_index=True, editable=False
+    )
+
     # RICH METADATA
     preview_video_url = models.URLField(blank=True, help_text="YouTube or Vimeo URL")
     estimated_hours = models.DecimalField(max_digits=4, decimal_places=1, default=0)
@@ -477,6 +482,10 @@ class Course(TimeStampedModel):
         from api.courses import publish_guard
 
         publish_guard.before_save(self, kwargs.get("update_fields"))
+        if kwargs.get("update_fields") is None:
+            from api.core.search_normalize import course_search_text
+
+            self.search_normalized = course_search_text(self)
         super().save(*args, **kwargs)
         publish_guard.after_save(self)
 
