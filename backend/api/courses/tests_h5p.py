@@ -90,7 +90,7 @@ class H5PBase(JourneyModelsBase):
         return pkg
 
     def mint(self, pkg, client=None, course=None):
-        with mock.patch("services.entitlements.has", return_value=True):
+        with mock.patch("api.courses.access_gate.feature_on", return_value=True):
             return (client or self.learner_api).get(f"/api/v1/courses/{(course or self.course).slug}/h5p/{pkg.pk}/url/")
 
 
@@ -357,7 +357,13 @@ class ApproveTests(H5PBase):
 
 class ServeTests(H5PBase):
     def fetch(self, url, client=None):
-        return (client or Client()).get(url)
+        resp = (client or Client()).get(url)
+        if resp.streaming:
+            # The test client wraps a streamed body so that reading it to the end closes the file and
+            # fires request_finished with close_old_connections disconnected. Calling resp.close()
+            # ourselves would fire it with that handler connected and close the Postgres test connection.
+            resp.body = b"".join(resp.streaming_content)
+        return resp
 
     def test_approved_package_is_served_with_headers_and_relative_assets_work(self):
         pkg = self.approved()
@@ -374,10 +380,8 @@ class ServeTests(H5PBase):
             self.assertEqual(got["X-Content-Type-Options"], "nosniff")
             self.assertEqual(got["X-Frame-Options"], "SAMEORIGIN")
             self.assertNotIn("Content-Disposition", got)
-            got.close()
         vtt = self.fetch(base + "captions/en.vtt")
         self.assertEqual(vtt["Content-Disposition"], "attachment")
-        vtt.close()
 
     def test_draft_and_rejected_never_served(self):
         pkg = self.approved()
@@ -450,7 +454,7 @@ class ServeTests(H5PBase):
 class MintTests(H5PBase):
     def test_no_entitlement_gives_402_and_no_url(self):
         pkg = self.approved()
-        with mock.patch("services.entitlements.has", return_value=False):
+        with mock.patch("api.courses.access_gate.feature_on", return_value=False):
             resp = self.learner_api.get(f"/api/v1/courses/{self.course.slug}/h5p/{pkg.pk}/url/")
         self.assertEqual(resp.status_code, 402)
         self.assertIsNone(resp.json()["url"])
@@ -464,7 +468,7 @@ class MintTests(H5PBase):
 
     def test_entitlement_lookup_uses_the_cards_h5p_key(self):
         pkg = self.approved()
-        with mock.patch("services.entitlements.has", return_value=True) as has:
+        with mock.patch("api.courses.access_gate.feature_on", return_value=True) as has:
             self.learner_api.get(f"/api/v1/courses/{self.course.slug}/h5p/{pkg.pk}/url/")
         self.assertEqual(has.call_args.args[1], "cards.h5p")
 
