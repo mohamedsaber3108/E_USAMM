@@ -11,7 +11,9 @@ from fsrs import Card, Rating, Scheduler, State
 
 RATINGS = (1, 2, 3, 4)  # again, hard, good, easy
 
-_SCHEDULER = Scheduler(enable_fuzzing=False)
+DESIRED_RETENTION = 0.9  # set on purpose (the library default is also 0.9, so a library change is not silent)
+
+_SCHEDULER = Scheduler(desired_retention=DESIRED_RETENTION, enable_fuzzing=False)
 
 
 def _aware(value):
@@ -28,7 +30,7 @@ def new_state(now):
 
 def review(card_state, rating, now):
     """Apply one rating (1 to 4) at `now`. Returns the new state dict. Raises ValueError for a bad rating."""
-    if isinstance(rating, bool) or rating not in RATINGS:
+    if type(rating) is not int or rating not in RATINGS:  # no bool, no 3.0
         raise ValueError("rating must be 1, 2, 3 or 4")
     card = Card(
         state=State(card_state["state"]), step=card_state.get("step"),

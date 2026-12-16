@@ -344,6 +344,8 @@ if HINT_WEIGHTS_MODE not in ("shadow", "live"):
 # courses and is set only by the owner.
 REVIEW_QUEUE_COURSES = _p27_list("REVIEW_QUEUE_COURSES")
 REVIEW_ITEMS_PER_DAY = _p27_int("REVIEW_ITEMS_PER_DAY", 10)  # free default; paid cap comes from entitlement review.items_per_day
+REVIEW_NEW_PER_DAY = _p27_int("REVIEW_NEW_PER_DAY", 10)  # J02: new cards per learner per day (owner default 10)
+REVIEW_REVIEWS_PER_DAY = _p27_int("REVIEW_REVIEWS_PER_DAY", 30)  # J02: repeat reviews per learner per day (owner default 30)
 DOER_RATIO_THRESHOLD = 0.5  # below this ratio the course health row shows a warning (owner may change)
 # Hint evidence weights (P27-04a reads them through services/hint_weights.py): level 0 to 3, then worked step.
 HINT_WEIGHTS = {0: 1.0, 1: 0.8, 2: 0.6, 3: 0.4, "worked": 0.3}

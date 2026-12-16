@@ -91,9 +91,19 @@ class ReviewLog(models.Model):
     stability_after = models.FloatField(null=True, blank=True)
     difficulty_after = models.FloatField(null=True, blank=True)
     reviewed_at = models.DateTimeField()
+    was_new = models.BooleanField(default=False)  # first rating of the item: counts against the daily new-card cap
+    state_after = models.PositiveSmallIntegerField(default=1)
+    reps_after = models.PositiveIntegerField(default=0)
+    idempotency_key = models.CharField(max_length=64, blank=True, default="")  # client retry key; "" = none
 
     class Meta:
         indexes = [models.Index(fields=["user", "reviewed_at"], name="reviewlog_user_reviewed")]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "item", "idempotency_key"], condition=~models.Q(idempotency_key=""),
+                name="uniq_reviewlog_user_item_key",
+            )
+        ]
 
 
 class ConceptMasteryShadow(models.Model):

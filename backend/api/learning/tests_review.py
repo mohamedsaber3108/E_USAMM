@@ -50,9 +50,60 @@ class SchedulerTests(SimpleTestCase):
         self.assertLess(due[3], due[4])
 
     def test_bad_rating_is_refused(self):
-        for bad in (0, 5, "3", None, True, 2.5):
+        for bad in (0, 5, "3", None, True, 2.5, 3.0):
             with self.assertRaises(ValueError):
                 fsrs_scheduler.review(fsrs_scheduler.new_state(NOW), bad, NOW)
+
+    def test_desired_retention_is_set_on_purpose(self):
+        self.assertEqual(fsrs_scheduler.DESIRED_RETENTION, 0.9)
+        self.assertEqual(fsrs_scheduler._SCHEDULER.desired_retention, 0.9)
+
+    def test_exact_values_for_a_new_card(self):
+        """Hard-coded from fsrs 6.3.4 (default weights, no fuzzing). A library change makes this fail."""
+        # rating: (state, step, due after, stability, difficulty)
+        expected = {
+            1: (1, 0, timedelta(minutes=1), 0.212, 6.4133),
+            2: (1, 0, timedelta(minutes=5, seconds=30), 1.2931, 5.112170705601056),
+            3: (1, 1, timedelta(minutes=10), 2.3065, 2.118103970459016),
+            4: (2, None, timedelta(days=8), 8.2956, 1.0),
+        }
+        for rating, (state, step, delta, stability, difficulty) in expected.items():
+            out = fsrs_scheduler.review(fsrs_scheduler.new_state(NOW), rating, NOW)
+            self.assertEqual((out["state"], out["step"], out["due"]), (state, step, NOW + delta), rating)
+            self.assertAlmostEqual(out["stability"], stability, places=6, msg=rating)
+            self.assertAlmostEqual(out["difficulty"], difficulty, places=6, msg=rating)
+
+    def test_exact_values_for_a_review_card(self):
+        first = fsrs_scheduler.review(fsrs_scheduler.new_state(NOW), 3, NOW)
+        base = fsrs_scheduler.review(first, 3, first["due"])
+        self.assertEqual((base["state"], base["due"]), (2, datetime(2026, 1, 12, 9, 10, tzinfo=dt_timezone.utc)))
+        self.assertAlmostEqual(base["stability"], 2.3065, places=6)
+        self.assertAlmostEqual(base["difficulty"], 2.111214235785395, places=6)
+        at = base["due"]
+        expected = {
+            1: (3, 0, datetime(2026, 1, 12, 9, 20, tzinfo=dt_timezone.utc), 0.6077016626638644, 7.392238132342694),
+            2: (2, None, datetime(2026, 1, 20, 9, 10, tzinfo=dt_timezone.utc), 7.517359325415191, 4.748284761594571),
+            3: (2, None, datetime(2026, 1, 23, 9, 10, tzinfo=dt_timezone.utc), 10.971048263078135, 2.1043313908464483),
+            4: (2, None, datetime(2026, 1, 31, 9, 10, tzinfo=dt_timezone.utc), 18.534332441919037, 1.0),
+        }
+        for rating, (state, step, due, stability, difficulty) in expected.items():
+            out = fsrs_scheduler.review(base, rating, at)
+            self.assertEqual((out["state"], out["step"], out["due"]), (state, step, due), rating)
+            self.assertAlmostEqual(out["stability"], stability, places=6, msg=rating)
+            self.assertAlmostEqual(out["difficulty"], difficulty, places=6, msg=rating)
+
+    def test_values_equal_the_library_called_directly(self):
+        """The same inputs through the library itself (retention 0.9, no fuzzing) give the same numbers."""
+        from fsrs import Card, Rating, Scheduler
+
+        lib = Scheduler(desired_retention=0.9, enable_fuzzing=False)
+        for rating in (1, 2, 3, 4):
+            card, _ = lib.review_card(Card(due=NOW), Rating(rating), review_datetime=NOW)
+            out = fsrs_scheduler.review(fsrs_scheduler.new_state(NOW), rating, NOW)
+            self.assertEqual(
+                (out["state"], out["step"], out["due"], out["stability"], out["difficulty"]),
+                (int(card.state), card.step, card.due, card.stability, card.difficulty),
+            )
 
     def test_naive_datetime_is_read_as_utc(self):
         state = fsrs_scheduler.new_state(NOW.replace(tzinfo=None))
@@ -117,6 +168,26 @@ class SeedTests(ReviewBase):
         self.assertEqual(ReviewItem.objects.filter(user=user).count(), 0)
         self.assertEqual(review_seed.seed_for_user(user, now=NOW), 0)
 
+    def test_seed_spreads_cards_over_days_by_the_new_card_cap(self):
+        cards = [self.a1, self.a2, self.b1, self.b2]
+        with override_settings(REVIEW_NEW_PER_DAY=2):
+            self.assertEqual(self.seed(*cards), 4)
+        due = {i.source_id: i.due_at for i in ReviewItem.objects.all()}
+        tomorrow = datetime(2026, 1, 11, 0, 0, tzinfo=dt_timezone.utc)
+        # Same order as the answers: two due now, the next two on the next learner day. No randomness.
+        self.assertEqual([due[c.id] for c in cards], [NOW, NOW, tomorrow, tomorrow])
+        with override_settings(REVIEW_NEW_PER_DAY=2), self.clock(NOW + timedelta(minutes=1)):
+            body = self.client.get(TODAY).json()
+        self.assertEqual((len(body["items"]), body["total_due"], body["backlog"]), (2, 2, 0))
+
+    def test_seed_day_follows_the_learner_timezone(self):
+        self.learner.timezone = "Asia/Riyadh"  # UTC+3: the learner's next day starts 21:00 UTC
+        self.learner.save()
+        with override_settings(REVIEW_NEW_PER_DAY=1):
+            self.seed(self.a1, self.a2)
+        due = [i.due_at for i in ReviewItem.objects.order_by("id")]
+        self.assertEqual(due, [NOW, datetime(2026, 1, 10, 21, 0, tzinfo=dt_timezone.utc)])
+
     def test_seed_endpoint_is_idempotent(self):
         self.done(self.a2, correct=True)
         self.assertEqual(self.client.post(SEED).json(), {"seeded": 1})
@@ -172,17 +243,54 @@ class TodayTests(ReviewBase):
             items = self.client.get(TODAY).json()["items"]
         self.assertEqual([i["source_id"] for i in items], [self.a2.id])
 
-    def test_limit_setting_caps_the_list(self):
+    def test_new_cap_limits_the_list_and_counts_the_backlog(self):
         self.seed(self.a1, self.a2, self.b1, self.b2)
-        with override_settings(REVIEW_ITEMS_PER_DAY=3), self.clock(NOW + timedelta(minutes=1)):
+        with override_settings(REVIEW_NEW_PER_DAY=3), self.clock(NOW + timedelta(minutes=1)):
             body = self.client.get(TODAY).json()
-        self.assertEqual((body["limit"], len(body["items"])), (3, 3))
+        self.assertEqual(len(body["items"]), 3)
+        self.assertEqual(body["caps"], {"new": 3, "reviews": 30})
+        self.assertEqual(body["remaining"], {"new": 3, "reviews": 30})
+        self.assertEqual((body["total_due"], body["new_due"], body["review_due"], body["backlog"]), (4, 4, 0, 1))
+        self.assertEqual(body["next_available_at"], "2026-01-11T00:00:00Z")
 
-    def test_bad_limit_setting_falls_back_to_ten(self):
+    def test_caps_default_to_10_new_and_30_reviews_and_bad_values_fall_back(self):
         self.seed(self.a2)
         for bad in (0, -1, "5", None, True):
-            with override_settings(REVIEW_ITEMS_PER_DAY=bad), self.clock(NOW + timedelta(minutes=1)):
-                self.assertEqual(self.client.get(TODAY).json()["limit"], 10)
+            with override_settings(REVIEW_NEW_PER_DAY=bad, REVIEW_REVIEWS_PER_DAY=bad), self.clock(NOW):
+                self.assertEqual(self.client.get(TODAY).json()["caps"], {"new": 10, "reviews": 30})
+
+    def test_remaining_counts_drop_after_ratings_and_reset_on_the_next_day(self):
+        self.seed(self.a1, self.a2)
+        first = ReviewItem.objects.order_by("id").first()
+        with self.clock(NOW):
+            self.client.post(rate_url(first), {"rating": 3}, format="json")
+            self.assertEqual(self.client.get(TODAY).json()["remaining"], {"new": 9, "reviews": 30})
+        with self.clock(NOW + timedelta(days=1)):
+            self.assertEqual(self.client.get(TODAY).json()["remaining"], {"new": 10, "reviews": 30})
+
+    def test_one_busy_course_does_not_starve_another_inside_the_cap(self):
+        second = Course.objects.create(
+            title="Second", slug="second-course", description="d", category=self.course.category,
+            difficulty="beginner", duration_hours=1, instructor=self.teacher, status="published",
+        )
+        base = {"user": self.learner, "source_type": "card", "state": 2, "reps": 3}
+        for n in range(12):  # course A: 12 older items
+            ReviewItem.objects.create(course=self.course, source_id=100 + n, due_at=NOW - timedelta(days=9, minutes=n), **base)
+        for n in range(3):  # course B: 3 newer items
+            ReviewItem.objects.create(course=second, source_id=200 + n, due_at=NOW - timedelta(days=1, minutes=n), **base)
+        with override_settings(REVIEW_QUEUE_COURSES=["*"], REVIEW_REVIEWS_PER_DAY=4), self.clock(NOW):
+            body = self.client.get(TODAY).json()
+            again = self.client.get(TODAY).json()
+        self.assertEqual([i["course"] for i in body["items"]], [self.course.slug, "second-course"] * 2)
+        self.assertEqual(body["items"], again["items"])  # stable order
+        self.assertEqual((body["total_due"], body["backlog"], body["review_due"]), (15, 11, 15))
+
+    def test_titles_fall_back_to_a_plain_label(self):
+        ReviewItem.objects.create(
+            user=self.learner, course=self.course, source_type="card", source_id=987654, state=1, due_at=NOW
+        )
+        with self.clock(NOW):
+            self.assertEqual(self.client.get(TODAY).json()["items"][0]["title"], "Card 987654")
 
     def test_courses_are_interleaved(self):
         second = Course.objects.create(
@@ -208,7 +316,7 @@ class TodayTests(ReviewBase):
             ReviewItem.objects.filter(source_id=self.a1.id).update(suspended=True)
             with CaptureQueriesContext(connection) as fewer:
                 self.client.get(TODAY)
-        self.assertLessEqual(len(few), 8)
+        self.assertLessEqual(len(few), 10)
         self.assertLessEqual(len(few) - len(fewer), 0)
 
     def test_another_learners_items_never_show(self):
@@ -255,19 +363,149 @@ class RateTests(ReviewBase):
         self.seed(self.a2)
         item = ReviewItem.objects.get()
         with self.clock(NOW):
-            for bad in (0, 5, "3", None, True):
+            for bad in (0, 5, "3", None, True, 3.0, 2.5):
                 self.assertEqual(self.rate(item, bad).status_code, 400)
         self.assertEqual(ReviewLog.objects.count(), 0)
 
-    def test_item_not_due_is_409_and_schedule_does_not_move(self):
+    def test_bad_idempotency_key_is_400(self):
+        self.seed(self.a2)
+        item = ReviewItem.objects.get()
+        with self.clock(NOW):
+            r = self.client.post(rate_url(item), {"rating": 3}, format="json", HTTP_IDEMPOTENCY_KEY="bad key!")
+        self.assertEqual((r.status_code, r.json()["code"]), (400, "bad_key"))
+
+    def test_item_not_due_is_409_with_due_at_and_state_and_schedule_does_not_move(self):
+        """Two submissions on one card: the second does not apply again (sequential logic path; see the lock test)."""
         self.seed(self.a2)
         item = ReviewItem.objects.get()
         with self.clock(NOW):
             self.assertEqual(self.rate(item, 3).status_code, 200)
-            due = ReviewItem.objects.get().due_at
-            self.assertEqual(self.rate(item, 3).status_code, 409)  # double click
-        self.assertEqual(ReviewItem.objects.get().due_at, due)
+            saved = ReviewItem.objects.get()
+            r = self.rate(item, 3)  # double click
+        self.assertEqual(r.status_code, 409)
+        body = r.json()
+        self.assertEqual((body["code"], body["id"], body["state"], body["reps"]), ("not_due", item.id, saved.state, 1))
+        self.assertEqual(body["due_at"], saved.due_at.isoformat().replace("+00:00", "Z"))
+        saved.refresh_from_db()
+        self.assertEqual((saved.reps, saved.due_at), (1, NOW + timedelta(minutes=10)))
         self.assertEqual(ReviewLog.objects.count(), 1)
+
+    def test_same_idempotency_key_returns_the_same_result_and_writes_nothing(self):
+        self.seed(self.a2)
+        item = ReviewItem.objects.get()
+        with self.clock(NOW), mock.patch("api.learning.views_review.learning_events.emit_many") as emit:
+            first = self.client.post(rate_url(item), {"rating": 3}, format="json", HTTP_IDEMPOTENCY_KEY="k-1")
+            retry = self.client.post(rate_url(item), {"rating": 3}, format="json", HTTP_IDEMPOTENCY_KEY="k-1")
+            other = self.client.post(rate_url(item), {"rating": 3}, format="json", HTTP_IDEMPOTENCY_KEY="k-2")
+        self.assertEqual((first.status_code, retry.status_code, other.status_code), (200, 200, 409))
+        self.assertEqual(first.json(), retry.json())
+        self.assertEqual((ReviewLog.objects.count(), ReviewItem.objects.get().reps), (1, 1))
+        self.assertEqual(emit.call_count, 1)
+
+    def test_idempotent_retry_still_works_after_the_item_moved_on(self):
+        self.seed(self.a2)
+        item = ReviewItem.objects.get()
+        with self.clock(NOW):
+            first = self.client.post(rate_url(item), {"rating": 3}, format="json", HTTP_IDEMPOTENCY_KEY="k-1")
+        with self.clock(NOW + timedelta(minutes=10)):
+            self.assertEqual(self.rate(item, 3).status_code, 200)  # second rating, new key-less call
+            retry = self.client.post(rate_url(item), {"rating": 3}, format="json", HTTP_IDEMPOTENCY_KEY="k-1")
+        self.assertEqual(retry.json(), first.json())
+        self.assertEqual(ReviewLog.objects.count(), 2)
+
+    def test_one_users_key_does_not_replay_for_another_user(self):
+        self.seed(self.a2)
+        item = ReviewItem.objects.get()
+        _, other_client = self.other()
+        with self.clock(NOW):
+            self.client.post(rate_url(item), {"rating": 3}, format="json", HTTP_IDEMPOTENCY_KEY="k-1")
+            r = other_client.post(rate_url(item), {"rating": 3}, format="json", HTTP_IDEMPOTENCY_KEY="k-1")
+        self.assertEqual(r.status_code, 404)
+
+    def test_new_card_cap_is_429_with_remaining_and_next_day(self):
+        self.seed(self.a1, self.a2)
+        first, second = ReviewItem.objects.order_by("id")
+        with override_settings(REVIEW_NEW_PER_DAY=1), self.clock(NOW):
+            self.assertEqual(self.rate(first, 3).status_code, 200)
+            r = self.rate(second, 3)
+        self.assertEqual(r.status_code, 429)
+        body = r.json()
+        self.assertEqual(body["code"], "daily_new_cap")
+        self.assertEqual(body["remaining"], {"new": 0, "reviews": 30})
+        self.assertEqual(body["next_available_at"], "2026-01-11T00:00:00Z")
+        self.assertEqual(r["Retry-After"], str(15 * 3600))
+        second.refresh_from_db()
+        self.assertEqual((second.reps, ReviewLog.objects.count()), (0, 1))
+        with override_settings(REVIEW_NEW_PER_DAY=1), self.clock(NOW + timedelta(days=1)):
+            self.assertEqual(self.rate(second, 3).status_code, 200)  # next learner day
+
+    def test_review_cap_is_429_and_does_not_block_new_cards(self):
+        base = {"user": self.learner, "course": self.course, "source_type": "card", "state": 2, "reps": 2, "due_at": NOW,
+                "stability": 5.0, "difficulty": 5.0, "last_review_at": NOW - timedelta(days=5)}
+        one = ReviewItem.objects.create(source_id=501, **base)
+        two = ReviewItem.objects.create(source_id=502, **base)
+        self.seed(self.a1)
+        fresh = ReviewItem.objects.get(source_id=self.a1.id)
+        with override_settings(REVIEW_REVIEWS_PER_DAY=1), self.clock(NOW):
+            self.assertEqual(self.rate(one, 3).status_code, 200)
+            r = self.rate(two, 3)
+            self.assertEqual((r.status_code, r.json()["code"]), (429, "daily_review_cap"))
+            self.assertEqual(self.rate(fresh, 3).status_code, 200)  # a new card has its own cap
+            body = self.client.get(TODAY).json()
+        self.assertEqual(body["remaining"], {"new": 9, "reviews": 0})
+        self.assertEqual([i["id"] for i in body["items"]], [])
+
+    def test_cap_day_is_the_learners_own_day(self):
+        self.learner.timezone = "Asia/Riyadh"  # NOW is 12:00 there; the day ends 21:00 UTC
+        self.learner.save()
+        self.seed(self.a1, self.a2)
+        first, second = ReviewItem.objects.order_by("id")
+        with override_settings(REVIEW_NEW_PER_DAY=1), self.clock(NOW):
+            self.rate(first, 3)
+            r = self.rate(second, 3)
+        self.assertEqual(r.json()["next_available_at"], "2026-01-10T21:00:00Z")
+        with override_settings(REVIEW_NEW_PER_DAY=1), self.clock(datetime(2026, 1, 10, 21, 5, tzinfo=dt_timezone.utc)):
+            self.assertEqual(self.rate(second, 3).status_code, 200)
+
+    def test_rate_throttle_per_learner(self):
+        from django.core.cache import cache
+
+        from api.learning.views_review import ReviewRateThrottle
+
+        self.seed(self.a2)
+        item = ReviewItem.objects.get()
+        cache.clear()
+        try:
+            with mock.patch.object(ReviewRateThrottle, "fallback_rate", "2/min"), mock.patch.dict(
+                ReviewRateThrottle.THROTTLE_RATES, {"review_rate": None}
+            ), self.clock(NOW):
+                codes = [self.rate(item, 0).status_code for _ in range(3)]
+        finally:
+            cache.clear()
+        self.assertEqual(codes, [400, 400, 429])
+
+    def test_again_is_recorded_and_no_streak_or_xp_row_is_written(self):
+        from api.gamification.models import DailyStreak, XPTransaction
+
+        self.seed(self.a2)
+        item = ReviewItem.objects.get()
+        before = (DailyStreak.objects.count(), XPTransaction.objects.count())  # the answered card itself may give XP
+        with self.clock(NOW):
+            self.assertEqual(self.rate(item, 1).status_code, 200)
+        self.assertEqual((DailyStreak.objects.count(), XPTransaction.objects.count()), before)
+        self.assertEqual(ReviewLog.objects.get().rating, 1)
+
+    def test_row_lock_locks_only_the_review_row_on_postgres(self):
+        """On Postgres the SQL is FOR UPDATE OF the review table with no join. SQLite has no row lock: skipped."""
+        if connection.vendor != "postgresql":
+            self.skipTest(f"{connection.vendor} has no SELECT FOR UPDATE; logic path covered by the 409 tests")
+        self.seed(self.a2)
+        item = ReviewItem.objects.get()
+        with self.clock(NOW), CaptureQueriesContext(connection) as ctx:
+            self.assertEqual(self.rate(item, 3).status_code, 200)
+        locks = [q["sql"] for q in ctx.captured_queries if "FOR UPDATE" in q["sql"] and "learning_reviewitem" in q["sql"]]
+        self.assertTrue(locks)
+        self.assertTrue(all("FOR UPDATE OF" in s and "JOIN" not in s for s in locks), locks)
 
     def test_other_learners_item_is_404(self):
         self.seed(self.a2)
