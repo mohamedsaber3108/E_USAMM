@@ -1451,6 +1451,20 @@
     "open": "Import people",
     "title": "Import people",
     "close": "Close",
+    "page": {
+      "title": "People import",
+      "subtitle": "Add people from a list or a file. Check, run, and undo within 24 hours.",
+      "off": "People import is not turned on yet.",
+      "forbidden": "Only staff can use this page.",
+      "undoTitle": "Imports you can still undo",
+      "undoEmpty": "No import can be undone now.",
+      "undoLoading": "Loading...",
+      "undoLoadError": "Could not load the imports. Try again soon.",
+      "undoRow": "Import {{id}}: {{people}} people. You can undo until {{until}}.",
+      "undoButton": "Undo import {{id}}",
+      "undone": "The import was undone.",
+      "usersLink": "Back to users"
+    },
     "intro": "Paste a list or upload a file. Every row is checked first. Nothing is saved until you run the import. You can undo within 24 hours.",
     "single": {
       "title": "Add one person",
@@ -1601,6 +1615,8 @@
       "conflict": "This batch cannot be changed any more.",
       "rateLimit": "Too many {{action}} requests. Wait a few minutes and try again.",
       "badRequest": "The request was not accepted. Check the list and the settings.",
+      "fileType": "Use a .csv, .tsv, .txt or .xlsx file.",
+      "fileSize": "The file is too large. The limit is 5 MB.",
       "generic": "Something went wrong. Nothing was changed.",
       "code": {
         "bad_settings": "The settings are not valid. Check the choices and the number of days.",
