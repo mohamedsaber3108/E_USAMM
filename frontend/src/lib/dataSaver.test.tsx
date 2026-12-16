@@ -5,12 +5,13 @@ import ar from '@/i18n/modules/wt-22.ar.json';
 import en40 from '@/i18n/modules/wt-40.en.json';
 import ar40 from '@/i18n/modules/wt-40.ar.json';
 
+const os = vi.hoisted(() => ({ v: false }));
 const seen: string[] = [];
 vi.mock('framer-motion', async () => {
   const actual = await vi.importActual<typeof import('framer-motion')>('framer-motion');
   return {
     ...actual,
-    useReducedMotion: () => false,
+    useReducedMotion: () => os.v,
     MotionConfig: (props: { reducedMotion?: string; children?: React.ReactNode }) => {
       seen.push(String(props.reducedMotion));
       return <actual.MotionConfig {...(props as object)} />;
@@ -90,6 +91,35 @@ describe('WT-22 save data', () => {
     setConnection(true);
     render(<MotionRoot><span /></MotionRoot>);
     expect(html()).toBe(true);
+  });
+
+  // OS "reduce motion" on: the app keeps following it ("user"). Save data still only turns motion down.
+  it.each([
+    { save: false, off: false, mode: 'user' },
+    { save: true, off: true, mode: 'always' },
+  ])('OS reduce on, save=$save -> class off=$off, mode $mode', ({ save, off, mode }) => {
+    os.v = true;
+    try {
+      writeMotionData({ saveData: save });
+      render(<MotionRoot><span /></MotionRoot>);
+      expect(html()).toBe(off);
+      expect(seen).toContain(mode);
+      expect(seen).not.toContain('never');
+    } finally {
+      os.v = false;
+    }
+  });
+
+  it('a throwing navigator.connection getter is safe', () => {
+    Object.defineProperty(navigator, 'connection', {
+      get: () => {
+        throw new Error('blocked');
+      },
+      configurable: true,
+    });
+    expect(resolveSaveData()).toBe(false);
+    render(<MotionRoot><span /></MotionRoot>);
+    expect(html()).toBe(false);
   });
 
   it('navigator.connection missing is safe', () => {
