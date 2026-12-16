@@ -1917,6 +1917,16 @@
     },
     "failed": "Failed to load notifications. Please try again."
   },
+  "h5p": {
+    "loading": "Loading the interactive activity...",
+    "frameTitle": "Interactive activity",
+    "frameTitleNamed": "Interactive activity: {{title}}",
+    "failed": "The activity could not be loaded. Please try again later.",
+    "notEnrolled": "Enrol in this course to use this activity.",
+    "entitlementRequired": "This activity is part of a paid package.",
+    "by": "by {{author}}",
+    "source": "Source"
+  },
   "learn": {
     "loading": "Loading your lessons...",
     "sourcesTitle": "Sources and references",

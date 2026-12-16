@@ -379,6 +379,7 @@ class ServeTests(H5PBase):
             self.assertEqual(got["Content-Security-Policy"], h5p_package.CSP)
             self.assertEqual(got["X-Content-Type-Options"], "nosniff")
             self.assertEqual(got["X-Frame-Options"], "SAMEORIGIN")
+            self.assertEqual(got["Access-Control-Allow-Origin"], "*")  # P27-08b: the sealed frame has an opaque origin
             self.assertNotIn("Content-Disposition", got)
         vtt = self.fetch(base + "captions/en.vtt")
         self.assertEqual(vtt["Content-Disposition"], "attachment")
