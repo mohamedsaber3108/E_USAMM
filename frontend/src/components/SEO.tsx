@@ -39,8 +39,30 @@ export const NOINDEX_PATHS: readonly string[] = [
   '/simulations/dynamic',
 ]
 
+/**
+ * Private lists that match the exact path only, because their children are
+ * public (/certificates/verify/:id must stay indexable).
+ */
+export const NOINDEX_EXACT_PATHS: readonly string[] = ['/certificates', '/badges']
+
 export function isNoindexPath(pathname: string): boolean {
-  return NOINDEX_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`))
+  return (
+    NOINDEX_EXACT_PATHS.includes(pathname) ||
+    NOINDEX_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`))
+  )
+}
+
+/**
+ * Serialise JSON-LD for a script tag. Escapes < > & and U+2028/2029 so text
+ * such as "</script>" in a title cannot close the tag.
+ */
+export function safeJsonLd(data: unknown): string {
+  return JSON.stringify(data)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029')
 }
 
 function useCurrentPath(): string {
@@ -58,6 +80,8 @@ interface SEOProps {
   lang?: 'ar' | 'en'
   type?: 'website' | 'article' | 'course'
   jsonLd?: Record<string, unknown>
+  /** Force noindex on a page that is not in NOINDEX_PATHS (for example the 404 page). */
+  noindex?: boolean
 }
 
 // Page-specific default meta configurations
@@ -153,7 +177,8 @@ export default function SEO({
   url, 
   lang, 
   type = 'website',
-  jsonLd 
+  jsonLd,
+  noindex: forceNoindex = false,
 }: SEOProps) {
   const defaultTitle = 'E-USAM - AI-Powered Learning Platform'
   const defaultDescription = 'Transform your career with gamified courses, AI coaching, and personalized learning paths. Learn in Arabic and English with 55+ expert courses.'
@@ -165,7 +190,7 @@ export default function SEO({
   const seoImage = image ? (image.startsWith('http') ? image : `${baseUrl}${image}`) : `${baseUrl}${defaultImage}`
   const currentPath = useCurrentPath()
   const seoUrl = `${baseUrl}${url ?? (currentPath === '/' ? '' : currentPath)}`
-  const noindex = isNoindexPath(currentPath)
+  const noindex = forceNoindex || isNoindexPath(currentPath)
 
   return (
     <Helmet>
@@ -201,7 +226,7 @@ export default function SEO({
       {/* JSON-LD Structured Data */}
       {jsonLd && (
         <script type="application/ld+json">
-          {JSON.stringify(jsonLd)}
+          {safeJsonLd(jsonLd)}
         </script>
       )}
     </Helmet>

@@ -2,7 +2,7 @@ import { render, waitFor } from '@testing-library/react'
 import { HelmetProvider } from 'react-helmet-async'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
-import SEO, { NOINDEX_PATHS, buildCourseJsonLd, isNoindexPath } from './SEO'
+import SEO, { NOINDEX_PATHS, buildCourseJsonLd, isNoindexPath, safeJsonLd } from './SEO'
 
 function renderAt(path: string, props: { url?: string } = {}) {
   render(
@@ -59,9 +59,52 @@ describe('SEO noindex (WT-09)', () => {
     await waitFor(() => expect(head('meta[name="robots"]')?.getAttribute('content')).toBe('index, follow'))
   })
 
+  it('private lists /certificates and /badges are noindex, exact path only', () => {
+    expect(isNoindexPath('/certificates')).toBe(true)
+    expect(isNoindexPath('/badges')).toBe(true)
+    expect(isNoindexPath('/certificates/verify/abc')).toBe(false)
+  })
+
+  it('the noindex prop forces noindex on any path (404 page)', async () => {
+    render(
+      <HelmetProvider>
+        <MemoryRouter initialEntries={['/no-such-page']}>
+          <SEO title="T" noindex />
+        </MemoryRouter>
+      </HelmetProvider>,
+    )
+    await waitFor(() => expect(head('meta[name="robots"]')?.getAttribute('content')).toBe('noindex, nofollow'))
+  })
+
   it('does not match look-alike public paths', () => {
     expect(isNoindexPath('/learning-paths')).toBe(false)
     expect(isNoindexPath('/profiles')).toBe(false)
+  })
+})
+
+describe('safeJsonLd escaping (WT-09)', () => {
+  const hostile = '</script><script>alert(1)</script> & <b> \u2028\u2029'
+
+  it('escapes < > & and U+2028/2029 and still round-trips', () => {
+    const out = safeJsonLd(buildCourseJsonLd({ title: hostile, slug: 'c', description: hostile }))
+    expect(out).not.toMatch(/[<>&\u2028\u2029]/)
+    expect(out).not.toContain('</script>')
+    expect(JSON.parse(out).name).toBe(hostile)
+  })
+
+  it('a hostile title cannot break out of the script tag in the head', async () => {
+    render(
+      <HelmetProvider>
+        <MemoryRouter initialEntries={['/courses/x']}>
+          <SEO title="T" jsonLd={buildCourseJsonLd({ title: hostile, slug: 'x' })} />
+        </MemoryRouter>
+      </HelmetProvider>,
+    )
+    await waitFor(() => expect(head('script[type="application/ld+json"]')).not.toBeNull())
+    const el = head('script[type="application/ld+json"]') as HTMLScriptElement
+    expect(el.textContent).not.toContain('</script>')
+    expect(JSON.parse(el.textContent || '{}').name).toBe(hostile)
+    expect(document.head.querySelectorAll('script:not([type])').length).toBe(0)
   })
 })
 

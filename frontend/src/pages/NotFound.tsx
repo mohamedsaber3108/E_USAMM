@@ -2,6 +2,7 @@ import { Link, useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import { Home, Search } from "lucide-react";
 import { useTranslation } from 'react-i18next';
+import SEO from '@/components/SEO';
 
 const NotFound = () => {
   const { t } = useTranslation();
@@ -13,6 +14,7 @@ const NotFound = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-teal-50 to-gray-100">
+      <SEO noindex />
       <div className="text-center px-4">
         <h1 className="text-9xl font-bold text-teal-700">404</h1>
         <h2 className="text-3xl font-semibold text-gray-800 dark:text-gray-100 mt-4">
