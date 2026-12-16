@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Mail } from 'lucide-react';
 import SEO from '@/components/SEO';
 import { mailboxApi, type MailboxRow } from '@/api';
-import { fmtDate, fmtNumber } from '@/lib/formatAdmin';
+import { fmtNumber } from '@/lib/formatAdmin';
 import { Bdi } from '@/components/ui/Bdi';
 import { useAdminGuard, AdminPageHeader, AdminLoadingSkeleton } from '@/components/admin/AdminShared';
 import { useGuarded, inputClass, btnClass, primaryClass } from '@/components/admin/aiCost/useGuarded';
@@ -19,7 +19,7 @@ function MailboxCard({ box, onSaved }: { box: MailboxRow; onSaved: () => void })
   const { t, i18n } = useTranslation();
   const { ask, dialog } = useGuarded();
   const [secret, setSecret] = useState('');
-  const when = box.updated_at ? fmtDate(box.updated_at, i18n.language, { withTime: true }) : t('adminMailboxes.never');
+  const when = box.updated_at ? new Date(box.updated_at).toLocaleString(i18n.language) : t('adminMailboxes.never');
   const providerLabels: Record<string, string> = {
     gmail_oauth: t('adminMailboxes.providers.gmail_oauth'),
     gmail_service_account: t('adminMailboxes.providers.gmail_service_account'),

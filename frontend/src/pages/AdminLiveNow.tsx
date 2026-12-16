@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import SEO from '@/components/SEO';
 import client from '@/api/client';
 import { useAuth } from '@/contexts/AuthContext';
-import { fmtDate } from '@/lib/formatAdmin';
 import { Bdi } from '@/components/ui/Bdi';
 
 // Live now (P20-A1-T4). Staff only. The API answers 404 while OPS_LIVE_TRACKING_ENABLED is off.
@@ -48,7 +47,7 @@ export default function AdminLiveNow() {
 
   const status = (online.error as { response?: { status?: number } } | null)?.response?.status;
   const rows = online.data?.results ?? [];
-  const fmt = (iso: string) => fmtDate(iso, i18n.language, { withTime: true });
+  const fmt = (iso: string) => new Date(iso).toLocaleTimeString(isAr ? 'ar' : 'en', { hour: '2-digit', minute: '2-digit' });
 
   return (
     <div className="container mx-auto px-4 py-8" dir={isAr ? 'rtl' : 'ltr'}>

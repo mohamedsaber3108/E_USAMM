@@ -7,7 +7,6 @@ import { adminApi, type ApprovalRow } from '@/api/admin';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Loader2, CheckCircle2, AlertTriangle } from 'lucide-react';
-import { fmtDate } from '@/lib/formatAdmin';
 import { Bdi } from '@/components/ui/Bdi';
 import { useAdminGuard, AdminPageHeader, AdminLoadingSkeleton } from '@/components/admin/AdminShared';
 
@@ -56,7 +55,7 @@ export default function AdminApprovals() {
   if (!isAdmin) return <Navigate to="/" replace />;
 
   const rows: ApprovalRow[] = data ?? [];
-  const fmt = (iso: string) => fmtDate(iso, i18n.language, { withTime: true });
+  const fmt = (iso: string) => new Date(iso).toLocaleString(i18n.language?.startsWith('ar') ? 'ar-EG' : 'en-US');
   const kindLabels: Record<string, string> = {
     export: t('adminApprovals.kinds.export'),
     refund: t('adminApprovals.kinds.refund'),

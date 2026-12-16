@@ -7,7 +7,7 @@ import { adminApi, type AdminInboxRow } from '@/api/admin';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Bell, Loader2 } from 'lucide-react';
-import { fmtDate, fmtNumber } from '@/lib/formatAdmin';
+import { fmtNumber } from '@/lib/formatAdmin';
 import { Bdi } from '@/components/ui/Bdi';
 import { useAdminGuard, AdminPageHeader, AdminLoadingSkeleton } from '@/components/admin/AdminShared';
 
@@ -43,7 +43,7 @@ export default function AdminInbox() {
   if (!isAdmin) return <Navigate to="/" replace />;
 
   const rows = data?.results ?? [];
-  const fmt = (iso: string) => fmtDate(iso, i18n.language, { withTime: true });
+  const fmt = (iso: string) => new Date(iso).toLocaleString(i18n.language?.startsWith('ar') ? 'ar-EG' : 'en-US');
   const severityLabels: Record<AdminInboxRow['severity'], string> = {
     info: t('adminInbox.severity.info'),
     warning: t('adminInbox.severity.warning'),
