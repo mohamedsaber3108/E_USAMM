@@ -7,6 +7,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import SEO from '@/components/SEO';
 import client from '@/api/client';
 import { Badge } from '@/components/ui/badge';
+import { Bdi } from '@/components/ui/Bdi';
+import { fmtNumber } from '@/lib/formatAdmin';
 
 // P14 T8 page: review the draft practice templates, preview seeds, run the validator, publish.
 
@@ -44,23 +46,24 @@ interface Seed {
 
 const BASE = '/practice/admin/templates/';
 
-const STATUS_LABEL: Record<string, [string, string]> = {
-  draft: ['Draft', 'مسودة'],
-  review: ['In review', 'قيد المراجعة'],
-  published: ['Published', 'منشور'],
-  retired: ['Retired', 'متقاعد'],
-};
-
 export default function AdminPracticeTemplates() {
   const navigate = useNavigate();
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user, isLoading } = useAuth();
   const qc = useQueryClient();
-  const isAr = i18n.language === 'ar';
+  const lang = i18n.language;
+  const isAr = lang.startsWith('ar');
   const isAdmin = !!(user?.is_staff || user?.is_superuser);
   const [selected, setSelected] = useState<number | null>(null);
   const [seeds, setSeeds] = useState<Seed[] | null>(null);
-  const tx = (en: string, ar: string) => (isAr ? ar : en);
+  // Static label map: literal keys only, an unknown server value shows as it is.
+  const statusLabel = (s: string) => {
+    if (s === 'draft') return t('adminPracticeTemplates.statusDraft');
+    if (s === 'review') return t('adminPracticeTemplates.statusReview');
+    if (s === 'published') return t('adminPracticeTemplates.statusPublished');
+    if (s === 'retired') return t('adminPracticeTemplates.statusRetired');
+    return s;
+  };
 
   const list = useQuery({
     queryKey: ['practice-admin-templates'],
@@ -81,14 +84,14 @@ export default function AdminPracticeTemplates() {
 
   const fail = (err: unknown) => {
     const d = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail;
-    toast.error(d || tx('The action failed', 'فشل الإجراء'));
+    toast.error(d || t('adminPracticeTemplates.failed'));
   };
 
   const act = useMutation({
     mutationFn: ({ action }: { action: 'validate' | 'review' | 'publish' | 'retire' }) =>
       client.post(`${BASE}${selected}/${action}/`),
     onSuccess: () => {
-      toast.success(tx('Done', 'تم'));
+      toast.success(t('adminPracticeTemplates.done'));
       refresh();
     },
     onError: fail,
@@ -114,28 +117,23 @@ export default function AdminPracticeTemplates() {
 
   return (
     <div className="container mx-auto px-4 py-8" dir={isAr ? 'rtl' : 'ltr'}>
-      <SEO title={tx('Practice templates', 'قوالب التدريب')} description="Review practice templates" url="/admin/practice-templates" />
-      <h1 className="text-2xl font-bold mb-1">{tx('Practice templates', 'قوالب التدريب')}</h1>
-      <p className="text-sm text-gray-500 mb-6">
-        {tx(
-          'Review the drafts, preview the seeds, run the validator, then publish.',
-          'راجع المسودات، وعاين الأمثلة، ثم شغّل المدقق، ثم انشر.',
-        )}
-      </p>
+      <SEO title={t('adminPracticeTemplates.title')} description={t('adminPracticeTemplates.seoDescription')} url="/admin/practice-templates" />
+      <h1 className="text-2xl font-bold mb-1">{t('adminPracticeTemplates.title')}</h1>
+      <p className="text-sm text-gray-500 mb-6">{t('adminPracticeTemplates.subtitle')}</p>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <section aria-label={tx('Templates', 'القوالب')}>
+        <section aria-label={t('adminPracticeTemplates.templates')}>
           {list.isLoading ? (
-            <p>{tx('Loading...', 'جاري التحميل...')}</p>
+            <p>{t('adminPracticeTemplates.loading')}</p>
           ) : rows.length === 0 ? (
-            <p>{tx('No templates yet', 'لا توجد قوالب بعد')}</p>
+            <p>{t('adminPracticeTemplates.empty')}</p>
           ) : (
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b">
-                  <th className="text-start py-2">{tx('Code', 'الرمز')}</th>
-                  <th className="text-start py-2">{tx('Status', 'الحالة')}</th>
-                  <th className="text-start py-2">{tx('Checked', 'التدقيق')}</th>
+                  <th className="text-start py-2">{t('adminPracticeTemplates.colCode')}</th>
+                  <th className="text-start py-2">{t('adminPracticeTemplates.colStatus')}</th>
+                  <th className="text-start py-2">{t('adminPracticeTemplates.colChecked')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -150,17 +148,17 @@ export default function AdminPracticeTemplates() {
                           setSeeds(null);
                         }}
                       >
-                        {r.code}
+                        <Bdi dir="ltr">{r.code}</Bdi>
                       </button>
-                      <span className="block text-xs text-gray-500">{isAr && r.title_ar ? r.title_ar : r.title}</span>
+                      <span className="block text-xs text-gray-500"><Bdi>{isAr && r.title_ar ? r.title_ar : r.title}</Bdi></span>
                     </td>
                     <td className="py-2">
                       <Badge variant="outline">
-                        {(STATUS_LABEL[r.status] ?? [r.status, r.status])[isAr ? 1 : 0]} v{r.version}
+                        {statusLabel(r.status)} {t('adminPracticeTemplates.version', { n: fmtNumber(r.version, lang) })}
                       </Badge>
                     </td>
                     <td className="py-2">
-                      {r.validation === null ? '-' : r.validation.passed ? tx('Pass', 'ناجح') : tx('Fail', 'فاشل')}
+                      {r.validation === null ? '-' : r.validation.passed ? t('adminPracticeTemplates.pass') : t('adminPracticeTemplates.fail')}
                     </td>
                   </tr>
                 ))}
@@ -169,41 +167,41 @@ export default function AdminPracticeTemplates() {
           )}
         </section>
 
-        <section aria-label={tx('Template detail', 'تفاصيل القالب')}>
+        <section aria-label={t('adminPracticeTemplates.detail')}>
           {!d ? (
-            <p className="text-gray-500">{tx('Choose a template.', 'اختر قالبًا.')}</p>
+            <p className="text-gray-500">{t('adminPracticeTemplates.choose')}</p>
           ) : (
             <div className="space-y-4">
-              <h2 className="text-lg font-semibold">{d.code}</h2>
+              <h2 className="text-lg font-semibold"><Bdi dir="ltr">{d.code}</Bdi></h2>
               <p dir="ltr" className="whitespace-pre-wrap text-sm">{d.stem}</p>
               <p dir="rtl" className="whitespace-pre-wrap text-sm">{d.stem_ar}</p>
               <div className="flex flex-wrap gap-2">
                 <button type="button" className="border rounded px-3 py-1" disabled={preview.isPending} onClick={() => preview.mutate()}>
-                  {tx('Preview 5 seeds', 'معاينة 5 أمثلة')}
+                  {t('adminPracticeTemplates.preview')}
                 </button>
                 <button type="button" className="border rounded px-3 py-1" disabled={busy || d.status === 'retired'} onClick={() => act.mutate({ action: 'validate' })}>
-                  {tx('Run validator', 'تشغيل المدقق')}
+                  {t('adminPracticeTemplates.validate')}
                 </button>
                 <button type="button" className="border rounded px-3 py-1" disabled={busy || d.status !== 'draft'} onClick={() => act.mutate({ action: 'review' })}>
-                  {tx('Move to review', 'نقل للمراجعة')}
+                  {t('adminPracticeTemplates.toReview')}
                 </button>
                 <button type="button" className="border rounded px-3 py-1 bg-teal-600 text-white disabled:opacity-50" disabled={busy || !canPublish} onClick={() => act.mutate({ action: 'publish' })}>
-                  {tx('Publish', 'نشر')}
+                  {t('adminPracticeTemplates.publish')}
                 </button>
                 <button type="button" className="border rounded px-3 py-1" disabled={busy || d.status !== 'published'} onClick={() => act.mutate({ action: 'retire' })}>
-                  {tx('Retire', 'إيقاف')}
+                  {t('adminPracticeTemplates.retire')}
                 </button>
               </div>
               {d.status === 'review' && !canPublish && (
                 <p role="status" className="text-sm text-amber-700">
-                  {tx('Publish needs a passing validator report.', 'النشر يحتاج تقرير مدقق ناجحًا.')}
+                  {t('adminPracticeTemplates.needsReport')}
                 </p>
               )}
               {report && (
                 <div data-testid="report" className="text-sm">
                   <p className="font-medium">
-                    {report.passed ? tx('Validator: pass', 'المدقق: ناجح') : tx('Validator: fail', 'المدقق: فاشل')}
-                    {' '}({report.seeds} {tx('seeds', 'مثال')})
+                    {report.passed ? t('adminPracticeTemplates.validatorPass') : t('adminPracticeTemplates.validatorFail')}
+                    {' '}({t('adminPracticeTemplates.seedCount', { n: fmtNumber(report.seeds, lang) })})
                   </p>
                   {report.failures.length > 0 && (
                     <ul className="list-disc ps-5" dir="ltr">
@@ -217,7 +215,7 @@ export default function AdminPracticeTemplates() {
                   {seeds.map((s) => (
                     <li key={s.seed} className="border rounded p-2">
                       <p>{s.stem}</p>
-                      <p className="text-gray-500">{tx('Key (staff only)', 'المفتاح (للمشرفين فقط)')}: {JSON.stringify(s.answer_key)}</p>
+                      <p dir="auto" className="text-gray-500">{t('adminPracticeTemplates.keyStaff')}: <Bdi dir="ltr">{JSON.stringify(s.answer_key)}</Bdi></p>
                     </li>
                   ))}
                 </ol>
