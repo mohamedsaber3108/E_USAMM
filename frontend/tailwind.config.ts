@@ -1,4 +1,46 @@
 import type { Config } from "tailwindcss";
+import motionTokens from "./src/styles/motion-tokens.json";
+
+// WT-05a type scale used only when VITE_WT_TYPE_SCALE=1 (class html.wt-type-scale).
+// Each step: [font size px, Latin line height px, Arabic line height px].
+// Arabic line heights are INFERRED (more room for marks), not read from an audit.
+// src/index.css repeats these values as --wt-* variables; typeScale.test.ts keeps them equal.
+export const wtTypeScale = {
+  xs: [12, 18, 22],
+  sm: [13, 18, 24],
+  base: [15, 22, 28],
+  lg: [17, 26, 30],
+  xl: [20, 28, 34],
+  "2xl": [24, 32, 38],
+  "3xl": [30, 38, 44],
+  "4xl": [36, 44, 52],
+  "5xl": [48, 56, 64],
+  "6xl": [60, 68, 76],
+  "7xl": [72, 80, 88],
+} as const;
+
+// Sizes used when the flag is OFF (today's values). They are the var() fallbacks below.
+export const wtOffScale = {
+  xs: [11, 16],
+  sm: [13, 18],
+  base: [15, 22],
+  lg: [17, 26],
+  xl: [20, 28],
+  "2xl": [24, 32],
+  "3xl": [30, 38],
+  "4xl": [36, 44],
+  "5xl": [48, 56],
+  "6xl": [60, 68],
+  "7xl": [72, 80],
+} as const;
+
+// Tailwind reads the variables itself, so text-N, md:text-N and leading-* / tracking-* keep Tailwind's normal order.
+const wtFontSize = Object.fromEntries(
+  Object.entries(wtOffScale).map(([k, [fs, lh]]) => [
+    k,
+    [`var(--wt-fs-${k}, ${fs}px)`, { lineHeight: `var(--wt-lh-${k}, ${lh}px)` }],
+  ]),
+) as Record<string, [string, { lineHeight: string }]>;
 
 export default {
   darkMode: ["class"],
@@ -13,12 +55,13 @@ export default {
       },
     },
     extend: {
-      transitionDuration: {
-        hover: "var(--usam-motion-duration-hover)",
-        dialog: "var(--usam-motion-duration-dialog)",
-        sidebar: "var(--usam-motion-duration-sidebar)",
-      },
-      transitionTimingFunction: { drawer: "var(--usam-motion-easing-drawer)", standard: "var(--usam-motion-easing-standard)" },
+      // WT-06: one key per token in motion-tokens.json, each pointing at its CSS variable.
+      transitionDuration: Object.fromEntries(
+        Object.keys(motionTokens.duration).map((k) => [k, `var(--usam-motion-duration-${k})`]),
+      ),
+      transitionTimingFunction: Object.fromEntries(
+        Object.keys(motionTokens.easing).map((k) => [k, `var(--usam-motion-easing-${k})`]),
+      ),
       fontFamily: {
         heading: ['"IBM Plex Sans"', '"IBM Plex Sans Arabic"', 'sans-serif'],
         body: ['"IBM Plex Sans"', '"IBM Plex Sans Arabic"', 'sans-serif'],
@@ -28,23 +71,53 @@ export default {
         'arabic-heading': ['"IBM Plex Sans Arabic"', '"IBM Plex Sans"', 'sans-serif'],
       },
       fontSize: {
-        'xs': ['11px', { lineHeight: '16px' }],
-        'sm': ['13px', { lineHeight: '18px' }],
-        'base': ['15px', { lineHeight: '22px' }],
-        'lg': ['17px', { lineHeight: '26px' }],
-        'xl': ['20px', { lineHeight: '28px' }],
-        '2xl': ['24px', { lineHeight: '32px' }],
-        '3xl': ['30px', { lineHeight: '38px' }],
-        '4xl': ['36px', { lineHeight: '44px' }],
-        '5xl': ['48px', { lineHeight: '56px' }],
-        '6xl': ['60px', { lineHeight: '68px' }],
-        '7xl': ['72px', { lineHeight: '80px' }],
+        ...wtFontSize,
         'h1': 'clamp(36px, 5vw, 48px)',
         'h2': 'clamp(28px, 4vw, 36px)',
         'h3': 'clamp(20px, 3vw, 24px)',
         'body': 'clamp(14px, 2vw, 16px)',
       },
+      boxShadow: {
+        "level-1": "var(--shadow-1)",
+        "level-2": "var(--shadow-2)",
+        "level-3": "var(--shadow-3)",
+      },
+      zIndex: {
+        base: "var(--z-base)",
+        sticky: "var(--z-sticky)",
+        dropdown: "var(--z-dropdown)",
+        overlay: "var(--z-overlay)",
+        modal: "var(--z-modal)",
+        toast: "var(--z-toast)",
+      },
+      minWidth: { target: "var(--target-min)" },
+      minHeight: { target: "var(--target-min)" },
+      borderColor: {
+        subtle: "hsl(var(--border-subtle))",
+        strong: "hsl(var(--border-strong))",
+      },
+      ringColor: { focus: "hsl(var(--focus-ring))" },
       colors: {
+        surface: {
+          1: "hsl(var(--surface-1))",
+          2: "hsl(var(--surface-2))",
+          3: "hsl(var(--surface-3))",
+        },
+        text: {
+          1: "hsl(var(--text-1))",
+          2: "hsl(var(--text-2))",
+          3: "hsl(var(--text-3))",
+        },
+        state: {
+          success: "hsl(var(--state-success))",
+          "success-bg": "hsl(var(--state-success-bg))",
+          warning: "hsl(var(--state-warning))",
+          "warning-bg": "hsl(var(--state-warning-bg))",
+          danger: "hsl(var(--state-danger))",
+          "danger-bg": "hsl(var(--state-danger-bg))",
+          info: "hsl(var(--state-info))",
+          "info-bg": "hsl(var(--state-info-bg))",
+        },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",

@@ -4,6 +4,9 @@ import { logger } from "./lib/logger";
 import "./i18n";
 import "./index.css";
 import "./styles/mobile.css";
+import { applyTypeScaleFlag } from "./lib/typeScaleFlag";
+
+applyTypeScaleFlag(import.meta.env.VITE_WT_TYPE_SCALE);
 
 // Register Service Worker for PWA
 if ('serviceWorker' in navigator) {
