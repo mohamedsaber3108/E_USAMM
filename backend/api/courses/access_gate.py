@@ -109,6 +109,14 @@ def deny(request):
     return CourseAccessLocked(entitlements.upsell_for(entitlements.COURSE_PACKAGE_FEATURE), _lang(request))
 
 
+def feature_on(user, key):
+    """True when the user's package includes the boolean feature key. H5P (P27-08a) asks here, so the
+    courses app keeps one place that reaches the entitlement resolver."""
+    from services import entitlements
+
+    return entitlements.has(user, key)
+
+
 def require_course_access(request, course):
     """Raise CourseAccessLocked (403) when the flag is on and the user may not open the course."""
     decision = evaluate(request, course)
