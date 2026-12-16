@@ -76,6 +76,35 @@
     --sidebar-accent-foreground: 180 70% 13%;
     --sidebar-border: 180 12% 88%;
     --sidebar-ring: 178 70% 13%;
+
+    /* WT-04 semantic tokens (additive). HSL triplets except where noted. */
+    --surface-1: 0 0% 100%;
+    --surface-2: 180 15% 97%;
+    --surface-3: 180 12% 93%;
+    --text-1: 180 70% 13%;
+    --text-2: 180 20% 25%;
+    --text-3: 180 10% 35%;
+    --border-subtle: 180 8% 52%;
+    --border-strong: 180 12% 35%;
+    --state-success: 160 84% 18%;
+    --state-success-bg: 160 50% 94%;
+    --state-warning: 30 90% 20%;
+    --state-warning-bg: 40 90% 93%;
+    --state-danger: 0 70% 35%;
+    --state-danger-bg: 0 80% 95%;
+    --state-info: 217 80% 35%;
+    --state-info-bg: 217 85% 95%;
+    --focus-ring: 178 70% 13%;
+    --target-min: 24px;
+    --shadow-1: 0 1px 2px 0 rgb(0 0 0 / 0.08);
+    --shadow-2: 0 4px 8px -2px rgb(0 0 0 / 0.12);
+    --shadow-3: 0 12px 24px -6px rgb(0 0 0 / 0.18);
+    --z-base: 0;
+    --z-sticky: 10;
+    --z-dropdown: 20;
+    --z-overlay: 30;
+    --z-modal: 40;
+    --z-toast: 50;
   }
 
   .dark {
@@ -115,6 +144,50 @@
     --sidebar-accent-foreground: 0 0% 95%;
     --sidebar-border: 178 20% 18%;
     --sidebar-ring: 178 55% 70%;
+
+    /* WT-04 dark values for variables that had none */
+    --success: 160 70% 45%;
+    --warning: 38 92% 55%;
+    --info: 217 91% 68%;
+    --card-red: 0 72% 58%;
+    --card-green: 160 70% 45%;
+    --card-blue: 217 91% 68%;
+    --card-yellow: 45 93% 55%;
+    --card-black: 0 0% 85%;
+    --success-foreground: 178 80% 8%;
+    --warning-foreground: 178 80% 8%;
+    --info-foreground: 178 80% 8%;
+    --deep-teal: 178 55% 33%;
+    --accent-teal: 178 45% 30%;
+
+    /* WT-04 semantic tokens, dark values */
+    --surface-1: 178 50% 6%;
+    --surface-2: 178 40% 10%;
+    --surface-3: 178 30% 15%;
+    --text-1: 0 0% 95%;
+    --text-2: 0 0% 78%;
+    --text-3: 0 0% 65%;
+    --border-subtle: 178 12% 50%;
+    --border-strong: 178 15% 68%;
+    --state-success: 160 70% 70%;
+    --state-success-bg: 160 50% 12%;
+    --state-warning: 40 90% 70%;
+    --state-warning-bg: 38 60% 12%;
+    --state-danger: 0 90% 80%;
+    --state-danger-bg: 0 50% 14%;
+    --state-info: 217 95% 80%;
+    --state-info-bg: 217 50% 14%;
+    --focus-ring: 178 55% 70%;
+    --target-min: 24px;
+    --shadow-1: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+    --shadow-2: 0 4px 8px -2px rgb(0 0 0 / 0.5);
+    --shadow-3: 0 12px 24px -6px rgb(0 0 0 / 0.6);
+    --z-base: 0;
+    --z-sticky: 10;
+    --z-dropdown: 20;
+    --z-overlay: 30;
+    --z-modal: 40;
+    --z-toast: 50;
   }
 }
 
@@ -505,3 +578,40 @@ body {
 :where([dir="rtl"], :lang(ar)) :where(p, li, dd, blockquote, label) {
   line-height: 1.7;
 }
+
+/* WT-05a type scale. Everything below needs html.wt-type-scale (build variable VITE_WT_TYPE_SCALE=1). */
+/* Values mirror wtTypeScale in tailwind.config.ts. With the class off, the variables are unset and Tailwind uses today's fallbacks. */
+html.wt-type-scale {
+  --wt-fs-xs: 12px; --wt-lh-xs: 18px;
+  --wt-fs-sm: 13px; --wt-lh-sm: 18px;
+  --wt-fs-base: 15px; --wt-lh-base: 22px;
+  --wt-fs-lg: 17px; --wt-lh-lg: 26px;
+  --wt-fs-xl: 20px; --wt-lh-xl: 28px;
+  --wt-fs-2xl: 24px; --wt-lh-2xl: 32px;
+  --wt-fs-3xl: 30px; --wt-lh-3xl: 38px;
+  --wt-fs-4xl: 36px; --wt-lh-4xl: 44px;
+  --wt-fs-5xl: 48px; --wt-lh-5xl: 56px;
+  --wt-fs-6xl: 60px; --wt-lh-6xl: 68px;
+  --wt-fs-7xl: 72px; --wt-lh-7xl: 80px;
+}
+
+/* Arabic: larger line height. Letter spacing is already normal by default, so nothing to reset. */
+html.wt-type-scale[dir="rtl"],
+html.wt-type-scale:lang(ar),
+html.wt-type-scale [dir="rtl"],
+html.wt-type-scale :lang(ar) {
+  --wt-lh-xs: 22px;
+  --wt-lh-sm: 24px;
+  --wt-lh-base: 28px;
+  --wt-lh-lg: 30px;
+  --wt-lh-xl: 34px;
+  --wt-lh-2xl: 38px;
+  --wt-lh-3xl: 44px;
+  --wt-lh-4xl: 52px;
+  --wt-lh-5xl: 64px;
+  --wt-lh-6xl: 76px;
+  --wt-lh-7xl: 88px;
+}
+
+/* No .text-N rules here on purpose. Tailwind's fontSize config reads these variables (tailwind.config.ts),
+   so md:text-lg, leading-* and tracking-* keep Tailwind's own order. Letter spacing is not touched at all. */
