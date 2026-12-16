@@ -226,6 +226,7 @@ export default function CourseCatalog() {
               <h3 className="font-semibold text-sm text-foreground mb-2">{t('courses.search').replace('...', '')}</h3>
               <Input
                 placeholder={t('courses.search')}
+                aria-label={t('wt12.catalogSearch')}
                 value={search}
                 onChange={e => updateFilter('search', e.target.value, true)}
                 className="bg-background/50 focus-ring"

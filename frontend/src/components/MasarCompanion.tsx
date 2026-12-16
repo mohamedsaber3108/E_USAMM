@@ -567,7 +567,7 @@ export default function MasarCompanion() {
                   <p className="text-white text-sm font-bold">{isAr ? 'مسار' : 'Masar'}</p>
                   <p className="text-teal-100 text-[10px]">{isAr ? 'رفيقك في التعلم' : 'Your learning companion'}</p>
                 </div>
-                <button onClick={dismiss} className="text-white/60 hover:text-white transition-colors p-1">
+                <button onClick={dismiss} aria-label={t('wt12.masarClose')} className="text-white/60 hover:text-white transition-colors p-1">
                   <X className="w-4 h-4" />
                 </button>
               </div>
@@ -624,6 +624,7 @@ export default function MasarCompanion() {
                   {LANDING_SCENARIOS.map((_, i) => (
                     <button
                       key={i}
+                      aria-label={`${t('wt12.masarTopic')} ${i + 1}`}
                       onClick={() => { setCurrentScenario(i); setSelectedResponse(null); }}
                       className={`w-2 h-2 rounded-full transition-all ${i === currentScenario ? 'bg-teal-600 scale-125' : 'bg-gray-200 dark:bg-gray-600 hover:bg-gray-300'}`}
                     />
@@ -680,6 +681,7 @@ export default function MasarCompanion() {
 
               <button
                 onClick={() => { setMode('minimized'); setExpression('idle'); }}
+                aria-label={t('wt12.masarClose')}
                 className="text-gray-400 hover:text-gray-600 p-1 relative z-10"
               >
                 <X className="w-4 h-4" />
@@ -723,7 +725,7 @@ export default function MasarCompanion() {
                   </button>
                 )}
               </div>
-              <button onClick={dismiss} className="text-gray-400 hover:text-gray-600 p-0.5 self-start">
+              <button onClick={dismiss} aria-label={t('wt12.masarClose')} className="text-gray-400 hover:text-gray-600 p-0.5 self-start">
                 <X className="w-4 h-4" />
               </button>
             </div>
