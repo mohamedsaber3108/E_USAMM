@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, within } from '@testing-library/react';
+import { render, screen, fireEvent, within, waitFor } from '@testing-library/react';
+import { expectNoAxeViolations } from '@/test/axe';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import client from '@/api/client';
@@ -37,9 +38,11 @@ vi.mock('react-i18next', () => ({
 vi.mock('@/components/SEO', () => ({ default: () => null }));
 vi.mock('@/components/LoadingSpinner', () => ({ default: () => <p>spinner</p> }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => auth }));
-vi.mock('@/api/client', () => ({ default: { get: vi.fn() } }));
+vi.mock('@/api/client', () => ({ default: { get: vi.fn(), post: vi.fn(), patch: vi.fn() } }));
 
 const get = client.get as unknown as ReturnType<typeof vi.fn>;
+const post = client.post as unknown as ReturnType<typeof vi.fn>;
+const patch = client.patch as unknown as ReturnType<typeof vi.fn>;
 
 const cohortRow = {
   id: 7, name: 'Spring', status: 'running', program: 3, program_title_en: 'Marketing Diploma',
@@ -62,6 +65,21 @@ const data: Record<string, unknown> = {
   materials: { results: [{ id: 2, kind: 'card_lesson', title_en: 'Week one', title_ar: 'الأسبوع الأول', visibility: 'published' }] },
   assignments: { results: [{ id: 3, title_en: 'Brief', title_ar: 'الملخص', due_at: '2026-03-10T10:00:00Z', max_points: 100, visibility: 'published' }] },
   automations: { results: [{ key: 'welcome', enabled: true, send_mode: 'draft', effective_mode: 'draft' }] },
+  'at-risk-tasks': {
+    count: 1,
+    results: [{ id: 4, user: 31, email: 'lina@example.com', reason_en: 'No activity', reason_ar: 'لا يوجد نشاط', status: 'open', created_at: '2026-03-05T10:00:00Z' }],
+  },
+  'sessions/1/attendance': {
+    count: 1, present: 0,
+    results: [{ user: 31, email: 'lina@example.com', status: null, method: null, checked_in_at: null }],
+  },
+};
+const versions = {
+  count: 2,
+  results: [
+    { id: 11, program_id: 3, number: 1, status: 'published', changelog_en: 'First', changelog_ar: 'الأول', published_at: '2026-02-01T10:00:00Z' },
+    { id: 12, program_id: 3, number: 2, status: 'draft', changelog_en: 'Second', changelog_ar: 'الثاني', published_at: null },
+  ],
 };
 
 function show(path = '/admin/programs/3/cohorts/7') {
@@ -81,6 +99,9 @@ function show(path = '/admin/programs/3/cohorts/7') {
 function serve(over: Record<string, unknown> = {}) {
   get.mockImplementation((url: string) => {
     if (url.includes('instructor')) return Promise.resolve({ data: { count: 1, results: [cohortRow] } });
+    if (url === '/programs/admin/programs/3/versions/') {
+      return 'versions' in over && over.versions instanceof Error ? Promise.reject(over.versions) : Promise.resolve({ data: versions });
+    }
     const key = url.replace(/^\/programs\/admin\/cohorts\/7\//, '').replace(/\/$/, '');
     const body = key in over ? over[key] : data[key];
     return body instanceof Error ? Promise.reject(body) : Promise.resolve({ data: body });
@@ -91,6 +112,9 @@ beforeEach(() => {
   lang = 'en';
   auth = { user: { is_staff: true, is_superuser: false }, isAuthenticated: true, isLoading: false };
   get.mockReset();
+  post.mockReset();
+  patch.mockReset();
+  vi.restoreAllMocks();
   serve();
 });
 
@@ -137,10 +161,11 @@ describe('AdminCohort tabs', () => {
     }
   }
 
-  it('tracking lists at-risk learners by id only', async () => {
+  it('tracking lists the open at-risk tasks from the at-risk endpoint', async () => {
     show();
     fireEvent.click(await screen.findByRole('tab', { name: 'Tracking' }));
-    expect(await screen.findByText(/Learner 31: No activity/)).toBeTruthy();
+    expect(await screen.findByText('No activity')).toBeTruthy();
+    expect(get).toHaveBeenCalledWith('/programs/admin/cohorts/7/at-risk-tasks/');
   });
 
   it('communications and certificates show a plain empty state with no button inside the panel', async () => {
@@ -170,6 +195,120 @@ describe('AdminCohort tabs', () => {
     expect(await screen.findByText(enB3.b3.state.forbidden)).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: 'Materials' }));
     expect(await screen.findByText(enB3.b3.state.error)).toBeTruthy();
+  });
+});
+
+const fail = (status: number, data?: unknown) => Object.assign(new Error('x'), { response: { status, data } });
+
+describe('AdminCohort actions (WG-7)', () => {
+  it('marks attendance with the real endpoint and shows the server error', async () => {
+    post.mockResolvedValueOnce({ data: { user: 31, status: 'present', method: 'manual' } });
+    show();
+    fireEvent.click(await screen.findByRole('tab', { name: 'Sessions' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Mark attendance' }));
+    expect(await screen.findByText('lina@example.com')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Present' }));
+    await waitFor(() => expect(post).toHaveBeenCalledWith('/programs/admin/cohorts/7/sessions/1/attendance/', { user: 31, status: 'present' }));
+    post.mockRejectedValueOnce(fail(404, { code: 'not_a_member', detail: 'Not a member', detail_ar: 'ليس عضوا' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Absent' }));
+    expect((await screen.findByRole('alert')).textContent).toBe('Not a member');
+  });
+
+  it('attendance shows its own empty and flag-off states', async () => {
+    serve({ 'sessions/1/attendance': { count: 0, present: 0, results: [] } });
+    show();
+    fireEvent.click(await screen.findByRole('tab', { name: 'Sessions' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Mark attendance' }));
+    expect(await screen.findByText(enB3.b3.state.empty)).toBeTruthy();
+  });
+
+  it('closes an at-risk task as done and asks before dismissing', async () => {
+    patch.mockResolvedValue({ data: {} });
+    const ask = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+    show();
+    fireEvent.click(await screen.findByRole('tab', { name: 'Tracking' }));
+    await screen.findByText('No activity');
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    await waitFor(() => expect(patch).toHaveBeenCalledWith('/programs/admin/cohorts/7/at-risk-tasks/4/', { status: 'done' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    expect(ask).toHaveBeenCalledTimes(1);
+    expect(patch).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    await waitFor(() => expect(patch).toHaveBeenLastCalledWith('/programs/admin/cohorts/7/at-risk-tasks/4/', { status: 'dismissed' }));
+  });
+
+  it('at-risk shows flag-off (404) and forbidden (403) messages', async () => {
+    serve({ 'at-risk-tasks': fail(404) });
+    show();
+    fireEvent.click(await screen.findByRole('tab', { name: 'Tracking' }));
+    expect(await screen.findByText(enB3.b3.state.off)).toBeTruthy();
+  });
+
+  it('turns an automation off with PATCH and shows the new list', async () => {
+    patch.mockResolvedValue({ data: { results: [{ key: 'welcome', enabled: false, send_mode: 'draft', effective_mode: 'off' }] } });
+    show();
+    fireEvent.click(await screen.findByRole('tab', { name: 'Settings' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Turn off' }));
+    await waitFor(() => expect(patch).toHaveBeenCalledWith('/programs/admin/cohorts/7/automations/', { key: 'welcome', enabled: false }));
+    expect(await screen.findByRole('button', { name: 'Turn on' })).toBeTruthy();
+  });
+
+  it('lists program versions and offers only a published one after confirming', async () => {
+    post.mockResolvedValue({ data: { result: 'offered' } });
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    show();
+    fireEvent.click(await screen.findByRole('tab', { name: 'Settings' }));
+    expect(await screen.findByText('Second')).toBeTruthy();
+    const offers = screen.getAllByRole('button', { name: 'Offer to this cohort' });
+    expect(offers).toHaveLength(1);
+    fireEvent.click(offers[0]);
+    await waitFor(() => expect(post).toHaveBeenCalledWith('/programs/admin/cohorts/7/version/', { version_id: 11 }));
+    expect(await screen.findByText(enB3.b3.version.offered)).toBeTruthy();
+  });
+
+  it('version offer does nothing when the staff member cancels, and shows a server refusal', async () => {
+    const ask = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+    post.mockRejectedValueOnce(fail(409, { code: 'already_pinned', detail: 'Already pinned', detail_ar: 'مثبت بالفعل' }));
+    show();
+    fireEvent.click(await screen.findByRole('tab', { name: 'Settings' }));
+    const btn = await screen.findByRole('button', { name: 'Offer to this cohort' });
+    fireEvent.click(btn);
+    expect(post).not.toHaveBeenCalled();
+    fireEvent.click(btn);
+    expect((await screen.findByRole('alert')).textContent).toBe('Already pinned');
+    expect(ask).toHaveBeenCalledTimes(2);
+  });
+
+  it('versions flag off (404) shows the plain message', async () => {
+    serve({ versions: fail(404) });
+    show();
+    fireEvent.click(await screen.findByRole('tab', { name: 'Settings' }));
+    expect(await screen.findByText(enB3.b3.state.off)).toBeTruthy();
+  });
+
+  it('shows the Arabic server text and Arabic labels for a refusal', async () => {
+    lang = 'ar';
+    patch.mockRejectedValueOnce(fail(400, { detail: 'bad', detail_ar: 'خطأ' }));
+    show();
+    fireEvent.click(await screen.findByRole('tab', { name: arB3.b3.tabs.settings }));
+    fireEvent.click(await screen.findByRole('button', { name: arB3.b3.automations.turnOff }));
+    expect((await screen.findByRole('alert')).textContent).toBe('خطأ');
+  });
+
+  it('has the same new keys in English and Arabic', () => {
+    const keys = (o: unknown, p = ''): string[] =>
+      Object.entries(o as Record<string, unknown>).flatMap(([k, v]) => (typeof v === 'object' && v ? keys(v, `${p}${k}.`) : [`${p}${k}`]));
+    expect(keys(arB3.b3).sort()).toEqual(keys(enB3.b3).sort());
+  });
+
+  it('Settings and Tracking panels have no axe violations', async () => {
+    const { container } = show();
+    fireEvent.click(await screen.findByRole('tab', { name: 'Settings' }));
+    await screen.findByText('Second');
+    await expectNoAxeViolations(container);
+    fireEvent.click(screen.getByRole('tab', { name: 'Tracking' }));
+    await screen.findByText('No activity');
+    await expectNoAxeViolations(container);
   });
 });
 

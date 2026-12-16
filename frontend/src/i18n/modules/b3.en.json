@@ -79,7 +79,32 @@
       "mode": "Send mode",
       "yes": "On",
       "no": "Off",
-      "note": "These settings are read only here."
+      "note": "Turning one on sends nothing by itself. Sending also needs the platform switches."
+    },
+    "actionError": "The change was not saved.",
+    "attendance": {
+      "title": "Attendance",
+      "show": "Mark attendance",
+      "hide": "Close"
+    },
+    "atRisk": {
+      "done": "Done",
+      "dismiss": "Dismiss",
+      "confirmDismiss": "Dismiss this at-risk task? It will leave the open list."
+    },
+    "automations": {
+      "action": "Action",
+      "turnOn": "Turn on",
+      "turnOff": "Turn off"
+    },
+    "version": {
+      "title": "Program versions",
+      "number": "Version",
+      "changelog": "Changes",
+      "published": "Published",
+      "offer": "Offer to this cohort",
+      "confirmOffer": "Offer version {{number}} to this cohort?",
+      "offered": "The version was sent to this cohort."
     }
   }
 }
