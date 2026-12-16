@@ -9,7 +9,7 @@ import { StatusRegion } from '@/components/ui/status-region';
 import Contact from '@/pages/Contact';
 import Pricing from '@/pages/Pricing';
 
-const env = vi.hoisted(() => ({ lang: 'en', post: vi.fn(), get: vi.fn() }));
+const env = vi.hoisted(() => ({ lang: 'en', post: vi.fn(), get: vi.fn(), toast: vi.fn() }));
 
 vi.mock('react-i18next', async () => {
   const { makeT: mk } = await import('@/test/accessibleNames');
@@ -22,7 +22,7 @@ vi.mock('../api/client', () => ({ default: { post: env.post, get: env.get } }));
 vi.mock('@/components/SEO', () => ({ default: () => null }));
 vi.mock('@/components/CurrencySelector', () => ({ default: () => null }));
 vi.mock('@/components/CoursePrice', () => ({ CoursePrice: () => null }));
-vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: vi.fn() }) }));
+vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: env.toast }) }));
 vi.mock('@/contexts/CurrencyContext', () => ({
   useCurrency: () => ({ formatFromBase: (n: number) => String(n), isDisplayOnly: false, displayCurrency: 'USD' }),
 }));
@@ -38,13 +38,14 @@ describe.each(LANGS)('WT-14 live regions (%s)', (lang) => {
     env.lang = lang;
     env.post.mockReset();
     env.get.mockReset();
+    env.toast.mockReset();
   });
 
-  it('flag on: spinner has role=status and a visible label', () => {
+  it('flag on: spinner has role=status and a visible label', async () => {
     vi.stubEnv('VITE_WT_LIVE_REGIONS', 'true');
     render(<LoadingSpinner />);
     const el = screen.getByRole('status');
-    expect(el.textContent).toBe(makeT(lang)('wt14.loading'));
+    await waitFor(() => expect(el.textContent).toBe(makeT(lang)('wt14.loading')));
     expect(el.textContent).not.toBe('wt14.loading');
   });
 
@@ -80,11 +81,35 @@ describe.each(LANGS)('WT-14 live regions (%s)', (lang) => {
     expect(container.querySelector('[role="alert"], [role="status"]')).toBeNull();
   });
 
-  it('flag on: pricing load failure is announced', async () => {
+  it('flag on: pricing regions stay mounted through loading, text is added after', async () => {
     vi.stubEnv('VITE_WT_LIVE_REGIONS', 'true');
-    env.get.mockRejectedValue(new Error('down'));
+    let fail: (e: Error) => void = () => {};
+    env.get.mockReturnValue(new Promise((_, reject) => { fail = reject; }));
     render(<MemoryRouter><Pricing /></MemoryRouter>);
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe(makeT(lang)('wt14.pricingError')));
+    const alertEl = screen.getByTestId('status-region-alert');
+    expect(alertEl.textContent).toBe('');
+    expect(screen.getByTestId('status-region').textContent).toBe('');
+    fail(new Error('down'));
+    await waitFor(() => expect(alertEl.textContent).toBe(makeT(lang)('wt14.pricingError')));
+    // Same DOM node: it was not remounted when loading ended.
+    expect(screen.getByTestId('status-region-alert')).toBe(alertEl);
+    expect(screen.getByTestId('status-region').textContent).toBe('');
+  });
+
+  it('flag on: contact result is announced once (toast is skipped)', async () => {
+    vi.stubEnv('VITE_WT_LIVE_REGIONS', 'true');
+    env.post.mockResolvedValue({});
+    const { container } = render(<MemoryRouter><Contact /></MemoryRouter>);
+    fireEvent.submit(container.querySelector('form') as HTMLFormElement);
+    await waitFor(() => expect(screen.getByTestId('status-region').textContent).toBe(makeT(lang)('wt14.contactSuccess')));
+    expect(env.toast).not.toHaveBeenCalled();
+  });
+
+  it('flag unset: contact still fires the toast', async () => {
+    env.post.mockResolvedValue({});
+    const { container } = render(<MemoryRouter><Contact /></MemoryRouter>);
+    fireEvent.submit(container.querySelector('form') as HTMLFormElement);
+    await waitFor(() => expect(env.toast).toHaveBeenCalled());
   });
 
   it('flag unset: pricing failure shows no live region', async () => {
@@ -97,10 +122,21 @@ describe.each(LANGS)('WT-14 live regions (%s)', (lang) => {
 });
 
 describe('StatusRegion', () => {
-  it('assertive uses role=alert, polite uses role=status', () => {
-    const { rerender } = render(<StatusRegion message="x" politeness="assertive" />);
-    expect(screen.getByRole('alert').getAttribute('aria-live')).toBe('assertive');
-    rerender(<StatusRegion message="x" />);
-    expect(screen.getByRole('status').getAttribute('aria-live')).toBe('polite');
+  it('renders both regions, fills only one, keeps the same nodes and roles', () => {
+    const { rerender } = render(<StatusRegion message="" />);
+    const status = screen.getByRole('status');
+    const alert = screen.getByRole('alert');
+    expect(status.getAttribute('aria-live')).toBe('polite');
+    expect(alert.getAttribute('aria-live')).toBe('assertive');
+    expect(status.textContent).toBe('');
+    expect(alert.textContent).toBe('');
+    rerender(<StatusRegion message="x" politeness="assertive" />);
+    expect(alert.textContent).toBe('x');
+    expect(status.textContent).toBe('');
+    rerender(<StatusRegion message="y" />);
+    expect(status.textContent).toBe('y');
+    expect(alert.textContent).toBe('');
+    expect(screen.getByRole('status')).toBe(status);
+    expect(screen.getByRole('alert')).toBe(alert);
   });
 });

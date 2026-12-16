@@ -32,19 +32,24 @@ export default function Contact() {
       await api.post('/contact/', formData);
       if (liveOn) setStatus({ text: t('wt14.contactSuccess'), kind: 'polite' });
 
-      toast({
-        title: t('contact.successTitle'),
-        description: t('contact.successDesc'),
-      });
+      // Flag on: the visible live region carries the result, so no second (toast) announcement.
+      if (!liveOn) {
+        toast({
+          title: t('contact.successTitle'),
+          description: t('contact.successDesc'),
+        });
+      }
 
       setFormData({ name: '', email: '', subject: '', message: '' });
     } catch (error) {
       if (liveOn) setStatus({ text: t('wt14.contactError'), kind: 'assertive' });
-      toast({
-        title: t('contact.errorTitle'),
-        description: t('contact.errorDesc'),
-        variant: 'destructive',
-      });
+      if (!liveOn) {
+        toast({
+          title: t('contact.errorTitle'),
+          description: t('contact.errorDesc'),
+          variant: 'destructive',
+        });
+      }
     } finally {
       setIsSubmitting(false);
     }

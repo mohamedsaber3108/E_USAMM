@@ -15,18 +15,32 @@ interface StatusRegionProps {
   className?: string;
 }
 
-/** The region element stays mounted and only its text changes, so screen readers announce the change. */
+/**
+ * Two regions that stay mounted and start empty: role=status (polite) and role=alert (assertive).
+ * Only the one matching `politeness` gets the message; the other is cleared. Roles never change.
+ */
 export function StatusRegion({ message, politeness = 'polite', className = '' }: StatusRegionProps) {
   const assertive = politeness === 'assertive';
   return (
-    <div
-      role={assertive ? 'alert' : 'status'}
-      aria-live={assertive ? 'assertive' : 'polite'}
-      aria-atomic="true"
-      data-testid="status-region"
-      className={`text-sm ${assertive ? 'text-destructive' : 'text-muted-foreground'} ${className}`}
-    >
-      {message}
-    </div>
+    <>
+      <div
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        data-testid="status-region"
+        className={`text-sm text-muted-foreground ${className}`}
+      >
+        {assertive ? '' : message}
+      </div>
+      <div
+        role="alert"
+        aria-live="assertive"
+        aria-atomic="true"
+        data-testid="status-region-alert"
+        className={`text-sm text-destructive ${className}`}
+      >
+        {assertive ? message : ''}
+      </div>
+    </>
   );
 }

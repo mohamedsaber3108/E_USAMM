@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { motion } from '@/lib/motion';
 import UsamLogo from "@/components/brand/UsamLogo";
 import { useTranslation } from 'react-i18next';
@@ -8,26 +9,29 @@ interface LoadingSpinnerProps {
   className?: string;
 }
 
-// Hook lives in its own component so the flag-off render calls no extra hook.
-function SpinnerLabel() {
+// Hooks live in their own component so the flag-off render calls no extra hook.
+// The status region mounts empty; the label is set right after mount so screen readers announce it.
+function LiveSpinner({ className }: { className: string }) {
   const { t } = useTranslation();
-  return <span className="mt-3 text-sm text-muted-foreground">{t('wt14.loading')}</span>;
+  const [label, setLabel] = useState('');
+  useEffect(() => {
+    setLabel(t('wt14.loading'));
+  }, [t]);
+  return (
+    <div className={`flex flex-col items-center justify-center min-h-screen ${className}`}>
+      <motion.div
+        animate={{ opacity: [0.4, 1, 0.4], scale: [0.95, 1, 0.95] }}
+        transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
+      >
+        <UsamLogo height={40} decorative />
+      </motion.div>
+      <span role="status" aria-live="polite" className="mt-3 text-sm text-muted-foreground">{label}</span>
+    </div>
+  );
 }
 
 export default function LoadingSpinner({ className = '' }: LoadingSpinnerProps) {
-  if (liveRegionsEnabled()) {
-    return (
-      <div role="status" aria-live="polite" className={`flex flex-col items-center justify-center min-h-screen ${className}`}>
-        <motion.div
-          animate={{ opacity: [0.4, 1, 0.4], scale: [0.95, 1, 0.95] }}
-          transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
-        >
-          <UsamLogo height={40} decorative />
-        </motion.div>
-        <SpinnerLabel />
-      </div>
-    );
-  }
+  if (liveRegionsEnabled()) return <LiveSpinner className={className} />;
 
   return (
     <div className={`flex items-center justify-center min-h-screen ${className}`}>

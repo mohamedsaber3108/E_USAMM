@@ -75,14 +75,33 @@ export default function PricingPage() {
     return filter === 'free' ? item.is_free : !item.is_free;
   });
 
+  // Flag on: regions stay mounted (empty) through loading; text is added after the load fails.
+  const errorRegion = liveOn ? (
+    <StatusRegion
+      className="text-center"
+      politeness={loadFailed ? 'assertive' : 'polite'}
+      message={loadFailed ? t('wt14.pricingError') : ''}
+    />
+  ) : null;
   const freeCourses = courses.filter(c => c.is_free).length;
   const paidCourses = courses.filter(c => !c.is_free).length;
 
   if (loading) {
+    // Flag on: the (empty) error region is mounted during loading too, so the later text is announced.
+    if (liveOn) {
+      return (
+        <>
+          {errorRegion}
+          <LoadingSpinner />
+        </>
+      );
+    }
     return <LoadingSpinner />;
   }
 
   return (
+    <>
+    {errorRegion}
     <div className="min-h-screen bg-background">
       {/* Header */}
       <div className="relative overflow-hidden bg-gradient-to-r from-primary to-teal-700 dark:from-primary/80 dark:to-teal-900">
@@ -137,13 +156,6 @@ export default function PricingPage() {
           ))}
           <CurrencySelector className="ms-2" />
         </div>
-        {liveOn && (
-          <StatusRegion
-            className="mt-3 text-center"
-            politeness={loadFailed ? 'assertive' : 'polite'}
-            message={loadFailed ? t('wt14.pricingError') : ''}
-          />
-        )}
         {isDisplayOnly && (
           <p className="mt-3 text-center text-xs text-muted-foreground">
             {t('currency.displayEstimateNote', 'Amounts shown in {{currency}} are display estimates only. Payment is charged in EGP.', { currency: displayCurrency })}
@@ -267,5 +279,6 @@ export default function PricingPage() {
         </p>
       </div>
     </div>
+    </>
   );
 }
