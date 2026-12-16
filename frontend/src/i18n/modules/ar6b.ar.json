@@ -1,0 +1,163 @@
+{
+  "adminNotifications": {
+    "draft_ai": "مسودة عربية كتبها الذكاء الاصطناعي، تنتظر مراجعة المالك",
+    "title": "إدارة الإشعارات",
+    "subtitle": "إشعارات المنصة وسجلات البريد الإلكتروني",
+    "unauthorized": "غير مصرح",
+    "unauthorizedBody": "هذه الصفحة للمشرفين فقط",
+    "back": "العودة إلى لوحة الإدارة",
+    "broadcast": "بث إشعار",
+    "stats": {
+      "total": "إجمالي الإشعارات",
+      "unread": "غير مقروءة",
+      "emailsSent": "رسائل مرسلة",
+      "emailsFailed": "رسائل فاشلة"
+    },
+    "tabs": {
+      "notifications": "الإشعارات",
+      "emails": "سجل البريد"
+    },
+    "search": "بحث...",
+    "searchLabel": "بحث",
+    "list": {
+      "title": "جميع الإشعارات",
+      "allTypes": "كل الأنواع",
+      "typeFilter": "تصفية حسب النوع",
+      "empty": "لا توجد إشعارات",
+      "byType": "حسب النوع"
+    },
+    "cols": {
+      "type": "النوع",
+      "title": "العنوان",
+      "read": "القراءة",
+      "date": "التاريخ",
+      "actions": "الإجراءات",
+      "subject": "الموضوع",
+      "recipient": "المستلم",
+      "status": "الحالة"
+    },
+    "read": "مقروء",
+    "unread": "غير مقروء",
+    "delete": "حذف",
+    "types": {
+      "system": "نظام",
+      "course": "دورة",
+      "achievement": "إنجاز",
+      "reminder": "تذكير",
+      "promotion": "ترويج",
+      "streak": "سلسلة",
+      "social": "اجتماعي"
+    },
+    "emails": {
+      "title": "سجل البريد الإلكتروني",
+      "empty": "لا توجد سجلات",
+      "allStatuses": "كل الحالات",
+      "statusFilter": "تصفية حسب الحالة"
+    },
+    "emailStatus": {
+      "pending": "معلق",
+      "sent": "مرسل",
+      "delivered": "مسلم",
+      "opened": "مفتوح",
+      "clicked": "تم النقر",
+      "bounced": "مرتد",
+      "failed": "فاشل"
+    },
+    "modal": {
+      "title": "بث إشعار للجميع",
+      "titlePlaceholder": "عنوان الإشعار",
+      "bodyPlaceholder": "محتوى الإشعار",
+      "urlPlaceholder": "رابط الإجراء (اختياري)",
+      "cancel": "إلغاء",
+      "send": "بث"
+    },
+    "toast": {
+      "broadcastSent": "تم إرسال الإشعار إلى {{count}} مستخدم",
+      "broadcastFailed": "فشل إرسال الإشعار",
+      "deleted": "تم حذف الإشعار",
+      "deleteFailed": "فشل حذف الإشعار"
+    }
+  },
+  "adminBundles": {
+    "draft_ai": "مسودة عربية كتبها الذكاء الاصطناعي، تنتظر مراجعة المالك",
+    "title": "إدارة الحزم",
+    "subtitle": "إدارة حزم السوق ومجموعات الدورات من نظامين مختلفين",
+    "seoDescription": "إدارة حزم المنصة",
+    "back": "لوحة التحكم",
+    "stats": {
+      "marketplace": "حزم السوق",
+      "activeFeatured": "نشطة / مميزة",
+      "official": "مجموعات رسمية",
+      "personal": "مجموعات شخصية (مسار)"
+    },
+    "tabs": {
+      "marketplace": "حزم السوق",
+      "courseBundles": "مجموعات الدورات"
+    },
+    "marketplace": {
+      "title": "حزم السوق (bundles.Bundle)",
+      "subtitle": "حزم تجارية تحتوي على دورات ومحاكاة ورحلات مهنية مع أسعار وخصومات",
+      "empty": "لا توجد حزم في السوق بعد"
+    },
+    "course": {
+      "title": "مجموعات الدورات (courses.CourseBundle)",
+      "subtitle": "مجموعات دورات ينشئها نظام مسار الذكي أو يتم إنشاؤها يدويًا، دورات فقط بدون محاكاة",
+      "empty": "لا توجد مجموعات دورات بعد"
+    },
+    "cols": {
+      "name": "الاسم",
+      "type": "النوع",
+      "content": "المحتوى",
+      "price": "السعر",
+      "purchases": "المشتريات",
+      "status": "الحالة",
+      "actions": "إجراءات",
+      "title": "العنوان",
+      "source": "المصدر",
+      "domain": "المجال",
+      "courses": "الدورات",
+      "level": "المستوى"
+    },
+    "bundleTypes": {
+      "course_pack": "حزمة دورات",
+      "simulation_pack": "حزمة محاكاة",
+      "career_bundle": "حزمة مهنية",
+      "complete_pack": "حزمة كاملة"
+    },
+    "status": {
+      "active": "نشط",
+      "inactive": "معطل",
+      "featured": "مميز",
+      "landing": "صفحة هبوط",
+      "official": "رسمي",
+      "masar": "مسار AI"
+    },
+    "actions": {
+      "editPricing": "تعديل التسعير",
+      "deactivate": "تعطيل",
+      "activate": "تفعيل",
+      "feature": "تمييز",
+      "unfeature": "إلغاء التمييز"
+    },
+    "pricing": {
+      "type": "نوع التسعير",
+      "free": "مجاني",
+      "paid": "مدفوع",
+      "price": "السعر",
+      "currency": "العملة",
+      "egp": "جنيه مصري (EGP)",
+      "usd": "دولار أمريكي (USD)",
+      "cancel": "إلغاء",
+      "save": "حفظ"
+    },
+    "toast": {
+      "statusUpdated": "تم تحديث حالة الحزمة",
+      "statusFailed": "فشل تحديث الحالة",
+      "featuredUpdated": "تم تحديث التمييز",
+      "updateFailed": "فشل التحديث",
+      "courseBundleUpdated": "تم تحديث حالة المجموعة",
+      "pricingUpdated": "تم تحديث التسعير بنجاح",
+      "pricingFailed": "فشل تحديث التسعير"
+    }
+  }
+}
