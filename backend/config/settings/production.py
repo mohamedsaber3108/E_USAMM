@@ -198,6 +198,9 @@ LOGGING = {
     },
 }
 
+# django_crontab: manage.py would otherwise default to dev settings inside cron.
+CRONTAB_COMMAND_PREFIX = "DJANGO_SETTINGS_MODULE=config.settings.production"
+
 # Database - PostgreSQL for production
 # =====================================
 _POSTGRES_PASSWORD = os.environ.get("POSTGRES_PASSWORD")
