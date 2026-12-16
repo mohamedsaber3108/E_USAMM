@@ -61,6 +61,18 @@ CATALOGUE = {
         # P06-S2-T06 fix r1: showing a learner's real email and name, and searching the full directory.
         # Role-only; seeded to Super Admin only (access 0004). Not users.user.view on purpose.
         _role_only("users.pii.reveal", "critical", "Show a person's real email and name, and search by part of an email"),
+        # P27-01: role-only codes. lia_import.manage starts AI-assisted imports of untrusted files (spend and
+        # prompt risk), experiments.manage changes what learners see. "high" for both (default taken, Lead may change).
+        _role_only("lia_import.manage", "high", "Import LiaScript files into draft courses"),
+        _role_only("experiments.manage", "high", "Create and stop A/B experiments"),
+        # REG-1 (pack wave W1): role-only, nothing enforces them until the item lands. Sensitivity is a default
+        # (Lead may change): AI spend and mail to many people are high, sending is critical.
+        _role_only("programs.builder.run", "high", "Run the program builder (spends AI credits)"),
+        _role_only("programs.deck.edit", "medium", "Edit program deck settings"),
+        _role_only("ops.segment.view", "medium", "View learner segments, funnels and heatmaps"),
+        _role_only("ops.campaign.manage", "high", "Create and edit email campaigns"),
+        _role_only("ops.campaign.send", "critical", "Approve and send an email campaign"),
+        _role_only("promo.partner.manage", "high", "Manage partner attribution on promo codes"),
         # P06 T3: the four admin_ai checks that were local "is superuser" classes. Superuser-only
         # (empty django_perm, not role_only): no role or grant can give them, same as before.
         CataloguePermission("users.user.set_status", "", "critical", "Change is_staff or is_active of a user"),
@@ -68,6 +80,10 @@ CATALOGUE = {
         CataloguePermission("ops.backup.record", "", "high", "Record a backup or restore test"),
         CataloguePermission("ops.flag.toggle", "", "high", "Switch an admin module flag"),
         CataloguePermission("ops.launch_state.view", "", "high", "Read the launch state page"),
+        # C4 campaigns: role-only (a grant or role can give them, plain staff has none; superuser passes).
+        _role_only("ops.campaigns.manage", "high", "Create, edit, preview and test-send email campaigns"),
+        _role_only("ops.campaigns.approve", "critical", "Approve an email campaign made by someone else"),
+        _role_only("ops.campaigns.send", "critical", "Start or continue the send of an approved email campaign"),
     )
 }
 

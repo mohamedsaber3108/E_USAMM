@@ -908,8 +908,10 @@ class QualityAssuranceService:
             from services import card_richness
 
             blocking_mode = card_richness.blocking_enabled()
-            for text in card_richness.course_findings(card_richness.score_course(course)):
+            richness = card_richness.score_course(course)
+            for text in card_richness.course_findings(richness):
                 (blocking_issues if blocking_mode else warnings).append(text)
+            warnings.extend(card_richness.a11y_findings(richness))  # P27-07a: always WARN
         except Exception:
             logger.exception("Card richness failed for course id=%s", getattr(course, "id", None))
 
