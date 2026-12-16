@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { toast } from 'sonner';
 import SEO from '@/components/SEO';
 import client from '@/api/client';
@@ -69,6 +70,44 @@ const REPORT_FIELDS = ['total', 'sent', 'failed', 'bounced', 'unsubscribed', 'qu
 const CANCELLABLE = ['draft', 'pending_approval', 'approved', 'scheduled', 'sending', 'paused'];
 // shortcut: the preview API sends no min group, so this copies the WG-2 default (5); use its min_group if the API adds it.
 const MIN_GROUP = 5;
+// Static t() calls only: the admin i18n gate (G2) rejects keys built at run time.
+function labelMaps(t: TFunction) {
+  const mode: Record<string, string> = {
+    draft: t('adminCampaigns.mode_draft'),
+    approve_each: t('adminCampaigns.mode_approve_each'),
+    approve_batch: t('adminCampaigns.mode_approve_batch'),
+  };
+  const status: Record<string, string> = {
+    draft: t('adminCampaigns.status_draft'),
+    pending_approval: t('adminCampaigns.status_pending_approval'),
+    approved: t('adminCampaigns.status_approved'),
+    scheduled: t('adminCampaigns.status_scheduled'),
+    sending: t('adminCampaigns.status_sending'),
+    paused: t('adminCampaigns.status_paused'),
+    completed: t('adminCampaigns.status_completed'),
+    cancelled: t('adminCampaigns.status_cancelled'),
+    failed: t('adminCampaigns.status_failed'),
+  };
+  const done: Record<string, string> = {
+    submit: t('adminCampaigns.done_submit'),
+    approve: t('adminCampaigns.done_approve'),
+    cancel: t('adminCampaigns.done_cancel'),
+    'send-next-batch': t('adminCampaigns.done_send_next_batch'),
+  };
+  const report: Record<(typeof REPORT_FIELDS)[number], string> = {
+    total: t('adminCampaigns.r_total'),
+    sent: t('adminCampaigns.r_sent'),
+    failed: t('adminCampaigns.r_failed'),
+    bounced: t('adminCampaigns.r_bounced'),
+    unsubscribed: t('adminCampaigns.r_unsubscribed'),
+    queued: t('adminCampaigns.r_queued'),
+    pending: t('adminCampaigns.r_pending'),
+    suppressed: t('adminCampaigns.r_suppressed'),
+    skipped: t('adminCampaigns.r_skipped'),
+    blocked: t('adminCampaigns.r_blocked'),
+  };
+  return { mode, status, done, report };
+}
 const focusOnMount = (el: HTMLElement | null) => el?.focus();
 const statusOf = (e: unknown) => (e as { response?: { status?: number } } | null)?.response?.status;
 const inputCls = 'w-full rounded-md border border-gray-300 dark:border-gray-600 bg-transparent px-3 py-2 text-sm';
@@ -119,6 +158,7 @@ interface FormCtx {
 // Module level on purpose: a component defined inside the page would remount on every render and lose typed text.
 function CampaignForm({ initial, submitLabel, onSubmit, ctx }: { initial: FormValues; submitLabel: string; onSubmit: (v: FormValues) => void; ctx: FormCtx }) {
   const { t } = useTranslation();
+  const labels = labelMaps(t);
   const [v, setV] = useState<FormValues>(initial);
   const set = <K extends keyof FormValues>(k: K, val: FormValues[K]) => setV((p) => ({ ...p, [k]: val }));
   const uid = useId();
@@ -167,7 +207,7 @@ function CampaignForm({ initial, submitLabel, onSubmit, ctx }: { initial: FormVa
         {t('adminCampaigns.fMode')}
         <select className={inputCls} value={v.send_mode} onChange={(e) => set('send_mode', e.target.value)}>
           {MODES.map((m) => (
-            <option key={m} value={m}>{t(`adminCampaigns.mode_${m}`)}</option>
+            <option key={m} value={m}>{labels.mode[m]}</option>
           ))}
         </select>
       </label>
@@ -192,6 +232,7 @@ function CampaignForm({ initial, submitLabel, onSubmit, ctx }: { initial: FormVa
 
 export default function AdminCampaigns() {
   const { t, i18n } = useTranslation();
+  const labels = labelMaps(t);
   const { user } = useAuth();
   const qc = useQueryClient();
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -287,7 +328,7 @@ export default function AdminCampaigns() {
       (await client.post(`${BASE}${a.id}/${a.verb}/`)).data,
     onSuccess: (_d, a) => {
       setConfirmCancel(false);
-      done(t(`adminCampaigns.done_${a.verb.replace(/-/g, '_')}`))();
+      done(labels.done[a.verb])();
     },
     onError: fail,
   });
@@ -332,7 +373,7 @@ export default function AdminCampaigns() {
   const isCreator = !!c && !!user && c.created_by === user.id;
   const approvedByOther = !!c && c.approved_by !== null && c.approved_by !== c.created_by;
   const scheduleDue = !!c && c.status === 'scheduled' && (!c.send_at || new Date(c.send_at).getTime() <= Date.now());
-  const statusLabel = (s: string) => (STATUSES.includes(s) ? t(`adminCampaigns.status_${s}`) : s);
+  const statusLabel = (s: string) => (STATUSES.includes(s) ? labels.status[s] : s);
   const recipientsText = (id: number) =>
     recipients[id] < MIN_GROUP ? t('adminCampaigns.recipientsHidden', { count: MIN_GROUP }) : t('adminCampaigns.recipients', { n: nf.format(recipients[id]) });
   const sendValues = c && sendForm?.id === c.id ? sendForm.v : c ? initialValues(c) : null;
@@ -348,7 +389,7 @@ export default function AdminCampaigns() {
               <li key={row.id} className="flex flex-wrap items-center gap-3 text-sm" data-testid={`campaign-${row.id}`}>
                 <span className="font-medium">{row.name}</span>
                 <span className="rounded-full bg-gray-100 dark:bg-gray-800 px-2 py-0.5 text-xs">{statusLabel(row.status)}</span>
-                <span className="text-xs text-muted-foreground">{t(`adminCampaigns.mode_${MODES.includes(row.send_mode) ? row.send_mode : 'draft'}`)}</span>
+                <span className="text-xs text-muted-foreground">{labels.mode[MODES.includes(row.send_mode) ? row.send_mode : 'draft']}</span>
                 <button type="button" className={btnCls} onClick={() => { setSelectedId(row.id); setConfirmCancel(false); setConfirmSend(false); }}>
                   {t('adminCampaigns.open', { name: row.name })}
                 </button>
@@ -363,7 +404,7 @@ export default function AdminCampaigns() {
           <h2 id="camp-detail-title" ref={detailHeading} tabIndex={-1} className="text-lg font-semibold">{c.name}</h2>
           <dl className="grid gap-2 sm:grid-cols-3 text-sm">
             <div><dt className="text-gray-500">{t('adminCampaigns.fStatus')}</dt><dd data-testid="campaign-status">{statusLabel(c.status)}</dd></div>
-            <div><dt className="text-gray-500">{t('adminCampaigns.fMode')}</dt><dd>{t(`adminCampaigns.mode_${MODES.includes(c.send_mode) ? c.send_mode : 'draft'}`)}</dd></div>
+            <div><dt className="text-gray-500">{t('adminCampaigns.fMode')}</dt><dd>{labels.mode[MODES.includes(c.send_mode) ? c.send_mode : 'draft']}</dd></div>
             <div><dt className="text-gray-500">{t('adminCampaigns.fTemplate')}</dt><dd dir="ltr">{c.template_key}</dd></div>
             <div><dt className="text-gray-500">{t('adminCampaigns.fSendAt')}</dt><dd>{when(c.send_at)}</dd></div>
             <div><dt className="text-gray-500">{t('adminCampaigns.fTimezone')}</dt><dd dir="ltr">{c.timezone}</dd></div>
@@ -481,7 +522,7 @@ export default function AdminCampaigns() {
               {report.data && report.data.total > 0 && (
                 <dl className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-sm">
                   {REPORT_FIELDS.map((f) => (
-                    <div key={f}><dt className="text-gray-500">{t(`adminCampaigns.r_${f}`)}</dt><dd data-testid={`report-${f}`}>{nf.format(report.data[f])}</dd></div>
+                    <div key={f}><dt className="text-gray-500">{labels.report[f]}</dt><dd data-testid={`report-${f}`}>{nf.format(report.data[f])}</dd></div>
                   ))}
                 </dl>
               )}
