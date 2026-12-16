@@ -396,6 +396,15 @@ WT_TYPE_SCALE_ENABLED = practice_v2_flag(os.getenv("WT_TYPE_SCALE_ENABLED"))  # 
 WT_FONT_PRELOAD_ENABLED = practice_v2_flag(os.getenv("WT_FONT_PRELOAD_ENABLED"))  # WT-05b name only; the real switch is build variable VITE_WT_FONT_PRELOAD
 WT_SHARE_ASSETS_ENABLED = practice_v2_flag(os.getenv("WT_SHARE_ASSETS_ENABLED"))  # WT-08 share image and install files
 WT_BUTTON_CURSOR_ENABLED = practice_v2_flag(os.getenv("WT_BUTTON_CURSOR_ENABLED"))  # WT-17 pointer cursor on buttons
+
+# REG-3 (pack wave W3, website-transformation items, PACK-BUILD-ADR section 12). Same rule: off unless explicit on.
+WT_PAGE_TITLES_ENABLED = practice_v2_flag(os.getenv("WT_PAGE_TITLES_ENABLED"))  # WT-10 page titles
+WT_NESTING_FIX_ENABLED = practice_v2_flag(os.getenv("WT_NESTING_FIX_ENABLED"))  # WT-13 no link around button, logical classes
+WT_LIVE_REGIONS_ENABLED = practice_v2_flag(os.getenv("WT_LIVE_REGIONS_ENABLED"))  # WT-14 status region and spinner role
+WT_MOTION_DATA_ENABLED = practice_v2_flag(os.getenv("WT_MOTION_DATA_ENABLED"))  # WT-22 and WT-40 "Motion and data" setting
+WT_SEARCH_V2_ENABLED = practice_v2_flag(os.getenv("WT_SEARCH_V2_ENABLED"))  # WT-27b catalogue filters and chips
+WT_TARGET_SIZE_ENABLED = practice_v2_flag(os.getenv("WT_TARGET_SIZE_ENABLED"))  # WT-33 focus not obscured, target size
+WT_AUTH_FLOW_ENABLED = practice_v2_flag(os.getenv("WT_AUTH_FLOW_ENABLED"))  # WT-51 sign-up landing, checkout redirect, verify button
 PRACTICE_ELO_K_AFTER = os.getenv("PRACTICE_ELO_K_AFTER", "30")
 PRACTICE_CALIBRATE_MIN = os.getenv("PRACTICE_CALIBRATE_MIN", "20")
 # Mastery and event hook after a graded v2 attempt (plan P14 T14). Off by default. Weight: default taken, owner may change.
@@ -759,6 +768,10 @@ CRONJOBS = [
     ("0 9 * * *", "tasks.notification_tasks.scheduled_reengagement_scan"),
     # AI health probe: one cheap real call, capped per day by AI_PROBE_DAILY_MAX (every 5 minutes)
     ("*/5 * * * *", "services.ai_probe.run_ai_probe"),
+    # REG-3 (pack wave W3): stubs that return at once while their admin module is off. C8 and D3 fill the bodies.
+    # Schedules are defaults taken, owner may change. The task names are not in the ADR (it names only the files).
+    ("0 7 * * *", "tasks.mail_digest.run_daily_digest"),  # C8 daily owner digest (module ops_automations_enabled)
+    ("*/5 * * * *", "tasks.mailbox_scheduled_sends.run_scheduled_sends"),  # D3 scheduled sends and prospect sequence (module ops_mailboxes_enabled)
 ]
 
 UNFOLD = {
