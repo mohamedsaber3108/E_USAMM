@@ -39,8 +39,30 @@ describe("Button asChild", () => {
       vi.stubEnv("VITE_WT_BUTTON_CURSOR", "false");
       expect(buttonVariants({ variant: "outline", size: "sm" })).toBe(unset);
       expect(unset).not.toContain("cursor-pointer");
-      render(<Button>Plain</Button>);
+      render(
+        <>
+          <Button>Plain</Button>
+          <Button disabled>Blocked</Button>
+        </>,
+      );
       expect(screen.getByRole("button", { name: "Plain" }).className).not.toContain("cursor-");
+    });
+
+    it("flag unset: exact class string of an enabled and a disabled button equals the base (5ed72b5c)", () => {
+      vi.stubEnv("VITE_WT_BUTTON_CURSOR", "");
+      render(
+        <>
+          <Button>Plain</Button>
+          <Button disabled>Blocked</Button>
+        </>,
+      );
+      // Literal copied from git show 5ed72b5c:frontend/src/components/ui/button.tsx
+      // (base string + default variant + default size). Disabled adds no class; the disabled: classes are already in the base.
+      const BASE_DEFAULT =
+        "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-all duration-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:transition-transform [&_svg]:duration-200 group bg-primary text-primary-foreground hover:bg-primary/90 hover:shadow-lg hover:shadow-primary/20 h-10 px-4 py-2";
+      expect(buttonVariants()).toBe(BASE_DEFAULT);
+      expect(screen.getByRole("button", { name: "Plain" }).className).toBe(BASE_DEFAULT);
+      expect(screen.getByRole("button", { name: "Blocked" }).className).toBe(BASE_DEFAULT);
     });
 
     it("flag on: enabled gets cursor-pointer, disabled gets cursor-not-allowed, rest unchanged", () => {
