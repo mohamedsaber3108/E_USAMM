@@ -8,6 +8,7 @@ import { visualizer } from "rollup-plugin-visualizer";
 // The sealed player page in public/h5p-player/ loads them. Build copies them to dist; dev serves them from node_modules.
 const H5P_DIST = path.resolve(__dirname, "node_modules/h5p-standalone/dist");
 const H5P_URL = "/h5p-player/lib/";
+let building = false;
 const h5pPlayerAssets = (): Plugin => ({
   name: "h5p-player-assets",
   configureServer(server) {
@@ -19,8 +20,20 @@ const h5pPlayerAssets = (): Plugin => ({
       res.end(fs.readFileSync(file));
     });
   },
+  // A build without the player library would ship a broken H5P page, so it stops here (non-zero exit), never skips.
+  config(_c, { command }) {
+    if (command !== "build") return;
+    building = true;
+    for (const f of ["main.bundle.js", "frame.bundle.js"]) {
+      if (!fs.existsSync(path.join(H5P_DIST, f))) {
+        throw new Error(
+          `[h5p-player-assets] ${path.join(H5P_DIST, f)} not found. Run "npm ci" in frontend/ so h5p-standalone 3.8.2 is installed, then build again.`,
+        );
+      }
+    }
+  },
   closeBundle() {
-    if (fs.existsSync(H5P_DIST)) fs.cpSync(H5P_DIST, path.resolve(__dirname, "dist", H5P_URL.slice(1)), { recursive: true });
+    if (building) fs.cpSync(H5P_DIST, path.resolve(__dirname, "dist", H5P_URL.slice(1)), { recursive: true }); // throws if missing
   },
 });
 

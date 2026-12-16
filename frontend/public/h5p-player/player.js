@@ -34,9 +34,11 @@
   }).then(function () {
     tell('ready');
     if (window.ResizeObserver) {
+      // Measure the container, not documentElement.scrollHeight: scrollHeight never drops below the frame's own
+      // height, so the frame could grow but never shrink.
       new ResizeObserver(function () {
-        tell('height', { value: Math.ceil(document.documentElement.scrollHeight) });
-      }).observe(document.body);
+        tell('height', { value: Math.ceil(container.getBoundingClientRect().height) });
+      }).observe(container);
     }
   }, function () {
     tell('error', { code: 'load_failed' });

@@ -101,11 +101,105 @@ describe('H5PPlayer', () => {
     expect(frame.style.height).toBe('480px'); // not from the frame: ignored
     act(() => { window.dispatchEvent(new MessageEvent('message', { data: msg, source: frame.contentWindow })); });
     await waitFor(() => expect(frame.style.height).toBe('700px'));
+    const shrink = { source: 'usam-h5p-player', type: 'height', value: 300 };
+    act(() => { window.dispatchEvent(new MessageEvent('message', { data: shrink, source: frame.contentWindow })); });
+    await waitFor(() => expect(frame.style.height).toBe('300px')); // shrinks as well as grows
+  });
+
+  const fromFrame = (f: HTMLIFrameElement, type: string) =>
     act(() => {
-      window.dispatchEvent(new MessageEvent('message', { data: { source: 'usam-h5p-player', type: 'error' }, source: frame.contentWindow }));
+      window.dispatchEvent(new MessageEvent('message', { data: { source: 'usam-h5p-player', type }, source: f.contentWindow }));
     });
+
+  it('on a frame error asks for a new signed link once, then shows Try again and Continue', async () => {
+    vi.mocked(client.get).mockResolvedValue(signed());
+    mount();
+    const f1 = (await screen.findByTitle('Interactive activity: Quiz')) as HTMLIFrameElement;
+    fromFrame(f1, 'error');
+    await waitFor(() => expect(client.get).toHaveBeenCalledTimes(2)); // the one silent retry
+    expect(screen.queryByTestId('h5p-frame-error')).toBeNull();
+    await waitFor(() => expect(screen.getByTitle('Interactive activity: Quiz')).not.toBe(f1)); // a new frame
+    const f2 = screen.getByTitle('Interactive activity: Quiz') as HTMLIFrameElement;
+    fromFrame(f1, 'error'); // the old frame is no longer trusted
+    expect(screen.queryByTestId('h5p-frame-error')).toBeNull();
+    fromFrame(f2, 'error');
     expect(await screen.findByTestId('h5p-frame-error')).toBeTruthy();
-    fireEvent.focus(frame);
+    expect(client.get).toHaveBeenCalledTimes(2);
+    expect(screen.getByTestId('h5p-retry')).toBeTruthy();
+    expect(screen.getByTestId('h5p-continue')).toBeTruthy();
+  });
+
+  it('shows a loading note, then a timeout with Try again and a way to continue the lesson', async () => {
+    vi.mocked(client.get).mockResolvedValue(signed());
+    const onContinue = vi.fn();
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={qc}><H5PPlayer courseSlug="c1" packageId={12} loadTimeoutMs={40} onContinue={onContinue} /></QueryClientProvider>);
+    await screen.findByTitle('Interactive activity: Quiz');
+    expect(screen.getByTestId('h5p-frame-loading')).toBeTruthy();
+    expect(await screen.findByTestId('h5p-frame-timeout')).toBeTruthy();
+    expect(screen.queryByTestId('h5p-frame-loading')).toBeNull();
+    // Try again: new link, loading again, new timer
+    fireEvent.click(screen.getByTestId('h5p-retry'));
+    await waitFor(() => expect(client.get).toHaveBeenCalledTimes(2));
+    expect(await screen.findByTestId('h5p-frame-timeout')).toBeTruthy();
+    // Focus stays inside the player after the buttons act
+    fireEvent.click(screen.getByTestId('h5p-retry'));
+    expect(screen.getByTestId('h5p-shell').contains(document.activeElement)).toBe(true);
+    // Continue the lesson
+    fireEvent.click(await screen.findByTestId('h5p-continue'));
+    expect(onContinue).toHaveBeenCalledTimes(1);
+    expect(await screen.findByTestId('h5p-skipped')).toBeTruthy();
+    expect(document.querySelector('iframe')).toBeNull();
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByTestId('h5p-shell')));
+  });
+
+  it('keeps focus inside the player container when the frame takes it, and can leave it by keyboard', async () => {
+    vi.mocked(client.get).mockResolvedValue(signed());
+    mount();
+    const frame = (await screen.findByTitle('Interactive activity: Quiz')) as HTMLIFrameElement;
+    const shell = screen.getByTestId('h5p-shell');
+    act(() => frame.focus());
+    expect(shell.contains(document.activeElement)).toBe(true);
+    fromFrame(frame, 'ready');
+    // out of the frame: the attribution link is the next tab stop inside the container; Escape route is the page's own
+    const link = screen.getByText(en.h5p.source) as HTMLAnchorElement;
+    act(() => link.focus());
+    expect(document.activeElement).toBe(link);
+    expect(document.activeElement).not.toBe(frame);
+  });
+
+  it('sets lang and dir on the wrapper and reads Arabic text for Arabic', async () => {
+    lang = 'ar';
+    vi.mocked(client.get).mockRejectedValue({ response: { status: 403, data: { code: 'not_enrolled' } } });
+    mount();
+    const msg = await screen.findByTestId('h5p-unavailable');
+    expect(msg.textContent).toBe(ar.h5p.notEnrolled);
+    const shell = msg.parentElement as HTMLElement;
+    expect(shell.getAttribute('dir')).toBe('rtl');
+    expect(shell.getAttribute('lang')).toBe('ar');
+  });
+
+  it('keeps ltr and lang en for English', async () => {
+    vi.mocked(client.get).mockResolvedValue(signed());
+    mount();
+    const shell = await screen.findByTestId('h5p-shell');
+    expect(shell.getAttribute('dir')).toBe('ltr');
+    expect(shell.getAttribute('lang')).toBe('en');
+  });
+
+  it('the paid-only message links to the plans page', async () => {
+    vi.mocked(client.get).mockRejectedValue({ response: { status: 402, data: { code: 'entitlement_required' } } });
+    mount();
+    const link = (await screen.findByTestId('h5p-upgrade-link')) as HTMLAnchorElement;
+    expect(link.getAttribute('href')).toBe('/pricing');
+    expect(link.textContent).toBe(en.h5p.upgrade);
+  });
+
+  it('a generic server error does not show the upgrade link', async () => {
+    vi.mocked(client.get).mockRejectedValue({ response: { status: 500 } });
+    mount();
+    await screen.findByTestId('h5p-unavailable');
+    expect(screen.queryByTestId('h5p-upgrade-link')).toBeNull();
   });
 });
 
@@ -153,6 +247,61 @@ describe('files that make the sealed player work', () => {
       expect(block).toContain('X-Frame-Options "SAMEORIGIN"');
       // One CORS header only: nginx adds it for the static player files, Django adds it for the content.
       expect(block.includes('Access-Control-Allow-Origin')).toBe(loc.includes('h5p-player'));
+      expect(block).toContain('Permissions-Policy "camera=(), microphone=(), geolocation=()');
     }
+  });
+
+  const cspOf = (loc: string) => {
+    const conf = read('deploy/nginx-eusam.conf');
+    const start = conf.indexOf(loc);
+    const block = conf.slice(start, conf.indexOf('\n    }', start));
+    const m = block.match(/add_header Content-Security-Policy "([^"]+)"/);
+    expect(m).not.toBeNull();
+    return (m as RegExpMatchArray)[1];
+  };
+
+  it('the player page CSP is exactly the minimal set h5p-standalone needs (no app origin, no eval, no remote hosts)', () => {
+    expect(cspOf('location ^~ /h5p-player/')).toBe(
+      "sandbox allow-scripts; default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; " +
+        "img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self'; " +
+        "base-uri 'none'; form-action 'none'; frame-ancestors 'self'",
+    );
+    const csp = cspOf('location ^~ /h5p-player/');
+    expect(csp).not.toContain('allow-same-origin');
+    expect(csp).not.toContain('unsafe-eval');
+    expect(csp).not.toMatch(/https?:/);
+  });
+
+  it('the content CSP keeps default-src none and no scripts beyond self, and no allow-same-origin', () => {
+    const csp = cspOf('location ^~ /h5p-content/');
+    expect(csp).toContain("sandbox allow-scripts; default-src 'none'; script-src 'self'");
+    expect(csp).not.toContain('allow-same-origin');
+    expect(csp).not.toContain('unsafe-eval');
+  });
+
+  it('the player denies camera, microphone and geolocation', () => {
+    expect(read('deploy/nginx-eusam.conf')).toContain('Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=()"');
+  });
+
+  it('production CORS lists named origins only: never null or *, so an opaque-origin frame gets no credentialed /api access', () => {
+    const prod = read('backend/config/settings/production.py');
+    expect(prod).toContain('CORS_ALLOW_ALL_ORIGINS = False');
+    const line = prod.slice(prod.indexOf('CORS_ALLOWED_ORIGINS'), prod.indexOf('CORS_ALLOWED_ORIGINS') + 260);
+    expect(line).not.toMatch(/\bnull\b/);
+    // the content view is the only place that answers "*", and it reads no cookie
+    expect(read('backend/api/courses/views_h5p.py')).toContain('response["Access-Control-Allow-Origin"] = "*"');
+    expect(read('backend/api/courses/views_h5p.py')).not.toContain('Access-Control-Allow-Credentials');
+  });
+
+  it('the player page measures the container so the frame can shrink, and the build stops when the library is missing', () => {
+    expect(read('frontend/public/h5p-player/player.js')).toContain('container.getBoundingClientRect().height');
+    const vite = read('frontend/vite.config.ts');
+    expect(vite).toContain('throw new Error(');
+    expect(vite).toContain('`[h5p-player-assets] ${path.join(H5P_DIST, f)} not found');
+    expect(vite).not.toContain('if (fs.existsSync(H5P_DIST)) fs.cpSync');
+  });
+
+  it('frontend/.npmrc has the one line ignore-scripts=true', () => {
+    expect(read('frontend/.npmrc')).toBe('ignore-scripts=true\n');
   });
 });
