@@ -8,6 +8,8 @@ import SEO from '@/components/SEO';
 import { adminApi } from '@/api/admin';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Bdi } from '@/components/ui/Bdi';
+import { fmtNumber } from '@/lib/formatAdmin';
 import {
   Select,
   SelectContent,
@@ -99,9 +101,10 @@ export function normalizeAnalytics(raw: unknown): LeaderboardAnalytics {
 
 export default function AdminLeaderboardAnalytics() {
   const navigate = useNavigate();
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { isLoading: authLoading, isAdmin } = useAdminGuard();
-  const isAr = i18n.language === 'ar';
+  const lang = i18n.language;
+  const xp = (n: number) => t('adminLeaderboardAnalytics.xpAmount', { count: fmtNumber(n, lang) });
 
   const [period, setPeriod] = useState('monthly');
 
@@ -127,25 +130,25 @@ export default function AdminLeaderboardAnalytics() {
   return (
     <div className="container mx-auto px-4 py-8">
       <SEO
-        title={isAr ? 'تحليلات المتصدرين' : 'Leaderboard Analytics'}
-        description={isAr ? 'تحليلات XP والمتصدرين' : 'XP and leaderboard analytics'}
+        title={t('adminLeaderboardAnalytics.title')}
+        description={t('adminLeaderboardAnalytics.seoDescription')}
         url="/admin/leaderboard-analytics"
       />
 
       <AdminPageHeader
         icon={Trophy}
         iconColor="text-amber-500"
-        title={isAr ? 'تحليلات المتصدرين' : 'Leaderboard Analytics'}
-        subtitle={isAr ? 'توزيع XP وأبرز المتقدمين ومقاييس التفاعل' : 'XP distribution, top movers, and engagement metrics'}
+        title={t('adminLeaderboardAnalytics.title')}
+        subtitle={t('adminLeaderboardAnalytics.subtitle')}
         actions={
           <Select value={period} onValueChange={setPeriod}>
-            <SelectTrigger className="w-40">
+            <SelectTrigger className="w-40" aria-label={t('adminLeaderboardAnalytics.periodLabel')}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="daily">{isAr ? 'يومي' : 'Daily'}</SelectItem>
-              <SelectItem value="weekly">{isAr ? 'أسبوعي' : 'Weekly'}</SelectItem>
-              <SelectItem value="monthly">{isAr ? 'شهري' : 'Monthly'}</SelectItem>
+              <SelectItem value="daily">{t('adminLeaderboardAnalytics.period.daily')}</SelectItem>
+              <SelectItem value="weekly">{t('adminLeaderboardAnalytics.period.weekly')}</SelectItem>
+              <SelectItem value="monthly">{t('adminLeaderboardAnalytics.period.monthly')}</SelectItem>
             </SelectContent>
           </Select>
         }
@@ -159,10 +162,10 @@ export default function AdminLeaderboardAnalytics() {
         <div className="space-y-6">
           {/* Engagement Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <AdminStatCard title={isAr ? 'مستخدمون نشطون' : 'Active Users'} value={data.engagement.total_active_users} icon={Users} color="text-blue-600 bg-blue-50 dark:bg-blue-900/30 dark:text-blue-400" />
-            <AdminStatCard title={isAr ? 'إجمالي XP' : 'Total XP Awarded'} value={data.engagement.total_xp_awarded.toLocaleString()} icon={Zap} color="text-amber-600 bg-amber-50 dark:bg-amber-900/30 dark:text-amber-400" />
-            <AdminStatCard title={isAr ? 'الشارات الممنوحة' : 'Badges Earned'} value={data.engagement.total_badges_earned} icon={Award} color="text-purple-600 bg-purple-50 dark:bg-purple-900/30 dark:text-purple-400" />
-            <AdminStatCard title={isAr ? 'متوسط XP لكل مستخدم' : 'Avg XP/User'} value={Math.round(data.engagement.avg_xp_per_user).toLocaleString()} icon={BarChart3} color="text-green-600 bg-green-50 dark:bg-green-900/30 dark:text-green-400" />
+            <AdminStatCard title={t('adminLeaderboardAnalytics.stats.activeUsers')} value={fmtNumber(data.engagement.total_active_users, lang)} icon={Users} color="text-blue-600 bg-blue-50 dark:bg-blue-900/30 dark:text-blue-400" />
+            <AdminStatCard title={t('adminLeaderboardAnalytics.stats.totalXp')} value={fmtNumber(data.engagement.total_xp_awarded, lang)} icon={Zap} color="text-amber-600 bg-amber-50 dark:bg-amber-900/30 dark:text-amber-400" />
+            <AdminStatCard title={t('adminLeaderboardAnalytics.stats.badges')} value={fmtNumber(data.engagement.total_badges_earned, lang)} icon={Award} color="text-purple-600 bg-purple-50 dark:bg-purple-900/30 dark:text-purple-400" />
+            <AdminStatCard title={t('adminLeaderboardAnalytics.stats.avgXp')} value={fmtNumber(Math.round(data.engagement.avg_xp_per_user), lang)} icon={BarChart3} color="text-green-600 bg-green-50 dark:bg-green-900/30 dark:text-green-400" />
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -172,14 +175,14 @@ export default function AdminLeaderboardAnalytics() {
                 <CardHeader>
                   <CardTitle className="text-base flex items-center gap-2">
                     <BarChart3 className="w-5 h-5 text-indigo-500" />
-                    {isAr ? 'توزيع XP' : 'XP Distribution'}
+                    {t('adminLeaderboardAnalytics.distribution')}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-3">
                     {data.xp_distribution.map((bucket, i) => (
                       <div key={i} className="flex items-center gap-3">
-                        <span className="text-xs text-gray-500 dark:text-gray-400 w-20 shrink-0">{bucket.range}</span>
+                        <span className="text-xs text-gray-500 dark:text-gray-400 w-20 shrink-0"><Bdi dir="ltr">{bucket.range}</Bdi></span>
                         <div className="flex-1 bg-gray-100 dark:bg-gray-800 rounded-full h-5 overflow-hidden">
                           <div
                             className="bg-indigo-500 h-full rounded-full transition-all"
@@ -187,7 +190,7 @@ export default function AdminLeaderboardAnalytics() {
                           />
                         </div>
                         <span className="text-xs font-medium text-gray-700 dark:text-gray-300 w-8 text-end">
-                          {bucket.count}
+                          <Bdi>{fmtNumber(bucket.count, lang)}</Bdi>
                         </span>
                       </div>
                     ))}
@@ -202,13 +205,13 @@ export default function AdminLeaderboardAnalytics() {
                 <CardHeader>
                   <CardTitle className="text-base flex items-center gap-2">
                     <TrendingUp className="w-5 h-5 text-green-500" />
-                    {isAr ? 'أبرز المتقدمين' : 'Top Movers'}
+                    {t('adminLeaderboardAnalytics.topMovers')}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
                   {data.top_movers.length === 0 ? (
                     <p className="text-sm text-gray-400 text-center py-8">
-                      {isAr ? 'لا يوجد نشاط في هذه الفترة' : 'No activity in this period'}
+                      {t('adminLeaderboardAnalytics.noActivity')}
                     </p>
                   ) : (
                     <div className="space-y-3">
@@ -220,18 +223,18 @@ export default function AdminLeaderboardAnalytics() {
                             i === 2 ? 'bg-orange-100 text-orange-700' :
                             'bg-gray-50 text-gray-500 dark:bg-gray-800 dark:text-gray-400'
                           }`}>
-                            {i + 1}
+                            <Bdi>{fmtNumber(i + 1, lang)}</Bdi>
                           </span>
                           <div className="flex-1 min-w-0">
                             <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
-                              {mover.full_name || mover.email}
+                              <Bdi>{mover.full_name || mover.email}</Bdi>
                             </p>
                             <p className="text-xs text-gray-400">
-                              {isAr ? `المستوى ${mover.current_level}` : `Level ${mover.current_level}`}
+                              {t('adminLeaderboardAnalytics.level', { level: fmtNumber(mover.current_level, lang) })}
                             </p>
                           </div>
                           <Badge className="bg-green-100 text-green-700 border-green-200 text-xs">
-                            +{mover.xp_gained.toLocaleString()} XP
+                            <Bdi>{`+${xp(mover.xp_gained)}`}</Bdi>
                           </Badge>
                         </div>
                       ))}
@@ -248,7 +251,7 @@ export default function AdminLeaderboardAnalytics() {
               <CardHeader>
                 <CardTitle className="text-base flex items-center gap-2">
                   <Zap className="w-5 h-5 text-amber-500" />
-                  {isAr ? 'XP حسب المصدر' : 'XP by Source'}
+                  {t('adminLeaderboardAnalytics.bySource')}
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -256,7 +259,7 @@ export default function AdminLeaderboardAnalytics() {
                   {data.xp_by_source.map((source, i) => (
                     <div key={i} className="flex items-center gap-3">
                       <span className="text-xs text-gray-500 dark:text-gray-400 w-32 shrink-0 truncate" title={source.source}>
-                        {source.source}
+                        <Bdi dir="ltr">{source.source}</Bdi>
                       </span>
                       <div className="flex-1 bg-gray-100 dark:bg-gray-800 rounded-full h-5 overflow-hidden">
                         <div
@@ -265,10 +268,10 @@ export default function AdminLeaderboardAnalytics() {
                         />
                       </div>
                       <span className="text-xs font-medium text-gray-700 dark:text-gray-300 w-20 text-end">
-                        {source.total.toLocaleString()} XP
+                        <Bdi>{xp(source.total)}</Bdi>
                       </span>
                       <span className="text-xs text-gray-400 w-12 text-end">
-                        ({source.count})
+                        <Bdi dir="ltr">{`(${fmtNumber(source.count, lang)})`}</Bdi>
                       </span>
                     </div>
                   ))}
@@ -282,7 +285,7 @@ export default function AdminLeaderboardAnalytics() {
           <CardContent className="py-16 text-center">
             <Trophy className="w-12 h-12 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
             <p className="text-gray-500 dark:text-gray-400">
-              {isAr ? 'تعذر تحميل بيانات التحليلات' : 'Failed to load analytics data'}
+              {t('adminLeaderboardAnalytics.loadFailed')}
             </p>
           </CardContent>
         </Card>

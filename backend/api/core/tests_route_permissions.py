@@ -264,6 +264,8 @@ OTHER_TIERS = [
     (r"^django-admin/(login|logout)/", "PUBLIC"),  # the staff site's own sign-in and sign-out pages
     (r"^django-admin/", "ADMIN_SITE"),
     (r"^silk/", "ADMIN_SITE"),  # only mounted when the profiler is on (see OPTIONAL_RULES)
+    (r"^api/v1/courses/[^/]+/h5p/\d+/url/", "AUTH"),  # P27-08a signed URL: IsAuthenticated, then enrolment (403) and entitlement (402)
+    (r"^h5p-content/", "PUBLIC"),  # P27-08a: no login by design (opaque-origin iframe); a signed token is the permission, tests_h5p
     (r"^api/v1/ops/csp-report/", "PUBLIC"),  # browsers post CSP reports without sign-in (tests_csp_report)
     (r"^api/v1/ops/landing-sections/", "PUBLIC"),  # public landing page reads its section order (tests_landing_sections)
     (r"^api/v1/auth/(staff-mfa/|sessions/revoke/|users/me|user/$)", "AUTH"),
@@ -288,9 +290,9 @@ OTHER_AREA_TIERS = {
     r"^api/v1/(health|marketing|requests|reviews|sandbox|search)/": "AREA_DEFAULT",
 }
 AREA_ROUTE_COUNTS = {
-    "api/v1/ai-coach/": 48, "api/v1/analytics/": 23, "api/v1/bundles/": 26, "api/v1/cards/": 1,
+    "api/v1/ai-coach/": 48, "api/v1/analytics/": 25, "api/v1/bundles/": 26, "api/v1/cards/": 1,
     "api/v1/career-api/": 2, "api/v1/careers/": 15, "api/v1/categories/": 2, "api/v1/certificates/": 5,
-    "api/v1/contact/": 1, "api/v1/course-requests/": 1, "api/v1/courses/": 24, "api/v1/discussions/": 13,
+    "api/v1/contact/": 1, "api/v1/course-requests/": 1, "api/v1/courses/": 25, "api/v1/discussions/": 13,
     "api/v1/domains/": 3, "api/v1/enrollments/": 1, "api/v1/flags/": 1, "api/v1/gamification/": 33,
     "api/v1/health/": 1, "api/v1/knowledge/": 62, "api/v1/marketing/": 5, "api/v1/my-progress/": 1,
     "api/v1/notifications/": 19, "api/v1/onboarding/": 33, "api/v1/practice/": 24, "api/v1/requests/": 2,

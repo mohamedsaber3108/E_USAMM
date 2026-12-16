@@ -78,8 +78,9 @@ describe('AdminNav', () => {
     // Only the Learner Ops approvals entry may share a path (it reuses /admin/approvals).
     expect(paths.length - new Set(paths).size).toBe(1);
     for (const p of paths) expect(APP_ADMIN_ROUTES).toContain(p);
-    // and every route is in the menu
-    for (const r of APP_ADMIN_ROUTES) expect(paths).toContain(r);
+    // and every route is in the menu. Routes with a :param (a cohort, a program's deck settings) are
+    // reached from their list page, not from the menu, so they are skipped.
+    for (const r of APP_ADMIN_ROUTES.filter((x) => !x.includes(':'))) expect(paths).toContain(r);
   });
 
   it('has English and Arabic text for every key', () => {

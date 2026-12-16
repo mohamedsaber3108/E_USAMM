@@ -27,6 +27,7 @@ from api.core.decorators import client_ip
 from api.core.models import AdminAuditLog
 from api.core.permission_classes import HasPermission
 
+from . import staff_codes
 from .models import BackupRecord
 
 logger = logging.getLogger(__name__)
@@ -347,9 +348,9 @@ class AdminMonthlyReportView(APIView):
             year = int(request.query_params.get('year', now.year))
             month = int(request.query_params.get('month', now.month))
         except (TypeError, ValueError):
-            return Response({'detail': 'year and month must be numbers.'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(staff_codes.with_code({'detail': 'year and month must be numbers.'}), status=status.HTTP_400_BAD_REQUEST)
         if not (1 <= month <= 12 and 2000 <= year <= 2100):
-            return Response({'detail': 'month must be 1-12 and year 2000-2100.'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(staff_codes.with_code({'detail': 'month must be 1-12 and year 2000-2100.'}), status=status.HTTP_400_BAD_REQUEST)
         return Response(build_report(year, month))
 
 
@@ -404,10 +405,10 @@ class AdminBackupStatusView(APIView):
     def post(self, request):
         data = request.data
         if not hasattr(data, 'get'):
-            return Response({'detail': 'Send a JSON object.'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(staff_codes.with_code({'detail': 'Send a JSON object.'}), status=status.HTTP_400_BAD_REQUEST)
         kind = data.get('kind')
         if kind not in (BackupRecord.KIND_BACKUP, BackupRecord.KIND_RESTORE_TEST):
-            return Response({'detail': 'kind must be backup or restore_test.'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(staff_codes.with_code({'detail': 'kind must be backup or restore_test.'}), status=status.HTTP_400_BAD_REQUEST)
         raw_at = data.get('happened_at')
         if raw_at in (None, ''):
             happened_at = timezone.now()
@@ -417,17 +418,17 @@ class AdminBackupStatusView(APIView):
             except ValueError:  # well-formed but impossible, e.g. 2026-02-30
                 happened_at = None
             if happened_at is None:
-                return Response({'detail': 'happened_at must be an ISO date and time.'}, status=status.HTTP_400_BAD_REQUEST)
+                return Response(staff_codes.with_code({'detail': 'happened_at must be an ISO date and time.'}), status=status.HTTP_400_BAD_REQUEST)
             if timezone.is_naive(happened_at):
                 happened_at = timezone.make_aware(happened_at)
             if happened_at > timezone.now():
-                return Response({'detail': 'happened_at cannot be in the future.'}, status=status.HTTP_400_BAD_REQUEST)
+                return Response(staff_codes.with_code({'detail': 'happened_at cannot be in the future.'}), status=status.HTTP_400_BAD_REQUEST)
         ok = data.get('ok', True)
         if not isinstance(ok, bool):
-            return Response({'detail': 'ok must be true or false.'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(staff_codes.with_code({'detail': 'ok must be true or false.'}), status=status.HTTP_400_BAD_REQUEST)
         note = data.get('note', '')
         if not isinstance(note, str) or len(note) > 200:
-            return Response({'detail': 'note must be text of 200 characters or fewer.'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(staff_codes.with_code({'detail': 'note must be text of 200 characters or fewer.'}), status=status.HTTP_400_BAD_REQUEST)
 
         rec = BackupRecord.objects.create(
             kind=kind, happened_at=happened_at, ok=ok, note=note.strip(), recorded_by=request.user
@@ -492,21 +493,21 @@ class AdminFeatureFlagsView(APIView):
 
         data = request.data
         if not hasattr(data, 'get'):
-            return Response({'detail': 'Send a JSON object.'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(staff_codes.with_code({'detail': 'Send a JSON object.'}), status=status.HTTP_400_BAD_REQUEST)
         key = data.get('key')
         if not isinstance(key, str) or key not in DEFAULTS:
-            return Response({'detail': 'key is not a known module.'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(staff_codes.with_code({'detail': 'key is not a known module.'}), status=status.HTTP_400_BAD_REQUEST)
         enabled = data.get('enabled')
         kill = data.get('kill_switch')
         if (enabled is None) == (kill is None):
-            return Response({'detail': 'Send exactly one of enabled or kill_switch.'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(staff_codes.with_code({'detail': 'Send exactly one of enabled or kill_switch.'}), status=status.HTTP_400_BAD_REQUEST)
         if enabled is not None and not isinstance(enabled, bool):
-            return Response({'detail': 'enabled must be true or false.'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(staff_codes.with_code({'detail': 'enabled must be true or false.'}), status=status.HTTP_400_BAD_REQUEST)
         if kill is not None and not isinstance(kill, bool):
-            return Response({'detail': 'kill_switch must be true or false.'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(staff_codes.with_code({'detail': 'kill_switch must be true or false.'}), status=status.HTTP_400_BAD_REQUEST)
         reason = data.get('reason')
         if not isinstance(reason, str) or not reason.strip() or len(reason) > 200:
-            return Response({'detail': 'reason is required, 200 characters or fewer.'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(staff_codes.with_code({'detail': 'reason is required, 200 characters or fewer.'}), status=status.HTTP_400_BAD_REQUEST)
 
         # Lock, save and audit in one transaction: if the audit write fails, the
         # switch does not change, and two admins cannot log the same `before`.

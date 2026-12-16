@@ -11,6 +11,9 @@ import { listData } from '@/lib/listData';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { DirIcon } from '@/components/ui/DirIcon';
+import { Bdi } from '@/components/ui/Bdi';
+import { fmtNumber } from '@/lib/formatAdmin';
 import {
   Map,
   Target,
@@ -21,7 +24,6 @@ import {
   ShieldOff,
   Search,
   CheckCircle,
-  XCircle,
   Clock,
   ToggleLeft,
 } from 'lucide-react';
@@ -76,7 +78,7 @@ function StatCard({
   color,
 }: {
   title: string;
-  value: number;
+  value: string;
   icon: React.ElementType;
   color: string;
 }) {
@@ -91,7 +93,7 @@ function StatCard({
           <div className="flex items-start justify-between">
             <div>
               <p className="text-sm font-medium text-gray-500 dark:text-gray-400">{title}</p>
-              <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">{value}</p>
+              <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1"><Bdi>{value}</Bdi></p>
             </div>
             <div className={`p-3 rounded-lg ${color}`}>
               <Icon className="w-5 h-5" />
@@ -131,11 +133,21 @@ function EmptyState({ message, icon: Icon }: { message: string; icon: React.Elem
 
 export default function AdminRoadmaps() {
   const navigate = useNavigate();
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user, isLoading: authLoading } = useAuth();
   const queryClient = useQueryClient();
-  const isAr = i18n.language === 'ar';
+  const lang = i18n.language;
+  const arabic = lang.startsWith('ar');
   const isAdmin = user?.is_staff === true;
+
+  // Static t() calls on purpose, so the key test and the gate can see every key.
+  // A value the server adds later shows as it is.
+  const difficultyLabel = (value: string) => {
+    if (value === 'beginner') return t('adminRoadmaps.difficulty.beginner');
+    if (value === 'intermediate') return t('adminRoadmaps.difficulty.intermediate');
+    if (value === 'advanced') return t('adminRoadmaps.difficulty.advanced');
+    return value;
+  };
 
   const [goalSearch, setGoalSearch] = useState('');
   const [selectedRoadmap, setSelectedRoadmap] = useState<number | null>(null);
@@ -178,10 +190,10 @@ export default function AdminRoadmaps() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-career-goals'] });
-      toast.success(isAr ? 'تم تحديث الحالة' : 'Status updated');
+      toast.success(t('adminRoadmaps.toast.updated'));
     },
     onError: () => {
-      toast.error(isAr ? 'فشل التحديث' : 'Update failed');
+      toast.error(t('adminRoadmaps.toast.updateFailed'));
     },
   });
 
@@ -191,9 +203,9 @@ export default function AdminRoadmaps() {
       <div className="container mx-auto px-4 py-16 text-center">
         <ShieldOff className="w-16 h-16 text-red-400 mx-auto mb-4" />
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-          {isAr ? 'غير مصرح' : 'Unauthorized'}
+          {t('adminRoadmaps.unauthorized')}
         </h1>
-        <p className="text-gray-500">{isAr ? 'هذه الصفحة للمشرفين فقط' : 'This page is for administrators only'}</p>
+        <p className="text-gray-500">{t('adminRoadmaps.unauthorizedBody')}</p>
       </div>
     );
   }
@@ -202,53 +214,56 @@ export default function AdminRoadmaps() {
   const activeGoals = goals.filter(g => g.active).length;
   const totalRoadmaps = roadmaps.length;
   const totalHours = roadmaps.reduce((sum, r) => sum + r.total_estimated_hours, 0);
+  const pick = (en: string, ar: string) => (arabic ? ar || en : en);
+  const th = 'text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400';
 
   return (
     <>
-      <SEO title={isAr ? 'إدارة خرائط الطريق المهنية' : 'Career Roadmap Management'} />
+      <SEO title={t('adminRoadmaps.seoTitle')} />
       <div className="container mx-auto px-4 py-8">
         <div className="flex items-center gap-4 mb-6">
           <button
             onClick={() => navigate('/admin')}
+            aria-label={t('adminRoadmaps.back')}
             className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
           >
-            <ArrowLeft className="w-5 h-5" />
+            <DirIcon><ArrowLeft className="w-5 h-5" /></DirIcon>
           </button>
           <div>
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-              {isAr ? 'خرائط الطريق المهنية' : 'Career Roadmaps'}
+              {t('adminRoadmaps.title')}
               <Badge variant="outline" className="ms-2 text-[10px] bg-purple-50 text-purple-700 border-purple-200">
-                careers.Roadmap
+                <Bdi dir="ltr">careers.Roadmap</Bdi>
               </Badge>
             </h1>
             <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-              {isAr ? 'الأهداف المهنية وخرائط الطريق والمراحل' : 'Career goals, roadmaps, stages, and milestones'}
+              {t('adminRoadmaps.subtitle')}
             </p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           <StatCard
-            title={isAr ? 'الأهداف المهنية' : 'Career Goals'}
-            value={totalGoals}
+            title={t('adminRoadmaps.stats.goals')}
+            value={fmtNumber(totalGoals, lang)}
             icon={Target}
             color="bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400"
           />
           <StatCard
-            title={isAr ? 'أهداف نشطة' : 'Active Goals'}
-            value={activeGoals}
+            title={t('adminRoadmaps.stats.activeGoals')}
+            value={fmtNumber(activeGoals, lang)}
             icon={CheckCircle}
             color="bg-green-50 text-green-600 dark:bg-green-900/30 dark:text-green-400"
           />
           <StatCard
-            title={isAr ? 'خرائط الطريق' : 'Roadmaps'}
-            value={totalRoadmaps}
+            title={t('adminRoadmaps.stats.roadmaps')}
+            value={fmtNumber(totalRoadmaps, lang)}
             icon={Map}
             color="bg-purple-50 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400"
           />
           <StatCard
-            title={isAr ? 'إجمالي الساعات' : 'Total Hours'}
-            value={totalHours}
+            title={t('adminRoadmaps.stats.totalHours')}
+            value={fmtNumber(totalHours, lang)}
             icon={Clock}
             color="bg-amber-50 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400"
           />
@@ -258,11 +273,11 @@ export default function AdminRoadmaps() {
           <TabsList>
             <TabsTrigger value="goals">
               <Target className="w-4 h-4 me-2" />
-              {isAr ? 'الأهداف' : 'Career Goals'}
+              {t('adminRoadmaps.tabs.goals')}
             </TabsTrigger>
             <TabsTrigger value="roadmaps">
               <Map className="w-4 h-4 me-2" />
-              {isAr ? 'خرائط الطريق' : 'Roadmaps'}
+              {t('adminRoadmaps.tabs.roadmaps')}
             </TabsTrigger>
           </TabsList>
 
@@ -271,12 +286,14 @@ export default function AdminRoadmaps() {
             <Card>
               <CardHeader>
                 <div className="flex flex-col sm:flex-row justify-between gap-4">
-                  <CardTitle className="text-lg">{isAr ? 'الأهداف المهنية' : 'Career Goals'}</CardTitle>
+                  <CardTitle className="text-lg">{t('adminRoadmaps.goals.title')}</CardTitle>
                   <div className="relative">
                     <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                     <input
                       type="text"
-                      placeholder={isAr ? 'بحث...' : 'Search...'}
+                      dir="auto"
+                      placeholder={t('adminRoadmaps.search')}
+                      aria-label={t('adminRoadmaps.searchLabel')}
                       value={goalSearch}
                       onChange={e => setGoalSearch(e.target.value)}
                       className="ps-9 pe-3 py-2 border rounded-lg text-sm bg-white dark:bg-gray-800 dark:border-gray-600 w-48"
@@ -290,30 +307,18 @@ export default function AdminRoadmaps() {
                     <Loader2 className="w-8 h-8 animate-spin text-gray-400" />
                   </div>
                 ) : goals.length === 0 ? (
-                  <EmptyState message={isAr ? 'لا توجد أهداف' : 'No career goals found'} icon={Target} />
+                  <EmptyState message={t('adminRoadmaps.goals.empty')} icon={Target} />
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b dark:border-gray-700">
-                          <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                            {isAr ? 'العنوان' : 'Title'}
-                          </th>
-                          <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                            {isAr ? 'المستوى' : 'Level'}
-                          </th>
-                          <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                            {isAr ? 'المدة' : 'Timeline'}
-                          </th>
-                          <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                            {isAr ? 'المستخدمون' : 'Users'}
-                          </th>
-                          <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                            {isAr ? 'الحالة' : 'Status'}
-                          </th>
-                          <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                            {isAr ? 'الإجراءات' : 'Actions'}
-                          </th>
+                          <th className={th}>{t('adminRoadmaps.cols.title')}</th>
+                          <th className={th}>{t('adminRoadmaps.cols.level')}</th>
+                          <th className={th}>{t('adminRoadmaps.cols.timeline')}</th>
+                          <th className={th}>{t('adminRoadmaps.cols.users')}</th>
+                          <th className={th}>{t('adminRoadmaps.cols.status')}</th>
+                          <th className={th}>{t('adminRoadmaps.cols.actions')}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -331,7 +336,7 @@ export default function AdminRoadmaps() {
                                   style={{ backgroundColor: goal.color_hex }}
                                 />
                                 <span className="font-medium text-gray-900 dark:text-white">
-                                  {isAr ? (goal.title_ar || goal.title) : goal.title}
+                                  <Bdi>{pick(goal.title, goal.title_ar)}</Bdi>
                                 </span>
                               </div>
                             </td>
@@ -340,21 +345,21 @@ export default function AdminRoadmaps() {
                                 variant="outline"
                                 className={DIFFICULTY_COLORS[goal.difficulty_level] || 'bg-gray-100 text-gray-700'}
                               >
-                                {goal.difficulty_level}
+                                <Bdi>{difficultyLabel(goal.difficulty_level)}</Bdi>
                               </Badge>
                             </td>
                             <td className="py-3 px-2 text-gray-500">
-                              {goal.avg_timeline_months} {isAr ? 'شهر' : 'months'}
+                              {t('adminRoadmaps.months', { count: fmtNumber(goal.avg_timeline_months, lang) })}
                             </td>
-                            <td className="py-3 px-2 text-gray-500">{goal.user_count}</td>
+                            <td className="py-3 px-2 text-gray-500"><Bdi>{fmtNumber(goal.user_count, lang)}</Bdi></td>
                             <td className="py-3 px-2">
                               {goal.active ? (
                                 <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200 text-[10px]">
-                                  {isAr ? 'نشط' : 'Active'}
+                                  {t('adminRoadmaps.status.active')}
                                 </Badge>
                               ) : (
                                 <Badge variant="outline" className="bg-gray-50 text-gray-500 border-gray-200 text-[10px]">
-                                  {isAr ? 'معطل' : 'Inactive'}
+                                  {t('adminRoadmaps.status.inactive')}
                                 </Badge>
                               )}
                             </td>
@@ -362,10 +367,13 @@ export default function AdminRoadmaps() {
                               <button
                                 onClick={() => toggleGoalMutation.mutate(goal.slug)}
                                 disabled={toggleGoalMutation.isPending}
+                                aria-label={goal.active
+                                  ? t('adminRoadmaps.deactivateNamed', { name: pick(goal.title, goal.title_ar) })
+                                  : t('adminRoadmaps.activateNamed', { name: pick(goal.title, goal.title_ar) })}
                                 className="text-xs font-medium text-blue-600 hover:text-blue-700 disabled:opacity-50 inline-flex items-center gap-1"
                               >
                                 <ToggleLeft className="w-3.5 h-3.5" />
-                                {goal.active ? (isAr ? 'تعطيل' : 'Deactivate') : (isAr ? 'تفعيل' : 'Activate')}
+                                {goal.active ? t('adminRoadmaps.deactivate') : t('adminRoadmaps.activate')}
                               </button>
                             </td>
                           </motion.tr>
@@ -382,7 +390,7 @@ export default function AdminRoadmaps() {
           <TabsContent value="roadmaps">
             <Card>
               <CardHeader>
-                <CardTitle className="text-lg">{isAr ? 'خرائط الطريق' : 'Roadmaps & Stages'}</CardTitle>
+                <CardTitle className="text-lg">{t('adminRoadmaps.roadmaps.title')}</CardTitle>
               </CardHeader>
               <CardContent>
                 {roadmapsLoading ? (
@@ -390,7 +398,7 @@ export default function AdminRoadmaps() {
                     <Loader2 className="w-8 h-8 animate-spin text-gray-400" />
                   </div>
                 ) : roadmaps.length === 0 ? (
-                  <EmptyState message={isAr ? 'لا توجد خرائط' : 'No roadmaps found'} icon={Map} />
+                  <EmptyState message={t('adminRoadmaps.roadmaps.empty')} icon={Map} />
                 ) : (
                   <div className="space-y-4">
                     {roadmaps.map(roadmap => (
@@ -404,18 +412,18 @@ export default function AdminRoadmaps() {
                             <div className="flex items-start justify-between">
                               <div>
                                 <h3 className="font-semibold text-gray-900 dark:text-white">
-                                  {isAr ? (roadmap.title_ar || roadmap.title) : roadmap.title}
+                                  <Bdi>{pick(roadmap.title, roadmap.title_ar)}</Bdi>
                                 </h3>
                                 <p className="text-xs text-gray-500 mt-1">
-                                  {isAr ? 'الهدف:' : 'Goal:'} {roadmap.career_goal_title}
+                                  {t('adminRoadmaps.goalLabel')} <Bdi>{roadmap.career_goal_title}</Bdi>
                                 </p>
                               </div>
                               <div className="flex gap-2 text-xs text-gray-500">
                                 <span className="inline-flex items-center gap-1">
-                                  <Layers className="w-3 h-3" /> {roadmap.stage_count} {isAr ? 'مراحل' : 'stages'}
+                                  <Layers className="w-3 h-3" /> {t('adminRoadmaps.stages', { count: fmtNumber(roadmap.stage_count, lang) })}
                                 </span>
                                 <span className="inline-flex items-center gap-1">
-                                  <Clock className="w-3 h-3" /> {roadmap.total_estimated_hours}h
+                                  <Clock className="w-3 h-3" /> {t('adminRoadmaps.hours', { count: fmtNumber(roadmap.total_estimated_hours, lang) })}
                                 </span>
                               </div>
                             </div>
@@ -423,11 +431,12 @@ export default function AdminRoadmaps() {
                             {/* Expand stages */}
                             <button
                               onClick={() => setSelectedRoadmap(selectedRoadmap === roadmap.id ? null : roadmap.id)}
+                              aria-expanded={selectedRoadmap === roadmap.id}
                               className="mt-2 text-xs text-teal-600 hover:text-teal-700 font-medium"
                             >
                               {selectedRoadmap === roadmap.id
-                                ? (isAr ? 'إخفاء المراحل' : 'Hide stages')
-                                : (isAr ? 'عرض المراحل' : 'Show stages')}
+                                ? t('adminRoadmaps.hideStages')
+                                : t('adminRoadmaps.showStages')}
                             </button>
 
                             {selectedRoadmap === roadmap.id && stages.length > 0 && (
@@ -438,14 +447,17 @@ export default function AdminRoadmaps() {
                                     className="flex items-center gap-3 p-2 rounded-lg bg-gray-50 dark:bg-gray-800/50"
                                   >
                                     <span className="w-6 h-6 rounded-full bg-teal-100 text-teal-700 text-xs font-bold flex items-center justify-center">
-                                      {stage.position}
+                                      <Bdi>{fmtNumber(stage.position, lang)}</Bdi>
                                     </span>
                                     <div className="flex-1">
                                       <p className="text-sm font-medium text-gray-900 dark:text-white">
-                                        {isAr ? (stage.title_ar || stage.title) : stage.title}
+                                        <Bdi>{pick(stage.title, stage.title_ar)}</Bdi>
                                       </p>
                                       <p className="text-[10px] text-gray-500">
-                                        {stage.milestone_count} {isAr ? 'معالم' : 'milestones'} · {stage.estimated_weeks} {isAr ? 'أسابيع' : 'weeks'}
+                                        {t('adminRoadmaps.stageMeta', {
+                                          milestones: fmtNumber(stage.milestone_count, lang),
+                                          weeks: fmtNumber(stage.estimated_weeks, lang),
+                                        })}
                                       </p>
                                     </div>
                                     <Flag className="w-3.5 h-3.5 text-gray-400" />

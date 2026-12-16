@@ -1,0 +1,225 @@
+{
+  "adminRoadmaps": {
+    "draft_ai": "العربية مسودة بالذكاء الاصطناعي بانتظار مراجعة المالك",
+    "seoTitle": "إدارة خرائط الطريق المهنية",
+    "title": "خرائط الطريق المهنية",
+    "subtitle": "الأهداف المهنية وخرائط الطريق والمراحل والمعالم",
+    "unauthorized": "غير مصرح",
+    "unauthorizedBody": "هذه الصفحة للمشرفين فقط",
+    "back": "العودة إلى لوحة الإدارة",
+    "stats": {
+      "goals": "الأهداف المهنية",
+      "activeGoals": "الأهداف النشطة",
+      "roadmaps": "خرائط الطريق",
+      "totalHours": "إجمالي الساعات"
+    },
+    "tabs": {
+      "goals": "الأهداف المهنية",
+      "roadmaps": "خرائط الطريق"
+    },
+    "search": "بحث...",
+    "searchLabel": "بحث في الأهداف المهنية",
+    "goals": {
+      "title": "الأهداف المهنية",
+      "empty": "لا توجد أهداف مهنية"
+    },
+    "roadmaps": {
+      "title": "خرائط الطريق والمراحل",
+      "empty": "لا توجد خرائط طريق"
+    },
+    "cols": {
+      "title": "العنوان",
+      "level": "المستوى",
+      "timeline": "المدة",
+      "users": "المستخدمون",
+      "status": "الحالة",
+      "actions": "الإجراءات"
+    },
+    "status": {
+      "active": "نشط",
+      "inactive": "معطل"
+    },
+    "difficulty": {
+      "beginner": "مبتدئ",
+      "intermediate": "متوسط",
+      "advanced": "متقدم"
+    },
+    "months": "{{count}} شهر",
+    "activate": "تفعيل",
+    "deactivate": "تعطيل",
+    "activateNamed": "تفعيل {{name}}",
+    "deactivateNamed": "تعطيل {{name}}",
+    "goalLabel": "الهدف:",
+    "stages": "{{count}} مراحل",
+    "hours": "{{count}} ساعة",
+    "showStages": "عرض المراحل",
+    "hideStages": "إخفاء المراحل",
+    "stageMeta": "{{milestones}} معالم · {{weeks}} أسابيع",
+    "toast": {
+      "updated": "تم تحديث الحالة",
+      "updateFailed": "فشل التحديث"
+    }
+  },
+  "adminLearningPaths": {
+    "draft_ai": "العربية مسودة بالذكاء الاصطناعي بانتظار مراجعة المالك",
+    "seoTitle": "إدارة مسارات التعلم",
+    "title": "مسارات التعلم",
+    "subtitle": "مسارات تعلم أنشأها الذكاء الاصطناعي للمستخدمين",
+    "unauthorized": "غير مصرح",
+    "unauthorizedBody": "هذه الصفحة للمشرفين فقط",
+    "back": "العودة إلى لوحة الإدارة",
+    "stats": {
+      "total": "إجمالي المسارات",
+      "active": "نشطة",
+      "accepted": "مقبولة",
+      "uniqueUsers": "مستخدمون فريدون"
+    },
+    "list": {
+      "title": "جميع مسارات التعلم",
+      "empty": "لا توجد مسارات تعلم"
+    },
+    "search": "بحث...",
+    "searchLabel": "بحث في مسارات التعلم",
+    "filterLabel": "تصفية حسب الحالة",
+    "filter": {
+      "all": "الكل",
+      "active": "نشطة",
+      "inactive": "غير نشطة"
+    },
+    "cols": {
+      "title": "العنوان",
+      "user": "المستخدم",
+      "type": "النوع",
+      "courses": "الدورات",
+      "hours": "الساعات",
+      "progress": "التقدم",
+      "status": "الحالة",
+      "actions": "الإجراءات"
+    },
+    "pathTypes": {
+      "recommended": "موصى به",
+      "fast_track": "المسار السريع",
+      "comprehensive": "شامل"
+    },
+    "status": {
+      "active": "نشط",
+      "inactive": "معطل",
+      "accepted": "مقبول"
+    },
+    "hours": "{{count}} ساعة",
+    "activate": "تفعيل",
+    "deactivate": "تعطيل",
+    "activateNamed": "تفعيل {{name}}",
+    "deactivateNamed": "تعطيل {{name}}",
+    "delete": "حذف",
+    "deleteNamed": "حذف {{name}}",
+    "confirmDelete": "حذف هذا المسار؟",
+    "toast": {
+      "updated": "تم تحديث الحالة",
+      "updateFailed": "فشل التحديث",
+      "deleted": "تم الحذف",
+      "deleteFailed": "فشل الحذف"
+    }
+  },
+  "adminContentStandards": {
+    "draft_ai": "العربية مسودة بالذكاء الاصطناعي بانتظار مراجعة المالك",
+    "title": "معايير المحتوى",
+    "subtitle": "معايير الجودة ومسرد المصطلحات ورسم المفاهيم",
+    "unauthorized": "غير مصرح",
+    "unauthorizedBody": "هذه الصفحة للمشرفين فقط",
+    "back": "العودة إلى لوحة الإدارة",
+    "stats": {
+      "standards": "معايير الجودة",
+      "terms": "مصطلحات المسرد",
+      "concepts": "المفاهيم"
+    },
+    "tabs": {
+      "standards": "معايير الجودة",
+      "glossary": "المسرد",
+      "concepts": "رسم المفاهيم"
+    },
+    "standards": {
+      "title": "معايير الجودة حسب المجال",
+      "empty": "لا توجد معايير جودة",
+      "peerReview": "مراجعة الأقران",
+      "sources": "المصادر لكل دورة:",
+      "cards": "البطاقات لكل دورة:",
+      "minQuality": "الحد الأدنى للجودة:",
+      "outcomes": "نتائج التعلم:",
+      "aiTemp": "حرارة الذكاء الاصطناعي:",
+      "minTier": "أدنى طبقة:"
+    },
+    "glossary": {
+      "title": "مسرد الترجمة (محرك المصطلحات)",
+      "search": "بحث عن مصطلح...",
+      "empty": "لا توجد مصطلحات في المسرد",
+      "confirmDelete": "حذف هذا المصطلح؟",
+      "deleteNamed": "حذف المصطلح {{name}}"
+    },
+    "concepts": {
+      "title": "المفاهيم",
+      "search": "بحث عن مفهوم...",
+      "empty": "لا توجد مفاهيم",
+      "confirmDelete": "حذف هذا المفهوم؟",
+      "deleteNamed": "حذف المفهوم {{name}}"
+    },
+    "cols": {
+      "english": "الإنجليزية",
+      "arabic": "العربية",
+      "context": "السياق",
+      "tier": "الطبقة",
+      "confidence": "الثقة",
+      "actions": "الإجراءات",
+      "nameEn": "الاسم (إنجليزي)",
+      "nameAr": "الاسم (عربي)",
+      "domain": "المجال",
+      "description": "الوصف",
+      "source": "المصدر",
+      "relation": "العلاقة",
+      "target": "الهدف",
+      "strength": "القوة"
+    },
+    "tiers": {
+      "primary": "أولى",
+      "secondary": "ثانية",
+      "tertiary": "ثالثة",
+      "supplementary": "مكملة"
+    },
+    "relations": {
+      "title": "العلاقات بين المفاهيم",
+      "prerequisite": "متطلب سابق",
+      "related": "مرتبط",
+      "part_of": "جزء من"
+    },
+    "toast": {
+      "termDeleted": "تم حذف المصطلح",
+      "conceptDeleted": "تم حذف المفهوم",
+      "deleteFailed": "فشل الحذف"
+    }
+  },
+  "adminLeaderboardAnalytics": {
+    "draft_ai": "العربية مسودة بالذكاء الاصطناعي بانتظار مراجعة المالك",
+    "title": "تحليلات المتصدرين",
+    "seoDescription": "تحليلات نقاط الخبرة والمتصدرين",
+    "subtitle": "توزيع نقاط الخبرة وأبرز المتقدمين ومقاييس التفاعل",
+    "periodLabel": "الفترة",
+    "period": {
+      "daily": "يومي",
+      "weekly": "أسبوعي",
+      "monthly": "شهري"
+    },
+    "stats": {
+      "activeUsers": "المستخدمون النشطون",
+      "totalXp": "إجمالي نقاط الخبرة الممنوحة",
+      "badges": "الشارات الممنوحة",
+      "avgXp": "متوسط نقاط الخبرة لكل مستخدم"
+    },
+    "xpAmount": "{{count}} نقطة خبرة",
+    "distribution": "توزيع نقاط الخبرة",
+    "topMovers": "أبرز المتقدمين",
+    "noActivity": "لا يوجد نشاط في هذه الفترة",
+    "level": "المستوى {{level}}",
+    "bySource": "نقاط الخبرة حسب المصدر",
+    "loadFailed": "تعذر تحميل بيانات التحليلات"
+  }
+}

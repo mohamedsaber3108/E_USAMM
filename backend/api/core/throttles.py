@@ -57,6 +57,13 @@ class JourneyAttemptThrottle(SimpleRateThrottle):
         return self.cache_format % {"scope": self.scope, "ident": request.user.pk}
 
 
+class JourneyHintThrottle(JourneyAttemptThrottle):
+    """Per-user limit on journey hint calls (each call writes one HintUse row)."""
+
+    scope = "journey_hint"
+    fallback_rate = "30/min"
+
+
 class ProgramEnrollThrottle(SimpleRateThrottle):
     """Per-user limit on program enrolment."""
 
