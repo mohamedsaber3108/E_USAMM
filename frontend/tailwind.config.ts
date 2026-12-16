@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import motionTokens from "./src/styles/motion-tokens.json";
 
 // WT-05a type scale used only when VITE_WT_TYPE_SCALE=1 (class html.wt-type-scale).
 // Each step: [font size px, Latin line height px, Arabic line height px].
@@ -54,12 +55,13 @@ export default {
       },
     },
     extend: {
-      transitionDuration: {
-        hover: "var(--usam-motion-duration-hover)",
-        dialog: "var(--usam-motion-duration-dialog)",
-        sidebar: "var(--usam-motion-duration-sidebar)",
-      },
-      transitionTimingFunction: { drawer: "var(--usam-motion-easing-drawer)", standard: "var(--usam-motion-easing-standard)" },
+      // WT-06: one key per token in motion-tokens.json, each pointing at its CSS variable.
+      transitionDuration: Object.fromEntries(
+        Object.keys(motionTokens.duration).map((k) => [k, `var(--usam-motion-duration-${k})`]),
+      ),
+      transitionTimingFunction: Object.fromEntries(
+        Object.keys(motionTokens.easing).map((k) => [k, `var(--usam-motion-easing-${k})`]),
+      ),
       fontFamily: {
         heading: ['"IBM Plex Sans"', '"IBM Plex Sans Arabic"', 'sans-serif'],
         body: ['"IBM Plex Sans"', '"IBM Plex Sans Arabic"', 'sans-serif'],

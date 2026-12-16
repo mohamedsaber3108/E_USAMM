@@ -35,12 +35,19 @@ describe("pageTransition (EDU-FE-03, kit motion tokens)", () => {
     expect(css).toContain("--usam-motion-duration-page-fade: 250ms;");
     let kitCss: string | null = null;
     try { kitCss = readFileSync(kit + "motion-tokens.css", "utf8"); } catch { /* kit not on this machine */ }
-    if (kitCss !== null) expect(css).toBe(kitCss);
+    // WT-06 extends the kit: every kit variable line must still be here with the same value.
+    if (kitCss !== null) {
+      for (const line of kitCss.split("\n").filter((l) => l.trim().startsWith("--usam-"))) expect(css).toContain(line.trim());
+    }
     const json = readFileSync(resolve(__dirname, "../styles/motion-tokens.json"), "utf8");
     expect(JSON.parse(json).duration["page-fade"]).toBe("250ms");
     let kitJson: string | null = null;
     try { kitJson = readFileSync(kit + "motion-tokens.json", "utf8"); } catch { /* kit not on this machine */ }
-    if (kitJson !== null) expect(json).toBe(kitJson);
+    if (kitJson !== null) {
+      const ours = JSON.parse(json);
+      const kitObj = JSON.parse(kitJson);
+      for (const group of ["duration", "easing", "distance"]) expect(ours[group]).toMatchObject(kitObj[group]);
+    }
   });
 
   it("index.css imports the tokens", () => {
