@@ -1,0 +1,10 @@
+{
+  "adminShell": {
+    "envHelp": {
+      "production": "You are on the live site. Changes here affect real learners.",
+      "staging": "This is the test copy. Changes here do not reach real learners.",
+      "development": "This is a developer machine. The data here is not real."
+    },
+    "navEmpty": "No admin pages are available for your account."
+  }
+}
