@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { contrastText } from '@/lib/contrastText';
 
 // Calculate days since a date
 function daysSince(dateString: string): number {
@@ -132,8 +133,8 @@ function StageCard({
       <div className="flex items-start gap-4">
         {/* Stage number circle (uses the career's brand color for the in-progress state) */}
         <div 
-          className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-lg shrink-0 relative z-10 ${isStageComplete ? 'bg-success ring-4 ring-success/20' : ''}`}
-          style={isStageComplete ? undefined : { backgroundColor: colorHex }}
+          className={`w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg shrink-0 relative z-10 ${isStageComplete ? 'bg-success text-black ring-4 ring-success/20' : ''}`}
+          style={isStageComplete ? undefined : { backgroundColor: colorHex, color: contrastText(colorHex) }}
         >
           {isStageComplete ? '✓' : stage.position}
         </div>
