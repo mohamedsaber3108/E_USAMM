@@ -5,7 +5,7 @@ Admin AI Chat - appears in Django admin sidebar
 # The actual AI Chat interface is at /api/v1/admin/dashboard/
 from django.contrib import admin
 
-from .models import AgentPlan, AgentToolCall, AIProviderCredential
+from .models import AgentPlan, AgentStepApproval, AgentToolCall, AIProviderCredential
 
 
 class _ReadOnlyAdmin(admin.ModelAdmin):
@@ -23,8 +23,14 @@ class _ReadOnlyAdmin(admin.ModelAdmin):
 
 @admin.register(AgentPlan)
 class AgentPlanAdmin(_ReadOnlyAdmin):
-    list_display = ("id", "admin", "page", "status", "created_at")
-    list_filter = ("status",)
+    list_display = ("id", "admin", "page", "status", "autonomy", "expires_at", "created_at")
+    list_filter = ("status", "autonomy")
+
+
+@admin.register(AgentStepApproval)
+class AgentStepApprovalAdmin(_ReadOnlyAdmin):
+    list_display = ("plan", "step_index", "approver", "high_risk", "voided_at", "created_at")
+    list_filter = ("high_risk",)
 
 
 @admin.register(AIProviderCredential)
