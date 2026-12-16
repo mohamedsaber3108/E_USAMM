@@ -175,7 +175,8 @@ class TaskRouteSaveView(_Base):
 
         verdict, unlisted, message = ai_model_discovery.check_route_models(provider, [model_id, *fallback])
         if verdict == "refuse":
-            return Response({"detail": message, "unlisted": unlisted}, status=status.HTTP_422_UNPROCESSABLE_ENTITY)
+            return Response({"detail": message, "unlisted": unlisted, "code": "ai.model_unlisted"},
+                            status=status.HTTP_422_UNPROCESSABLE_ENTITY)
 
         with transaction.atomic():
             route = AITaskRoute.objects.select_for_update().filter(task=task).first()
