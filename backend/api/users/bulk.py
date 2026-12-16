@@ -145,13 +145,26 @@ LIST_STATUSES = ("active", "inactive", "invited")
 # shortcut: no package, source or consent filter yet (they need the P20 segment tables); add them there.
 
 
+MAX_ID = 2147483647  # largest id a Postgres integer column holds; bigger values would give a 500 there
+
+
+def ascii_number(raw, low, high):
+    """Return int(raw) when raw is 1 to 10 plain ASCII digits and low <= value <= high, else None.
+    str.isdigit() also accepts superscripts and Arabic-Indic digits, and int() then fails."""
+    if not isinstance(raw, str) or not re.fullmatch(r"[0-9]{1,10}", raw):
+        return None
+    value = int(raw)
+    return value if low <= value <= high else None
+
+
 def _filter_days(params, key):
     raw = params.get(key, "").strip()
     if not raw:
         return None
-    if not raw.isdigit() or not 1 <= int(raw) <= 3650:
+    value = ascii_number(raw, 1, 3650)
+    if value is None:
         raise BulkRefused(f"{key} must be a whole number of days, 1 to 3650.")
-    return int(raw)
+    return value
 
 
 def filter_users(qs, params, now=None):
@@ -180,11 +193,12 @@ def filter_users(qs, params, now=None):
         qs = qs.filter(Q(last_login__lt=now - timedelta(days=unseen)) | Q(last_login__isnull=True))
     course = params.get("course", "").strip()
     if course:
-        if not course.isdigit():
-            raise BulkRefused("course must be a course id.")
+        course_id = ascii_number(course, 1, MAX_ID)
+        if course_id is None:
+            raise BulkRefused("course must be a course id (a whole number, 1 to 2147483647).")
         from api.courses.models import CourseEnrollment
 
-        qs = qs.filter(pk__in=CourseEnrollment.objects.filter(course_id=int(course)).values("user_id"))
+        qs = qs.filter(pk__in=CourseEnrollment.objects.filter(course_id=course_id).values("user_id"))
     return qs
 
 

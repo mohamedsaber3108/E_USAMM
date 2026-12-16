@@ -398,7 +398,7 @@ export default function AdminUsers() {
   });
 
   // Fetch users
-  const { data: usersData, isLoading: usersLoading } = useQuery({
+  const { data: usersData, isLoading: usersLoading, isError: usersError } = useQuery({
     queryKey: ['admin-users', page, debouncedSearch, activeFilters],
     queryFn: async () => {
       const response = await adminApi.users.list<UsersResponse>({
@@ -411,6 +411,11 @@ export default function AdminUsers() {
     },
     enabled: !!isAdmin,
   });
+
+  // A new page, search or filter shows other people, so the old selection must not carry over.
+  useEffect(() => {
+    setSelectedIds([]);
+  }, [page, debouncedSearch, activeFilters]);
 
   // Toggle active mutation
   const toggleActiveMutation = useMutation({
@@ -602,6 +607,10 @@ export default function AdminUsers() {
                   <div key={i} className="h-14 bg-gray-100 dark:bg-gray-800 rounded-lg animate-pulse" />
                 ))}
               </div>
+            ) : usersError ? (
+              <p role="alert" className="py-12 text-center text-gray-500 dark:text-gray-400">
+                {t('usersBulk.listFailed')}
+              </p>
             ) : !usersData?.results?.length ? (
               <div className="text-center py-12">
                 <Users className="w-12 h-12 text-gray-300 dark:text-gray-600 mx-auto mb-3" />

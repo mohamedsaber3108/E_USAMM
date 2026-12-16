@@ -11,7 +11,8 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string, d?: unknown) => (typeof d === 'string' ? d : key), i18n: { language: 'en' } }),
+  useTranslation: () => ({ t: (key: string, d?: unknown) =>
+      typeof d === 'string' ? d : d && typeof d === 'object' ? `${key} ${JSON.stringify(d)}` : key, i18n: { language: 'en' } }),
 }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), message: vi.fn() } }));
 vi.mock('framer-motion', () => ({
@@ -79,10 +80,77 @@ describe('AdminUsers filters and bulk bar', () => {
     fireEvent.change(screen.getByLabelText('usersBulk.status'), { target: { value: 'invited' } });
     await waitFor(() => expect(h.list).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'invited' })));
     fireEvent.click(await screen.findByLabelText(/selectUser/));
+    fireEvent.change(screen.getByLabelText('usersBulk.action'), { target: { value: 'invite' } });
     fireEvent.change(screen.getByLabelText('usersBulk.reason'), { target: { value: 'first invite' } });
     fireEvent.click(screen.getByText('usersBulk.run'));
+    expect(h.bulk).not.toHaveBeenCalled(); // the click only opens the confirm dialog
+    fireEvent.click(await screen.findByText('usersBulk.confirmYes'));
     await waitFor(() =>
       expect(h.bulk).toHaveBeenCalledWith({ action: 'invite', user_ids: [7], params: {}, reason: 'first invite' }),
     );
+  });
+
+  async function selectRow() {
+    h.on = true;
+    renderPage();
+    await screen.findByText('a@x.test');
+    fireEvent.click(await screen.findByLabelText(/selectUser/));
+  }
+
+  it('has no default action and keeps Run disabled until one is chosen', async () => {
+    await selectRow();
+    expect((screen.getByLabelText('usersBulk.action') as HTMLSelectElement).value).toBe('');
+    expect((screen.getByText('usersBulk.run') as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('asks to confirm with the exact count, and Cancel sends nothing', async () => {
+    await selectRow();
+    fireEvent.change(screen.getByLabelText('usersBulk.action'), { target: { value: 'invite' } });
+    fireEvent.change(screen.getByLabelText('usersBulk.reason'), { target: { value: 'first invite' } });
+    fireEvent.click(screen.getByText('usersBulk.run'));
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog.textContent).toContain('usersBulk.confirmCount {"count":1}');
+    expect(dialog.textContent).toContain('usersBulk.confirmInvite');
+    fireEvent.click(screen.getByText('usersBulk.cancel'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(h.bulk).not.toHaveBeenCalled();
+  });
+
+  it('Escape closes the confirm dialog without sending', async () => {
+    await selectRow();
+    fireEvent.change(screen.getByLabelText('usersBulk.action'), { target: { value: 'invite' } });
+    fireEvent.change(screen.getByLabelText('usersBulk.reason'), { target: { value: 'first invite' } });
+    fireEvent.click(screen.getByText('usersBulk.run'));
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.keyDown(dialog, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(h.bulk).not.toHaveBeenCalled();
+  });
+
+  it('clears the selection when the page changes', async () => {
+    h.list.mockResolvedValue({ data: { results: [ROW], count: 45 } });
+    await selectRow();
+    expect(screen.getByText(/usersBulk\.selected/)).toBeTruthy();
+    fireEvent.click(screen.getByText('2'));
+    await waitFor(() => expect(screen.queryByText(/usersBulk\.selected/)).toBeNull());
+  });
+
+  it('shows a plain message when the list fails', async () => {
+    h.list.mockRejectedValue(new Error('Request failed with status code 500'));
+    renderPage();
+    expect(await screen.findByText('usersBulk.listFailed')).toBeTruthy();
+    expect(screen.queryByText(/status code 500/)).toBeNull();
+  });
+
+  it('shows the skipped reasons after a run', async () => {
+    h.bulk.mockResolvedValue({ data: { affected: 0, requested: 1, skipped: { already_tagged: 1 } } });
+    await selectRow();
+    fireEvent.change(screen.getByLabelText('usersBulk.action'), { target: { value: 'tag_add' } });
+    await waitFor(() => expect(screen.getAllByText('VIP').length).toBeGreaterThan(1));
+    const tagSelects = screen.getAllByLabelText('usersBulk.tag');
+    fireEvent.change(tagSelects[tagSelects.length - 1], { target: { value: '3' } });
+    fireEvent.click(screen.getByText('usersBulk.run'));
+    fireEvent.click(await screen.findByText('usersBulk.confirmYes'));
+    expect(await screen.findByText(/usersBulk.skipped.already_tagged: 1/)).toBeTruthy();
   });
 });

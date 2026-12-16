@@ -55,6 +55,24 @@ class ListFilterTests(TestCase):
         for q in ("status=x", "language=zz", "seen_within_days=0", "not_seen_for_days=abc", "course=x"):
             self.assertEqual(self.client.get(URL + "?" + q).status_code, 400, q)
 
+    def test_unicode_digits_and_huge_ids_are_400(self):
+        bad = ("seen_within_days=%C2%B2", "not_seen_for_days=%D9%A3%D9%A0", "course=%C2%B2",
+               "course=99999999999999999999", "course=2147483648", "tag=%D9%A1", "tag=99999999999999999999",
+               "tag=-1", "seen_within_days=99999999999999999999")
+        for q in bad:
+            r = self.client.get(URL + "?" + q)
+            self.assertEqual(r.status_code, 400, q)
+            self.assertTrue(r.json().get("error"), q)
+
+    def test_bad_page_values_use_defaults(self):
+        for q in ("page=%C2%B2", "page=abc", "page=-3", "page=0", "page=99999999999999999999",
+                  "page_size=%D9%A3", "page_size=0", "page_size=-1", "page_size=xyz"):
+            r = self.client.get(URL + "?" + q)
+            self.assertEqual(r.status_code, 200, q)
+        r = self.client.get(URL + "?page_size=5000")
+        self.assertEqual(r.json()["page_size"], 100)
+        self.assertEqual(self.client.get(URL + "?page=abc").json()["page"], 1)
+
     def test_filters_ignored_while_flag_off(self):
         with override_settings(USERS_BULK_ENABLED=False):
             self.assertEqual(len(self.ids("status=invited")), 5)
