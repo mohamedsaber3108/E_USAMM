@@ -1,0 +1,85 @@
+{
+  "b3": {
+    "title": "الدفعة",
+    "titleNamed": "الدفعة: {{name}}",
+    "back": "العودة إلى الدفعات",
+    "openCohort": "فتح إدارة الدفعة",
+    "loading": "جاري التحميل...",
+    "tabsLabel": "أقسام الدفعة",
+    "tabs": {
+      "overview": "نظرة عامة",
+      "roster": "قائمة المشاركين",
+      "sessions": "الجلسات",
+      "materials": "المواد",
+      "assignments": "الواجبات",
+      "communications": "الرسائل",
+      "tracking": "المتابعة",
+      "certificates": "الشهادات",
+      "settings": "الإعدادات"
+    },
+    "state": {
+      "off": "هذا القسم غير مفعّل بعد.",
+      "forbidden": "هذا القسم للطاقم والمدرّسين.",
+      "error": "تعذّر تحميل هذا القسم.",
+      "empty": "لا يوجد شيء هنا بعد."
+    },
+    "empty": {
+      "communications": "لا توجد رسائل للدفعة هنا بعد. ستعرض صفحة الحملات الرسائل المرسلة إلى هذه الدفعة.",
+      "certificates": "لا توجد بيانات شهادات لهذه الدفعة بعد. قواعد الشهادات تُضبط لكل برنامج."
+    },
+    "overview": {
+      "funnel": "مسار التقدّم",
+      "progress": "التقدّم",
+      "learners": "المتعلمون"
+    },
+    "roster": {
+      "seats": "المقاعد المشغولة: {{taken}} من {{capacity}}",
+      "seatsOpen": "المقاعد المشغولة: {{taken}}",
+      "name": "الاسم",
+      "email": "البريد الإلكتروني",
+      "role": "الدور",
+      "status": "الحالة",
+      "progress": "التقدّم"
+    },
+    "sessions": {
+      "title": "الجلسة",
+      "starts": "تبدأ",
+      "mode": "النمط",
+      "published": "منشورة",
+      "cancelled": "ملغاة",
+      "draft": "مسودة"
+    },
+    "materials": {
+      "title": "المادة",
+      "kind": "النوع",
+      "visibility": "الظهور"
+    },
+    "assignments": {
+      "title": "الواجب",
+      "due": "الموعد النهائي",
+      "points": "الدرجات",
+      "visibility": "الظهور"
+    },
+    "tracking": {
+      "states": "حالات المتعلمين",
+      "attendance": "الحضور",
+      "session": "الجلسة",
+      "present": "حاضر",
+      "absent": "غائب",
+      "excused": "بعذر",
+      "unmarked": "غير مسجّل",
+      "rate": "النسبة",
+      "atRisk": "معرّضون للتعثر",
+      "learnerId": "المتعلم {{id}}"
+    },
+    "settings": {
+      "automations": "الأتمتة",
+      "key": "الأتمتة",
+      "enabled": "مفعّلة",
+      "mode": "نمط الإرسال",
+      "yes": "مفعّلة",
+      "no": "متوقفة",
+      "note": "هذه الإعدادات للعرض فقط هنا."
+    }
+  }
+}

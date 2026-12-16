@@ -52,7 +52,11 @@ describe('AdminNav', () => {
     expect(superItems).toHaveLength(0);
     await screen.findByRole('link', { name: 'adminNav.items.opsApprovals' }); // flag-gated entries appear once flags load
     expect(screen.getByRole('link', { name: 'adminNav.items.opsLive' })).toBeTruthy(); // flag on and the page exists (RQ-001)
-    expect(screen.queryByRole('link', { name: 'adminNav.items.opsSegments' })).toBeNull(); // flag on, but no route yet
+    expect(screen.getByRole('link', { name: 'adminNav.items.opsSegments' })).toBeTruthy(); // flag on and the page exists (WG-2)
+    expect(screen.getByRole('link', { name: 'adminNav.items.opsAutomations' })).toBeTruthy(); // flag on and the page exists (WG-3)
+    expect(screen.getByRole('link', { name: 'adminNav.items.opsPeopleImport' }).getAttribute('href')).toBe('/admin/people-import'); // WG-4
+    expect(screen.getByRole('link', { name: 'adminNav.items.opsCampaigns' }).getAttribute('href')).toBe('/admin/ops/campaigns'); // WG-5
+    expect(screen.getByRole('link', { name: 'adminNav.items.opsFunnels' }).getAttribute('href')).toBe('/admin/ops/funnels'); // WG-6
     for (const i of allItems.filter((x) => isNavItemVisible(x, () => true))) {
       expect(screen.getByRole('link', { name: `adminNav.items.${i.labelKey}` })).toBeTruthy();
     }
@@ -78,8 +82,9 @@ describe('AdminNav', () => {
     // Only the Learner Ops approvals entry may share a path (it reuses /admin/approvals).
     expect(paths.length - new Set(paths).size).toBe(1);
     for (const p of paths) expect(APP_ADMIN_ROUTES).toContain(p);
-    // and every route is in the menu
-    for (const r of APP_ADMIN_ROUTES) expect(paths).toContain(r);
+    // and every route is in the menu. Routes with a :param (a cohort, a program's deck settings) are
+    // reached from their list page, not from the menu, so they are skipped.
+    for (const r of APP_ADMIN_ROUTES.filter((x) => !x.includes(':'))) expect(paths).toContain(r);
   });
 
   it('has English and Arabic text for every key', () => {

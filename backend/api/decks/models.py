@@ -94,6 +94,28 @@ class DeckSettings(models.Model):
         return f"DeckSettings deck={self.deck_id}"
 
 
+class ProgramDeckSettings(TimeStampedModel):
+    """Per-program lecture deck defaults (P21-A1-T4, E1). One row per program.
+
+    Lives in `decks`, not in programs/models.py. No row means the defaults below apply.
+    Deck generation (B1b) reads these; this model only stores them.
+    """
+
+    program = models.OneToOneField("programs.Program", on_delete=models.CASCADE, related_name="deck_settings")
+    lectures_count = models.PositiveIntegerField(default=12)
+    lecture_minutes = models.PositiveIntegerField(default=60)
+    cards_per_lecture = models.PositiveIntegerField(default=25)
+    density = models.CharField(max_length=10, choices=DeckSettings.DENSITY_CHOICES, default="standard")
+    interaction_level = models.CharField(max_length=10, choices=DeckSettings.INTERACTION_CHOICES, default="medium")
+    languages = models.JSONField(default=list, blank=True)
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+
+    def __str__(self):
+        return f"ProgramDeckSettings program={self.program_id}"
+
+
 class LiveSession(TimeStampedModel):
     """One live run of a deck (P21-A5-T3). The server owns the state: card index, status, version.
 

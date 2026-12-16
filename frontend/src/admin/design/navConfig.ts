@@ -67,13 +67,16 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     items: [
       { labelKey: 'opsLive', path: '/admin/ops/live', icon: 'analytics', flag: 'OPS_LIVE_TRACKING_ENABLED', routeReady: true },
       { labelKey: 'opsLearner360', path: '/admin/ops/learner-360', icon: 'users', flag: 'OPS_LEARNER_360_ENABLED' },
-      { labelKey: 'opsSegments', path: '/admin/ops/segments', icon: 'users', flag: 'OPS_SEGMENTS_ENABLED' },
+      { labelKey: 'opsSegments', path: '/admin/ops/segments', icon: 'users', flag: 'OPS_SEGMENTS_ENABLED', routeReady: true },
       { labelKey: 'opsMailboxes', path: '/admin/ops/mailboxes', icon: 'notifications', flag: 'OPS_MAILBOXES_ENABLED', routeReady: true },
-      { labelKey: 'opsAutomations', path: '/admin/ops/automations', icon: 'generator', flag: 'OPS_AUTOMATIONS_ENABLED' },
+      { labelKey: 'opsAutomations', path: '/admin/ops/automations', icon: 'generator', flag: 'OPS_AUTOMATIONS_ENABLED', routeReady: true },
       { labelKey: 'opsInbox', path: '/admin/ops/inbox', icon: 'notifications', flag: 'OPS_INBOX_ENABLED' },
       // Reuses the existing approvals page; only the menu entry is gated.
       { labelKey: 'opsApprovals', path: '/admin/approvals', icon: 'approvals', flag: 'OPS_APPROVALS_ENABLED', routeReady: true },
-      { labelKey: 'opsPeopleImport', path: '/admin/ops/people-import', icon: 'users', flag: 'PEOPLE_IMPORT_ENABLED' },
+      { labelKey: 'opsPeopleImport', path: '/admin/people-import', icon: 'users', flag: 'PEOPLE_IMPORT_ENABLED', routeReady: true },
+      { labelKey: 'opsCampaigns', path: '/admin/ops/campaigns', icon: 'notifications', flag: 'OPS_CAMPAIGNS_ENABLED', routeReady: true },
+      // WG-6: shares the flag of the C2 funnel and heatmap endpoints (OPS_SEGMENTS_ENABLED) with the Segments entry.
+      { labelKey: 'opsFunnels', path: '/admin/ops/funnels', icon: 'analytics', flag: 'OPS_SEGMENTS_ENABLED', routeReady: true },
     ],
   },
   {
