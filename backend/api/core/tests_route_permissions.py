@@ -290,7 +290,7 @@ OTHER_AREA_TIERS = {
     r"^api/v1/(health|marketing|requests|reviews|sandbox|search)/": "AREA_DEFAULT",
 }
 AREA_ROUTE_COUNTS = {
-    "api/v1/ai-coach/": 48, "api/v1/analytics/": 25, "api/v1/bundles/": 26, "api/v1/cards/": 1,
+    "api/v1/ai-coach/": 48, "api/v1/analytics/": 31, "api/v1/bundles/": 26, "api/v1/cards/": 1,
     "api/v1/career-api/": 2, "api/v1/careers/": 15, "api/v1/categories/": 2, "api/v1/certificates/": 5,
     "api/v1/contact/": 1, "api/v1/course-requests/": 1, "api/v1/courses/": 25, "api/v1/discussions/": 13,
     "api/v1/domains/": 3, "api/v1/enrollments/": 1, "api/v1/flags/": 1, "api/v1/gamification/": 33,
