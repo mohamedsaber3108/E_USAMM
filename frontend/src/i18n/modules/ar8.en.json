@@ -1,0 +1,254 @@
+{
+  "adminChallenges": {
+    "draft_ai": "AI draft Arabic, waiting for owner review",
+    "loading": "Loading...",
+    "loadingList": "Loading challenges...",
+    "backToChallenges": "Back to Challenges",
+    "backToAdmin": "Admin Dashboard",
+    "title": "Challenge Manager",
+    "total": "{{n}} challenges total",
+    "new": "New Challenge",
+    "empty": "No challenges yet. Create your first one!",
+    "xp": "XP",
+    "activate": "Activate",
+    "pause": "Pause",
+    "complete": "Complete",
+    "participantsBtn": "Participants",
+    "duplicate": "Duplicate",
+    "edit": "Edit",
+    "delete": "Delete",
+    "confirmDelete": "Delete this challenge?",
+    "actions": {
+      "complete_courses": "Complete Courses",
+      "complete_bundles": "Complete Bundles",
+      "complete_roadmap": "Complete Roadmap",
+      "earn_certificates": "Earn Certificates",
+      "reach_xp": "Reach XP Target",
+      "maintain_streak": "Maintain Streak",
+      "complete_simulations": "Complete Simulations",
+      "complete_domain": "Complete Domain",
+      "earn_badges": "Earn Badges",
+      "complete_cards": "Complete Cards",
+      "custom": "Custom"
+    },
+    "status": {
+      "draft": "Draft",
+      "scheduled": "Scheduled",
+      "active": "Active",
+      "paused": "Paused",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "form": {
+      "editTitle": "Edit Challenge",
+      "createTitle": "Create Challenge",
+      "title": "Title *",
+      "titleAr": "Title (Arabic)",
+      "description": "Description *",
+      "icon": "Icon",
+      "color": "Color",
+      "actionType": "Action Type *",
+      "targetCount": "Target Count *",
+      "startsAt": "Starts At *",
+      "endsAt": "Ends At *",
+      "status": "Status",
+      "visibility": "Visibility",
+      "visibilityPublic": "Public",
+      "visibilityEnrolled": "Enrolled Only",
+      "visibilityInvited": "Invited Only",
+      "recurrence": "Recurrence",
+      "recurrenceNone": "One-time",
+      "recurrenceDaily": "Daily",
+      "recurrenceWeekly": "Weekly",
+      "recurrenceMonthly": "Monthly",
+      "xpReward": "XP Reward *",
+      "maxParticipants": "Max Participants",
+      "unlimitedHint": "0 = unlimited",
+      "minLevel": "Min Level",
+      "rewardTitle": "Reward Title",
+      "rewardPlaceholder": "e.g. Champion",
+      "featured": "Featured",
+      "saving": "Saving...",
+      "update": "Update Challenge",
+      "create": "Create Challenge",
+      "cancel": "Cancel"
+    },
+    "participants": {
+      "title": "Participants",
+      "count": "{{n}} participants",
+      "user": "User",
+      "progress": "Progress",
+      "status": "Status",
+      "joined": "Joined",
+      "empty": "No participants yet"
+    }
+  },
+  "adminKnowledgePage": {
+    "draft_ai": "AI draft Arabic, waiting for owner review",
+    "adminOnly": "Admin access required",
+    "title": "Knowledge Library",
+    "seoDescription": "Manage knowledge sources and review AI generations",
+    "subtitle": "Manage sources, citations, and review AI generations",
+    "back": "Back",
+    "loading": "Loading...",
+    "ms": "ms",
+    "stats": {
+      "sources": "Sources",
+      "collections": "Collections",
+      "pending": "Pending Review",
+      "total": "Total Generations"
+    },
+    "tabs": {
+      "sources": "Sources",
+      "collections": "Collections",
+      "review": "Review Queue",
+      "audits": "All Audits"
+    },
+    "types": {
+      "all": "All Types",
+      "book": "Book",
+      "paper": "Paper",
+      "article": "Article",
+      "url": "Web Resource",
+      "video": "Video",
+      "standard": "Standard",
+      "documentation": "Documentation"
+    },
+    "auditStatus": {
+      "approved": "approved",
+      "auto_approved": "auto approved",
+      "rejected": "rejected",
+      "pending": "pending"
+    },
+    "sources": {
+      "title": "Knowledge Sources",
+      "add": "Add Source",
+      "search": "Search sources...",
+      "typeFilter": "Filter by source type",
+      "empty": "No sources yet. Add your first knowledge source.",
+      "open": "Open source link"
+    },
+    "collections": {
+      "title": "Source Collections",
+      "add": "Add Collection",
+      "empty": "No collections yet.",
+      "sourceCount": "{{n}} sources"
+    },
+    "review": {
+      "title": "Pending Review ({{n}})",
+      "empty": "All generations reviewed. Nothing pending.",
+      "generation": "Generation #{{id}}",
+      "temp": "Temp",
+      "tokens": "Tokens",
+      "time": "Time",
+      "score": "Score",
+      "noScore": "N/A",
+      "content": "Content",
+      "approve": "Approve",
+      "reject": "Reject",
+      "rejectPrompt": "Rejection reason:"
+    },
+    "audits": {
+      "title": "Generation History",
+      "empty": "No generations logged yet.",
+      "model": "Model",
+      "status": "Status",
+      "date": "Date"
+    }
+  },
+  "adminSimGenerator": {
+    "draft_ai": "AI draft Arabic, waiting for owner review",
+    "title": "AI Simulation Generator",
+    "steps": {
+      "configure": "Configure",
+      "review": "Review",
+      "done": "Done"
+    },
+    "form": {
+      "domain": "Domain *",
+      "selectDomain": "Select Domain",
+      "specialization": "Specialization *",
+      "specializationPlaceholder": "e.g., Performance Marketing, Prompt Engineering",
+      "difficulty": "Difficulty *",
+      "simulationType": "Simulation Type *",
+      "objectives": "Learning Objectives *",
+      "objectivePlaceholder": "e.g., Evaluate marketing metrics and optimize campaigns",
+      "objectiveN": "Learning objective {{n}}",
+      "addObjective": "Add another learning objective",
+      "context": "Scenario Context (optional)",
+      "contextPlaceholder": "Provide additional context for the scenario (company type, industry, constraints, etc.)",
+      "generating": "Generating & Scoring...",
+      "generate": "Generate Preview"
+    },
+    "domains": {
+      "marketing": "Marketing",
+      "aiMl": "AI & Machine Learning",
+      "programming": "Programming",
+      "product": "Product Management",
+      "design": "UI/UX Design",
+      "business": "Business",
+      "data": "Data & Analytics",
+      "cybersecurity": "Cybersecurity",
+      "softSkills": "Soft Skills"
+    },
+    "levels": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    },
+    "types": {
+      "scenario": "Decision Scenario",
+      "debug": "Debug Challenge",
+      "incident": "Incident Response",
+      "conversation": "Negotiation/Conversation",
+      "campaign": "Campaign Builder",
+      "caseStudy": "Case Study",
+      "audit": "Audit/Review",
+      "build": "Build/Create"
+    },
+    "inputModes": {
+      "choice": "choice",
+      "text": "text",
+      "ai_chat": "AI chat",
+      "mixed": "mixed"
+    },
+    "errors": {
+      "generate": "Generation failed",
+      "confirm": "Confirmation failed",
+      "failedTitle": "Generation Failed"
+    },
+    "preview": {
+      "backToForm": "Back to form",
+      "phasesCount": "{{n}} phases",
+      "endingsCount": "{{n}} endings",
+      "role": "Role",
+      "phases": "Phases ({{n}})",
+      "terminal": "terminal",
+      "regenerate": "Regenerate",
+      "saving": "Saving...",
+      "confirm": "Confirm & Save",
+      "saveAnyway": "Save Anyway (Below Threshold)"
+    },
+    "quality": {
+      "score": "Quality Score",
+      "passes": "Passes minimum threshold",
+      "below": "Below minimum ({{n}} required)",
+      "phaseVariety": "Phase Variety",
+      "choiceDiversity": "Choice Diversity",
+      "consequenceDepth": "Consequence Depth",
+      "aiPromptQuality": "AI Prompt Quality",
+      "objectiveAlignment": "Objective Alignment",
+      "recommendationsOne": "1 recommendation",
+      "recommendationsMany": "{{n}} recommendations",
+      "arabic": "Arabic Quality"
+    },
+    "done": {
+      "created": "Simulation Created Successfully!",
+      "titleLabel": "Title:",
+      "slug": "Slug:",
+      "phases": "Phases:",
+      "review": "Review in Admin",
+      "another": "Generate Another"
+    }
+  }
+}

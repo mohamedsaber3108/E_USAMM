@@ -1,0 +1,27 @@
+{
+  "ar8bDashboard": {
+    "draft_ai": "مسودة عربية كتبها الذكاء الاصطناعي، تنتظر مراجعة المالك",
+    "seoTitle": "لوحة التحكم",
+    "seoDescription": "نظرة عامة على تقدمك التعليمي",
+    "welcome": "مرحباً،",
+    "learner": "المتعلم",
+    "overview": "إليك نظرة عامة على رحلتك التعليمية",
+    "tour": "بدء الجولة",
+    "activeCourses": "دورات نشطة",
+    "completedCourses": "دورات مكتملة",
+    "streak": "أيام متتالية",
+    "certificates": "شهادات",
+    "quickActions": "إجراءات سريعة",
+    "exploreCourses": "استكشف الدورات",
+    "masarAi": "مسار AI",
+    "challenges": "التحديات",
+    "myAnalytics": "تحليلات التعلم",
+    "progressOverview": "نظرة عامة على التقدم",
+    "totalEnrolled": "إجمالي الدورات",
+    "badges": "الشارات المكتسبة",
+    "level": "المستوى",
+    "totalXp": "نقاط الخبرة",
+    "coachTitle": "احصل على توصيات مخصصة من مسار AI",
+    "coachText": "دع الذكاء الاصطناعي يساعدك في اختيار المسار المناسب لأهدافك"
+  }
+}

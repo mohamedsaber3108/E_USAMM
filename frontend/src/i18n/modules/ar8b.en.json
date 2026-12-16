@@ -1,0 +1,27 @@
+{
+  "ar8bDashboard": {
+    "draft_ai": "Arabic draft written by AI, waiting for owner review",
+    "seoTitle": "Dashboard",
+    "seoDescription": "Overview of your learning progress",
+    "welcome": "Welcome back,",
+    "learner": "Learner",
+    "overview": "Here's an overview of your learning journey",
+    "tour": "Take Tour",
+    "activeCourses": "Active Courses",
+    "completedCourses": "Completed Courses",
+    "streak": "Day Streak",
+    "certificates": "Certificates",
+    "quickActions": "Quick Actions",
+    "exploreCourses": "Explore Courses",
+    "masarAi": "Masar AI",
+    "challenges": "Challenges",
+    "myAnalytics": "My Analytics",
+    "progressOverview": "Progress Overview",
+    "totalEnrolled": "Total Enrolled",
+    "badges": "Badges Earned",
+    "level": "Level",
+    "totalXp": "Total XP",
+    "coachTitle": "Get Personalized Recommendations from Masar AI",
+    "coachText": "Let AI help you choose the right path for your goals"
+  }
+}
