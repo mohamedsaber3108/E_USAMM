@@ -10,9 +10,24 @@ let isSuper = false;
 vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ user: { is_staff: true, is_superuser: isSuper }, isLoading: false, isAuthenticated: true }),
 }));
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'en' } }),
-}));
+// t() reads the real side files (ar7c), so the test sees the text the admin sees.
+const lang = vi.hoisted(() => ({ current: 'en' }));
+vi.mock('react-i18next', async () => {
+  const en = (await import('@/i18n/modules/ar7c.en.json')).default as Record<string, unknown>;
+  const ar = (await import('@/i18n/modules/ar7c.ar.json')).default as Record<string, unknown>;
+  const look = (tree: Record<string, unknown>, key: string) =>
+    key.split('.').reduce<unknown>((n, p) => (n && typeof n === 'object' ? (n as Record<string, unknown>)[p] : undefined), tree);
+  return {
+    useTranslation: () => ({
+      t: (k: string, vars?: Record<string, string>) => {
+        const v = look(lang.current === 'ar' ? ar : en, k);
+        if (typeof v !== 'string') return k;
+        return v.replace(/\{\{(\w+)\}\}/g, (_m, name) => String(vars?.[name] ?? ''));
+      },
+      i18n: { language: lang.current, dir: () => (lang.current === 'ar' ? 'rtl' : 'ltr') },
+    }),
+  };
+});
 vi.mock('@/components/SEO', () => ({ default: () => null }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/api/client', () => ({ default: { get: vi.fn(), post: vi.fn(), patch: vi.fn() } }));
@@ -31,6 +46,7 @@ function wrap(ui: JSX.Element) {
 beforeEach(() => {
   vi.clearAllMocks();
   isSuper = false;
+  lang.current = 'en';
   api.get.mockImplementation((url: string) => {
     if (url === '/simulations/admin/scenarios/') {
       return Promise.resolve({
@@ -57,13 +73,23 @@ describe('AdminScenarios', () => {
     wrap(<AdminScenarios />);
     expect(await screen.findByText('marketing_budget_v2')).toBeTruthy();
     expect(screen.getByText('CFO')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Publish' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Publish/ })).toBeNull();
+  });
+
+  it('shows Arabic text, right-to-left direction and the Arabic advisor name', async () => {
+    lang.current = 'ar';
+    isSuper = true;
+    const { container } = wrap(<AdminScenarios />);
+    expect(await screen.findByText('المالي')).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('سيناريوهات المحاكاة');
+    expect(screen.getByRole('button', { name: /^نشر السيناريو/ })).toBeTruthy();
+    expect(container.firstElementChild?.getAttribute('dir')).toBe('rtl');
   });
 
   it('superuser publish posts the draft ids', async () => {
     isSuper = true;
     wrap(<AdminScenarios />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Publish' }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Publish/ }));
     await vi.waitFor(() =>
       expect(api.post).toHaveBeenCalledWith('/simulations/admin/scenarios/publish/', { ids: [5] }),
     );
