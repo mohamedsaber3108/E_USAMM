@@ -75,6 +75,8 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { labelKey: 'opsApprovals', path: '/admin/approvals', icon: 'approvals', flag: 'OPS_APPROVALS_ENABLED', routeReady: true },
       { labelKey: 'opsPeopleImport', path: '/admin/people-import', icon: 'users', flag: 'PEOPLE_IMPORT_ENABLED', routeReady: true },
       { labelKey: 'opsCampaigns', path: '/admin/ops/campaigns', icon: 'notifications', flag: 'EMAIL_CAMPAIGNS_ENABLED', routeReady: true },
+      // WG-6: shares the flag of the C2 funnel and heatmap endpoints (OPS_SEGMENTS_ENABLED) with the Segments entry.
+      { labelKey: 'opsFunnels', path: '/admin/ops/funnels', icon: 'analytics', flag: 'OPS_SEGMENTS_ENABLED', routeReady: true },
     ],
   },
   {

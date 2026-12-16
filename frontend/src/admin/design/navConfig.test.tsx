@@ -55,11 +55,13 @@ describe('admin nav config', () => {
   it('gives every Learner Ops entry its own flag, and only entries with a route are ready', () => {
     const ops = ADMIN_NAV_GROUPS.find((g) => g.key === 'learnerOps')!;
     expect(ops.items.map((i) => i.labelKey)).toEqual([
-      'opsLive', 'opsLearner360', 'opsSegments', 'opsMailboxes', 'opsAutomations', 'opsInbox', 'opsApprovals', 'opsPeopleImport', 'opsCampaigns',
+      'opsLive', 'opsLearner360', 'opsSegments', 'opsMailboxes', 'opsAutomations', 'opsInbox', 'opsApprovals', 'opsPeopleImport', 'opsCampaigns', 'opsFunnels',
     ]);
     const flags = ops.items.map((i) => i.flag);
     expect(flags.every(Boolean)).toBe(true);
-    expect(new Set(flags).size).toBe(flags.length);
+    // Funnels (WG-6) reads the same C2 endpoints as Segments, so the two share OPS_SEGMENTS_ENABLED. No other flag repeats.
+    expect(new Set(flags).size).toBe(flags.length - 1);
+    expect(flags.filter((f) => f === 'OPS_SEGMENTS_ENABLED')).toHaveLength(2);
     for (const i of ops.items) {
       expect(Boolean(i.routeReady)).toBe(APP_ADMIN_ROUTES.includes(i.path));
     }
