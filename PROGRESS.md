@@ -1,4 +1,4 @@
-# E-USAM PROGRESS: verified handover (updated 2026-12-16 07:15 UTC; PR map and CI states from chat-3/accept_eval, 2026-12-16 morning)
+# E-USAM PROGRESS: verified handover (updated 2026-12-16 evening; PR map and CI states for 432 to 447 from chat-3/accept_eval, 2026-12-16 morning; PRs 448 to 463 and heads from the Lead's brief, CI not read)
 
 This file replaces the earlier progress file. Every status below was matched to git on this host (`git -C /home/ec2-user/projects/E_USAMM`, ref `origin/main` = `925afb88c28ab41ac553c7f2c9e8c28626c36b6c`). Nothing was fetched, pushed, merged, deployed or run on a server. Tests are quoted from build reports and were NOT re-run by the writer. The local `origin/*` refs were not refreshed. PR numbers, heads and CI states are copied from chat-3/accept_eval (all 15 PRs, 432 to 447 except 433, are now GREEN 3/3 after the 8 red ones were fixed); the writer did not read GitHub. All 15 are open and none is merged. PR 433 is docs at `69f7d1a8` with no checks.
 
@@ -6,19 +6,20 @@ This file replaces the earlier progress file. Every status below was matched to 
 
 - **CI update:** the 8 red PRs (435 to 441 and 443) were fixed and are now GREEN 3/3 with new heads. All 15 code PRs are green, open and NOT merged. Nothing is deployed from them.
 - **Live now:** release 15, `29d17ac2` (supervisor statement, not checked from here). Release 16 (`release-20261215-16`, `925afb88`, PR 431) is on `main` but NOT live. The owner run rolled back to r15. The fixed sheet (r16 fix-3) waits for your retry. See `DEPLOY.md` section 1.
-- **Done: 0 of 256.** Rule: Done = merged to main AND tests pass AND checked. No task meets it. Tonight no merges are allowed, so 0 is expected.
-- **Built: 49 code + 1 report = 50 partial of 256 = 19.5%; code only 49 of 256 = 19.1%.** **Remaining: 206 of 256 = 80.5%** (195 not started = 76.2%, plus 11 blocked on you = 4.3%).
+- **Evening update (wave 2 and Arabic admin):** 15 more rows are built and each has an open PR, none merged: WG-2 to WG-7 (PRs 449 to 454), G1k (PR 448), AR7a, AR7b, AR7c (PRs 456, 457, 455), AR8 with AR8b (PRs 458, 459) and AR9a to AR9d (PRs 460 to 463). The Arabic admin pages AR7, AR8 and AR9 are all built and reviewed with lows parked. A time-zone audit (`ar-tz-audit.md`) found 11 pages that had moved to Cairo time. The fix reports (`ar8-tzfix.md`, `ar9a-tzfix.md`, `ar9b-tzfix.md`, `ar9c-tzfix.md`, `ar9d-fix1.md`) restored browser-time dates; the PR heads below include them (from the Lead's brief; the writer did not re-check the code). All Arabic text is an AI draft and needs your review (section 4). D2 is in progress locally and is not counted. CI for PRs 448 to 463 was not read by the writer.
+- **Done: 0 of 256.** Rule: Done = merged to main AND tests pass AND checked. No task meets it. Nothing is merged, so 0 is expected.
+- **Built: 64 code + 1 report = 65 partial of 256 = 25.4%; code only 64 of 256 = 25.0%.** **Remaining: 191 of 256 = 74.6%** (180 not started = 70.3%, plus 11 blocked on you = 4.3%). The counts were taken from the Status cells of section 6 with grep after this edit (earlier file: 50 / 195 / 11).
 - **Counting rule:** Built = every PARTIAL row. Per the report list, 49 of the 50 have code committed on a branch and a build report. Some reports name no test count (E5, WT-01, WT-03), and test counts were read from the first part of each report only (section 9). The 50th, WT-VAL-0, is a report only (nothing in the repo); it is counted PARTIAL, so Built without it is 49 of 256 = 19.1%. An empty branch counts as Not started (`feat-g1k-card-blocks`). "Built" is never "Done": partial is not done. Percent = count / 256 (the 256 PR items of `PACK-BUILD-ADR.md`).
 
 | Status | Count | Share of 256 |
 |---|---|---|
 | DONE (merged + tests pass + checked) | 0 | 0.0% |
-| PARTIAL (built, stage in the row) | 50 | 19.5% |
-| NOT STARTED | 195 | 76.2% |
+| PARTIAL (built, stage in the row) | 65 | 25.4% |
+| NOT STARTED | 180 | 70.3% |
 | BLOCKED (needs you) | 11 | 4.3% |
 | Total | 256 | 100% |
 
-Where the 50 PARTIAL tasks sit (exact stage):
+Where the 65 PARTIAL tasks sit (exact stage). The first 7 rows add to 50; the last row is the 15 new rows:
 
 | Stage | Tasks | Count |
 |---|---|---|
@@ -29,6 +30,7 @@ Where the 50 PARTIAL tasks sit (exact stage):
 | Commit inside PR 439 branch; its own branch was skipped by chat-3 (head already contained), so no branch of that name on GitHub | REG-2 | 1 |
 | Branch pushed to GitHub by chat-3 (live result), no PR opened, not merged, CI not run | B1b, B1c, C9, E5, WT-01, WT-03 | 6 |
 | Report only, nothing in repo | WT-VAL-0 | 1 |
+| Own open PR 448 to 463, built and judged, CI not read, not merged | G1k (448); WG-2 (449), WG-3 (450), WG-4 (451), WG-5 (452), WG-6 (453), WG-7 (454); AR7c (455), AR7a (456), AR7b (457); AR8 (458, with AR8b 459); AR9a (460), AR9b (461), AR9c (462), AR9d (463) | 15 |
 
 PR map (chat-3/accept_eval, GREEN 3/3 for 432 and 434 to 447; branch and head matched to the local refs; all open, none merged, all mergeable):
 
@@ -50,6 +52,24 @@ PR map (chat-3/accept_eval, GREEN 3/3 for 432 and 434 to 447; branch and head ma
 | 445 | eusam/feat-j07b-sim-a11y | `7b66224d` | GREEN | J07b |
 | 446 | eusam/feat-g1a-card-blocks | `43bbe291` | GREEN | G1a |
 | 447 | eusam/feat-g1j-card-blocks | `86efd55c` | GREEN | G1j |
+| 448 | eusam/feat-g1k-card-blocks | `4ce81cb8` (commit read from g1k-review.md) | not read | G1k |
+| 449 | not recorded | not given | not read | WG-2 |
+| 450 | not recorded | not given | not read | WG-3 |
+| 451 | not recorded | not given | not read | WG-4 |
+| 452 | eusam/feat-wg5-campaigns | `74279dcc` | not read | WG-5 |
+| 453 | eusam/feat-wg6-funnels | `3b0ee577` | not read | WG-6 |
+| 454 | eusam/feat-wg7-cohort-tabs | `e112bd9f` | not read | WG-7 |
+| 455 | eusam/feat-ar7-admin-arabic | `e860df9e` | not read | AR7c |
+| 456 | eusam/feat-ar7a-admin-arabic | `5e016da9` | not read | AR7a |
+| 457 | eusam/feat-ar7b-admin-arabic | `ddf72b0e` | not read | AR7b |
+| 458 | eusam/feat-ar8-admin-arabic | `b4076383` | not read | AR8 |
+| 459 | eusam/feat-ar8b-admin-arabic | `ccdc286a` | not read | AR8b (second half of the AR8 row) |
+| 460 | eusam/feat-ar9-admin-arabic | `8728e4fe` | not read | AR9a |
+| 461 | eusam/feat-ar9b-admin-arabic | `05214e81` | not read | AR9b |
+| 462 | eusam/feat-ar9c-admin-arabic | `3ce7a99b` | not read | AR9c |
+| 463 | eusam/feat-ar9d-admin-arabic | `15afd60c` | not read | AR9d |
+
+Rows 448 to 463 come from the Lead's brief of 2026-12-16 (heads as given). Branch names for 449 to 451 were not in the reports the writer read. Rows 455 to 463 use the branch names of the build reports; they were not matched to GitHub.
 
 How the PR numbers were matched: by branch name and head sha against the local refs (heads of 435 to 441 and 443 are the new heads from chat-3; the local refs for those are stale). "GREEN" is chat-3/accept_eval's word; the writer did not open a CI run. All PRs are green and open; none is merged.
 
@@ -66,12 +86,12 @@ Nothing outside the 256 rows is counted.
 | Learner ops and email (C1, C3, C5a, C5b, C6, C7, C8, C10) | 8 | Depend on C4 chain (PR 434) and S0 checks | PR 434 merged. Mail send needs SES production (OA-01, OA-02) |
 | Admin commerce (D1, D2, D3, D4, D6, D7) | 6 | D2, D3 need an S0 duplicate check first | PR 434; AR5 from PR 432 |
 | Live decks (E6) | 1 | After E1 to E4 merge | PR 432 |
-| Wiring (WG-1..7, OPS-ASGI, C5a-dep) | 9 | Pages for backends not merged yet; OPS-ASGI is a Lead PR | Backends merged. OPS-ASGI also needs OA-36 |
-| Card richness (G1b..G1i, G1k, G3, G5..G9) | 15 | Wave 2 to 6 | G1a, G1j, G2 merged first |
+| Wiring (WG-1, OPS-ASGI, C5a-dep) | 3 | WG-2 to WG-7 are now built (PRs 449 to 454); OPS-ASGI is a Lead PR | Backends merged. OPS-ASGI also needs OA-36 |
+| Card richness (G1b..G1i, G3, G5..G9) | 14 | Wave 2 to 6 | G1a, G1j, G2 merged first |
 | Simulations v3 (H2..H5, H4b, H7, H8, H9a..k, H10) | 19 | Wave 3 to 6 | H1 merged; exemplars need owner review of content |
 | Admin AI Copilot (I2a..I12) | 20 | Depend on I1 (not merged) | I1 merged; high-risk tools need 3 judges |
 | P27 learning science (J02, J08b, J08c, J09, J11, J12, J13b, J14, J16..J20) | 13 | Depend on J01, J03, J05 merged | PR 432 and PR 434 merged |
-| Arabic admin (AR7a..AR12b except done) | 17 | Wave 2 to 4 | PR 432 merged (loader, parity test) |
+| Arabic admin (AR10a..AR12b except built) | 9 | AR7 to AR9 are now built (PRs 455 to 463); the rest are wave 3 and 4 | PR 432 merged (loader, parity test) |
 | Website WT | 72 | Waves 1 to 6; 3 of 82 are built | Registry REG-1 merged; WT-DOCS follow the code |
 
 Why most is not built: one heavy test run fits on this host at a time (memory and disk: root disk about 3 GB free at 11:50, OA-04), every built item needs judges and a CI run on a fresh base, and no merge is allowed tonight, so stacked work cannot start from merged code. Items marked BLOCKED need an owner decision (section 4).
@@ -107,6 +127,7 @@ No secret values here. Never paste values in chat.
 | OA-36 | Channels and ASGI | Approve or decline (blocks E7, E8, H6) |
 | OA-WT9, OA-WT3, OA-WT6 | Licence read, VAPID names, sound assets | See section 3 |
 | OA-AR10 | Read the AI-written Arabic admin help (marked `draft_ai`) | Approve or change each string. Unblocks AR13 |
+| Arabic draft review (AR7 to AR9) | All Arabic text in these side files is an AI draft (each has a `draft_ai` marker). Paths are under `frontend/src/i18n/modules/` in each branch: `ar7a.ar.json` (PR 456), `ar7b.ar.json` (PR 457), `ar7c.ar.json` (PR 455), `ar8.ar.json` (PR 458), `ar8b.ar.json` (PR 459), `ar9.ar.json` (PR 460), `ar9b.ar.json` (PR 461), `ar9c.ar.json` (PR 462), `ar9d.ar.json` (PR 463) | Read each file and approve or change the words. Nothing is live, so no rush before merge, but read before the Arabic gate goes to fail (AR13) |
 | G4 review | 11 draft domain packs, Arabic is machine-drafted | Read and approve before any pack goes live |
 | E5 font | DejaVu font on the host for the Arabic PDF | Install the font package or give the path |
 | Other owner questions | OA-08 (enrol 3 staff in MFA first), OA-15 (payments to live), P27 questions 3, 5, 9, 10, 11 (defaults taken, section 5) | Confirm or change |
@@ -129,6 +150,9 @@ No secret values here. Never paste values in chat.
 | `WT_DARK_404_ENABLED` OFF; `kb.url_fetch`, `CARD_QUALITY_BLOCKING`, `PROGRAMS_CERT_RULES_ENABLED`, `LIVE_REALTIME_ENABLED` stay OFF | No review, owner call, or no approval (OA-36) |
 | `users 0019` has `db_default=False` | r16 code can still insert profiles after a rollback |
 | Deploy only by owner-run paste sheets | No `deploy.yml`, no workflow scope |
+| Admin dates stay in browser time on AR8 and AR9 pages; AR9d dates too | The time-zone audit found Cairo time was an unannounced change. Fixes restored the old formatter page by page. One choice for all admin pages (keep Cairo, per `formatAdmin.ts`) is still open: default taken, owner may change |
+| G1k counts as built (PR 448) | It now has its own commit `4ce81cb8` and an APPROVE in `g1k-review.md` |
+| AR8b has no row of its own; it is counted inside the AR8 row | The 256 rows have one AR8 line (ADR line 331) |
 
 ## 6. Every task (256 rows)
 
@@ -189,7 +213,7 @@ Status words: DONE, PARTIAL (with the exact stage), NOT STARTED, BLOCKED. "Pushe
 | Task | Status | Branch and head | Pushed to GitHub? (PR) | Notes |
 |---|---|---|---|---|
 | D1 Mount people import in course and campaign pages | NOT STARTED | - | no | W3 |
-| D2 AdminUsers filters and UI | NOT STARTED | - | no | W2 S0 first, after AR5 |
+| D2 AdminUsers filters and UI | NOT STARTED | - | no | W2 S0 first, after AR5. In progress locally (per Lead); no commit or report seen, so not counted as built |
 | D3 Scheduled sends, prospect sequence | NOT STARTED | - | no | W5 S0 first |
 | D4 Calendar page | NOT STARTED | - | no | W5, after D3 |
 | D5 Partner attribution (payments 0018) | PARTIAL: in open PR 434 (RG1b), not merged | eusam/feat-d5-partner-attribution 6a8d94d0 | PR 434 (branch eusam/release-rg1b-batch, head ffa81cc8), checks GREEN (chat-3) | payments 0018; d5-fix1.md: 16 tests pass (report) |
@@ -215,12 +239,12 @@ Status words: DONE, PARTIAL (with the exact stage), NOT STARTED, BLOCKED. "Pushe
 |---|---|---|---|---|
 | WIRE-AUDIT List merged backend with no UI | PARTIAL: in open PR 432, not merged | eusam/docs-wire-audit 503683f5 | PR 432 (branch eusam/release-rg1-batch, head 2966be85), checks GREEN (chat-3) | wire-audit-build.md |
 | WG-1 Grader queue page | NOT STARTED | - | no | W3 |
-| WG-2 Segments page | NOT STARTED | - | no | W2, after C2 |
-| WG-3 Automations page | NOT STARTED | - | no | W2 |
-| WG-4 People-import pages (`/admin/people-import`) | NOT STARTED | - | no | W2 |
-| WG-5 Campaign page | NOT STARTED | - | no | W2, after C4c |
-| WG-6 Funnel and heatmap UI | NOT STARTED | - | no | W2, after C2 |
-| WG-7 Cohort tabs wired to endpoints | NOT STARTED | - | no | W2, after B3 |
+| WG-2 Segments page | PARTIAL: in open PR 449, not merged | branch name not recorded here | PR 449 (head not given to the writer); CI not read | wg2-engineering.md: MERGE-WITH-LOWS (judge read only, tests not re-run). Lows parked (section 8b) |
+| WG-3 Automations page | PARTIAL: in open PR 450, not merged | branch name not recorded here | PR 450 (head not given to the writer); CI not read | wg3-engineering.md: MERGE-WITH-LOWS. Lows parked (section 8b) |
+| WG-4 People-import pages (`/admin/people-import`) | PARTIAL: in open PR 451, not merged | branch name not recorded here | PR 451 (head not given to the writer); CI not read | wg4-engineering.md: MERGE-WITH-LOWS. Lows parked (section 8b) |
+| WG-5 Campaign page | PARTIAL: in open PR 452, not merged | eusam/feat-wg5-campaigns 74279dcc | PR 452 (head 74279dcc, per Lead); CI not read | wg5-engineering.md, wg5-fix1-delta.md, wg5-admingate-fix.md. Fix 1 applied. Lows parked (section 8b) |
+| WG-6 Funnel and heatmap UI | PARTIAL: in open PR 453, not merged | eusam/feat-wg6-funnels 3b0ee577 | PR 453 (head 3b0ee577, per Lead); CI not read | wg6-engineering.md: MERGE-WITH-LOWS; wg6-fix1.md. wg67-merge-74279dcc.md (older head 559fd15e) showed adminGate.test 1 failing (3 G2 hits in AdminFunnels.tsx); the later head was not re-read here |
+| WG-7 Cohort tabs wired to endpoints | PARTIAL: in open PR 454, not merged | eusam/feat-wg7-cohort-tabs e112bd9f | PR 454 (head e112bd9f, per Lead); CI not read | wg67-merge-74279dcc.md (older head 8245d207): adminGate.test 1 failing (b3.ar.json line 85 holds placeholders only); AdminCohort.test 35 pass. Later head not re-read here |
 | OPS-ASGI nginx WebSocket + systemd ASGI deploy PR | NOT STARTED | - | no | W3 (Lead) |
 | C5a-dep `imapclient` dependency PR | NOT STARTED | - | no | W2 |
 
@@ -238,7 +262,7 @@ Status words: DONE, PARTIAL (with the exact stage), NOT STARTED, BLOCKED. "Pushe
 | G1h Block: physics_mini (Matter.js) | NOT STARTED | - | no | W3 |
 | G1i Block: model_3d (three.js, optional) | NOT STARTED | - | no | W3 |
 | G1j Blocks: document_annotate, conversation_sim, persona_card | PARTIAL: in open PR 447 (checks GREEN, chat-3), not merged | eusam/feat-g1j-card-blocks 86efd55c | PR 447 (branch eusam/feat-g1j-card-blocks, head 86efd55c), checks GREEN (chat-3) | G1j-build.md: 18 backend + 42 vitest pass (report). Stacked on G1a |
-| G1k Blocks: self_explanation, confidence_slider, source_note, expert_tip, common_mistake | NOT STARTED | eusam/feat-g1k-card-blocks 86efd55c (points at the G1j commit, no own commit) | empty branch, not pushed | Branch name only; zero commits of its own (git log shows G1j head) |
+| G1k Blocks: self_explanation, confidence_slider, source_note, expert_tip, common_mistake | PARTIAL: in open PR 448, not merged | eusam/feat-g1k-card-blocks 4ce81cb8 | PR 448 (per Lead); CI not read | g1k-review.md: APPROVE (change itself), 4 lows parked (section 8b). 27 tests OK in the build report, not re-run. Stacked on G1j (PR 447); the diff base must be 86efd55c |
 | G2 AI judge for cards | PARTIAL: in open PR 436 (checks GREEN, chat-3), not merged | eusam/feat-g2-card-ai-judge ba489a03 | PR 436 (branch eusam/feat-g2-card-ai-judge, head ba489a03), checks GREEN (chat-3) | G2-fix-1.md: 75 tests OK (report). Flag OFF; real-model smoke test not done |
 | G3 Lesson rule and generator loop | NOT STARTED | - | no | W3, after G2, E2, J05 |
 | G4 Domain packs (draft data) | PARTIAL: in open PR 437 (checks GREEN, chat-3), not merged | eusam/feat-g4-domain-packs 4547f0a8 | PR 437 (branch eusam/feat-g4-domain-packs, head 4547f0a8), checks GREEN (chat-3) | G4-build.md: 4 tests OK. 11 draft packs; Arabic machine-drafted, owner must review |
@@ -343,14 +367,14 @@ Status words: DONE, PARTIAL (with the exact stage), NOT STARTED, BLOCKED. "Pushe
 | AR5 Fix 44 admin baseline keys | PARTIAL: in open PR 432, not merged | eusam/fix-ar5-admin-baseline-keys 9e15cdaf | PR 432 (branch eusam/release-rg1-batch, head 2966be85), checks GREEN (chat-3) | ar5-build.md |
 | AR6a Courses, Certificates pages in Arabic | PARTIAL: in open PR 434 (RG1b), not merged | eusam/feat-ar6a-admin-arabic 71af0ffe | PR 434 (branch eusam/release-rg1b-batch, head ffa81cc8), checks GREEN (chat-3) | ar6a-build.md |
 | AR6b Notifications, Bundles pages in Arabic | PARTIAL: in open PR 434 (RG1b), not merged | eusam/feat-ar6b-admin-arabic 3799a913 | PR 434 (branch eusam/release-rg1b-batch, head ffa81cc8), checks GREEN (chat-3) | ar6b-build.md |
-| AR7a ContentStandards, Roadmaps, LearningPaths, LeaderboardAnalytics | NOT STARTED | - | no | W2 |
-| AR7b CohortDashboard, PracticeTemplates, Programs | NOT STARTED | - | no | W2 |
-| AR7c Masar, Scenarios, SimulationDaily | NOT STARTED | - | no | W2 |
-| AR8 Dashboard, Challenges, SimulationGenerator, Knowledge | NOT STARTED | - | no | W2 |
-| AR9a AIControl, Finance, Backup, SystemHealth | NOT STARTED | - | no | W2 |
-| AR9b Integrations, FeatureFlags, Sessions, StaffMFA | NOT STARTED | - | no | W2 |
-| AR9c Approvals, Inbox, Mailboxes, LiveNow | NOT STARTED | - | no | W2 |
-| AR9d Packages, Pricing, PromoCodes, Audit | NOT STARTED | - | no | W2 |
+| AR7a ContentStandards, Roadmaps, LearningPaths, LeaderboardAnalytics | PARTIAL: in open PR 456, not merged | eusam/feat-ar7a-admin-arabic 5e016da9 | PR 456 (head 5e016da9, per Lead); CI not read | ar7a-build.md: 27 i18n + 5 + 11 vitest pass (report). Arabic is an AI draft |
+| AR7b CohortDashboard, PracticeTemplates, Programs | PARTIAL: in open PR 457, not merged | eusam/feat-ar7b-admin-arabic ddf72b0e | PR 457 (head ddf72b0e, per Lead); CI not read | ar7b-build.md: 27 + 5 + 8 + 2 + 2 pass (report). Arabic is an AI draft |
+| AR7c Masar, Scenarios, SimulationDaily | PARTIAL: in open PR 455, not merged | eusam/feat-ar7-admin-arabic e860df9e | PR 455 (head e860df9e, per Lead); CI not read | ar7-build.md (older head c43ac3f4); ar7c-merge-ffa81cc8.md. Arabic is an AI draft |
+| AR8 Dashboard, Challenges, SimulationGenerator, Knowledge | PARTIAL: in open PR 458 (AR8) and PR 459 (AR8b), not merged | eusam/feat-ar8-admin-arabic b4076383; eusam/feat-ar8b-admin-arabic ccdc286a | PR 458 (head b4076383), PR 459 (head ccdc286a), per Lead; CI not read | ar8-build.md (Challenges, Knowledge page, SimulationGenerator), ar8b-build.md (learner Dashboard, chart, 4 Knowledge panels), ar8-tzfix.md, ar8b-merge-b4076383.md. Arabic is an AI draft. AR8b has no row of its own in the 256; it is the second half of this row |
+| AR9a AIControl, Finance, Backup, SystemHealth | PARTIAL: in open PR 460, not merged | eusam/feat-ar9-admin-arabic 8728e4fe | PR 460 (head 8728e4fe, per Lead); CI not read | ar9-build.md (older head c71b1561), ar9a-tzfix.md. Arabic is an AI draft |
+| AR9b Integrations, FeatureFlags, Sessions, StaffMFA | PARTIAL: in open PR 461, not merged | eusam/feat-ar9b-admin-arabic 05214e81 | PR 461 (head 05214e81, per Lead); CI not read | ar9b-build.md (older head 8b1a3aac), ar9b-tzfix.md. Arabic is an AI draft |
+| AR9c Approvals, Inbox, Mailboxes, LiveNow | PARTIAL: in open PR 462, not merged | eusam/feat-ar9c-admin-arabic 3ce7a99b | PR 462 (head 3ce7a99b, per Lead); CI not read | ar9c-build.md (older head b886dc9c), ar9c-tzfix.md. Arabic is an AI draft |
+| AR9d Packages, Pricing, PromoCodes, Audit | PARTIAL: in open PR 463, not merged | eusam/feat-ar9d-admin-arabic 15afd60c | PR 463 (head 15afd60c, per Lead); CI not read | ar9d-build.md (older head 7cc270ca), ar9d-fix1.md (restored browser-time dates). Arabic is an AI draft. No AdminPricing page test |
 | AR10a Page and field help, group a | NOT STARTED | - | no | W3 |
 | AR10b Page and field help, group b | NOT STARTED | - | no | W3 |
 | AR10c Page and field help, group c | NOT STARTED | - | no | W3 |
@@ -530,6 +554,21 @@ Notes for chat-3:
 - Older branches (`chore-deploy-release-1..8-script`, `feat-p14-next`, `feat-p15-t6-ingestion`, `chore-flags-on-v1`) are from earlier work and are not part of the 256.
 - Uncommitted or untracked files exist in these worktrees (not part of any branch head): `/home/ec2-user/projects/E_USAMM` (1 tracked change, branch `eusam/docs-kiro-pack`), `/home/ec2-user/worktrees/eusam-p10` and `eusam-pl-p03` (1 tracked change each), and 7 worktrees with 1 untracked file each (`eusam-ar1`, `eusam-ar12a`, `eusam-ar5`, `eusam-c4a`, `eusam-d5`, `eusam-e1`, `eusam-rg1-int`). Contents were not inspected.
 - This docs branch `eusam/docs-progress-20261215` has local commits not pushed. PR 433 shows remote head `69f7d1a8` (chat-3); later local commits are not pushed.
+
+## 8b. Parked lows (fine to merge; fix later)
+
+Source files are in `/home/ec2-user/projects/E_USAMM/.usam-ops/plan/reports/`. None blocks a merge.
+
+| Area | Parked low | Report |
+|---|---|---|
+| WG-2 | Test depends on seeded users being active and non-staff; the dash for hidden counts is explained only by a tooltip | wg2-engineering.md (L5, L7) |
+| WG-3 | No tests for `platform_switch_on`, `effective_mode`, `trigger_known=false`, the 403 for plain staff, or the save-error alert | wg3-engineering.md (low 6) |
+| WG-4 | Form shows while the list loads; failed or stalled batches hidden from the list; more than 20 open batches cut silently | wg4-engineering.md (lows 1, 4) |
+| WG-5 | Flag names in the registry differ from the engine's `EMAIL_CAMPAIGNS_ENABLED`; new-draft form not reset at 100 rows; 429 shows a generic error | wg5-engineering.md (lows 2, 3, 7) |
+| WG-6 | `refetchOnWindowFocus` runs two live queries; weak keyboard and plural tests; `alert` variable shadows the browser global; Segments page shows the same data | wg6-engineering.md (lows 1, 5, 6, 7) |
+| G1k | `source_note` "no link" not enforced; `expert_tip` and `common_mistake` are prompt guidance only; shared alt text; weak "No AI" test | g1k-review.md (lows 2 to 5) |
+| AR7 to AR9 | No browser RTL check; tsc, eslint, full vitest, Playwright and build not run in the build reports; AdminPricing has no page test; Pricing sub-tabs not reviewed for dates and numbers; AdminAIControl keeps raw provider and task ids; `AdminShared.tsx` keeps an `isAr` branch; backup "when" input is browser-local | ar7-build.md, ar7a-build.md, ar7b-build.md, ar8-build.md, ar8b-build.md, ar9-build.md, ar9b-build.md, ar9c-build.md, ar9d-build.md, ar-tz-audit.md |
+| WG-6, WG-7 | Older heads showed `adminGate.test` failing (3 G2 hits in AdminFunnels.tsx; `b3.ar.json` line 85). Not re-checked at the PR heads 3b0ee577 and e112bd9f | wg67-merge-74279dcc.md |
 
 ## 8. Not counted in the 256 (parked, outside this plan)
 
