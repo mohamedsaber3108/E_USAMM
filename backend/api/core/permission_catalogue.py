@@ -80,6 +80,10 @@ CATALOGUE = {
         CataloguePermission("ops.backup.record", "", "high", "Record a backup or restore test"),
         CataloguePermission("ops.flag.toggle", "", "high", "Switch an admin module flag"),
         CataloguePermission("ops.launch_state.view", "", "high", "Read the launch state page"),
+        # C4 campaigns: role-only (a grant or role can give them, plain staff has none; superuser passes).
+        _role_only("ops.campaigns.manage", "high", "Create, edit, preview and test-send email campaigns"),
+        _role_only("ops.campaigns.approve", "critical", "Approve an email campaign made by someone else"),
+        _role_only("ops.campaigns.send", "critical", "Start or continue the send of an approved email campaign"),
     )
 }
 

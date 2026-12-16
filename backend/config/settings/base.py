@@ -150,10 +150,17 @@ MASTERY_CHECK_ENABLED = os.getenv("MASTERY_CHECK_ENABLED", "false").strip().lowe
 # P03 T9: GET /gamification/leaderboard/nearby/. Off by default (the view answers 404).
 # P20-A1 live presence: heartbeat and staff online-now answer 404 unless on.
 OPS_LIVE_TRACKING_ENABLED = os.getenv("OPS_LIVE_TRACKING_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
+# D5 / P24-A4-T5: partner attribution of orders and its staff API. Off: nothing is attributed, API is 404.
+PARTNER_ATTRIBUTION_ENABLED = os.getenv("PARTNER_ATTRIBUTION_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # P20-A1 T5: staff Learner 360 read API (admin/users/<id>/360/). 404 for staff unless on.
 LEARNER_360_ENABLED = os.getenv("LEARNER_360_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
+# P20-A1 T7/T8: staff funnel and heatmap endpoints and the extra segment kinds. 404 for staff unless on.
+OPS_SEGMENTS_ENABLED = os.getenv("OPS_SEGMENTS_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # P20-A1 T10: staff at-risk score (admin/learner-risk/...) and its use in the at_risk_high automation. Off: 404 for staff.
+EMAIL_CAMPAIGNS_ENABLED = os.getenv("EMAIL_CAMPAIGNS_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")  # C4b campaign engine and staff campaign views; off: 404 for staff
 OPS_AT_RISK_ENABLED = os.getenv("OPS_AT_RISK_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
+# B1a: AI program builder (brief and outline, staff API). Off: 404 for staff. Needs PROGRAMS_ENABLED too.
+PROGRAM_BUILDER_ENABLED = os.getenv("PROGRAM_BUILDER_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # P20-A3 T7: staff "AI draft this email template" (notifications/admin/templates/ai-draft/). Off: 404 for staff.
 EMAIL_AI_TEMPLATE_DRAFTS_ENABLED = os.getenv("EMAIL_AI_TEMPLATE_DRAFTS_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 LEADERBOARD_NEARBY_ENABLED = os.getenv("LEADERBOARD_NEARBY_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
@@ -372,6 +379,23 @@ CAMPAIGN_QUIET_END_HOUR = _p27_int("CAMPAIGN_QUIET_END_HOUR", 8, minimum=0)
 if CAMPAIGN_QUIET_START_HOUR > 23 or CAMPAIGN_QUIET_END_HOUR > 23:  # not a clock hour: use both defaults
     CAMPAIGN_QUIET_START_HOUR, CAMPAIGN_QUIET_END_HOUR = 21, 8
 CAMPAIGN_MAX_RETRIES = _p27_int("CAMPAIGN_MAX_RETRIES", 3)
+
+# REG-2 (pack wave W2): flags named in PACK-BUILD-ADR (3.9 for the Copilot, section 12 for the WT items).
+# Same rule as REG-1: off unless the env value is an explicit on value; read with `is True`
+# (services/pack_flags.py); merging never turns one on. Each has an admin module switch in admin_ai/flags.py.
+ADMIN_COPILOT_WRITE_ENABLED = practice_v2_flag(os.getenv("ADMIN_COPILOT_WRITE_ENABLED"))  # I1a to I1c plan lifecycle; the copilot may write only with this on (I6 reads it)
+WT_SW_ENABLED = practice_v2_flag(os.getenv("WT_SW_ENABLED"))  # WT-11 one service worker
+WT_ERROR_BOUNDARY_ENABLED = practice_v2_flag(os.getenv("WT_ERROR_BOUNDARY_ENABLED"))  # WT-15 friendly error boundaries
+WT_QUERY_RETRY_ENABLED = practice_v2_flag(os.getenv("WT_QUERY_RETRY_ENABLED"))  # WT-16 no retry on 4xx, one toast
+WT_LAZY_WIDGETS_ENABLED = practice_v2_flag(os.getenv("WT_LAZY_WIDGETS_ENABLED"))  # WT-18a lazy widgets
+WT_FAST_TRANSITIONS_ENABLED = practice_v2_flag(os.getenv("WT_FAST_TRANSITIONS_ENABLED"))  # WT-18c fast admin transitions
+
+# REG-1b (pack wave W1, website-transformation items, PACK-BUILD-ADR section 12). Same rule: off unless explicit on.
+WT_SEO_SHELL_ENABLED = practice_v2_flag(os.getenv("WT_SEO_SHELL_ENABLED"))  # WT-02a shell route (404 when off); WT-02b nginx switch is a deploy file
+WT_TYPE_SCALE_ENABLED = practice_v2_flag(os.getenv("WT_TYPE_SCALE_ENABLED"))  # WT-05a text-xs 12px and Arabic line height
+WT_FONT_PRELOAD_ENABLED = practice_v2_flag(os.getenv("WT_FONT_PRELOAD_ENABLED"))  # WT-05b name only; the real switch is build variable VITE_WT_FONT_PRELOAD
+WT_SHARE_ASSETS_ENABLED = practice_v2_flag(os.getenv("WT_SHARE_ASSETS_ENABLED"))  # WT-08 share image and install files
+WT_BUTTON_CURSOR_ENABLED = practice_v2_flag(os.getenv("WT_BUTTON_CURSOR_ENABLED"))  # WT-17 pointer cursor on buttons
 PRACTICE_ELO_K_AFTER = os.getenv("PRACTICE_ELO_K_AFTER", "30")
 PRACTICE_CALIBRATE_MIN = os.getenv("PRACTICE_CALIBRATE_MIN", "20")
 # Mastery and event hook after a graded v2 attempt (plan P14 T14). Off by default. Weight: default taken, owner may change.
