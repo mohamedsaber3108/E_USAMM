@@ -379,6 +379,32 @@ CAMPAIGN_QUIET_END_HOUR = _p27_int("CAMPAIGN_QUIET_END_HOUR", 8, minimum=0)
 if CAMPAIGN_QUIET_START_HOUR > 23 or CAMPAIGN_QUIET_END_HOUR > 23:  # not a clock hour: use both defaults
     CAMPAIGN_QUIET_START_HOUR, CAMPAIGN_QUIET_END_HOUR = 21, 8
 CAMPAIGN_MAX_RETRIES = _p27_int("CAMPAIGN_MAX_RETRIES", 3)
+
+# REG-2 (pack wave W2): flags named in PACK-BUILD-ADR (3.9 for the Copilot, section 12 for the WT items).
+# Same rule as REG-1: off unless the env value is an explicit on value; read with `is True`
+# (services/pack_flags.py); merging never turns one on. Each has an admin module switch in admin_ai/flags.py.
+ADMIN_COPILOT_WRITE_ENABLED = practice_v2_flag(os.getenv("ADMIN_COPILOT_WRITE_ENABLED"))  # I1a to I1c plan lifecycle; the copilot may write only with this on (I6 reads it)
+WT_SW_ENABLED = practice_v2_flag(os.getenv("WT_SW_ENABLED"))  # WT-11 one service worker
+WT_ERROR_BOUNDARY_ENABLED = practice_v2_flag(os.getenv("WT_ERROR_BOUNDARY_ENABLED"))  # WT-15 friendly error boundaries
+WT_QUERY_RETRY_ENABLED = practice_v2_flag(os.getenv("WT_QUERY_RETRY_ENABLED"))  # WT-16 no retry on 4xx, one toast
+WT_LAZY_WIDGETS_ENABLED = practice_v2_flag(os.getenv("WT_LAZY_WIDGETS_ENABLED"))  # WT-18a lazy widgets
+WT_FAST_TRANSITIONS_ENABLED = practice_v2_flag(os.getenv("WT_FAST_TRANSITIONS_ENABLED"))  # WT-18c fast admin transitions
+
+# REG-1b (pack wave W1, website-transformation items, PACK-BUILD-ADR section 12). Same rule: off unless explicit on.
+WT_SEO_SHELL_ENABLED = practice_v2_flag(os.getenv("WT_SEO_SHELL_ENABLED"))  # WT-02a shell route (404 when off); WT-02b nginx switch is a deploy file
+WT_TYPE_SCALE_ENABLED = practice_v2_flag(os.getenv("WT_TYPE_SCALE_ENABLED"))  # WT-05a text-xs 12px and Arabic line height
+WT_FONT_PRELOAD_ENABLED = practice_v2_flag(os.getenv("WT_FONT_PRELOAD_ENABLED"))  # WT-05b name only; the real switch is build variable VITE_WT_FONT_PRELOAD
+WT_SHARE_ASSETS_ENABLED = practice_v2_flag(os.getenv("WT_SHARE_ASSETS_ENABLED"))  # WT-08 share image and install files
+WT_BUTTON_CURSOR_ENABLED = practice_v2_flag(os.getenv("WT_BUTTON_CURSOR_ENABLED"))  # WT-17 pointer cursor on buttons
+
+# REG-3 (pack wave W3, website-transformation items, PACK-BUILD-ADR section 12). Same rule: off unless explicit on.
+WT_PAGE_TITLES_ENABLED = practice_v2_flag(os.getenv("WT_PAGE_TITLES_ENABLED"))  # WT-10 page titles
+WT_NESTING_FIX_ENABLED = practice_v2_flag(os.getenv("WT_NESTING_FIX_ENABLED"))  # WT-13 no link around button, logical classes
+WT_LIVE_REGIONS_ENABLED = practice_v2_flag(os.getenv("WT_LIVE_REGIONS_ENABLED"))  # WT-14 status region and spinner role
+WT_MOTION_DATA_ENABLED = practice_v2_flag(os.getenv("WT_MOTION_DATA_ENABLED"))  # WT-22 and WT-40 "Motion and data" setting
+WT_SEARCH_V2_ENABLED = practice_v2_flag(os.getenv("WT_SEARCH_V2_ENABLED"))  # WT-27b catalogue filters and chips
+WT_TARGET_SIZE_ENABLED = practice_v2_flag(os.getenv("WT_TARGET_SIZE_ENABLED"))  # WT-33 focus not obscured, target size
+WT_AUTH_FLOW_ENABLED = practice_v2_flag(os.getenv("WT_AUTH_FLOW_ENABLED"))  # WT-51 sign-up landing, checkout redirect, verify button
 PRACTICE_ELO_K_AFTER = os.getenv("PRACTICE_ELO_K_AFTER", "30")
 PRACTICE_CALIBRATE_MIN = os.getenv("PRACTICE_CALIBRATE_MIN", "20")
 # Mastery and event hook after a graded v2 attempt (plan P14 T14). Off by default. Weight: default taken, owner may change.
@@ -742,6 +768,10 @@ CRONJOBS = [
     ("0 9 * * *", "tasks.notification_tasks.scheduled_reengagement_scan"),
     # AI health probe: one cheap real call, capped per day by AI_PROBE_DAILY_MAX (every 5 minutes)
     ("*/5 * * * *", "services.ai_probe.run_ai_probe"),
+    # REG-3 (pack wave W3): stubs that return at once while their admin module is off. C8 and D3 fill the bodies.
+    # Schedules are defaults taken, owner may change. The task names are not in the ADR (it names only the files).
+    ("0 7 * * *", "tasks.mail_digest.run_daily_digest"),  # C8 daily owner digest (module ops_automations_enabled)
+    ("*/5 * * * *", "tasks.mailbox_scheduled_sends.run_scheduled_sends"),  # D3 scheduled sends and prospect sequence (module ops_mailboxes_enabled)
 ]
 
 UNFOLD = {

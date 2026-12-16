@@ -73,6 +73,27 @@ MODULES = (
     ("ops_funnels_enabled", "ops", False),  # C2 funnels and heatmap; sidebar entry
     ("promo_partner_attribution_enabled", "billing", False),  # D5
     ("admin_language_enabled", "security", False),  # AR3
+    # REG-2 (pack wave W2): same rule, all off, none read by code yet. Append only.
+    ("admin_copilot_write_enabled", "ai", False),  # I1a to I1c, I6
+    ("wt_sw_enabled", "ui", False),  # WT-11
+    ("wt_error_boundary_enabled", "ui", False),  # WT-15
+    ("wt_query_retry_enabled", "ui", False),  # WT-16
+    ("wt_lazy_widgets_enabled", "ui", False),  # WT-18a
+    ("wt_fast_transitions_enabled", "ui", False),  # WT-18c
+    # REG-1b (W1 website-transformation flags), appended after REG-2 so merges stay clean.
+    ("wt_seo_shell_enabled", "ui", False),  # WT-02a, WT-02b
+    ("wt_type_scale_enabled", "ui", False),  # WT-05a
+    ("wt_font_preload_enabled", "ui", False),  # WT-05b (real switch: build variable VITE_WT_FONT_PRELOAD)
+    ("wt_share_assets_enabled", "ui", False),  # WT-08
+    ("wt_button_cursor_enabled", "ui", False),  # WT-17
+    # REG-3 (pack wave W3): same rule, all off, none read by code yet. Append only.
+    ("wt_page_titles_enabled", "ui", False),  # WT-10
+    ("wt_nesting_fix_enabled", "ui", False),  # WT-13
+    ("wt_live_regions_enabled", "ui", False),  # WT-14
+    ("wt_motion_data_enabled", "ui", False),  # WT-22, WT-40
+    ("wt_search_v2_enabled", "ui", False),  # WT-27b
+    ("wt_target_size_enabled", "ui", False),  # WT-33
+    ("wt_auth_flow_enabled", "ui", False),  # WT-51
 )
 
 DEFAULTS = {key: default for key, _group, default in MODULES}
@@ -97,6 +118,11 @@ def _bucket(key, user):
     """Stable 0-99 bucket for (flag key, user id)."""
     digest = hashlib.sha256(f"{key}:{user.pk}".encode()).digest()
     return int.from_bytes(digest[:4], "big") % 100
+
+
+def bucket_for(key, user):
+    """Public wrapper over _bucket (REG-2) for J15 experiments: stable 0-99 bucket for (key, user)."""
+    return _bucket(key, user)
 
 
 def _current_environment():

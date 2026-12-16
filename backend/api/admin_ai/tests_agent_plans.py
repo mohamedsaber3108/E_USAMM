@@ -69,9 +69,12 @@ class PlanModelTests(TestCase):
             p.advance("")
         p.advance("approved", approver=self.boss)
         with self.assertRaises(ValueError):
+            p.advance("approved", approver=self.boss)  # repeat
+        p.advance("running")
+        with self.assertRaises(ValueError):
             p.advance("proposed")  # backward
         p.refresh_from_db()
-        self.assertEqual(p.status, "approved")
+        self.assertEqual(p.status, "running")
 
     def test_final_states_do_not_move(self):
         for final in ("cancelled", "expired"):
@@ -177,7 +180,7 @@ class FlagTests(TestCase):
         admin = self.admin
         plan = AgentPlan.objects.create(admin=admin, status="approved")
         call = agent_plans.record_tool_call(
-            plan, "draft_course", {"api_key": FAKE_SK, "note": FAKE_AWS},
+            plan, "list_courses", {"api_key": FAKE_SK, "note": FAKE_AWS},
             result_summary=f"ok {FAKE_SK}", ids=[1, 2], actor=admin,
         )
         call.refresh_from_db()
@@ -205,11 +208,13 @@ class ToolCallRuleTests(TestCase):
             self.assertIsNone(agent_plans.record_tool_call(self.plan, "delete_course", {}, actor=self.admin))
         self.assertEqual(AgentToolCall.objects.count(), 0)
 
-    def test_write_tool_allowed_while_approved_and_running(self):
+    def test_write_tool_refused_while_approved_and_running_without_a_ready_step(self):
+        # I1 fix 8: status alone is not enough; a write needs agent_approval.step_ready (see tests_agent_lifecycle)
         for st in ("approved", "running"):
             self.plan.status = st
-            self.assertIsNotNone(agent_plans.record_tool_call(self.plan, "delete_course", {}, actor=self.admin))
-        self.assertEqual(AgentToolCall.objects.count(), 2)
+            with self.assertLogs("api.admin_ai.agent_plans", level="WARNING"):
+                self.assertIsNone(agent_plans.record_tool_call(self.plan, "delete_course", {}, actor=self.admin))
+        self.assertEqual(AgentToolCall.objects.count(), 0)
 
     def test_write_tool_refused_on_final_plan(self):
         self.plan.status = "done"
