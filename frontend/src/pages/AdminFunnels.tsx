@@ -51,6 +51,7 @@ function useAdminGet<T>(key: string, path: string, range: Range) {
     queryKey: [key, range.from, range.to],
     queryFn: async () => (await client.get<T>(path, params ? { params } : undefined)).data,
     retry: false,
+    refetchOnWindowFocus: false, // two live uncached queries; refetch only when staff press Show
   });
 }
 
@@ -97,16 +98,21 @@ export default function AdminFunnels() {
   const loading = funnel.isLoading || heatmap.isLoading;
 
   let notice: string | null = null;
-  let alert = false;
+  let isAlert = false;
   if (statuses.includes(404)) notice = t('adminFunnels.off');
   else if (statuses.includes(403) || statuses.includes(401)) notice = t('adminFunnels.forbidden');
-  else if (statuses.includes(400)) { notice = t('adminFunnels.badRange'); alert = true; }
+  else if (statuses.includes(400)) { notice = t('adminFunnels.badRange'); isAlert = true; }
 
   const funnelSection = () => {
-    if (funnel.isLoading) return <p>{t('adminFunnels.loading')}</p>;
+    if (funnel.isLoading) return <p role="status">{t('adminFunnels.loading')}</p>;
     if (funnel.isError || !funnel.data) return <p role="alert">{t('adminFunnels.error')}</p>;
-    const steps = funnel.data.steps;
+    // A count of 1 to 4 is shown as a dash even if the server sent it (totals only, small groups hidden).
+    const minG = funnel.data.min_group;
+    const steps = funnel.data.steps.map((s) =>
+      s.count !== null && s.count > 0 && s.count < minG ? { ...s, count: null, rate_of_signup: null, suppressed: true } : s,
+    );
     if (steps.length === 0 || steps[0].count === 0) return <p>{t('adminFunnels.emptyFunnel')}</p>;
+    if (steps[0].count === null) return <p>{t('adminFunnels.fewSignups', { count: minG })}</p>;
     const anyHidden = steps.some((s) => s.suppressed);
     return (
       <>
@@ -147,13 +153,14 @@ export default function AdminFunnels() {
             })}
           </tbody>
         </table>
+        <p className="text-sm text-muted-foreground mt-2">{t('adminFunnels.dropNote')}</p>
         {anyHidden && <p className="text-sm text-muted-foreground mt-2">{t('adminFunnels.hiddenSteps', { count: minGroup })}</p>}
       </>
     );
   };
 
   const heatmapSection = () => {
-    if (heatmap.isLoading) return <p>{t('adminFunnels.loading')}</p>;
+    if (heatmap.isLoading) return <p role="status">{t('adminFunnels.loading')}</p>;
     if (heatmap.isError || !heatmap.data) return <p role="alert">{t('adminFunnels.error')}</p>;
     const { grid, suppressed_cells: hiddenCells } = heatmap.data;
     const values = grid.flat();
@@ -164,6 +171,7 @@ export default function AdminFunnels() {
         <p className="text-sm text-muted-foreground mb-2">
           {t('adminFunnels.heatmapNote', { from: heatmap.data.from, to: heatmap.data.to })}
         </p>
+        <p className="text-sm font-medium mb-1">{t('adminFunnels.hoursAxis')}</p>
         {/* Hours run left to right in both languages, so the grid stays LTR; the focusable wrapper lets the keyboard scroll it. */}
         <div className="overflow-x-auto" dir="ltr" tabIndex={0} role="group" aria-label={t('adminFunnels.heatmapTitle')}>
           <table className="text-xs">
@@ -172,7 +180,7 @@ export default function AdminFunnels() {
               <tr>
                 <td />
                 {Array.from({ length: 24 }, (_, h) => (
-                  <th key={h} scope="col" className="px-1 font-normal">{h}</th>
+                  <th key={h} scope="col" className="px-1 font-normal" aria-label={t('adminFunnels.hourOf', { h: nf.format(h) })}>{nf.format(h)}</th>
                 ))}
               </tr>
             </thead>
@@ -222,9 +230,9 @@ export default function AdminFunnels() {
       </form>
 
       {loading ? (
-        <p>{t('adminFunnels.loading')}</p>
+        <p role="status">{t('adminFunnels.loading')}</p>
       ) : notice ? (
-        <p role={alert ? 'alert' : undefined}>{notice}</p>
+        <p role={isAlert ? 'alert' : undefined}>{notice}</p>
       ) : (
         <>
           <section className="mb-8" aria-labelledby="funnels-funnel">

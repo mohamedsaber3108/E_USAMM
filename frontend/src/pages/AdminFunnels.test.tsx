@@ -74,7 +74,27 @@ describe('AdminFunnels', () => {
     expect(within(heatTable).getByText('42')).toBeTruthy();
     expect(within(heatTable).getByRole('rowheader', { name: 'Mon' })).toBeTruthy();
     expect(within(heatTable).getAllByRole('columnheader')).toHaveLength(24);
-    expect(screen.getByText('1 hours show a dash because fewer than 5 learners were active in them.')).toBeTruthy();
+    expect(screen.getByText('Hours shown as a dash: 1. Fewer than 5 learners were active in each of them.')).toBeTruthy();
+    expect(screen.getByText('Hour of day (0 to 23, Cairo time)')).toBeTruthy();
+    expect(within(heatTable).getByRole('columnheader', { name: 'Hour 9' })).toBeTruthy();
+    expect(screen.getByText(/^Lost = learners at the step before/)).toBeTruthy();
+  });
+
+  it('shows a count of 1 to 4 as a dash, and says so when sign-ups are too few', async () => {
+    const small = { ...funnel, steps: funnel.steps.map((s, i) => (i === 1 ? { ...s, count: 3, rate_of_signup: 0.075 } : s)) };
+    answer({ ...ok, '/analytics/admin/funnel/': small });
+    renderPage();
+    await screen.findByText('Became active');
+    const rows = within(screen.getByRole('table', { name: 'Learner funnel' })).getAllByRole('row');
+    expect(within(rows[2]).queryByText('3')).toBeNull();
+    expect(within(rows[2]).getAllByText('hidden').length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('shows a plain note when fewer than 5 learners joined', async () => {
+    const few = { ...funnel, steps: funnel.steps.map((s, i) => (i === 0 ? { ...s, count: 2 } : { ...s, count: null, suppressed: true })) };
+    answer({ ...ok, '/analytics/admin/funnel/': few });
+    renderPage();
+    expect(await screen.findByText(/^Fewer than 5 learners joined in this range/)).toBeTruthy();
   });
 
   it('shows no learner names or emails', async () => {
