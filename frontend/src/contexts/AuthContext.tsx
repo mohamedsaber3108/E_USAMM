@@ -8,6 +8,7 @@ interface User {
   last_name: string;
   is_staff?: boolean;
   is_superuser?: boolean;
+  profile?: { language?: string; language_set?: boolean };
 }
 
 interface AuthContextType {
