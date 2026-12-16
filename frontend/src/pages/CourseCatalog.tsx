@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
 import SEO from '@/components/SEO';
+import { StatusRegion, liveRegionsEnabled } from '@/components/ui/status-region';
 import { SkeletonGrid, CourseCardSkeleton } from '@/components/LoadingSkeletons';
 import CourseCard from '@/components/CourseCard';
 import SortSelect from '@/components/SortSelect';
@@ -151,7 +152,8 @@ export default function CourseCatalog() {
     return p;
   }, [search, difficulty, categoryId, sortMode]);
 
-  const { data, isLoading } = useQuery({
+  const liveOn = liveRegionsEnabled();
+  const { data, isLoading, isError } = useQuery({
     queryKey: ['courses', params],
     queryFn: () => coursesApi.fetchAll(params),
   });
@@ -298,6 +300,13 @@ export default function CourseCatalog() {
           <div className="flex justify-end mb-6">
             <SortSelect hide={hideSort} />
           </div>
+          {liveOn && (
+            <StatusRegion
+              className="mb-4"
+              politeness={isError ? 'assertive' : 'polite'}
+              message={isError ? t('wt14.catalogError') : !isLoading && courses.length === 0 ? t('wt14.catalogEmpty') : ''}
+            />
+          )}
           {isLoading ? (
             <SkeletonGrid count={6} CardComponent={CourseCardSkeleton} />
           ) : courses.length === 0 ? (

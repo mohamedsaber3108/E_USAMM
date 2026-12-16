@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import LoadingSpinner from '@/components/LoadingSpinner';
+import { StatusRegion, liveRegionsEnabled } from '@/components/ui/status-region';
 
 interface PricingItem {
   id: number;
@@ -41,6 +42,8 @@ export default function PricingPage() {
   const [bundles, setBundles] = useState<PricingItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<'all' | 'free' | 'paid'>('all');
+  const [loadFailed, setLoadFailed] = useState(false);
+  const liveOn = liveRegionsEnabled();
 
   useEffect(() => {
     fetchPricing();
@@ -57,6 +60,7 @@ export default function PricingPage() {
       setBundles(bundlesRes.data.map((item: any) => ({ ...item, type: 'bundle' })));
     } catch (error) {
       // Non-fatal: empty state renders below.
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -133,6 +137,13 @@ export default function PricingPage() {
           ))}
           <CurrencySelector className="ms-2" />
         </div>
+        {liveOn && (
+          <StatusRegion
+            className="mt-3 text-center"
+            politeness={loadFailed ? 'assertive' : 'polite'}
+            message={loadFailed ? t('wt14.pricingError') : ''}
+          />
+        )}
         {isDisplayOnly && (
           <p className="mt-3 text-center text-xs text-muted-foreground">
             {t('currency.displayEstimateNote', 'Amounts shown in {{currency}} are display estimates only. Payment is charged in EGP.', { currency: displayCurrency })}
