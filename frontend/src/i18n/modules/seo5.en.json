@@ -1,0 +1,9 @@
+{
+  "seo5": {
+    "loginTitle": "Sign In",
+    "registerTitle": "Create Account",
+    "forgotPasswordTitle": "Forgot Password",
+    "onboardingTitle": "Get Started",
+    "notificationsTitle": "Notifications"
+  }
+}

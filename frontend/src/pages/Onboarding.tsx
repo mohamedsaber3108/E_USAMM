@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from 'react-i18next';
 import client from '@/api/client';
+import SEO from '@/components/SEO';
 
 interface QuizOption {
   value: string;
@@ -53,7 +54,18 @@ interface LearningPathData {
   phases: PathPhase[];
 }
 
+// SEO sits in a wrapper because the page returns from several steps.
 export default function Onboarding() {
+  const { t } = useTranslation();
+  return (
+    <>
+      <SEO title={t('seo5.onboardingTitle')} />
+      <OnboardingSteps />
+    </>
+  );
+}
+
+function OnboardingSteps() {
   const { i18n } = useTranslation();
   const navigate = useNavigate();
   const isAr = i18n.language?.startsWith('ar');

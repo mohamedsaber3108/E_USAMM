@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { tooManyAttemptsMessage } from '@/lib/rateLimit';
+import SEO from '@/components/SEO';
 
 export default function ForgotPassword() {
   const { t } = useTranslation();
@@ -32,6 +33,7 @@ export default function ForgotPassword() {
   if (sent) {
     return (
       <div className="min-h-[80vh] flex items-center justify-center px-4">
+        <SEO title={t('seo5.forgotPasswordTitle')} />
         <div className="w-full max-w-md">
           <div className="bg-card rounded-2xl shadow-lg border border-border p-8 text-center">
             <div className="text-4xl mb-4">&#9993;</div>
@@ -60,6 +62,7 @@ export default function ForgotPassword() {
 
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4">
+      <SEO title={t('seo5.forgotPasswordTitle')} />
       <div className="w-full max-w-md">
         <div className="bg-card rounded-2xl shadow-lg border border-border p-8">
           <h1 className="text-2xl font-bold text-foreground mb-1">
