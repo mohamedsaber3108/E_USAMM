@@ -1,0 +1,18 @@
+{
+  "ar9Finance": {
+    "draft_ai": "AI-written Arabic draft, waiting for owner review",
+    "status": {
+      "paid": "Paid",
+      "completed": "Completed",
+      "failed": "Failed",
+      "rejected": "Rejected",
+      "refunded": "Refunded",
+      "partially_refunded": "Partly refunded",
+      "requested": "Requested",
+      "pending": "Pending",
+      "approved": "Approved",
+      "cancelled": "Cancelled",
+      "created": "Created"
+    }
+  }
+}

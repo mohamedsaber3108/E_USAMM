@@ -10,6 +10,8 @@ import { Badge } from '@/components/ui/badge';
 import adminApi from '@/api/admin';
 import { formatMoney } from '@/lib/money';
 import PaymentFunnelPanel from '@/components/admin/PaymentFunnelPanel';
+import { Bdi } from '@/components/ui/Bdi';
+import { fmtNumber } from '@/lib/formatAdmin';
 
 /**
  * Admin Finance Control Center. Real aggregates from
@@ -77,6 +79,12 @@ export default function AdminFinance() {
 
   useEffect(() => { load(); }, [load]);
 
+  const tabLabels: Record<Tab, string> = {
+    overview: t('adminFinance.tabs.overview'),
+    transactions: t('adminFinance.tabs.transactions'),
+    refunds: t('adminFinance.tabs.refunds'),
+  };
+
   const [pending, setPending] = useState<{ id: number; action: 'approve' | 'reject' } | null>(null);
   const [reason, setReason] = useState('');
 
@@ -118,7 +126,7 @@ export default function AdminFinance() {
                 tab === tb ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'
               }`}
             >
-              {t(`adminFinance.tabs.${tb}`)}
+              {tabLabels[tb]}
             </button>
           ))}
         </div>
@@ -133,7 +141,7 @@ export default function AdminFinance() {
               <Metric icon={TrendingUp} label={t('adminFinance.gross')} value={formatMoney(overview.gross_minor, 'EGP', lang)} />
               <Metric icon={RefreshCcw} label={t('adminFinance.refunded')} value={formatMoney(overview.refunded_minor, 'EGP', lang)} />
               <Metric icon={DollarSign} label={t('adminFinance.net')} value={formatMoney(overview.net_minor, 'EGP', lang)} />
-              <Metric icon={Receipt} label={t('adminFinance.ordersPaid')} value={`${overview.orders_paid}/${overview.orders_total}`} />
+              <Metric icon={Receipt} label={t('adminFinance.ordersPaid')} value={<Bdi>{fmtNumber(overview.orders_paid, lang)}/{fmtNumber(overview.orders_total, lang)}</Bdi>} />
             </div>
 
             <div className="grid gap-4 md:grid-cols-3">
@@ -143,13 +151,13 @@ export default function AdminFinance() {
                 <Row label={t('adminFinance.refunds')} value={formatMoney(overview.ledger.refunds, 'EGP', lang)} />
               </Panel>
               <Panel title={t('adminFinance.health')}>
-                <Row label={t('adminFinance.refundsPending')} value={String(overview.refunds_pending)} />
-                <Row label={t('adminFinance.reconOpen')} value={String(overview.reconciliation_open)} />
-                <Row label={t('adminFinance.webhooksUnprocessed')} value={String(overview.webhook_unprocessed)} />
+                <Row label={t('adminFinance.refundsPending')} value={fmtNumber(overview.refunds_pending, lang)} />
+                <Row label={t('adminFinance.reconOpen')} value={fmtNumber(overview.reconciliation_open, lang)} />
+                <Row label={t('adminFinance.webhooksUnprocessed')} value={fmtNumber(overview.webhook_unprocessed, lang)} />
               </Panel>
               <Panel title={t('adminFinance.providers')}>
                 {overview.providers_available.map((p) => (
-                  <Row key={p} label={p} value={<Badge variant="secondary">{t('adminFinance.active')}</Badge>} />
+                  <Row key={p} label={<Bdi>{p}</Bdi>} value={<Badge variant="secondary">{t('adminFinance.active')}</Badge>} />
                 ))}
               </Panel>
             </div>
@@ -159,7 +167,7 @@ export default function AdminFinance() {
         ) : tab === 'transactions' ? (
           <Table
             head={[t('adminFinance.col.ref'), t('adminFinance.col.item'), t('adminFinance.col.amount'), t('adminFinance.col.provider'), t('adminFinance.col.status')]}
-            rows={orders.map((o) => [o.reference || `#${o.id}`, o.item_label, formatMoney(o.amount_minor, o.currency, lang), o.provider, <StatusBadge key={o.id} status={o.status} />])}
+            rows={orders.map((o) => [<Bdi key="ref">{o.reference || `#${o.id}`}</Bdi>, <Bdi key="item">{o.item_label}</Bdi>, <Bdi key="amt">{formatMoney(o.amount_minor, o.currency, lang)}</Bdi>, <Bdi key="prov">{o.provider}</Bdi>, <StatusBadge key={o.id} status={o.status} />])}
             empty={t('adminFinance.empty')}
           />
         ) : (
@@ -177,9 +185,9 @@ export default function AdminFinance() {
                   <tr><td colSpan={5} className="px-3 py-8 text-center text-muted-foreground">{t('adminFinance.empty')}</td></tr>
                 ) : refunds.map((r) => (
                   <tr key={r.id} className="border-t border-border/60">
-                    <td className="px-3 py-2">{r.reference || `#${r.id}`}</td>
-                    <td className="px-3 py-2 text-muted-foreground">{r.order_reference}</td>
-                    <td className="px-3 py-2">{formatMoney(r.amount_minor, r.currency, lang)}</td>
+                    <td className="px-3 py-2"><Bdi>{r.reference || `#${r.id}`}</Bdi></td>
+                    <td className="px-3 py-2 text-muted-foreground"><Bdi>{r.order_reference}</Bdi></td>
+                    <td className="px-3 py-2"><Bdi>{formatMoney(r.amount_minor, r.currency, lang)}</Bdi></td>
                     <td className="px-3 py-2"><StatusBadge status={r.status} /></td>
                     <td className="px-3 py-2">
                       {r.status === 'requested' && pending?.id === r.id ? (
@@ -223,7 +231,7 @@ export default function AdminFinance() {
   );
 }
 
-function Metric({ icon: Icon, label, value }: { icon: typeof DollarSign; label: string; value: string }) {
+function Metric({ icon: Icon, label, value }: { icon: typeof DollarSign; label: string; value: React.ReactNode }) {
   return (
     <div className="rounded-2xl border border-border bg-card p-5">
       <div className="flex items-center gap-2 text-muted-foreground">
@@ -244,7 +252,7 @@ function Panel({ title, children }: { title: string; children: React.ReactNode }
   );
 }
 
-function Row({ label, value }: { label: string; value: React.ReactNode }) {
+function Row({ label, value }: { label: React.ReactNode; value: React.ReactNode }) {
   return (
     <div className="flex items-center justify-between text-sm">
       <span className="text-muted-foreground">{label}</span>
@@ -254,12 +262,26 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
 }
 
 function StatusBadge({ status }: { status: string }) {
+  const { t } = useTranslation();
+  const labels: Record<string, string> = {
+    paid: t('ar9Finance.status.paid'),
+    completed: t('ar9Finance.status.completed'),
+    failed: t('ar9Finance.status.failed'),
+    rejected: t('ar9Finance.status.rejected'),
+    refunded: t('ar9Finance.status.refunded'),
+    partially_refunded: t('ar9Finance.status.partially_refunded'),
+    requested: t('ar9Finance.status.requested'),
+    pending: t('ar9Finance.status.pending'),
+    approved: t('ar9Finance.status.approved'),
+    cancelled: t('ar9Finance.status.cancelled'),
+    created: t('ar9Finance.status.created'),
+  };
   const tone =
     ['paid', 'completed'].includes(status) ? 'bg-success/10 text-success'
     : ['failed', 'rejected'].includes(status) ? 'bg-destructive/10 text-destructive'
     : ['refunded', 'partially_refunded'].includes(status) ? 'bg-warning/10 text-warning'
     : 'bg-muted text-muted-foreground';
-  return <span className={`inline-block rounded-md px-2 py-0.5 text-xs font-medium ${tone}`}>{status}</span>;
+  return <span className={`inline-block rounded-md px-2 py-0.5 text-xs font-medium ${tone}`}>{labels[status] ?? <Bdi>{status}</Bdi>}</span>;
 }
 
 function Table({ head, rows, empty }: { head: string[]; rows: React.ReactNode[][]; empty: string }) {

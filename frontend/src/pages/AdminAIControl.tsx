@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Loader2, KeyRound } from 'lucide-react';
 import LimitsTab from '@/components/admin/aiCost/LimitsTab';
 import { useAdminGuard, AdminPageHeader, AdminLoadingSkeleton } from '@/components/admin/AdminShared';
+import { fmtDate, fmtNumber } from '@/lib/formatAdmin';
 
 const TABS = ['credentials', 'routes', 'switches', 'budgets', 'limits', 'status'] as const;
 type Tab = (typeof TABS)[number];
@@ -89,7 +90,7 @@ function CredentialsTab() {
     onError: fail,
   });
 
-  const fmt = (iso: string) => new Date(iso).toLocaleString(i18n.language?.startsWith('ar') ? 'ar-EG' : 'en-US');
+  const fmt = (iso: string) => fmtDate(iso, i18n.language, { withTime: true });
   const rows: AICredential[] = data ?? [];
   const busy = test.isPending || rotate.isPending || create.isPending;
 
@@ -471,7 +472,7 @@ function wholeOrNull(v: string): number | null | undefined {
 }
 
 function BudgetsTab() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const qc = useQueryClient();
   const [form, setForm] = useState(emptyBudget);
   const [msg, setMsg] = useState('');
@@ -532,7 +533,13 @@ function BudgetsTab() {
     ({ ok: t('adminAIControl.budgetStateOk'), alert: t('adminAIControl.budgetStateAlert'),
        breached: t('adminAIControl.budgetStateBreached'), off: t('adminAIControl.budgetStateOff') })[s];
   const line = (label: string, used: number, limit: number | string | null) =>
-    `${label}: ${used} / ${limit == null ? t('adminAIControl.budgetNoLimit') : limit}`;
+    `${label}: ${fmtNumber(used, i18n.language, { useGrouping: false, maximumFractionDigits: 6 })} / ${
+      limit == null
+        ? t('adminAIControl.budgetNoLimit')
+        : typeof limit === 'number'
+          ? fmtNumber(limit, i18n.language, { useGrouping: false, maximumFractionDigits: 6 })
+          : limit
+    }`;
 
   if (isLoading) {
     return (
@@ -633,6 +640,14 @@ export default function AdminAIControl() {
   if (!isAdmin) return <Navigate to="/" replace />;
 
   const dir = i18n.language?.startsWith('ar') ? 'rtl' : 'ltr';
+  const tabLabels: Record<Tab, string> = {
+    credentials: t('adminAIControl.tabs.credentials'),
+    routes: t('adminAIControl.tabs.routes'),
+    switches: t('adminAIControl.tabs.switches'),
+    budgets: t('adminAIControl.tabs.budgets'),
+    limits: t('adminAIControl.tabs.limits'),
+    status: t('adminAIControl.tabs.status'),
+  };
 
   return (
     <div className="container mx-auto px-4 py-8" dir={dir} data-testid="aic-root">
@@ -661,7 +676,7 @@ export default function AdminAIControl() {
             onClick={() => setTab(id)}
             className={`px-4 py-2 text-sm rounded-md ${tab === id ? 'bg-teal-700 text-white' : btnClass}`}
           >
-            {t(`adminAIControl.tabs.${id}`)}
+            {tabLabels[id]}
           </button>
         ))}
       </div>

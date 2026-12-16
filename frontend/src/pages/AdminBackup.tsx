@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Loader2, DatabaseBackup, AlertTriangle, Info } from 'lucide-react';
 import { useAdminGuard, AdminPageHeader, AdminLoadingSkeleton } from '@/components/admin/AdminShared';
+import { fmtDate } from '@/lib/formatAdmin';
 
 const STATE_BADGE: Record<string, string> = {
   ok: 'bg-green-100 text-green-700 border-green-200',
@@ -17,14 +18,20 @@ const STATE_BADGE: Record<string, string> = {
 
 function SummaryCard({ title, data, lang }: { title: string; data: BackupSummary; lang: string }) {
   const { t } = useTranslation();
-  const fmt = (iso: string) => new Date(iso).toLocaleString(lang.startsWith('ar') ? 'ar-EG' : 'en-US');
+  const fmt = (iso: string) => fmtDate(iso, lang, { withTime: true });
+  const stateLabels: Record<string, string> = {
+    ok: t('adminBackup.state.ok'),
+    stale: t('adminBackup.state.stale'),
+    last_failed: t('adminBackup.state.last_failed'),
+    never: t('adminBackup.state.never'),
+  };
   return (
     <Card>
       <CardHeader className="pb-3">
         <CardTitle className="text-base flex items-center justify-between gap-2">
           <span>{title}</span>
           <Badge className={STATE_BADGE[data.state] ?? STATE_BADGE.never}>
-            {t(`adminBackup.state.${data.state}`)}
+            {stateLabels[data.state] ?? data.state}
           </Badge>
         </CardTitle>
       </CardHeader>
@@ -42,7 +49,7 @@ function SummaryCard({ title, data, lang }: { title: string; data: BackupSummary
               <span className="font-semibold">{t('adminBackup.result')}: </span>
               {data.last.ok ? t('adminBackup.resultOk') : t('adminBackup.resultFailed')}
             </p>
-            <p className="break-words">{data.last.note || t('adminBackup.noNote')}</p>
+            <p className="break-words">{data.last.note ? <bdi>{data.last.note}</bdi> : t('adminBackup.noNote')}</p>
           </>
         )}
         <p>
