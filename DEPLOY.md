@@ -1,4 +1,4 @@
-# DEPLOY.md: owner deploy guide (handover 2026-12-15, 23:xx UTC)
+# DEPLOY.md: owner deploy guide (handover, updated 2026-12-16 00:05 UTC; PR states from chat-3 at 23:1x UTC on 2026-12-15)
 
 The owner deploys alone. No one else deploys. Nothing here runs by itself. No merge and no deploy happened tonight.
 
@@ -9,7 +9,7 @@ The owner deploys alone. No one else deploys. Nothing here runs by itself. No me
 | Live on the host now | r15, `29d17ac2c65eafb8ba0e32036ce7a1a69f76dd3d` | Supervisor statement. NOT re-checked: no server or network access in this task |
 | r16 | tag `release-20261215-16`, sha `925afb88c28ab41ac553c7f2c9e8c28626c36b6c`, already on `origin/main` (PR 431), NOT live | `git rev-parse origin/main` in `/home/ec2-user/projects/E_USAMM` printed this sha. The local `origin/main` ref was not fetched, so GitHub may be ahead |
 | Next step | Retry the r16 paste (section 1, resume path R, R2) | The earlier run rolled back code only; the 19 r16 migrations are already in the database |
-| Sheet files unchanged since | r16 files dated 03:05 to 03:22, rg1b files 06:48 | `ls -l` of the sheet folder. Every `bash` block of parts 01 to 06, R, R2, 09 to 20 below was compared by script with `DEPLOY-release-16-parts/part-NN.md`: all identical. Parts 07 and 08 are not used and not copied |
+| Sheet files unchanged since | r16 files dated 03:05 to 03:22, rg1b files 06:48 | `ls -l` of the sheet folder. The `bash` blocks of parts 01 to 06, R, R2, 09 to 20 below were compared by reading with `DEPLOY-release-16-parts/part-NN.md` (no script run is recorded). Rollback A is not in the sheet `DEPLOY-release-16.md`: it comes from `DEPLOY-release-16-flags-and-urls.md`, section B1. Parts 07 and 08 are not used and not copied |
 
 ## Connect
 
@@ -26,10 +26,10 @@ Host: `ubuntu@ip-172-31-34-239`. Repo on the host: `/home/ubuntu/.openclaw/works
 | # | Release | State | Open PR or branch (merge order) | What to do |
 |---|---|---|---|---|
 | 1 | r16 (`release-20261215-16`, `925afb88`) | READY. Sheet r16 fix-3. Section 1 | PR 431, merged | Paste now (parts 01 to 06, R, R2, 09 to 16) |
-| 2 | RG1 part 1 (sheet rg1 fix-2) | **PENDING** (tag and sha not made) | PR 432, branch `eusam/release-rg1-batch`, head `2966be85` (local ref; GitHub state and CI not read). Merge first | **Do not paste until the sha is filled** |
-| 3 | RG0 (sheet rg0 fix-1) | **PENDING** | Branches `eusam/feat-wt01-sitemap` (`32ff4667`) and `eusam/fix-wt03-dark-404` (`3e10db3b`) exist only on this host, no PR. Merge after PR 432 | **Do not paste** |
-| 4 | RG1 part 2 (sheet rg1b fix-1) | **PENDING** (sheet written and approved; four tag and sha lines are PENDING) | PR 434, branch `eusam/release-rg1b-batch`, head `ffa81cc8` (local ref). Merge after RG0; then merge main into it and re-judge the conflicts | **Do not paste** |
-| 5 | Later releases (E3, E4, G1a, G1j, G2, G4, H1, I1, J04b, J05, J07b, J13a, J15 and others) | **PENDING**, no sheet, no tag, no sha | Branches only, see PROGRESS.md section 5. No PR is known for them | Nothing to paste |
+| 2 | RG1 part 1 (sheet rg1 fix-2) | **PENDING** (tag and sha not made) | PR 432, branch `eusam/release-rg1-batch`, head `2966be85`. Open, mergeable, checks GREEN (chat-3, 23:1x UTC; not re-read from GitHub). Not merged. Merge first | **Do not paste until the sha is filled** |
+| 3 | RG0 (sheet rg0 fix-1) | **PENDING** | Branches `eusam/feat-wt01-sitemap` (`32ff4667`) and `eusam/fix-wt03-dark-404` (`3e10db3b`). No remote ref in the local refs and no PR in chat-3's map (432 to 447). Chat-3 says every branch sent to it is on GitHub, so push state is unverified. Needs a PR, then merge after PR 432 | **Do not paste** |
+| 4 | RG1 part 2 (sheet rg1b fix-1) | **PENDING** (sheet written and approved; four tag and sha lines are PENDING) | PR 434, branch `eusam/release-rg1b-batch`, head `ffa81cc8`. Open, mergeable, checks GREEN (chat-3, 23:1x UTC; not re-read from GitHub). Not merged. Merge after RG0; then merge main into it and re-judge the conflicts | **Do not paste** |
+| 5 | Later releases (E3, E4, G1a, G1j, G2, G4, H1, I1, J04b, J05, J07b, J13a, J15 and others) | **PENDING**, no sheet, no tag, no sha | Own open PRs 435 to 447 (see PROGRESS.md section 1). Checks GREEN: 442 (J13a), 444 (J04b), 445 (J07b), 446 (G1a), 447 (G1j). Checks RED on backend: 435 (E4), 436 (G2), 437 (G4), 438 (J05), 439 (I1), 440 (J15), 441 (H1). Checks RED on frontend: 443 (E3). None merged (chat-3) | Nothing to paste |
 
 Merge order that matches the sheets: r16 (done) -> PR 432 -> RG0 -> PR 434. A sheet with a PENDING line refuses to run. No sha is made up here for any unmerged PR.
 
@@ -71,6 +71,7 @@ Paste 01, 02, 03 first, in order, in ONE session. 02 and 03 print nothing but on
 | R, R2 | RESUME. Live is r15 and all 19 r16 migrations are already in the database. Takes a fresh backup | line `SUMMARY\|part=R` (after R2) |
 | 09 to 16 | Deploy: migrate, build, restart, live checks, auto rollback | line `SUMMARY\|final` (after 16) |
 
+- Install: this sheet installs no Python package. If a dependency or runtime file changed, part 06 stops and prints the list; nothing is installed for you. Tell chat-3. The frontend `npm ci` and build run inside part 13.
 - Part R and R2 must end with `PART R PASS` before part 09.
 - Parts 09 to 16 must end with `PART 2 PASS`.
 - Part 13 changes the server and stops by itself if pasted a second time. When it prints `PART 13 DONE`, paste 14. Never paste 13 again.
@@ -80,6 +81,7 @@ Expected lines:
 - After R2: `PART R PASS. Dump: <name>. Next: paste 09.` then `SUMMARY|part=R|result=PASS|...`
 - After 14: `health: 200, healthy, commit 925afb8, migrations_pending false` and `live checks PASS`
 - After 16: `PART 2 PASS: deployed 925afb88c28ab41ac553c7f2c9e8c28626c36b6c` then `SUMMARY|final|result=PASS|start=...|end=925afb88...|live_checks=PASS|verify_production=...`
+- If the last line says `verify_production=FAIL(...)` but `result=PASS`, that is not a rollback reason. `scripts/verify_production.sh` still calls old paths (`/api/health/`, `/api/courses/`, `/static/css/main.css`). The gate uses the real `/api/v1` paths. Send the line to chat-3.
 - On failure: part 16 rolls back by itself, prints `ROLLED BACK` and `SUMMARY|final|result=FAIL|reason=...|rollback=done`.
 
 ### PART 01 (sheet r16 fix-3)
@@ -1050,6 +1052,10 @@ Names only. Never paste or print values.
 
 | What | Where | Note |
 |---|---|---|
+| `SECRET_KEY`, `POSTGRES_PASSWORD` (also read: `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_HOST`, `POSTGRES_PORT`) | `backend/.env` on the host | Names read in `backend/config` settings. Values never printed. Both are on the rotation list (OA-03, OA-33) |
+| `AWS_REGION`, `AWS_SES_REGION`, `AWS_BEDROCK_REGION`, `AWS_COGNITO_USER_POOL_ID`, `AWS_COGNITO_APP_CLIENT_ID`, `AWS_COGNITO_APP_CLIENT_SECRET`; the AWS key pair `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` | `backend/.env` or the host role | The first six names are read in settings. The key pair names are the standard AWS names, not found in settings, so unverified here. The two leaked key ids end `7LON` and `JKLB` (OA-03) |
+| AI model key | Admin `/admin/ai-control`, stored by the vault | No AI model key name was found in settings. Keys are kept by the vault and need `AI_CREDENTIALS_MASTER_KEY`. If a plain env name exists, it was not found |
+| `GIT_SHA` | `/etc/eusam/release.env` | Written by the helpers. Must be present |
 | `AI_CREDENTIALS_MASTER_KEY` | `backend/.env` on the host | Must be present before r16 (part 05 checks it, value not shown). Needed before `AI_VAULT_ENABLED` can ever be switched |
 | Env flags (Group 1 to 4, candidates) | `/etc/eusam/flags.env` | Written by `flag_on` / `flag_set`. Do not edit by hand |
 | DB flags (`ops_live_tracking_enabled`, `ops_mailboxes_enabled`, `people_import_enabled`, `admin_session_list`, `integrations_rotation`, `entitlements.course_access`, `admin_access_enabled`, `kb.embeddings`) | Admin page `/admin/feature-flags` or `dbflag_on` | Page also writes the audit entry; the helper does not |
@@ -1058,6 +1064,7 @@ Names only. Never paste or print values.
 | Decision on `CARD_QUALITY_BLOCKING` | owner | Keep OFF |
 | `PROGRAMS_CERT_RULES_ENABLED` | env, owner | Not switched in this run. Goes ON only after the owner tests with one cohort. Needs `PROGRAMS_ENABLED` and `PROGRAMS_COHORTS_ENABLED` ON first. ON: `flag_on PROGRAMS_CERT_RULES_ENABLED PROGRAMS_COHORTS_ENABLED`. Undo: `flag_set PROGRAMS_CERT_RULES_ENABLED false` |
 | READY check before `entitlements.course_access` (the code-switch part) | owner, host | Run the read-only check first: `manage.py check_course_access_readiness`. Switch `entitlements.course_access` ON only if the last line is `READY\|yes`. If it prints `READY\|no`, do not switch; it lists who would get a 403 and the fix. If it says the feature is MISSING, run `manage.py seed_entitlement_registry` first. Undo: `dbflag_set entitlements.course_access False` |
+| `manage.py sync_learner_states` | owner, host | After the learner-state flag is switched ON (flags file, Group 1 undo paragraph): this is a separate owner step and is not run by any part here. Ask chat-3 before you run it |
 | Decision to restore the database | owner | Rollback B only |
 
 ---
@@ -1196,7 +1203,7 @@ Flags: all stay OFF after the deploy. The sheet allows two switches after verify
 
 Show now (no flag, staff login, base `https://edu.usamif.com`): `/admin/notifications` and `/admin/bundles` in Arabic, `/admin/programs/cohorts`, `/admin/courses` (request status words translated).
 
-Not in this PR (still branches only): E3, E4, E5, G1a, G1j, G2, G4, H1, I1, J04b, J05, J07b, J13a, J15, B1b, B1c, C9, REG-2. They need their own release sheet after PR 434.
+Not in this PR (chat-3 map, 23:1x UTC): E3 (PR 443, RED frontend), E4 (435), G2 (436), G4 (437), J05 (438), I1 (439), J15 (440), H1 (441), all RED on backend; J13a (442), J04b (444), J07b (445), G1a (446), G1j (447), GREEN. E5, B1b, B1c, C9 and REG-2 have no PR of their own in the map (REG-2 is a commit inside PR 439). They need their own release sheet after PR 434.
 
 ---
 
@@ -1211,7 +1218,7 @@ Not in this PR (still branches only): E3, E4, E5, G1a, G1j, G2, G4, H1, I1, J04b
 | Hard-stop flags that must be OFF or unset: `ADMIN_MFA_REQUIRED`, `LIVE_REALTIME_ENABLED`, `PAYMENTS_ENABLED`, `PROMO_ENGINE_V2`, `RECEIPTS_ENABLED`, `ORDER_REF_V2`, `ORDER_BUNDLE_V2_ENABLED`, `ENTITLEMENTS_ENFORCE`, `CAMPAIGNS_ENABLED`, `CAMPAIGN_SEND_ENABLED`; `PAYMENTS_DEFAULT_PROVIDER` unset or `manual`; `PUBLISH_FLOOR_MODE` unset or `warn` | `/etc/eusam/flags.env`, `backend/.env` | every release | sheets |
 | `CHANNEL_REDIS_URL`: leave unset. Never start `eusam-asgi` | host | always (OA-36 not approved) | r16 sheet |
 | SES: Easy DKIM identity for `usamif.com` (3 CNAME records in Hostinger DNS), then production access; then `SES_PRODUCTION_READY=yes` | AWS SES console (eu-north-1), Hostinger DNS | before any mail flag (OA-01, OA-02) | PROGRESS.md section 4 |
-| Rotate leaked keys (AWS key ids ending `7LON` and `JKLB`, `SECRET_KEY`, Postgres password). Type the new key only at a hidden server prompt | IAM console, host | OA-03, OA-33 | PROGRESS.md section 4 |
+| Rotate leaked keys (AWS key ids ending `7LON` and `JKLB`; env names `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `SECRET_KEY`, `POSTGRES_PASSWORD`). Type the new key only at a hidden server prompt | IAM console, host | OA-03, OA-33 | PROGRESS.md section 4 |
 | Test accounts env names: `E2E_FREE_EMAIL`, `E2E_FREE_PASSWORD`, and the same for `PLUS`, `PRO`, `ORG`, `ADMIN` | server env file | OA-05, for Playwright | PROGRESS.md section 4 |
 | Disk: root volume near full (about 3 GB free at 11:50). Grow it by snapshot first, then resize in the EC2 console | EC2 console, host | OA-04. Each sheet needs 5000 MB free and stops without it | PROGRESS.md section 4 |
 | Ports and security groups | none | No r16, RG1, RG0 or RG1b sheet changes a port or a security group (searched the sheets and flag files: no match). Live class over WebSocket would need ASGI and a new rule; it is not approved (OA-36) | grep of the sheet folder |
