@@ -1,9 +1,10 @@
-# E-USAM PROGRESS: verified handover (updated 2026-12-16 00:05 UTC; PR map from chat-3 at 23:1x UTC on 2026-12-15)
+# E-USAM PROGRESS: verified handover (updated 2026-12-16 07:15 UTC; PR map and CI states from chat-3/accept_eval, 2026-12-16 morning)
 
-This file replaces the earlier progress file. Every status below was matched to git on this host (`git -C /home/ec2-user/projects/E_USAMM`, ref `origin/main` = `925afb88c28ab41ac553c7f2c9e8c28626c36b6c`). Nothing was fetched, pushed, merged, deployed or run on a server. Tests are quoted from build reports and were NOT re-run by the writer. The local `origin/*` refs were not refreshed. PR numbers and CI states (green or red) are copied from the live map that chat-3 gave at 23:1x UTC on 2026-12-15; the writer did not read GitHub. All 15 PRs (432 to 447 except 433) are open, none merged, all mergeable (chat-3).
+This file replaces the earlier progress file. Every status below was matched to git on this host (`git -C /home/ec2-user/projects/E_USAMM`, ref `origin/main` = `925afb88c28ab41ac553c7f2c9e8c28626c36b6c`). Nothing was fetched, pushed, merged, deployed or run on a server. Tests are quoted from build reports and were NOT re-run by the writer. The local `origin/*` refs were not refreshed. PR numbers, heads and CI states are copied from chat-3/accept_eval (all 15 PRs, 432 to 447 except 433, are now GREEN 3/3 after the 8 red ones were fixed); the writer did not read GitHub. All 15 are open and none is merged. PR 433 is docs at `69f7d1a8` with no checks.
 
 ## 1. Morning summary
 
+- **CI update:** the 8 red PRs (435 to 441 and 443) were fixed and are now GREEN 3/3 with new heads. All 15 code PRs are green, open and NOT merged. Nothing is deployed from them.
 - **Live now:** release 15, `29d17ac2` (supervisor statement, not checked from here). Release 16 (`release-20261215-16`, `925afb88`, PR 431) is on `main` but NOT live. The owner run rolled back to r15. The fixed sheet (r16 fix-3) waits for your retry. See `DEPLOY.md` section 1.
 - **Done: 0 of 256.** Rule: Done = merged to main AND tests pass AND checked. No task meets it. Tonight no merges are allowed, so 0 is expected.
 - **Built: 49 code + 1 report = 50 partial of 256 = 19.5%; code only 49 of 256 = 19.1%.** **Remaining: 206 of 256 = 80.5%** (195 not started = 76.2%, plus 11 blocked on you = 4.3%).
@@ -24,34 +25,33 @@ Where the 50 PARTIAL tasks sit (exact stage):
 | In open PR 432 (head `2966be85`), checks GREEN (chat-3), not merged | J01, REG-1, WIRE-AUDIT, AR1, AR2, AR3, AR4, AR5, B3, E1, E2, AR12a, J03 | 13 |
 | In open PR 434 (head `ffa81cc8`), checks GREEN (chat-3), not merged | C2, C4a, C4b, C4c, D5, J04a, J08a, J06, J10, AR6a, AR6b, J07a, B1a, CLOSE-1 | 14 |
 | Own open PR, checks GREEN (chat-3): 442, 444, 445, 446, 447 | J13a, J04b, J07b, G1a, G1j | 5 |
-| Own open PR, checks RED on backend (chat-3): 435, 436, 437, 438, 439, 440, 441 | E4, G2, G4, J05, I1a, I1b, I1c, J15, H1 | 9 |
-| Own open PR, checks RED on frontend (chat-3): 443 | E3 | 1 |
+| Own open PR, checks GREEN 3/3 (chat-3/accept_eval; fixed from red): 435, 436, 437, 438, 439, 440, 441, 443 | E4, G2, G4, J05, I1a, I1b, I1c, J15, H1, E3 | 10 |
 | Commit inside PR 439 branch; its own branch was skipped by chat-3 (head already contained), so no branch of that name on GitHub | REG-2 | 1 |
 | Branch pushed to GitHub by chat-3 (live result), no PR opened, not merged, CI not run | B1b, B1c, C9, E5, WT-01, WT-03 | 6 |
 | Report only, nothing in repo | WT-VAL-0 | 1 |
 
-PR map (chat-3, 23:1x UTC; branch and head matched to the local refs; all open, none merged, all mergeable):
+PR map (chat-3/accept_eval, GREEN 3/3 for 432 and 434 to 447; branch and head matched to the local refs; all open, none merged, all mergeable):
 
 | PR | Branch | Head | CI (chat-3) | Tasks |
 |---|---|---|---|---|
 | 432 | eusam/release-rg1-batch | `2966be85` | GREEN | 13 tasks above |
-| 433 | eusam/docs-progress-20261215 | `b1a9d476` | docs only | this docs branch (remote head; local has newer commits not on GitHub) |
+| 433 | eusam/docs-progress-20261215 | `69f7d1a8` | docs only, no checks | this docs branch (remote head; local has newer commits not on GitHub) |
 | 434 | eusam/release-rg1b-batch | `ffa81cc8` | GREEN | 14 tasks above |
-| 435 | eusam/feat-e4-room-points | `4fd80b56` | RED backend | E4 |
-| 436 | eusam/feat-g2-card-ai-judge | `319460b0` | RED backend | G2 |
-| 437 | eusam/feat-g4-domain-packs | `c3de30d3` | RED backend | G4 |
-| 438 | eusam/feat-j05-doer-kpi | `7012a6cd` | RED backend | J05 |
-| 439 | eusam/feat-i1-agent-plans | `33e1b982` | RED backend | I1a, I1b, I1c (REG-2 commit inside) |
-| 440 | eusam/feat-j15-experiments | `f8da3f67` | RED backend | J15 |
-| 441 | eusam/feat-h1-content-checks | `288280f9` | RED backend | H1 |
+| 435 | eusam/feat-e4-room-points | `fcb0b2ad` | GREEN | E4 |
+| 436 | eusam/feat-g2-card-ai-judge | `ba489a03` | GREEN | G2 |
+| 437 | eusam/feat-g4-domain-packs | `4547f0a8` | GREEN | G4 |
+| 438 | eusam/feat-j05-doer-kpi | `af961847` | GREEN | J05 |
+| 439 | eusam/feat-i1-agent-plans | `63a8384f` | GREEN | I1a, I1b, I1c (REG-2 commit inside) |
+| 440 | eusam/feat-j15-experiments | `d59a27ed` | GREEN | J15 |
+| 441 | eusam/feat-h1-content-checks | `e74368f1` | GREEN | H1 |
 | 442 | eusam/feat-j13a-lia-import | `041a18e6` | GREEN | J13a |
-| 443 | eusam/feat-e3-offline-bundle | `1c833075` | RED frontend | E3 |
+| 443 | eusam/feat-e3-offline-bundle | `0db54b55` | GREEN | E3 |
 | 444 | eusam/feat-j04b-hints-ui | `4674809c` | GREEN | J04b |
 | 445 | eusam/feat-j07b-sim-a11y | `7b66224d` | GREEN | J07b |
 | 446 | eusam/feat-g1a-card-blocks | `43bbe291` | GREEN | G1a |
 | 447 | eusam/feat-g1j-card-blocks | `86efd55c` | GREEN | G1j |
 
-How the PR numbers were matched: by branch name and head sha against the local refs (every head equals the local ref). "RED" and "GREEN" are chat-3's words; the writer did not open a CI run. The red PRs need their failing backend or frontend check fixed before they can merge.
+How the PR numbers were matched: by branch name and head sha against the local refs (heads of 435 to 441 and 443 are the new heads from chat-3; the local refs for those are stale). "GREEN" is chat-3/accept_eval's word; the writer did not open a CI run. All PRs are green and open; none is merged.
 
 What changed since the last file (11:50): G1a, G1j, J04b and J07b are built and tested (reports at 12:01 to 12:44); E3 and J13a have fix-1 commits; B1a, CLOSE-1 and the other RG1b items are now inside PR 434 (the old file said local). REG-1b (WT flags registry, `eusam/chore-reg1b-wt-flags` `671a3b0c`) is built but is not one of the 256 rows.
 
@@ -119,7 +119,7 @@ No secret values here. Never paste values in chat.
 | No task is DONE | Owner rule: no merges tonight; nothing is merged |
 | An empty branch (`feat-g1k-card-blocks`, same commit as G1j) counts as NOT STARTED | It has no commit of its own |
 | "On GitHub" is read from local `origin/*` refs only | No network allowed. May be stale |
-| PR numbers 431 to 447 come from chat-3's live map (23:1x UTC), matched to branches by name and head sha | No `gh` or network access here; chat-3 map not re-read from GitHub |
+| PR numbers 431 to 447 come from chat-3's live map (chat-3/accept_eval), matched to branches by name and head sha | No `gh` or network access here; chat-3 map not re-read from GitHub |
 | DEPLOY.md: only the reviewed r16 sheet is copied; later releases stay PENDING with no sha | A sheet with a PENDING line refuses to run |
 | P27 Q3: review limit 10 per day free, 30 per day paid; Q9 licences CC BY and CC0 only; Q10 paid only; Q11 serve H5P at `/h5p-content/` from the same site | Defaults in `P27-PLAN.md`; one registry row each to change |
 | axe-core instead of vitest-axe (J07a); lone `<` and `>` kept in the LiaScript parser (J10) | Reviewer decisions |
@@ -139,7 +139,7 @@ Status words: DONE, PARTIAL (with the exact stage), NOT STARTED, BLOCKED. "Pushe
 | Task | Status | Branch and head | Pushed to GitHub? (PR) | Notes |
 |---|---|---|---|---|
 | REG-1 W1 registry (flags, entitlement keys, permission codes) | PARTIAL: in open PR 432, not merged | eusam/chore-reg1-w1-registry 65e4f1fc | PR 432 (branch eusam/release-rg1-batch, head 2966be85), checks GREEN (chat-3) | reg1-build.md |
-| REG-2 W2 registry | PARTIAL: commit inside open PR 439 (checks RED backend, chat-3), not merged | eusam/chore-reg2-w2-registry f7fcb63d | inside PR 439 (branch eusam/feat-i1-agent-plans, head 33e1b982). Its own branch was skipped by chat-3 (head already contained in PR 439), so it has no branch or PR of its own | reg2-build.md |
+| REG-2 W2 registry | PARTIAL: commit inside open PR 439 (checks GREEN, chat-3), not merged | eusam/chore-reg2-w2-registry f7fcb63d | inside PR 439 (branch eusam/feat-i1-agent-plans, head 63a8384f). Its own branch was skipped by chat-3 (head already contained in PR 439), so it has no branch or PR of its own | reg2-build.md |
 | REG-3 W3 registry (cron lines C8, D3) | NOT STARTED | - | no | W3 start |
 | REG-4 W4 registry | NOT STARTED | - | no | W4 start |
 | REG-5 W5 registry (+WT-53..55 keys) | NOT STARTED | - | no | W5 start |
@@ -202,8 +202,8 @@ Status words: DONE, PARTIAL (with the exact stage), NOT STARTED, BLOCKED. "Pushe
 |---|---|---|---|---|
 | E1 Program deck settings (decks 0005) | PARTIAL: in open PR 432, not merged | eusam/feat-e1-program-deck-settings 6339ecce | PR 432 (branch eusam/release-rg1-batch, head 2966be85), checks GREEN (chat-3) | decks 0005; e1-build.md |
 | E2 Deck grammar validator, Quality Bar hook | PARTIAL: in open PR 432, not merged | eusam/feat-e2-deck-grammar 6323c6d9 | PR 432 (branch eusam/release-rg1-batch, head 2966be85), checks GREEN (chat-3) | e2-build.md; no caller of run_quality_bar yet |
-| E3 Offline bundle | PARTIAL: in open PR 443 (checks RED frontend, chat-3), not merged | eusam/feat-e3-offline-bundle 1c833075 | PR 443 (branch eusam/feat-e3-offline-bundle, head 1c833075), checks RED frontend (chat-3) | E3-build.md, E3-fix-1.md: 13 vitest pass (report). Build flag VITE_DECK_OFFLINE default OFF. No judge verdict file found |
-| E4 Room points and tracking feed | PARTIAL: in open PR 435 (checks RED backend, chat-3), not merged | eusam/feat-e4-room-points 4fd80b56 | PR 435 (branch eusam/feat-e4-room-points, head 4fd80b56), checks RED backend (chat-3) | judge verdict not seen (log only). E4-fix-1.md: 227 tests (report). Exit-ticket feed NOT built |
+| E3 Offline bundle | PARTIAL: in open PR 443 (checks GREEN, chat-3), not merged | eusam/feat-e3-offline-bundle 0db54b55 | PR 443 (branch eusam/feat-e3-offline-bundle, head 0db54b55), checks GREEN (chat-3) | E3-build.md, E3-fix-1.md: 13 vitest pass (report). Build flag VITE_DECK_OFFLINE default OFF. No judge verdict file found |
+| E4 Room points and tracking feed | PARTIAL: in open PR 435 (checks GREEN, chat-3), not merged | eusam/feat-e4-room-points fcb0b2ad | PR 435 (branch eusam/feat-e4-room-points, head fcb0b2ad), checks GREEN (chat-3) | judge verdict not seen (log only). E4-fix-1.md: 227 tests (report). Exit-ticket feed NOT built |
 | E5 PDF handout | PARTIAL: branch on GitHub (pushed by chat-3), no PR, not merged | eusam/feat-e5-pdf-handout 3e005641 | branch on GitHub (pushed by chat-3, same head), no PR opened; no CI result | Approval not seen in a file. Needs DejaVu font on the host |
 | E6 Admin deck list | NOT STARTED | - | no | W3 |
 | E7 Live monitor and report | BLOCKED | - | no | Needs owner: needs GATE-ASGI / OA-36 |
@@ -239,9 +239,9 @@ Status words: DONE, PARTIAL (with the exact stage), NOT STARTED, BLOCKED. "Pushe
 | G1i Block: model_3d (three.js, optional) | NOT STARTED | - | no | W3 |
 | G1j Blocks: document_annotate, conversation_sim, persona_card | PARTIAL: in open PR 447 (checks GREEN, chat-3), not merged | eusam/feat-g1j-card-blocks 86efd55c | PR 447 (branch eusam/feat-g1j-card-blocks, head 86efd55c), checks GREEN (chat-3) | G1j-build.md: 18 backend + 42 vitest pass (report). Stacked on G1a |
 | G1k Blocks: self_explanation, confidence_slider, source_note, expert_tip, common_mistake | NOT STARTED | eusam/feat-g1k-card-blocks 86efd55c (points at the G1j commit, no own commit) | empty branch, not pushed | Branch name only; zero commits of its own (git log shows G1j head) |
-| G2 AI judge for cards | PARTIAL: in open PR 436 (checks RED backend, chat-3), not merged | eusam/feat-g2-card-ai-judge 319460b0 | PR 436 (branch eusam/feat-g2-card-ai-judge, head 319460b0), checks RED backend (chat-3) | G2-fix-1.md: 75 tests OK (report). Flag OFF; real-model smoke test not done |
+| G2 AI judge for cards | PARTIAL: in open PR 436 (checks GREEN, chat-3), not merged | eusam/feat-g2-card-ai-judge ba489a03 | PR 436 (branch eusam/feat-g2-card-ai-judge, head ba489a03), checks GREEN (chat-3) | G2-fix-1.md: 75 tests OK (report). Flag OFF; real-model smoke test not done |
 | G3 Lesson rule and generator loop | NOT STARTED | - | no | W3, after G2, E2, J05 |
-| G4 Domain packs (draft data) | PARTIAL: in open PR 437 (checks RED backend, chat-3), not merged | eusam/feat-g4-domain-packs c3de30d3 | PR 437 (branch eusam/feat-g4-domain-packs, head c3de30d3), checks RED backend (chat-3) | G4-build.md: 4 tests OK. 11 draft packs; Arabic machine-drafted, owner must review |
+| G4 Domain packs (draft data) | PARTIAL: in open PR 437 (checks GREEN, chat-3), not merged | eusam/feat-g4-domain-packs 4547f0a8 | PR 437 (branch eusam/feat-g4-domain-packs, head 4547f0a8), checks GREEN (chat-3) | G4-build.md: 4 tests OK. 11 draft packs; Arabic machine-drafted, owner must review |
 | G5 Exemplars (draft) | NOT STARTED | - | no | W3 |
 | G6 Admin patterns page | NOT STARTED | - | no | W4 |
 | G7 CI regression test | NOT STARTED | - | no | W4 |
@@ -252,7 +252,7 @@ Status words: DONE, PARTIAL (with the exact stage), NOT STARTED, BLOCKED. "Pushe
 
 | Task | Status | Branch and head | Pushed to GitHub? (PR) | Notes |
 |---|---|---|---|---|
-| H1 Content checks | PARTIAL: in open PR 441 (checks RED backend, chat-3), not merged | eusam/feat-h1-content-checks 288280f9 | PR 441 (branch eusam/feat-h1-content-checks, head 288280f9), checks RED backend (chat-3) | H1-build.md: 18 tests OK. No caller yet (needs I7) |
+| H1 Content checks | PARTIAL: in open PR 441 (checks GREEN, chat-3), not merged | eusam/feat-h1-content-checks e74368f1 | PR 441 (branch eusam/feat-h1-content-checks, head e74368f1), checks GREEN (chat-3) | H1-build.md: 18 tests OK. No caller yet (needs I7) |
 | H2 Element kit in briefing | NOT STARTED | - | no | W3 |
 | H3 Studio editors, version diff, rollback | NOT STARTED | - | no | W4 |
 | H4 Playtest report page | NOT STARTED | - | no | W4 |
@@ -278,9 +278,9 @@ Status words: DONE, PARTIAL (with the exact stage), NOT STARTED, BLOCKED. "Pushe
 
 | Task | Status | Branch and head | Pushed to GitHub? (PR) | Notes |
 |---|---|---|---|---|
-| I1a Plan model (admin_ai 0019) | PARTIAL: in open PR 439 (checks RED backend, chat-3), not merged | eusam/feat-i1-agent-plans 33e1b982 | PR 439 (branch eusam/feat-i1-agent-plans, head 33e1b982), checks RED backend (chat-3) | admin_ai 0019. I1-fix-1.md: api.admin_ai 717 tests OK (report). judge verdict not seen (log only) |
-| I1b Plan lifecycle service | PARTIAL: in open PR 439 (checks RED backend, chat-3), not merged | eusam/feat-i1-agent-plans 33e1b982 | PR 439 (branch eusam/feat-i1-agent-plans, head 33e1b982), checks RED backend (chat-3) | same branch and head as I1a |
-| I1c Approval model, rights intersection | PARTIAL: in open PR 439 (checks RED backend, chat-3), not merged | eusam/feat-i1-agent-plans 33e1b982 | PR 439 (branch eusam/feat-i1-agent-plans, head 33e1b982), checks RED backend (chat-3) | same branch and head as I1a |
+| I1a Plan model (admin_ai 0019) | PARTIAL: in open PR 439 (checks GREEN, chat-3), not merged | eusam/feat-i1-agent-plans 63a8384f | PR 439 (branch eusam/feat-i1-agent-plans, head 63a8384f), checks GREEN (chat-3) | admin_ai 0019. I1-fix-1.md: api.admin_ai 717 tests OK (report). judge verdict not seen (log only) |
+| I1b Plan lifecycle service | PARTIAL: in open PR 439 (checks GREEN, chat-3), not merged | eusam/feat-i1-agent-plans 63a8384f | PR 439 (branch eusam/feat-i1-agent-plans, head 63a8384f), checks GREEN (chat-3) | same branch and head as I1a |
+| I1c Approval model, rights intersection | PARTIAL: in open PR 439 (checks GREEN, chat-3), not merged | eusam/feat-i1-agent-plans 63a8384f | PR 439 (branch eusam/feat-i1-agent-plans, head 63a8384f), checks GREEN (chat-3) | same branch and head as I1a |
 | I2a Executor | NOT STARTED | - | no | W3, after J14 |
 | I2b Undo | NOT STARTED | - | no | W3 |
 | I2c Audit | NOT STARTED | - | no | W3 |
@@ -311,7 +311,7 @@ Status words: DONE, PARTIAL (with the exact stage), NOT STARTED, BLOCKED. "Pushe
 | J03 BKT core (pure) | PARTIAL: in open PR 432, not merged | eusam/feat-p27-03-bkt-core a767f29d | PR 432 (branch eusam/release-rg1-batch, head 2966be85), checks GREEN (chat-3) | Reviewer APPROVE not seen in a file (memory log only). Not benchmarked against pyBKT |
 | J04a Hints backend (learning 0002) | PARTIAL: in open PR 434 (RG1b), not merged | eusam/feat-j04a-p27-04a 848836b6 | PR 434 (branch eusam/release-rg1b-batch, head ffa81cc8), checks GREEN (chat-3) | learning 0002; j04a-fix1.md |
 | J04b Hints frontend | PARTIAL: in open PR 444 (checks GREEN, chat-3), not merged | eusam/feat-j04b-hints-ui 4674809c | PR 444 (branch eusam/feat-j04b-hints-ui, head 4674809c), checks GREEN (chat-3) | J04b-fix-1.md: 36 backend + 19 vitest pass (report). Needs J04a (PR 434) first |
-| J05 Doer KPI (gate 12) | PARTIAL: in open PR 438 (checks RED backend, chat-3), not merged | eusam/feat-j05-doer-kpi 7012a6cd | PR 438 (branch eusam/feat-j05-doer-kpi, head 7012a6cd), checks RED backend (chat-3) | admin_ai 0018. J05-fix-1.md: 24 + 39 tests OK. Full suites and lint not run |
+| J05 Doer KPI (gate 12) | PARTIAL: in open PR 438 (checks GREEN, chat-3), not merged | eusam/feat-j05-doer-kpi af961847 | PR 438 (branch eusam/feat-j05-doer-kpi, head af961847), checks GREEN (chat-3) | admin_ai 0018. J05-fix-1.md: 24 + 39 tests OK. Full suites and lint not run |
 | J06 Masar tutor pedagogy | PARTIAL: in open PR 434 (RG1b), not merged | eusam/feat-j06-p27-06 d7d64e28 | PR 434 (branch eusam/release-rg1b-batch, head ffa81cc8), checks GREEN (chat-3) | j06-build.md: no real-model run yet |
 | J07a A11y kit (axe) | PARTIAL: in open PR 434 (RG1b), not merged | eusam/feat-j07a-a11y-kit 05f49e98 | PR 434 (branch eusam/release-rg1b-batch, head ffa81cc8), checks GREEN (chat-3) | j07a-build.md; axe-core is a dev package |
 | J07b A11y for simulation visuals | PARTIAL: in open PR 445 (checks GREEN, chat-3), not merged | eusam/feat-j07b-sim-a11y 7b66224d | PR 445 (branch eusam/feat-j07b-sim-a11y, head 7b66224d), checks GREEN (chat-3) | J07b-fix-1.md: 29 vitest pass (report). Needs J07a (PR 434) first |
@@ -325,7 +325,7 @@ Status words: DONE, PARTIAL (with the exact stage), NOT STARTED, BLOCKED. "Pushe
 | J13a LiaScript import backend (knowledge 0015) | PARTIAL: in open PR 442 (checks GREEN, chat-3), not merged | eusam/feat-j13a-lia-import 041a18e6 | PR 442 (branch eusam/feat-j13a-lia-import, head 041a18e6), checks GREEN (chat-3) | knowledge 0015. J13a-fix-1.md: 32 tests + 449 route tests OK (report). judge verdict not seen; fix-1 delta not found |
 | J13b LiaScript import admin UI | NOT STARTED | - | no | W4 |
 | J14 Learning gain (proxy) | NOT STARTED | - | no | W3 |
-| J15 A/B experiments | PARTIAL: in open PR 440 (checks RED backend, chat-3), not merged | eusam/feat-j15-experiments f8da3f67 | PR 440 (branch eusam/feat-j15-experiments, head f8da3f67), checks RED backend (chat-3) | analytics 0006. J15-fix-1.md: 35 tests OK. Admin page not built |
+| J15 A/B experiments | PARTIAL: in open PR 440 (checks GREEN, chat-3), not merged | eusam/feat-j15-experiments d59a27ed | PR 440 (branch eusam/feat-j15-experiments, head d59a27ed), checks GREEN (chat-3) | analytics 0006. J15-fix-1.md: 35 tests OK. Admin page not built |
 | J16 FSRS pilot prep | NOT STARTED | - | no | W4 |
 | J17 Hint pilot content (draft) | NOT STARTED | - | no | W4 |
 | J18 Masar golden set and run log | NOT STARTED | - | no | W4 |
@@ -470,7 +470,7 @@ Read with `git for-each-ref` and `git rev-list --count origin/main..<branch>` on
 | eusam/chore-reg1-w1-registry | 65e4f1fcba6ab988b23ed0461b3eadcb9a45f324 | 4 | no branch of this name on GitHub (skipped by chat-3, head already contained); contained in origin/eusam/feat-e3-offline-bundle | no own PR known; commits are inside the PR 443 branch |
 | eusam/chore-reg1b-wt-flags | 671a3b0c5c11b97b8719b5578fc8bc9bc307f4d7 | 36 | no branch of this name on GitHub (skipped by chat-3, head already contained); contained in origin/eusam/feat-i1-agent-plans | no own PR known; commits are inside the PR 439 branch |
 | eusam/chore-reg2-w2-registry | f7fcb63d6e02ffafca8ff51f2dc80e4d063a9656 | 35 | no branch of this name on GitHub (skipped by chat-3, head already contained); contained in origin/eusam/feat-i1-agent-plans | no own PR known; commits are inside the PR 439 branch |
-| eusam/docs-progress-20261215 | b1a9d476e14944789f415d5ad48210d04f5d3ff4 | 6 | yes, same head on origin/eusam/docs-progress-20261215 | PR 433 (docs only, chat-3; local has more commits than the remote head) |
+| eusam/docs-progress-20261215 | 69f7d1a8 (chat-3) | 6 | yes, remote head 69f7d1a8 per chat-3 | PR 433 (docs only, no checks; local has more commits than the remote head `69f7d1a8`) |
 | eusam/docs-wire-audit | 503683f56c3b3c491403a7ab1940cd4f076aac29 | 1 | no branch of this name on GitHub (skipped by chat-3, head already contained); contained in origin/eusam/feat-e3-offline-bundle | no own PR known; commits are inside the PR 443 branch |
 | eusam/feat-ar1-admin-i18n-gate | 2c2855313fcfe3d590396c023797136d46f232e0 | 2 | no branch of this name on GitHub (skipped by chat-3, head already contained); contained in origin/eusam/feat-e3-offline-bundle | no own PR known; commits are inside the PR 443 branch |
 | eusam/feat-ar12a-staff-error-codes | 3d9a0870b16ffb31c33899aa3558de5d20509768 | 1 | no branch of this name on GitHub (skipped by chat-3, head already contained); contained in origin/eusam/feat-e3-offline-bundle | no own PR known; commits are inside the PR 443 branch |
@@ -491,26 +491,26 @@ Read with `git for-each-ref` and `git rev-list --count origin/main..<branch>` on
 | eusam/feat-d5-partner-attribution | 6a8d94d01459059032bf229e718a22e4b281d346 | 2 | no branch of this name on GitHub (skipped by chat-3, head already contained); contained in origin/eusam/feat-e3-offline-bundle | no own PR known; commits are inside the PR 443 branch |
 | eusam/feat-e1-program-deck-settings | 6339ecce9ef1be304e3e4bfb2a7d90a9cf41a7ad | 1 | no branch of this name on GitHub (skipped by chat-3, head already contained); contained in origin/eusam/feat-e3-offline-bundle | no own PR known; commits are inside the PR 443 branch |
 | eusam/feat-e2-deck-grammar | 6323c6d9115683d13da5b34ade1eb51514b236ab | 2 | no branch of this name on GitHub (skipped by chat-3, head already contained); contained in origin/eusam/feat-e3-offline-bundle | no own PR known; commits are inside the PR 443 branch |
-| eusam/feat-e3-offline-bundle | 1c833075465af98a1a54876e5abe5efb7c314a8d | 72 | yes, same head on origin/eusam/feat-e3-offline-bundle | PR 443 (RED frontend, chat-3) |
-| eusam/feat-e4-room-points | 4fd80b56cdabd7de41ec64fcd587fb161838cdde | 70 | yes, same head on origin/eusam/feat-e4-room-points | PR 435 (RED backend, chat-3) |
+| eusam/feat-e3-offline-bundle | 0db54b55 | 72 | yes, new head from chat-3 (local origin ref is stale) | PR 443 (GREEN, chat-3) |
+| eusam/feat-e4-room-points | fcb0b2ad | 70 | yes, new head from chat-3 (local origin ref is stale) | PR 435 (GREEN, chat-3) |
 | eusam/feat-e5-pdf-handout | 3e0056415d29ce4ba87a644b0a51d85d1a224dee | 37 | pushed by chat-3 (live result), same head | none: pushed, no PR opened |
 | eusam/feat-g1a-card-blocks | 43bbe291f6d4fb7e72f15ab2229e2263777d6081 | 71 | yes, same head on origin/eusam/feat-g1a-card-blocks | PR 446 (GREEN, chat-3) |
 | eusam/feat-g1j-card-blocks | 86efd55c997983bb348828523c1182d916bb5334 | 72 | yes, same head on origin/eusam/feat-g1j-card-blocks | PR 447 (GREEN, chat-3) |
 | eusam/feat-g1k-card-blocks | 86efd55c997983bb348828523c1182d916bb5334 | 72 | empty branch, not pushed (no branch of this name on GitHub); same head as G1j | none (empty; G1j is PR 447) |
-| eusam/feat-g2-card-ai-judge | 319460b03efe915693de07b096fa7da8683f5595 | 70 | yes, same head on origin/eusam/feat-g2-card-ai-judge | PR 436 (RED backend, chat-3) |
-| eusam/feat-g4-domain-packs | c3de30d31c63ce1af447b20c007728ce2ee6d596 | 69 | yes, same head on origin/eusam/feat-g4-domain-packs | PR 437 (RED backend, chat-3) |
-| eusam/feat-h1-content-checks | 288280f9f801d162d12af63ebd4daa69360d4a87 | 69 | yes, same head on origin/eusam/feat-h1-content-checks | PR 441 (RED backend, chat-3) |
-| eusam/feat-i1-agent-plans | 33e1b9823d9192cdc0389f0f691c46498573b611 | 75 | yes, same head on origin/eusam/feat-i1-agent-plans | PR 439 (RED backend, chat-3) |
+| eusam/feat-g2-card-ai-judge | ba489a03 | 70 | yes, new head from chat-3 (local origin ref is stale) | PR 436 (GREEN, chat-3) |
+| eusam/feat-g4-domain-packs | 4547f0a8 | 69 | yes, new head from chat-3 (local origin ref is stale) | PR 437 (GREEN, chat-3) |
+| eusam/feat-h1-content-checks | e74368f1 | 69 | yes, new head from chat-3 (local origin ref is stale) | PR 441 (GREEN, chat-3) |
+| eusam/feat-i1-agent-plans | 63a8384f | 75 | yes, new head from chat-3 (local origin ref is stale) | PR 439 (GREEN, chat-3) |
 | eusam/feat-j04a-p27-04a | 848836b673c12fff39816ecb652ed484fe6f7ebd | 36 | no branch of this name on GitHub (skipped by chat-3, head already contained); contained in origin/eusam/feat-e3-offline-bundle | no own PR known; commits are inside the PR 443 branch |
 | eusam/feat-j04b-hints-ui | 4674809c0717ecb217f9993028bbc8d1fbee7b6b | 72 | yes, same head on origin/eusam/feat-j04b-hints-ui | PR 444 (GREEN, chat-3) |
-| eusam/feat-j05-doer-kpi | 7012a6cd632d23485fa416f635d0e8422954dd7e | 70 | yes, same head on origin/eusam/feat-j05-doer-kpi | PR 438 (RED backend, chat-3) |
+| eusam/feat-j05-doer-kpi | af961847 | 70 | yes, new head from chat-3 (local origin ref is stale) | PR 438 (GREEN, chat-3) |
 | eusam/feat-j06-p27-06 | d7d64e2823ebc6fe35ed481831c39300a74143bf | 35 | no branch of this name on GitHub (skipped by chat-3, head already contained); contained in origin/eusam/feat-e3-offline-bundle | no own PR known; commits are inside the PR 443 branch |
 | eusam/feat-j07a-a11y-kit | 05f49e9843822402964c0983ad854fe7e7570827 | 35 | no branch of this name on GitHub (skipped by chat-3, head already contained); contained in origin/eusam/feat-e3-offline-bundle | no own PR known; commits are inside the PR 443 branch |
 | eusam/feat-j07b-sim-a11y | 7b66224d0e289c201e9629acc4491027d4f72a0b | 72 | yes, same head on origin/eusam/feat-j07b-sim-a11y | PR 445 (GREEN, chat-3) |
 | eusam/feat-j08a-p27-08a | 1e857e9c428f0a1d7e56cd34ccb4c0cddce28ada | 38 | no branch of this name on GitHub (skipped by chat-3, head already contained); contained in origin/eusam/feat-e3-offline-bundle | no own PR known; commits are inside the PR 443 branch |
 | eusam/feat-j10-p27-10 | 2050bd61a860342d9446fdcf812f56ba8d5678a1 | 37 | no branch of this name on GitHub (skipped by chat-3, head already contained); contained in origin/eusam/feat-e3-offline-bundle | no own PR known; commits are inside the PR 443 branch |
 | eusam/feat-j13a-lia-import | 041a18e60510b737d372bb586f3695f335194979 | 72 | yes, same head on origin/eusam/feat-j13a-lia-import | PR 442 (GREEN, chat-3) |
-| eusam/feat-j15-experiments | f8da3f673e3c4bee7a110fc23df22469a94d0331 | 72 | yes, same head on origin/eusam/feat-j15-experiments | PR 440 (RED backend, chat-3) |
+| eusam/feat-j15-experiments | d59a27ed | 72 | yes, new head from chat-3 (local origin ref is stale) | PR 440 (GREEN, chat-3) |
 | eusam/feat-p14-next | 854482a8b2a88e856dc856c6b55ff362cc1bb833 | 1 | yes, same head on origin/eusam/feat-p14-next | none known (not in chat-3's map) |
 | eusam/feat-p15-t6-ingestion | c688da2aca0e91c0b18220c9db1c8cc296ea2a8c | 1 | yes, same head on origin/eusam/feat-p15-t6-ingestion | none known (not in chat-3's map) |
 | eusam/feat-p27-01-plumbing | 7814dfaf3dd726152544e9a537da68f92c9cdfc7 | 3 | no branch of this name on GitHub (skipped by chat-3, head already contained); contained in origin/eusam/feat-e3-offline-bundle | no own PR known; commits are inside the PR 443 branch |
@@ -529,7 +529,7 @@ Notes for chat-3:
 - `eusam/feat-g1k-card-blocks` has no commit of its own (same sha as G1j).
 - Older branches (`chore-deploy-release-1..8-script`, `feat-p14-next`, `feat-p15-t6-ingestion`, `chore-flags-on-v1`) are from earlier work and are not part of the 256.
 - Uncommitted or untracked files exist in these worktrees (not part of any branch head): `/home/ec2-user/projects/E_USAMM` (1 tracked change, branch `eusam/docs-kiro-pack`), `/home/ec2-user/worktrees/eusam-p10` and `eusam-pl-p03` (1 tracked change each), and 7 worktrees with 1 untracked file each (`eusam-ar1`, `eusam-ar12a`, `eusam-ar5`, `eusam-c4a`, `eusam-d5`, `eusam-e1`, `eusam-rg1-int`). Contents were not inspected.
-- This docs branch `eusam/docs-progress-20261215` has local commits not pushed. PR 433 shows the older remote head `b1a9d476`.
+- This docs branch `eusam/docs-progress-20261215` has local commits not pushed. PR 433 shows remote head `69f7d1a8` (chat-3); later local commits are not pushed.
 
 ## 8. Not counted in the 256 (parked, outside this plan)
 
@@ -537,9 +537,9 @@ P19 to P26 owner tasks (A-T3 Langfuse; A4-T2 paid cohort signup; A5-T6 inbox rea
 
 ## 9. What I could not verify
 
-1. GitHub: PR state and CI results are copied from chat-3's map (23:1x UTC), not read from GitHub. The push of the 9 branches (B1b, B1c, C9, E5, WT-01, WT-03 and deploy scripts 1 to 3) and the skip of 28 is chat-3's live result, not re-read here. No network.
+1. GitHub: PR state and CI results are copied from chat-3/accept_eval, not read from GitHub. The push of the 9 branches (B1b, B1c, C9, E5, WT-01, WT-03 and deploy scripts 1 to 3) and the skip of 28 is chat-3's live result, not re-read here. No network.
 2. Live server state (r15 live, r16 not live) comes from the supervisor.
-3. Test results: quoted from build and fix reports under `/home/ec2-user/projects/usam-ops-status/outputs/eusam/reports/`. Test counts in the Notes cells are what the reports say, read from the first part of each report only. They may be partial and targeted, not full suites. Some reports name no count. Nothing was re-run (no test, build or lint), and the red CI on PRs 435 to 441 and 443 means some of those branches fail checks the reports did not show.
+3. Test results: quoted from build and fix reports under `/home/ec2-user/projects/usam-ops-status/outputs/eusam/reports/`. Test counts in the Notes cells are what the reports say, read from the first part of each report only. They may be partial and targeted, not full suites. Some reports name no count. Nothing was re-run (no test, build or lint), and the fix commits that made PRs 435 to 441 and 443 green are not covered by those reports.
 4. Judge and reviewer verdicts: taken from the earlier status log and memory. No judge or reviewer file was opened, so Notes say "verdict not seen".
 5. P00 to P18 status, and the older 306-task count.
 6. The wave labels in NOT STARTED rows come from the ADR via the 11:50 audit; not re-derived.

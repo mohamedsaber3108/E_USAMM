@@ -1,4 +1,4 @@
-# DEPLOY.md: owner deploy guide (handover, updated 2026-12-16 00:05 UTC; PR states from chat-3 at 23:1x UTC on 2026-12-15)
+# DEPLOY.md: owner deploy guide (handover, updated 2026-12-16 07:15 UTC; PR states from chat-3/accept_eval, 2026-12-16 morning)
 
 The owner deploys alone. No one else deploys. Nothing here runs by itself. No merge and no deploy happened tonight.
 
@@ -26,10 +26,10 @@ Host: `ubuntu@ip-172-31-34-239`. Repo on the host: `/home/ubuntu/.openclaw/works
 | # | Release | State | Open PR or branch (merge order) | What to do |
 |---|---|---|---|---|
 | 1 | r16 (`release-20261215-16`, `925afb88`) | READY. Sheet r16 fix-3. Section 1 | PR 431, merged | Paste now (parts 01 to 06, R, R2, 09 to 16) |
-| 2 | RG1 part 1 (sheet rg1 fix-2) | **PENDING** (tag and sha not made) | PR 432, branch `eusam/release-rg1-batch`, head `2966be85`. Open, mergeable, checks GREEN (chat-3, 23:1x UTC; not re-read from GitHub). Not merged. Merge first | **Do not paste until the sha is filled** |
+| 2 | RG1 part 1 (sheet rg1 fix-2) | **PENDING** (tag and sha not made) | PR 432, branch `eusam/release-rg1-batch`, head `2966be85`. Open, mergeable, checks GREEN (GREEN 3/3, chat-3/accept_eval; not re-read from GitHub). Not merged. Merge first | **Do not paste until the sha is filled** |
 | 3 | RG0 (sheet rg0 fix-1) | **PENDING** | Branches `eusam/feat-wt01-sitemap` (`32ff4667`) and `eusam/fix-wt03-dark-404` (`3e10db3b`). Both are on GitHub (pushed by chat-3, live result, same heads). No PR is open for them (not in chat-3's map 432 to 447), so no CI result. Needs a PR, then merge after PR 432 | **Do not paste** |
-| 4 | RG1 part 2 (sheet rg1b fix-1) | **PENDING** (sheet written and approved; four tag and sha lines are PENDING) | PR 434, branch `eusam/release-rg1b-batch`, head `ffa81cc8`. Open, mergeable, checks GREEN (chat-3, 23:1x UTC; not re-read from GitHub). Not merged. Merge after RG0; then merge main into it and re-judge the conflicts | **Do not paste** |
-| 5 | Later releases (E3, E4, G1a, G1j, G2, G4, H1, I1, J04b, J05, J07b, J13a, J15 and others) | **PENDING**, no sheet, no tag, no sha | Own open PRs 435 to 447 (see PROGRESS.md section 1). Checks GREEN: 442 (J13a), 444 (J04b), 445 (J07b), 446 (G1a), 447 (G1j). Checks RED on backend: 435 (E4), 436 (G2), 437 (G4), 438 (J05), 439 (I1), 440 (J15), 441 (H1). Checks RED on frontend: 443 (E3). None merged (chat-3) | Nothing to paste |
+| 4 | RG1 part 2 (sheet rg1b fix-1) | **PENDING** (sheet written and approved; four tag and sha lines are PENDING) | PR 434, branch `eusam/release-rg1b-batch`, head `ffa81cc8`. Open, mergeable, checks GREEN (GREEN 3/3, chat-3/accept_eval; not re-read from GitHub). Not merged. Merge after RG0; then merge main into it and re-judge the conflicts | **Do not paste** |
+| 5 | Later releases (E3, E4, G1a, G1j, G2, G4, H1, I1, J04b, J05, J07b, J13a, J15 and others) | **PENDING**, no sheet, no tag, no sha | Own open PRs 435 to 447 (see PROGRESS.md section 1). All GREEN 3/3 (the 8 red ones were fixed): 435 (E4, `fcb0b2ad`), 436 (G2, `ba489a03`), 437 (G4, `4547f0a8`), 438 (J05, `af961847`), 439 (I1, `63a8384f`), 440 (J15, `d59a27ed`), 441 (H1, `e74368f1`), 442 (J13a, `041a18e6`), 443 (E3, `0db54b55`), 444 (J04b, `4674809c`), 445 (J07b, `7b66224d`), 446 (G1a, `43bbe291`), 447 (G1j, `86efd55c`). None merged (chat-3) | Nothing to paste |
 
 Merge order that matches the sheets: r16 (done) -> PR 432 -> RG0 -> PR 434. A sheet with a PENDING line refuses to run. No sha is made up here for any unmerged PR.
 
@@ -1203,7 +1203,7 @@ Flags: all stay OFF after the deploy. The sheet allows two switches after verify
 
 Show now (no flag, staff login, base `https://edu.usamif.com`): `/admin/notifications` and `/admin/bundles` in Arabic, `/admin/programs/cohorts`, `/admin/courses` (request status words translated).
 
-Not in this PR (chat-3 map, 23:1x UTC): E3 (PR 443, RED frontend), E4 (435), G2 (436), G4 (437), J05 (438), I1 (439), J15 (440), H1 (441), all RED on backend; J13a (442), J04b (444), J07b (445), G1a (446), G1j (447), GREEN. E5, B1b, B1c, C9 and REG-2 have no PR of their own in the map (REG-2 is a commit inside PR 439). They need their own release sheet after PR 434.
+Not in this PR (chat-3/accept_eval): E3 (PR 443), E4 (435), G2 (436), G4 (437), J05 (438), I1 (439), J15 (440), H1 (441), J13a (442), J04b (444), J07b (445), G1a (446), G1j (447), all GREEN 3/3, open, not merged. E5, B1b, B1c, C9 and REG-2 have no PR of their own in the map (REG-2 is a commit inside PR 439). They need their own release sheet after PR 434.
 
 ---
 
