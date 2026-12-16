@@ -149,6 +149,16 @@ def cert_rules_enabled() -> bool:
     return value and cohorts_enabled()
 
 
+def builder_enabled() -> bool:
+    """B1a: AI program builder (staff API). Off unless PROGRAM_BUILDER_ENABLED is set. Needs programs on."""
+    value = getattr(settings, "PROGRAM_BUILDER_ENABLED", None)
+    if value is None:
+        value = os.getenv("PROGRAM_BUILDER_ENABLED", "")
+    if not isinstance(value, bool):
+        value = str(value).strip().lower() in _TRUE
+    return value and programs_enabled()
+
+
 def programs_enabled() -> bool:
     value = getattr(settings, "PROGRAMS_ENABLED", None)
     if value is None:

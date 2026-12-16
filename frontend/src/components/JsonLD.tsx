@@ -3,6 +3,8 @@
  * Renders a script tag with JSON-LD data for search engines
  */
 
+import { safeJsonLd } from './SEO';
+
 interface JsonLDProps {
   data: Record<string, any>;
 }
@@ -11,7 +13,7 @@ export function JsonLD({ data }: JsonLDProps) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+      dangerouslySetInnerHTML={{ __html: safeJsonLd(data) }}
     />
   );
 }

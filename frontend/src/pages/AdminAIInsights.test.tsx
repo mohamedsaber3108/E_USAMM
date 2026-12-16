@@ -86,6 +86,35 @@ describe('AdminAIInsights', () => {
     expect(screen.getByText('adminAIInsights.issue.bad_questions')).toBeDefined();
   });
 
+  it('has the same p27Doer keys in en and ar', () => {
+    const e = en as unknown as Record<string, Record<string, unknown>>;
+    const a = ar as unknown as Record<string, Record<string, unknown>>;
+    expect(keysDeep(e.p27Doer).length).toBeGreaterThan(0);
+    expect(keysDeep(a.p27Doer).sort()).toEqual(keysDeep(e.p27Doer).sort());
+  });
+
+  it('shows the doing share and the low badge', async () => {
+    vi.mocked(aiInsightsApi.searchQueries).mockResolvedValue({ data: { enabled: true, days: 30, results: [] } } as never);
+    vi.mocked(aiInsightsApi.courseHealth).mockResolvedValue({
+      data: { enabled: true, results: [{ ...health, issues: [], doer_ratio: 0.25, doer_low: true, doer_self_reported_n: 2 }] },
+    } as never);
+    renderPage();
+    expect(await screen.findByText('p27Doer.low')).toBeDefined();
+    expect(screen.getByTestId('p27-doer-ratio').textContent).toContain('"percent":25');
+    expect(screen.getByTestId('p27-doer-ratio').textContent).toContain('p27Doer.selfReported');
+  });
+
+  it('shows no doing share when the row has none', async () => {
+    vi.mocked(aiInsightsApi.searchQueries).mockResolvedValue({ data: { enabled: true, days: 30, results: [] } } as never);
+    vi.mocked(aiInsightsApi.courseHealth).mockResolvedValue({
+      data: { enabled: true, results: [{ ...health, doer_ratio: null, doer_low: false }] },
+    } as never);
+    renderPage();
+    expect(await screen.findByText('SQL basics')).toBeDefined();
+    expect(screen.queryByTestId('p27-doer-ratio')).toBeNull();
+    expect(screen.queryByText('p27Doer.low')).toBeNull();
+  });
+
   it('shows the Arabic course title in Arabic', async () => {
     mockLang = 'ar';
     vi.mocked(aiInsightsApi.searchQueries).mockResolvedValue({ data: { enabled: true, days: 30, results: [] } } as never);

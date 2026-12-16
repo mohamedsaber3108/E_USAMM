@@ -1,4 +1,76 @@
 import { Helmet } from 'react-helmet-async'
+import { useInRouterContext, useLocation } from 'react-router-dom'
+
+/**
+ * Path prefixes that must not be indexed (private, account, checkout, auth
+ * and admin areas). Single source of truth: no page file sets noindex.
+ * A path matches when it equals an entry or starts with the entry plus "/".
+ * Public pages (/, /courses, /programs, /pricing, /certificates/verify) must
+ * never be added here; SEO.test.tsx fails if they are.
+ * shortcut: prefix match only, so nested private paths under a public prefix
+ * (for example /programs/:slug/cohorts/...) are not covered; those pages are
+ * behind login anyway.
+ */
+export const NOINDEX_PATHS: readonly string[] = [
+  '/admin',
+  '/dashboard',
+  '/login',
+  '/register',
+  '/verify-email',
+  '/forgot-password',
+  '/reset-password',
+  '/mfa-verify',
+  '/onboarding',
+  '/checkout',
+  '/profile',
+  '/my-learning',
+  '/my-path',
+  '/skill-tree',
+  '/analytics',
+  '/notifications',
+  '/privacy-center',
+  '/learn',
+  '/present',
+  '/decks',
+  '/join',
+  '/teach',
+  '/simulations/history',
+  '/simulations/result',
+  '/simulations/dynamic',
+]
+
+/**
+ * Private lists that match the exact path only, because their children are
+ * public (/certificates/verify/:id must stay indexable).
+ */
+export const NOINDEX_EXACT_PATHS: readonly string[] = ['/certificates', '/badges']
+
+export function isNoindexPath(pathname: string): boolean {
+  return (
+    NOINDEX_EXACT_PATHS.includes(pathname) ||
+    NOINDEX_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`))
+  )
+}
+
+/**
+ * Serialise JSON-LD for a script tag. Escapes < > & and U+2028/2029 so text
+ * such as "</script>" in a title cannot close the tag.
+ */
+export function safeJsonLd(data: unknown): string {
+  return JSON.stringify(data)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029')
+}
+
+function useCurrentPath(): string {
+  // SEO may render outside a Router (tests, error boundaries).
+  const inRouter = useInRouterContext()
+  // eslint-disable-next-line react-hooks/rules-of-hooks -- inRouter is stable for a mounted tree
+  return inRouter ? useLocation().pathname : ''
+}
 
 interface SEOProps {
   title?: string
@@ -8,6 +80,8 @@ interface SEOProps {
   lang?: 'ar' | 'en'
   type?: 'website' | 'article' | 'course'
   jsonLd?: Record<string, unknown>
+  /** Force noindex on a page that is not in NOINDEX_PATHS (for example the 404 page). */
+  noindex?: boolean
 }
 
 // Page-specific default meta configurations
@@ -103,7 +177,8 @@ export default function SEO({
   url, 
   lang, 
   type = 'website',
-  jsonLd 
+  jsonLd,
+  noindex: forceNoindex = false,
 }: SEOProps) {
   const defaultTitle = 'E-USAM - AI-Powered Learning Platform'
   const defaultDescription = 'Transform your career with gamified courses, AI coaching, and personalized learning paths. Learn in Arabic and English with 55+ expert courses.'
@@ -113,7 +188,9 @@ export default function SEO({
   const seoTitle = title ? `${title} | E-USAM` : defaultTitle
   const seoDescription = description || defaultDescription
   const seoImage = image ? (image.startsWith('http') ? image : `${baseUrl}${image}`) : `${baseUrl}${defaultImage}`
-  const seoUrl = url ? `${baseUrl}${url}` : baseUrl
+  const currentPath = useCurrentPath()
+  const seoUrl = `${baseUrl}${url ?? (currentPath === '/' ? '' : currentPath)}`
+  const noindex = forceNoindex || isNoindexPath(currentPath)
 
   return (
     <Helmet>
@@ -122,7 +199,7 @@ export default function SEO({
       <meta name="description" content={seoDescription} />
       
       {/* Robots meta for SEO control */}
-      <meta name="robots" content="index, follow" />
+      <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
       
       {/* Open Graph */}
       <meta property="og:title" content={seoTitle} />
@@ -149,7 +226,7 @@ export default function SEO({
       {/* JSON-LD Structured Data */}
       {jsonLd && (
         <script type="application/ld+json">
-          {JSON.stringify(jsonLd)}
+          {safeJsonLd(jsonLd)}
         </script>
       )}
     </Helmet>
@@ -165,6 +242,8 @@ export function buildCourseJsonLd(course: {
   difficulty?: string
   duration_hours?: number
   average_rating?: number
+  /** Number of reviews behind average_rating; 0 or missing omits the rating. */
+  review_count?: number
   enrollment_count?: number
   instructor_name?: string
 }) {
@@ -191,11 +270,12 @@ export function buildCourseJsonLd(course: {
     ...(course.duration_hours && {
       timeRequired: `PT${course.duration_hours}H`,
     }),
-    ...(course.average_rating && course.average_rating > 0 && {
+    // No rating block without real reviews: enrollment_count is not a review count.
+    ...(course.average_rating && course.average_rating > 0 && course.review_count && course.review_count > 0 && {
       aggregateRating: {
         '@type': 'AggregateRating',
         ratingValue: course.average_rating,
-        ratingCount: course.enrollment_count || 1,
+        ratingCount: course.review_count,
       },
     }),
     offers: {

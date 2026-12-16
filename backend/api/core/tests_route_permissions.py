@@ -264,11 +264,14 @@ OTHER_TIERS = [
     (r"^django-admin/(login|logout)/", "PUBLIC"),  # the staff site's own sign-in and sign-out pages
     (r"^django-admin/", "ADMIN_SITE"),
     (r"^silk/", "ADMIN_SITE"),  # only mounted when the profiler is on (see OPTIONAL_RULES)
+    (r"^api/v1/courses/[^/]+/h5p/\d+/url/", "AUTH"),  # P27-08a signed URL: IsAuthenticated, then enrolment (403) and entitlement (402)
+    (r"^h5p-content/", "PUBLIC"),  # P27-08a: no login by design (opaque-origin iframe); a signed token is the permission, tests_h5p
     (r"^api/v1/ops/csp-report/", "PUBLIC"),  # browsers post CSP reports without sign-in (tests_csp_report)
     (r"^api/v1/ops/landing-sections/", "PUBLIC"),  # public landing page reads its section order (tests_landing_sections)
     (r"^api/v1/auth/(staff-mfa/|sessions/revoke/|users/me|user/$)", "AUTH"),
     (r"^api/v1/auth/", "PUBLIC"),  # login, register, social, cognito, password reset (open by design)
     (r"^(api/schema/|swagger/)", "ADMIN_SITE"),  # config/urls.py wraps both in staff_member_required
+    (r"^seo/shell/", "PUBLIC"),  # WT-02a: head tags for share bots, read only, 404 while WT_SEO_SHELL_ENABLED is off (tests_seo_shell)
     (r"^(api/v1/$|i18n/|seo/|sitemap\.xml)", "PUBLIC"),
 ]
 # Routes the first matching rule below names AUTH, ADMIN or PUBLIC after review (see OTHER_AREA_TIERS).
@@ -288,9 +291,9 @@ OTHER_AREA_TIERS = {
     r"^api/v1/(health|marketing|requests|reviews|sandbox|search)/": "AREA_DEFAULT",
 }
 AREA_ROUTE_COUNTS = {
-    "api/v1/ai-coach/": 48, "api/v1/analytics/": 23, "api/v1/bundles/": 26, "api/v1/cards/": 1,
+    "api/v1/ai-coach/": 48, "api/v1/analytics/": 25, "api/v1/bundles/": 26, "api/v1/cards/": 1,
     "api/v1/career-api/": 2, "api/v1/careers/": 15, "api/v1/categories/": 2, "api/v1/certificates/": 5,
-    "api/v1/contact/": 1, "api/v1/course-requests/": 1, "api/v1/courses/": 24, "api/v1/discussions/": 13,
+    "api/v1/contact/": 1, "api/v1/course-requests/": 1, "api/v1/courses/": 25, "api/v1/discussions/": 13,
     "api/v1/domains/": 3, "api/v1/enrollments/": 1, "api/v1/flags/": 1, "api/v1/gamification/": 33,
     "api/v1/health/": 1, "api/v1/knowledge/": 62, "api/v1/marketing/": 5, "api/v1/my-progress/": 1,
     "api/v1/notifications/": 19, "api/v1/onboarding/": 33, "api/v1/practice/": 24, "api/v1/requests/": 2,
@@ -386,6 +389,17 @@ class AllRoutesHaveATier(TestCase):
                     area = "/".join(route.split("/")[:3]) + "/"
                     counts[area] = counts.get(area, 0) + 1
         self.assertEqual(counts, AREA_ROUTE_COUNTS, "A route was added or removed in an AREA_DEFAULT area: review its tier, then update the count.")
+
+    def test_seo_shell_routes_are_public_and_read_only(self):
+        shell = sorted((r, m) for r, m in all_routes() if r.startswith("seo/shell/"))
+        self.assertEqual(shell, [
+            ("seo/shell/", "get"),
+            ("seo/shell/certificates/verify/x/", "get"),
+            ("seo/shell/courses/x/", "get"),
+            ("seo/shell/programs/x/", "get"),
+        ])
+        for route, method in shell:
+            self.assertEqual(tier_for(route, method), "PUBLIC", route)
 
     def test_every_tier_is_known(self):
         for rx, tier in [*OTHER_TIERS, *OTHER_AREA_TIERS.items()]:
