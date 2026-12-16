@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor, fireEvent, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import fs from 'node:fs';
@@ -151,6 +151,55 @@ describe('H5PPlayer', () => {
     expect(await screen.findByTestId('h5p-skipped')).toBeTruthy();
     expect(document.querySelector('iframe')).toBeNull();
     await waitFor(() => expect(document.activeElement).toBe(screen.getByTestId('h5p-shell')));
+  });
+
+  describe('with IntersectionObserver (lazy frame)', () => {
+    let cb: ((e: Array<{ isIntersecting: boolean }>) => void) | null = null;
+    beforeEach(() => {
+      cb = null;
+      class IO {
+        constructor(fn: (e: Array<{ isIntersecting: boolean }>) => void) { cb = fn; }
+        observe() {}
+        disconnect() {}
+        unobserve() {}
+      }
+      vi.stubGlobal('IntersectionObserver', IO);
+    });
+    afterEach(() => { vi.unstubAllGlobals(); });
+    const mountFast = () => {
+      const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      return render(<QueryClientProvider client={qc}><H5PPlayer courseSlug="c1" packageId={12} loadTimeoutMs={40} /></QueryClientProvider>);
+    };
+
+    it('starts no timer while the frame is off-screen', async () => {
+      vi.mocked(client.get).mockResolvedValue(signed());
+      mountFast();
+      await screen.findByTitle('Interactive activity: Quiz');
+      await new Promise((r) => setTimeout(r, 150));
+      expect(screen.queryByTestId('h5p-frame-timeout')).toBeNull();
+      expect(screen.getByTestId('h5p-frame-loading')).toBeTruthy();
+    });
+
+    it('starts the timer when the frame comes near, and the timeout still shows Retry', async () => {
+      vi.mocked(client.get).mockResolvedValue(signed());
+      mountFast();
+      await screen.findByTitle('Interactive activity: Quiz');
+      await waitFor(() => expect(cb).not.toBeNull());
+      act(() => cb!([{ isIntersecting: true }]));
+      expect(await screen.findByTestId('h5p-frame-timeout')).toBeTruthy();
+      expect(screen.getByTestId('h5p-retry')).toBeTruthy();
+    });
+
+    it('stops the timer when the frame leaves the screen before it fires', async () => {
+      vi.mocked(client.get).mockResolvedValue(signed());
+      mountFast();
+      await screen.findByTitle('Interactive activity: Quiz');
+      await waitFor(() => expect(cb).not.toBeNull());
+      act(() => cb!([{ isIntersecting: true }]));
+      act(() => cb!([{ isIntersecting: false }]));
+      await new Promise((r) => setTimeout(r, 150));
+      expect(screen.queryByTestId('h5p-frame-timeout')).toBeNull();
+    });
   });
 
   it('keeps focus inside the player container when the frame takes it, and can leave it by keyboard', async () => {

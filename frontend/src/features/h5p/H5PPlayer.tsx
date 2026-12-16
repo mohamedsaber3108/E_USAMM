@@ -82,11 +82,25 @@ export default function H5PPlayer({ courseSlug, packageId, onContinue, loadTimeo
   }, []);
 
   const hasFrame = !!q.data;
+  // A lazy frame does not load while far off-screen, so the load timer runs only while it is near the viewport.
+  // shortcut: without IntersectionObserver (old browsers, jsdom) the frame counts as near, so the timer always runs.
+  const [near, setNear] = useState(typeof IntersectionObserver === 'undefined');
   useEffect(() => {
-    if (!hasFrame || frameState !== 'loading') return undefined;
+    const el = frame.current;
+    if (!hasFrame || !el || typeof IntersectionObserver === 'undefined') return undefined;
+    const io = new IntersectionObserver((entries) => {
+      const last = entries[entries.length - 1];
+      if (last) setNear(last.isIntersecting);
+    }, { rootMargin: '200px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [hasFrame, attempt]);
+
+  useEffect(() => {
+    if (!hasFrame || !near || frameState !== 'loading') return undefined;
     const id = window.setTimeout(() => setFrameState((s) => (s === 'loading' ? 'timeout' : s)), loadTimeoutMs);
     return () => window.clearTimeout(id);
-  }, [hasFrame, frameState, attempt, loadTimeoutMs]);
+  }, [hasFrame, near, frameState, attempt, loadTimeoutMs]);
 
   const shell = (children: ReactNode, testId?: string) => (
     <div ref={wrap} tabIndex={-1} lang={isAr ? 'ar' : 'en'} dir={isAr ? 'rtl' : 'ltr'} data-testid={testId} className="outline-none">
