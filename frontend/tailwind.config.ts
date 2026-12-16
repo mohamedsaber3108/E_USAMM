@@ -1,5 +1,23 @@
 import type { Config } from "tailwindcss";
 
+// WT-05a type scale used only when VITE_WT_TYPE_SCALE=1 (class html.wt-type-scale).
+// Each step: [font size px, Latin line height px, Arabic line height px, Latin letter spacing em].
+// Arabic line heights are INFERRED (more room for marks), not read from an audit.
+// src/index.css repeats these values as --wt-* variables; typeScale.test.ts keeps them equal.
+export const wtTypeScale = {
+  xs: [12, 18, 22, 0.01],
+  sm: [13, 18, 24, 0],
+  base: [15, 22, 28, 0],
+  lg: [17, 26, 30, 0],
+  xl: [20, 28, 34, 0],
+  "2xl": [24, 32, 38, 0],
+  "3xl": [30, 38, 44, 0],
+  "4xl": [36, 44, 52, -0.01],
+  "5xl": [48, 56, 64, -0.01],
+  "6xl": [60, 68, 76, -0.01],
+  "7xl": [72, 80, 88, -0.01],
+} as const;
+
 export default {
   darkMode: ["class"],
   content: ["./pages/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}", "./src/**/*.{ts,tsx}"],

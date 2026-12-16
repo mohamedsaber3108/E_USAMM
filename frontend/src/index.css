@@ -578,3 +578,61 @@ body {
 :where([dir="rtl"], :lang(ar)) :where(p, li, dd, blockquote, label) {
   line-height: 1.7;
 }
+
+/* WT-05a type scale. Everything below needs html.wt-type-scale (build variable VITE_WT_TYPE_SCALE=1). */
+/* Values mirror wtTypeScale in tailwind.config.ts. Zero-specificity :where() keeps rules cheap to override. */
+html.wt-type-scale {
+  --wt-fs-xs: 12px; --wt-lh-xs: 18px; --wt-ls-xs: 0.01em;
+  --wt-fs-sm: 13px; --wt-lh-sm: 18px; --wt-ls-sm: 0em;
+  --wt-fs-base: 15px; --wt-lh-base: 22px; --wt-ls-base: 0em;
+  --wt-fs-lg: 17px; --wt-lh-lg: 26px; --wt-ls-lg: 0em;
+  --wt-fs-xl: 20px; --wt-lh-xl: 28px; --wt-ls-xl: 0em;
+  --wt-fs-2xl: 24px; --wt-lh-2xl: 32px; --wt-ls-2xl: 0em;
+  --wt-fs-3xl: 30px; --wt-lh-3xl: 38px; --wt-ls-3xl: 0em;
+  --wt-fs-4xl: 36px; --wt-lh-4xl: 44px; --wt-ls-4xl: -0.01em;
+  --wt-fs-5xl: 48px; --wt-lh-5xl: 56px; --wt-ls-5xl: -0.01em;
+  --wt-fs-6xl: 60px; --wt-lh-6xl: 68px; --wt-ls-6xl: -0.01em;
+  --wt-fs-7xl: 72px; --wt-lh-7xl: 80px; --wt-ls-7xl: -0.01em;
+}
+
+/* Arabic: larger line height, no letter spacing. */
+html.wt-type-scale[dir="rtl"],
+html.wt-type-scale:lang(ar),
+html.wt-type-scale [dir="rtl"],
+html.wt-type-scale :lang(ar) {
+  --wt-lh-xs: 22px; --wt-ls-xs: 0em;
+  --wt-lh-sm: 24px;
+  --wt-lh-base: 28px;
+  --wt-lh-lg: 30px;
+  --wt-lh-xl: 34px;
+  --wt-lh-2xl: 38px;
+  --wt-lh-3xl: 44px;
+  --wt-lh-4xl: 52px; --wt-ls-4xl: 0em;
+  --wt-lh-5xl: 64px; --wt-ls-5xl: 0em;
+  --wt-lh-6xl: 76px; --wt-ls-6xl: 0em;
+  --wt-lh-7xl: 88px; --wt-ls-7xl: 0em;
+}
+
+/* An explicit leading-* class still wins on line height. */
+:where(html.wt-type-scale) .text-xs { font-size: var(--wt-fs-xs); letter-spacing: var(--wt-ls-xs); }
+:where(html.wt-type-scale) .text-xs:not([class*="leading-"]) { line-height: var(--wt-lh-xs); }
+:where(html.wt-type-scale) .text-sm { font-size: var(--wt-fs-sm); letter-spacing: var(--wt-ls-sm); }
+:where(html.wt-type-scale) .text-sm:not([class*="leading-"]) { line-height: var(--wt-lh-sm); }
+:where(html.wt-type-scale) .text-base { font-size: var(--wt-fs-base); letter-spacing: var(--wt-ls-base); }
+:where(html.wt-type-scale) .text-base:not([class*="leading-"]) { line-height: var(--wt-lh-base); }
+:where(html.wt-type-scale) .text-lg { font-size: var(--wt-fs-lg); letter-spacing: var(--wt-ls-lg); }
+:where(html.wt-type-scale) .text-lg:not([class*="leading-"]) { line-height: var(--wt-lh-lg); }
+:where(html.wt-type-scale) .text-xl { font-size: var(--wt-fs-xl); letter-spacing: var(--wt-ls-xl); }
+:where(html.wt-type-scale) .text-xl:not([class*="leading-"]) { line-height: var(--wt-lh-xl); }
+:where(html.wt-type-scale) .text-2xl { font-size: var(--wt-fs-2xl); letter-spacing: var(--wt-ls-2xl); }
+:where(html.wt-type-scale) .text-2xl:not([class*="leading-"]) { line-height: var(--wt-lh-2xl); }
+:where(html.wt-type-scale) .text-3xl { font-size: var(--wt-fs-3xl); letter-spacing: var(--wt-ls-3xl); }
+:where(html.wt-type-scale) .text-3xl:not([class*="leading-"]) { line-height: var(--wt-lh-3xl); }
+:where(html.wt-type-scale) .text-4xl { font-size: var(--wt-fs-4xl); letter-spacing: var(--wt-ls-4xl); }
+:where(html.wt-type-scale) .text-4xl:not([class*="leading-"]) { line-height: var(--wt-lh-4xl); }
+:where(html.wt-type-scale) .text-5xl { font-size: var(--wt-fs-5xl); letter-spacing: var(--wt-ls-5xl); }
+:where(html.wt-type-scale) .text-5xl:not([class*="leading-"]) { line-height: var(--wt-lh-5xl); }
+:where(html.wt-type-scale) .text-6xl { font-size: var(--wt-fs-6xl); letter-spacing: var(--wt-ls-6xl); }
+:where(html.wt-type-scale) .text-6xl:not([class*="leading-"]) { line-height: var(--wt-lh-6xl); }
+:where(html.wt-type-scale) .text-7xl { font-size: var(--wt-fs-7xl); letter-spacing: var(--wt-ls-7xl); }
+:where(html.wt-type-scale) .text-7xl:not([class*="leading-"]) { line-height: var(--wt-lh-7xl); }
