@@ -16,6 +16,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useAdminGuard, AdminPageHeader, AdminLoadingSkeleton } from '@/components/admin/AdminShared';
+import { fmtNumber } from '@/lib/formatAdmin';
 
 // Shape of GET /admin/health/ (admin_ai AdminSystemHealthView). Every field may be missing.
 interface Check {
@@ -73,13 +74,16 @@ function StatusIcon({ status }: { status?: string }) {
   return <AlertTriangle className="w-5 h-5 text-amber-500" />;
 }
 
-const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? String(v) : '-');
+const num = (v: unknown, lang?: string) =>
+  typeof v === 'number' && Number.isFinite(v) ? fmtNumber(v, lang) : '-';
 
 export default function AdminSystemHealth() {
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
   const { isLoading: authLoading, isAdmin } = useAdminGuard();
-  const isAr = i18n.language === 'ar';
+  const lang = i18n.language;
+  const pageDir = lang?.startsWith('ar') ? 'rtl' : 'ltr';
+  const n = (v: number | null | undefined) => fmtNumber(v, lang);
 
   const { data: health, isLoading, refetch, isFetching } = useQuery<HealthData>({
     queryKey: ['admin-system-health'],
@@ -101,9 +105,19 @@ export default function AdminSystemHealth() {
 
   const stateText = (status?: string) => {
     if (!status) return t('adminSystemHealth.unknown');
-    const key = `adminSystemHealth.state.${status}`;
-    const text = t(key);
-    return text === key ? status : text;
+    const labels: Record<string, string> = {
+      healthy: t('adminSystemHealth.state.healthy'),
+      degraded: t('adminSystemHealth.state.degraded'),
+      unhealthy: t('adminSystemHealth.state.unhealthy'),
+      connected: t('adminSystemHealth.state.connected'),
+      ok: t('adminSystemHealth.state.ok'),
+      error: t('adminSystemHealth.state.error'),
+      never_run: t('adminSystemHealth.state.never_run'),
+      not_checked: t('adminSystemHealth.state.not_checked'),
+      disabled: t('adminSystemHealth.state.disabled'),
+      enabled: t('adminSystemHealth.state.enabled'),
+    };
+    return labels[status] ?? status;
   };
 
   const StatusBadge = ({ status }: { status?: string }) => (
@@ -112,11 +126,11 @@ export default function AdminSystemHealth() {
 
   const latency = (c?: Check) =>
     typeof c?.latency_ms === 'number' && Number.isFinite(c.latency_ms) ? (
-      <span className="text-sm text-gray-500 dark:text-gray-400">{c.latency_ms.toFixed(1)}ms</span>
+      <span className="text-sm text-gray-500 dark:text-gray-400"><bdi>{fmtNumber(c.latency_ms, lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}ms</bdi></span>
     ) : null;
 
   const when = health?.timestamp ? new Date(health.timestamp) : null;
-  const whenText = when && !Number.isNaN(when.getTime()) ? when.toLocaleString(isAr ? 'ar-EG' : 'en-US') : '';
+  const whenText = when && !Number.isNaN(when.getTime()) ? when.toLocaleString(lang?.startsWith('ar') ? 'ar-EG' : 'en-US') : '';
   const queue = health?.queue;
   const gapStatus = health?.model_gaps?.status;
   const gapEntries =
@@ -138,7 +152,7 @@ export default function AdminSystemHealth() {
           label: t('adminSystemHealth.host.cpu'),
           check: host.cpu,
           value: typeof host.cpu?.load_1m === 'number'
-            ? t('adminSystemHealth.host.cpuValue', { load: host.cpu.load_1m, cores: num(host.cpu.cores) })
+            ? t('adminSystemHealth.host.cpuValue', { load: n(host.cpu.load_1m), cores: num(host.cpu.cores, lang) })
             : '',
         },
         {
@@ -146,7 +160,7 @@ export default function AdminSystemHealth() {
           label: t('adminSystemHealth.host.disk'),
           check: host.disk,
           value: typeof host.disk?.used_percent === 'number'
-            ? t('adminSystemHealth.host.diskValue', { used: host.disk.used_percent, free: num(host.disk.free_gb) })
+            ? t('adminSystemHealth.host.diskValue', { used: n(host.disk.used_percent), free: num(host.disk.free_gb, lang) })
             : '',
         },
         {
@@ -156,7 +170,7 @@ export default function AdminSystemHealth() {
           value: typeof host.slow_queries?.count === 'number'
             ? t('adminSystemHealth.host.slowQueriesValue', {
                 count: host.slow_queries.count,
-                seconds: num(host.slow_queries.running_over_seconds),
+                seconds: num(host.slow_queries.running_over_seconds, lang),
               })
             : '',
         },
@@ -165,7 +179,7 @@ export default function AdminSystemHealth() {
           label: t('adminSystemHealth.host.tls'),
           check: host.tls,
           value: typeof host.tls?.days_left === 'number'
-            ? t('adminSystemHealth.host.tlsValue', { days: host.tls.days_left })
+            ? t('adminSystemHealth.host.tlsValue', { days: n(host.tls.days_left) })
             : '',
         },
         {
@@ -173,7 +187,7 @@ export default function AdminSystemHealth() {
           label: t('adminSystemHealth.host.cron'),
           check: host.cron,
           value: typeof host.cron?.minutes_since_last_run === 'number'
-            ? t('adminSystemHealth.host.cronValue', { minutes: host.cron.minutes_since_last_run })
+            ? t('adminSystemHealth.host.cronValue', { minutes: n(host.cron.minutes_since_last_run) })
             : '',
         },
         {
@@ -181,14 +195,14 @@ export default function AdminSystemHealth() {
           label: t('adminSystemHealth.host.backupAge'),
           check: host.backup_age,
           value: typeof host.backup_age?.days_since_ok === 'number'
-            ? t('adminSystemHealth.host.backupAgeValue', { days: host.backup_age.days_since_ok })
+            ? t('adminSystemHealth.host.backupAgeValue', { days: n(host.backup_age.days_since_ok) })
             : '',
         },
       ]
     : [];
 
   return (
-    <div className="container mx-auto px-4 py-8" dir={isAr ? 'rtl' : 'ltr'}>
+    <div className="container mx-auto px-4 py-8" dir={pageDir}>
       <SEO title={t('adminSystemHealth.title')} description={t('adminSystemHealth.description')} url="/admin/system-health" />
 
       <AdminPageHeader
@@ -273,17 +287,17 @@ export default function AdminSystemHealth() {
                   <div className="grid grid-cols-3 gap-2 text-center text-xs">
                     <div>
                       <p className="text-gray-500 dark:text-gray-400">{t('adminSystemHealth.queued')}</p>
-                      <p className="font-semibold text-gray-900 dark:text-white">{num(queue?.queued_jobs)}</p>
+                      <p className="font-semibold text-gray-900 dark:text-white">{num(queue?.queued_jobs, lang)}</p>
                     </div>
                     <div>
                       <p className="text-gray-500 dark:text-gray-400">{t('adminSystemHealth.failed')}</p>
                       <p className={`font-semibold ${(queue?.failed_jobs ?? 0) > 0 ? 'text-red-600' : 'text-gray-900 dark:text-white'}`}>
-                        {num(queue?.failed_jobs)}
+                        {num(queue?.failed_jobs, lang)}
                       </p>
                     </div>
                     <div>
                       <p className="text-gray-500 dark:text-gray-400">{t('adminSystemHealth.workers')}</p>
-                      <p className="font-semibold text-gray-900 dark:text-white">{num(queue?.workers)}</p>
+                      <p className="font-semibold text-gray-900 dark:text-white">{num(queue?.workers, lang)}</p>
                     </div>
                   </div>
                   {queue?.workers === 0 && (
@@ -326,7 +340,7 @@ export default function AdminSystemHealth() {
               ) : (
                 <>
                   <p className="text-gray-700 dark:text-gray-300">
-                    {t('adminSystemHealth.synthetic.lastRun', { time: synRun.toLocaleString(isAr ? 'ar-EG' : 'en-US') })}
+                    {t('adminSystemHealth.synthetic.lastRun', { time: synRun.toLocaleString(lang?.startsWith('ar') ? 'ar-EG' : 'en-US') })}
                   </p>
                   {synStale && (
                     <p role="alert" data-testid="synthetic-stale" className="text-amber-700">
@@ -402,7 +416,7 @@ export default function AdminSystemHealth() {
                   <ul className="space-y-1">
                     {gapEntries.map(([task, models]) => (
                       <li key={task} className="text-gray-900 dark:text-white">
-                        <span className="font-semibold">{task}</span>
+                        <bdi dir="ltr" className="font-semibold">{task}</bdi>
                         {': '}
                         <bdi dir="ltr">{models.join(', ')}</bdi>
                       </li>

@@ -1,0 +1,10 @@
+{
+  "ar3": {
+    "toggleLabel": "Language",
+    "nameAr": "Arabic",
+    "nameEn": "English",
+    "switchToAr": "Switch to Arabic",
+    "switchToEn": "Switch to English",
+    "saveFailed": "Language changed here, but it could not be saved to your account."
+  }
+}

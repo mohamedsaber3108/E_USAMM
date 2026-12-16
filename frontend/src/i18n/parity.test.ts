@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import en from './en.json';
 import ar from './ar.json';
 import i18n from './index';
+import { moduleFiles } from './modules';
 
 type Flat = Record<string, unknown>;
 
@@ -46,6 +47,39 @@ describe('i18n parity en/ar', () => {
       (k) => k in arFlat && !(k.endsWith('_one') && placeholders(arFlat[k]).length === 0) && JSON.stringify(placeholders(enFlat[k])) !== JSON.stringify(placeholders(arFlat[k])),
     );
     expect(bad).toEqual([]);
+  });
+});
+
+describe('i18n parity of side files', () => {
+  const fixEn = import.meta.glob('./modules/__fixtures__/*.en.json', { eager: true, import: 'default' });
+  const fixAr = import.meta.glob('./modules/__fixtures__/*.ar.json', { eager: true, import: 'default' });
+  const pairs = (e: Record<string, unknown>, a: Record<string, unknown>) => {
+    const name = (p: string) => p.replace(/\.(en|ar)\.json$/, '');
+    const enNames = Object.keys(e).map(name).sort();
+    const arNames = Object.keys(a).map(name).sort();
+    const bad: string[] = [];
+    for (const n of new Set([...enNames, ...arNames])) {
+      const ek = Object.keys(e).find((p) => name(p) === n);
+      const ak = Object.keys(a).find((p) => name(p) === n);
+      if (!ek || !ak) {
+        bad.push(`${n}: missing pair`);
+        continue;
+      }
+      const ef = flatten(e[ek]);
+      const af = flatten(a[ak]);
+      for (const k of Object.keys(ef)) if (!(k in af)) bad.push(`${n}: ${k} missing in ar`);
+      for (const k of Object.keys(af)) if (!(k in ef)) bad.push(`${n}: ${k} missing in en`);
+    }
+    return bad;
+  };
+  it('every real side file has an en and ar pair with the same keys', () => {
+    expect(pairs(moduleFiles.en, moduleFiles.ar)).toEqual([]);
+  });
+  it('the sample pair has the same keys', () => {
+    expect(pairs(fixEn, fixAr)).toEqual([]);
+  });
+  it('the check catches a missing key', () => {
+    expect(pairs({ './x.en.json': { a: { b: '1' } } }, { './x.ar.json': { a: {} } })).toEqual(['./x: a.b missing in ar']);
   });
 });
 
