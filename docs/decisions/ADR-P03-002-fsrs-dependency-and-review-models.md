@@ -1,6 +1,6 @@
 # ADR-P03-002: FSRS dependency and review models
 
-Status: proposed. Phase P03 (A2, decision D8). Default taken, owner may change.
+Status: accepted (P27-01; build rules in ADR-P27-001: `py-fsrs` without the optimizer extra, `ts-fsrs` rejected). Phase P03 (A2, decision D8). Default taken, owner may change.
 
 ## Context
 D8: `py-fsrs` (MIT) is the scheduler of record; `ts-fsrs` only for client preview. Global rule 8 requires a record of name, version, license, reason and alternatives before any dependency is added. No `fsrs` is in `backend/pyproject.toml`. The `learning` app is not on main; `ConceptMastery` lives in it only on `eusam/feat-p02-concept-mastery` (ADR-P02-003).

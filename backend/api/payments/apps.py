@@ -8,3 +8,4 @@ class PaymentsConfig(AppConfig):
 
     def ready(self):
         import api.payments.signals  # noqa: F401
+        import api.payments.promo_attribution  # noqa: F401  (D5 signal, flag off by default)

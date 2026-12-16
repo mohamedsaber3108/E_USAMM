@@ -84,11 +84,20 @@ PURPOSE_NAMES = {
 }
 
 
-def add_footer(user, category, html_content, text_content):
-    """Return (html, text) with the approved footer added. Language: user.language, default EN."""
+LINK_MARKER = "/api/v1/notifications/unsubscribe/"
+
+
+def add_footer(user, category, html_content, text_content, link=None):
+    """Return (html, text) with the approved footer added. Language: user.language, default EN.
+
+    link: use this URL (a campaign stores the hash of the link it sends). A body that already
+    has the footer link is returned as it is, so the footer is never added twice.
+    """
+    if LINK_MARKER in (html_content or ""):
+        return html_content, text_content
     profile = getattr(user, "profile", None)  # absent profile -> EN
     lang = "ar" if getattr(profile, "language", "en") == "ar" else "en"
-    link = unsubscribe_url(user, category)
+    link = link or unsubscribe_url(user, category)
     html_link = html_escape(link, quote=True)
     sentence = FOOTER_TEXT[lang]
     html_line = html_escape(sentence.replace("{link}", "\x00"), quote=False).replace("\x00", f'<a href="{html_link}">{html_link}</a>')
