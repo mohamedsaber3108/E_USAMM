@@ -40,6 +40,11 @@ class LiveRespondThrottle(_UserScoped):
     fallback_rate = "20/min"
 
 
+class DeckHandoutThrottle(_UserScoped):
+    scope = "deck_handout"
+    fallback_rate = "10/min"  # a PDF costs CPU; 10 a minute per user is plenty
+
+
 class LiveControlThrottle(_UserScoped):
     scope = "live_control"
     fallback_rate = "120/min"

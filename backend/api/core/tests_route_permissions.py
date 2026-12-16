@@ -98,8 +98,8 @@ def _tier(path, method):
         return "AUTH"  # audience: signed in; join needs the code, poll and respond need a joined seat (RQ-065)
     if re.match(r"^programs/sessions/[^/]+/(checkin|survey|ics)/$", path):
         return "AUTH"  # learner check-in and survey (views_sessions.py LearnerSessionBase, IsAuthenticated)
-    if re.match(r"^decks/\d+/$", path):
-        return "AUTH"  # learner read of a published deck
+    if re.match(r"^decks/\d+/(handout/)?$", path):
+        return "AUTH"  # learner read of a published deck, and its PDF handout (E5): IsAuthenticated, same access check as the read
     if path.startswith("pricing/admin/"):
         return "FINANCE" if write else "ADMIN"
     if path.startswith("pricing/bulk-update/") or "update_pricing" in path:
