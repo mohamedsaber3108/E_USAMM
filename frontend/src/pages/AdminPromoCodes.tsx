@@ -4,6 +4,8 @@ import { toast } from 'sonner';
 import SEO from '@/components/SEO';
 import { Button } from '@/components/ui/button';
 import adminApi, { type PromoCodeRow, type PromoImpact } from '@/api/admin';
+import { fmtDate, fmtNumber } from '@/lib/formatAdmin';
+import { Bdi } from '@/components/ui/Bdi';
 
 /**
  * Promo batch tools (P07-S2-T11). The server decides everything: it answers 404
@@ -17,7 +19,7 @@ const FIELD = 'w-full rounded-md border border-border bg-background px-3 py-2 te
 
 export default function AdminPromoCodes() {
   const { t, i18n } = useTranslation();
-  const ar = i18n.language === 'ar';
+  const ar = !!i18n.language?.startsWith('ar');
   const [form, setForm] = useState({
     prefix: '', count: '10', discount_type: 'percent', discount_value: '10',
     min_order_amount: '0', max_uses: '1', per_user_limit: '1', days: '30',
@@ -146,11 +148,19 @@ export default function AdminPromoCodes() {
     } catch (err) { handleError(err); } finally { setBusy(false); }
   };
 
+  // Static map: no run-time t() key. An unknown scope type shows raw.
+  const scopeName = (type: string) => {
+    if (type === 'course') return t('promoBatch.scope_course');
+    if (type === 'bundle') return t('promoBatch.scope_bundle');
+    if (type === 'bundle_v2') return t('promoBatch.scope_bundle_v2');
+    return type;
+  };
   const scopeLabel = (r: PromoCodeRow) =>
     r.scope_item_type && r.scope_item_ids.length
-      ? `${t(`promoBatch.scope_${r.scope_item_type}`)} #${r.scope_item_ids.join(',')}`
+      ? `${scopeName(r.scope_item_type)} #${r.scope_item_ids.join(',')}`
       : t('promoBatch.scopeAny');
-  const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString(ar ? 'ar-EG' : 'en-GB') : t('promoBatch.never'));
+  const when = (iso: string | null) => (iso ? <Bdi>{fmtDate(iso, i18n.language, { withTime: true })}</Bdi> : t('promoBatch.never'));
+  const num = (n: number) => fmtNumber(n, i18n.language, { useGrouping: false });
 
   const copyAll = async () => {
     try {
@@ -206,7 +216,7 @@ export default function AdminPromoCodes() {
 
           {impact && (
             <dl className="grid max-w-xl grid-cols-2 gap-2 rounded-md border border-border p-4 text-sm" data-testid="impact">
-              <dt>{t('promoBatch.orders')}</dt><dd>{impact.eligible_orders}</dd>
+              <dt>{t('promoBatch.orders')}</dt><dd>{num(impact.eligible_orders)}</dd>
               <dt>{t('promoBatch.revenue')}</dt><dd>{money(impact.revenue)}</dd>
               <dt>{t('promoBatch.discount')}</dt><dd>{money(impact.discount)}</dd>
               <dt>{t('promoBatch.after')}</dt><dd>{money(impact.revenue_after)}</dd>
@@ -317,7 +327,7 @@ export default function AdminPromoCodes() {
                     <span>
                       <span className="font-mono" dir="ltr">{r.code}</span>{' '}
                       <span dir="ltr">{r.discount_type === 'percent' ? `${r.discount_value}%` : r.discount_value}</span>{' · '}
-                      {r.uses_count}{r.max_uses != null ? `/${r.max_uses}` : ''} {t('promoBatch.used')}{' · '}
+                      <Bdi dir="ltr">{num(r.uses_count)}{r.max_uses != null ? `/${num(r.max_uses)}` : ''}</Bdi> {t('promoBatch.used')}{' · '}
                       {r.deleted_at ? t('promoBatch.statusDeleted') : r.is_active ? t('promoBatch.statusActive') : t('promoBatch.statusDisabled')}
                       <span className="block text-muted-foreground">
                         {t('promoBatch.expiresAt')}: {when(r.expires_at)}{' · '}{t('promoBatch.scopeType')}: {scopeLabel(r)}

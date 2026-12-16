@@ -250,7 +250,7 @@ export default function AdminPricing() {
   };
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen" dir={lang?.startsWith('ar') ? 'rtl' : 'ltr'}>
       <SEO title={t('adminPricing.title', 'Course Pricing')} description="" url="/admin/pricing" />
       <div className="container mx-auto px-4 md:px-8 py-8 space-y-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
