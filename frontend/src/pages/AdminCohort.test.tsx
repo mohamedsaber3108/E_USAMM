@@ -225,11 +225,12 @@ describe('AdminCohort actions (WG-7)', () => {
       const b3 = (lng === 'ar' ? arB3 : enB3).b3;
       const { unmount } = show();
       fireEvent.click(await screen.findByRole('tab', { name: lng === 'ar' ? AR_TABS.tracking : 'Tracking' }));
-      expect(await screen.findByRole('button', { name: `${b3.atRisk.done}: lina@example.com` })).toBeTruthy();
-      expect(screen.getByRole('button', { name: `${b3.atRisk.dismiss}: lina@example.com` })).toBeTruthy();
+      const row = (a: string) => (lng === 'ar' ? `${a} للمتعلم: lina@example.com` : `${a}: lina@example.com`);
+      expect(await screen.findByRole('button', { name: row(b3.atRisk.done) })).toBeTruthy();
+      expect(screen.getByRole('button', { name: row(b3.atRisk.dismiss) })).toBeTruthy();
       fireEvent.click(screen.getByRole('tab', { name: lng === 'ar' ? AR_TABS.sessions : 'Sessions' }));
       fireEvent.click(await screen.findByRole('button', { name: b3.attendance.show }));
-      expect(await screen.findByRole('button', { name: `${b3.tracking.present}: lina@example.com` })).toBeTruthy();
+      expect(await screen.findByRole('button', { name: row(b3.tracking.present) })).toBeTruthy();
       unmount();
     }
   });
