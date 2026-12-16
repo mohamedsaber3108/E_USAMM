@@ -4,6 +4,7 @@ import { ChevronDown } from 'lucide-react';
 import { useAdminGuard } from '@/components/admin/AdminShared';
 import { ADMIN_NAV_GROUPS, isNavItemVisible } from '@/admin/design/navConfig';
 import { ADMIN_ICONS } from '@/admin/design/icons';
+import { NAV_GROUP_KEYS, NAV_ITEM_KEYS } from '@/admin/design/navKeys';
 import { useCollapsedGroups } from '@/admin/design/useCollapsedGroups';
 import { useHiddenModules } from '@/admin/design/useHiddenModules';
 import { useEnabledFlags } from '@/admin/design/useEnabledFlags';
@@ -24,10 +25,15 @@ export default function AdminNav() {
   const hidden = useHiddenModules(Boolean(user?.is_staff));
   const { isOn } = useEnabledFlags(Boolean(user?.is_staff));
 
+  const visible = (group: (typeof ADMIN_NAV_GROUPS)[number]) =>
+    group.items.filter((i) => (!i.superuserOnly || isSuper) && !hidden.includes(i.labelKey) && isNavItemVisible(i, isOn));
+  const isEmpty = ADMIN_NAV_GROUPS.every((g) => visible(g).length === 0);
+
   return (
     <nav aria-label={t('adminNav.label')}>
+      {isEmpty && <p className="px-3 py-2 text-sm text-gray-600 dark:text-gray-400">{t('adminShell.navEmpty')}</p>}
       {ADMIN_NAV_GROUPS.map((group) => {
-        const items = group.items.filter((i) => (!i.superuserOnly || isSuper) && !hidden.includes(i.labelKey) && isNavItemVisible(i, isOn));
+        const items = visible(group);
         if (items.length === 0) return null;
         const isCollapsed = collapsed.includes(group.key);
         const listId = `admin-nav-list-${group.key}`;
@@ -41,7 +47,7 @@ export default function AdminNav() {
               onClick={() => toggle(group.key)}
               className={`flex w-full items-center justify-between rounded-md px-3 py-1 mb-1 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 text-start ${FOCUS}`}
             >
-              {t(`adminNav.groups.${group.key}`)}
+              {t(NAV_GROUP_KEYS[group.key])}
               <ChevronDown
                 className={`h-3.5 w-3.5 transition-transform ${isCollapsed ? '-rotate-90 rtl:rotate-90' : ''}`}
                 aria-hidden="true"
@@ -63,7 +69,7 @@ export default function AdminNav() {
                       }`}
                     >
                       <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      {t(`adminNav.items.${item.labelKey}`)}
+                      {t(NAV_ITEM_KEYS[item.labelKey])}
                     </Link>
                   </li>
                 );

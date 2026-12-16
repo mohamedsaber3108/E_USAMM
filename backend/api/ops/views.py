@@ -7,6 +7,7 @@ from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from api.admin_ai import staff_codes
 from api.ops import services
 from api.ops.models import ApprovalRequest
 
@@ -52,7 +53,7 @@ class ApprovalListView(APIView):
     def get(self, request):
         which = request.query_params.get("status", "pending")
         if which not in ("pending", "decided", "all"):
-            return Response({"detail": "status must be pending, decided or all."}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(staff_codes.with_code({"detail": "status must be pending, decided or all."}), status=status.HTTP_400_BAD_REQUEST)
         qs = ApprovalRequest.objects.select_related("requested_by", "decided_by")
         if which == "pending":
             qs = qs.filter(status="pending")
@@ -70,21 +71,21 @@ class ApprovalDecideView(APIView):
     def post(self, request, pk):
         data = request.data
         if not hasattr(data, "get"):
-            return Response({"detail": "Send a JSON object."}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(staff_codes.with_code({"detail": "Send a JSON object."}), status=status.HTTP_400_BAD_REQUEST)
         approve = data.get("approve")
         if not isinstance(approve, bool):
-            return Response({"detail": "approve must be true or false."}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(staff_codes.with_code({"detail": "approve must be true or false."}), status=status.HTTP_400_BAD_REQUEST)
         note = data.get("note", "")
         if not isinstance(note, str) or len(note) > NOTE_MAX:
-            return Response({"detail": f"note must be text of {NOTE_MAX} characters or fewer."}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(staff_codes.with_code({"detail": f"note must be text of {NOTE_MAX} characters or fewer."}), status=status.HTTP_400_BAD_REQUEST)
         req = ApprovalRequest.objects.filter(pk=pk).first()
         if req is None:
-            return Response({"detail": "Not found."}, status=status.HTTP_404_NOT_FOUND)
+            return Response(staff_codes.with_code({"detail": "Not found."}), status=status.HTTP_404_NOT_FOUND)
         try:
             req = services.decide(req, request.user, approve, note.strip())
         except PermissionDenied as exc:
-            return Response({"detail": str(exc)}, status=status.HTTP_403_FORBIDDEN)
+            return Response({"detail": str(exc), "code": "ops.decide_forbidden"}, status=status.HTTP_403_FORBIDDEN)
         except ValidationError as exc:
-            return Response({"detail": " ".join(exc.messages)}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"detail": " ".join(exc.messages), "code": "ops.decide_invalid"}, status=status.HTTP_400_BAD_REQUEST)
         req = ApprovalRequest.objects.select_related("requested_by", "decided_by").get(pk=req.pk)
         return Response(_row(req, request.user))
