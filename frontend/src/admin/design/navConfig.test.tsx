@@ -55,7 +55,7 @@ describe('admin nav config', () => {
   it('gives every Learner Ops entry its own flag, and only entries with a route are ready', () => {
     const ops = ADMIN_NAV_GROUPS.find((g) => g.key === 'learnerOps')!;
     expect(ops.items.map((i) => i.labelKey)).toEqual([
-      'opsLive', 'opsLearner360', 'opsSegments', 'opsMailboxes', 'opsAutomations', 'opsInbox', 'opsApprovals', 'opsPeopleImport',
+      'opsLive', 'opsLearner360', 'opsSegments', 'opsMailboxes', 'opsAutomations', 'opsInbox', 'opsApprovals', 'opsPeopleImport', 'opsCampaigns',
     ]);
     const flags = ops.items.map((i) => i.flag);
     expect(flags.every(Boolean)).toBe(true);

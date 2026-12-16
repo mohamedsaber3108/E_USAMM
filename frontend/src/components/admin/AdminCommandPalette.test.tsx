@@ -135,6 +135,7 @@ describe('AdminCommandPalette', () => {
     expect(screen.getByText('adminNav.items.opsSegments')).toBeTruthy(); // flag on and the page exists (WG-2)
     expect(screen.getByText('adminNav.items.opsAutomations')).toBeTruthy(); // flag on and the page exists (WG-3)
     expect(screen.getByText('adminNav.items.opsPeopleImport')).toBeTruthy(); // flag on and the page exists (WG-4)
+    expect(screen.getByText('adminNav.items.opsCampaigns')).toBeTruthy(); // flag on and the page exists (WG-5)
     for (const g of ADMIN_NAV_GROUPS) {
       for (const i of g.items.filter((x) => isNavItemVisible(x, () => true))) {
         expect(screen.getByText(`adminNav.items.${i.labelKey}`)).toBeTruthy();
