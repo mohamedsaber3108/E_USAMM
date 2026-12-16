@@ -369,7 +369,7 @@ class CampaignSendNextBatchView(_Base):
     def post(self, request, pk):
         now = timezone.now()
         with transaction.atomic():
-            c = Campaign.objects.select_for_update().select_related("schedule").filter(pk=pk).first()
+            c = Campaign.objects.select_for_update(of=("self",)).select_related("schedule").filter(pk=pk).first()
             if c is None:
                 raise Http404
             sched = getattr(c, "schedule", None)
@@ -400,7 +400,7 @@ class CampaignSendView(_Base):
         if bad:
             return bad
         with transaction.atomic():
-            c = Campaign.objects.select_for_update().select_related("schedule").filter(pk=pk).first()
+            c = Campaign.objects.select_for_update(of=("self",)).select_related("schedule").filter(pk=pk).first()
             if c is None:
                 raise Http404
             if (c.status != "approved" or c.approved_by_id is None or c.created_by_id is None
