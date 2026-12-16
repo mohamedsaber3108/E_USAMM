@@ -85,14 +85,70 @@ describe('AdminCampaigns', () => {
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: ' Spring push ' } });
     fireEvent.change(screen.getByLabelText(/Template key/), { target: { value: 'inactive_7d' } });
     await screen.findByRole('option', { name: 'Quiet learners' });
-    fireEvent.change(screen.getByLabelText('Segment'), { target: { value: '2' } });
+    fireEvent.change(screen.getByLabelText(/^Segment/), { target: { value: '2' } });
     fireEvent.click(screen.getByRole('button', { name: 'Create draft' }));
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
     const [url, body] = post.mock.calls[0];
     expect(url).toBe('/notifications/admin/campaigns/');
     expect(body).toMatchObject({ name: 'Spring push', template_key: 'inactive_7d', segment_id: '2', send_mode: 'draft', send_at: null, timezone: 'Africa/Cairo', quiet_hours_enabled: true });
     expect(screen.queryByRole('option', { name: /Auto/ })).toBeNull();
-    expect(screen.queryByRole('button', { name: /Start send|Schedule send/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Start send|Set send time/ })).toBeNull();
+  });
+
+  it('shows notes for no segment and no mailbox, and the form resets by counter after create', async () => {
+    serve([]);
+    post.mockResolvedValue({ data: camp({ id: 7 }) });
+    renderPage();
+    expect(await screen.findByText('With no segment, nobody gets this campaign. The server refuses to send it.')).toBeTruthy();
+    expect(screen.getByText('With no mailbox, the platform default sender is used.')).toBeTruthy();
+    expect((screen.getByLabelText(/Template key/) as HTMLInputElement).getAttribute('aria-describedby')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'One' } });
+    fireEvent.change(screen.getByLabelText(/Template key/), { target: { value: 'k' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Create draft' }));
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe(''));
+  });
+
+  it('opening a campaign moves focus to its heading', async () => {
+    serve([camp()]);
+    renderPage();
+    await open();
+    const h = await screen.findByRole('heading', { name: 'Spring push' });
+    await waitFor(() => expect(document.activeElement).toBe(h));
+  });
+
+  it('disables Send for approval when the campaign has no segment', async () => {
+    serve([camp({ segment: null })]);
+    renderPage();
+    await open();
+    expect((await screen.findByRole('button', { name: 'Send for approval' })).hasAttribute('disabled')).toBe(true);
+  });
+
+  it('shows the raw status when it is unknown, and a note for paused', async () => {
+    serve([camp({ status: 'weird_state' }), camp({ id: 6, name: 'Paused one', status: 'paused', approved_by: 2 })]);
+    renderPage();
+    await open();
+    expect((await screen.findByTestId('campaign-status')).textContent).toBe('weird_state');
+    await open('Paused one');
+    expect(await screen.findByTestId('paused-note')).toBeTruthy();
+  });
+
+  it('hides a recipient count under 5', async () => {
+    serve([camp()], { '/notifications/admin/campaigns/5/preview/': { recipients: 3 } });
+    renderPage();
+    await open();
+    fireEvent.click(await screen.findByRole('button', { name: 'Count recipients' }));
+    expect(await screen.findByText('Fewer than 5 recipients. The number is hidden to protect privacy.')).toBeTruthy();
+    expect(screen.queryByText(/3 recipients/)).toBeNull();
+  });
+
+  it('shows a short wait message on 429', async () => {
+    serve([camp({ status: 'pending_approval', created_by: 2 })]);
+    post.mockRejectedValue(httpErr(429));
+    renderPage();
+    await open();
+    fireEvent.click(await screen.findByRole('button', { name: 'Approve this campaign' }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Too many requests. Wait a little and try again.'));
   });
 
   it('draft: counts recipients, submits for approval, shows no approve or send', async () => {
@@ -125,7 +181,7 @@ describe('AdminCampaigns', () => {
     const first = renderPage();
     await open();
     expect(await screen.findByTestId('draft-mode-blocked')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /Start send|Schedule send/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Start send|Set send time/ })).toBeNull();
     first.unmount();
 
     serve([camp({ status: 'approved', approved_by: 2, approved_at: '2098-01-02T10:00:00Z' })]);
@@ -133,6 +189,10 @@ describe('AdminCampaigns', () => {
     renderPage();
     await open();
     fireEvent.click(await screen.findByRole('button', { name: 'Start send' }));
+    expect(post).not.toHaveBeenCalled();
+    const group = await screen.findByRole('group', { name: /Start sending this campaign/ });
+    expect(document.activeElement).toBe(group);
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, start the send' }));
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
     expect(post.mock.calls[0][0]).toBe('/notifications/admin/campaigns/5/send/');
     expect(post.mock.calls[0][1]).toEqual({ send_at: null, timezone: 'Africa/Cairo', quiet_hours_enabled: true });
@@ -160,6 +220,7 @@ describe('AdminCampaigns', () => {
     renderPage();
     await open();
     expect(await screen.findByText(/Scheduled for/)).toBeTruthy();
+    expect(screen.getByText(/Nothing sends by itself at this time/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Send next batch' })).toBeNull();
     expect(await screen.findByText('No recipients stored yet.')).toBeTruthy();
   });
