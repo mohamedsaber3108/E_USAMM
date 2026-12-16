@@ -93,7 +93,29 @@ export default function AdminFunnels() {
     </span>
   );
 
-  const stepName = (k: string) => (STEP_KEYS as readonly string[]).includes(k) ? t(`adminFunnels.step.${k}`) : k;
+  // Static t() calls only: the admin i18n gate (G2) rejects keys built at run time.
+  const stepLabels: Record<string, string> = {
+    signup: t('adminFunnels.step.signup'),
+    activation: t('adminFunnels.step.activation'),
+    first_card: t('adminFunnels.step.first_card'),
+    first_lesson: t('adminFunnels.step.first_lesson'),
+    course_complete: t('adminFunnels.step.course_complete'),
+  };
+  const dayLabels: Record<string, string> = {
+    mon: t('adminFunnels.day.mon'),
+    tue: t('adminFunnels.day.tue'),
+    wed: t('adminFunnels.day.wed'),
+    thu: t('adminFunnels.day.thu'),
+    fri: t('adminFunnels.day.fri'),
+    sat: t('adminFunnels.day.sat'),
+    sun: t('adminFunnels.day.sun'),
+  };
+  const problemLabels: Record<string, string> = {
+    'adminFunnels.rangeBoth': t('adminFunnels.rangeBoth', { days: MAX_DAYS }),
+    'adminFunnels.rangeOrder': t('adminFunnels.rangeOrder', { days: MAX_DAYS }),
+    'adminFunnels.rangeLong': t('adminFunnels.rangeLong', { days: MAX_DAYS }),
+  };
+  const stepName = (k: string) => (STEP_KEYS as readonly string[]).includes(k) ? stepLabels[k] : k;
   const statuses = [statusOf(funnel.error), statusOf(heatmap.error)];
   const loading = funnel.isLoading || heatmap.isLoading;
 
@@ -187,7 +209,7 @@ export default function AdminFunnels() {
             <tbody>
               {grid.map((row, d) => (
                 <tr key={d}>
-                  <th scope="row" className="pe-2 text-start font-normal">{t(`adminFunnels.day.${DAY_KEYS[d]}`)}</th>
+                  <th scope="row" className="pe-2 text-start font-normal">{dayLabels[DAY_KEYS[d]]}</th>
                   {row.map((v, h) => (
                     <td
                       key={h}
@@ -226,7 +248,7 @@ export default function AdminFunnels() {
         </label>
         <button type="submit" className={btnCls}>{t('adminFunnels.apply')}</button>
         <p className="w-full text-xs text-muted-foreground">{t('adminFunnels.rangeHelp', { days: MAX_DAYS })}</p>
-        {problem && <p className="w-full text-sm" role="alert">{t(problem, { days: MAX_DAYS })}</p>}
+        {problem && <p className="w-full text-sm" role="alert">{problemLabels[problem]}</p>}
       </form>
 
       {loading ? (
