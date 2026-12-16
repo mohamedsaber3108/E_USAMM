@@ -1207,3 +1207,7 @@ class PriceChange(models.Model):
 
     def __str__(self):
         return f"{self.item_type}:{self.item_id} {self.old_price} -> {self.new_price}"
+
+
+# D5: partner attribution tables live in their own file; imported so Django registers them.
+from .promo_attribution_models import OrderAttribution, PartnerPromoLink, PromoPartner  # noqa: E402,F401

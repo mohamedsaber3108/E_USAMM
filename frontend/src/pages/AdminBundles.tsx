@@ -13,6 +13,9 @@ import { formatPriceDecimal } from '@/lib/money';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { DirIcon } from '@/components/ui/DirIcon';
+import { Bdi } from '@/components/ui/Bdi';
+import { fmtNumber } from '@/lib/formatAdmin';
 import {
   Package,
   BookOpen,
@@ -85,13 +88,6 @@ interface CourseBundle {
 }
 
 // ── Constants ──────────────────────────────────────────────────
-const BUNDLE_TYPE_LABELS: Record<string, string> = {
-  course_pack: 'Course Pack',
-  simulation_pack: 'Simulation Pack',
-  career_bundle: 'Career Bundle',
-  complete_pack: 'Complete Pack',
-};
-
 const STATUS_COLORS: Record<string, string> = {
   active: 'bg-green-100 text-green-700 border-green-200',
   inactive: 'bg-gray-100 text-gray-700 border-gray-200',
@@ -108,7 +104,7 @@ function StatCard({
   color,
 }: {
   title: string;
-  value: number;
+  value: string;
   icon: React.ElementType;
   color: string;
 }) {
@@ -123,7 +119,7 @@ function StatCard({
           <div className="flex items-start justify-between">
             <div>
               <p className="text-sm font-medium text-gray-500 dark:text-gray-400">{title}</p>
-              <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">{value}</p>
+              <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1"><Bdi>{value}</Bdi></p>
             </div>
             <div className={`p-3 rounded-lg ${color}`}>
               <Icon className="w-5 h-5" />
@@ -167,7 +163,15 @@ export default function AdminBundles() {
   const { t, i18n } = useTranslation();
   const { user, isLoading: authLoading } = useAuth();
   const queryClient = useQueryClient();
-  const isAr = i18n.language === 'ar';
+  const lang = i18n.language;
+  // Static t() calls on purpose, so the key test and the gate can see every key.
+  const bundleTypeLabel = (value: string) => {
+    if (value === 'course_pack') return t('adminBundles.bundleTypes.course_pack');
+    if (value === 'simulation_pack') return t('adminBundles.bundleTypes.simulation_pack');
+    if (value === 'career_bundle') return t('adminBundles.bundleTypes.career_bundle');
+    if (value === 'complete_pack') return t('adminBundles.bundleTypes.complete_pack');
+    return value;
+  };
   // A 403 means the staff member lacks the pricing permission: say who can act.
   const refused = (err: any) => {
     if (err?.response?.status !== 403) return false;
@@ -202,11 +206,11 @@ export default function AdminBundles() {
       client.post(`/bundles/admin/bundles/${slug}/toggle-active/`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-marketplace-bundles'] });
-      toast.success(isAr ? 'تم تحديث حالة الحزمة' : 'Bundle status updated');
+      toast.success(t('adminBundles.toast.statusUpdated'));
     },
     onError: (err: any) => {
       if (refused(err)) return;
-      toast.error(isAr ? 'فشل تحديث الحالة' : 'Failed to update status');
+      toast.error(t('adminBundles.toast.statusFailed'));
     },
   });
 
@@ -215,11 +219,11 @@ export default function AdminBundles() {
       client.post(`/bundles/admin/bundles/${slug}/toggle-featured/`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-marketplace-bundles'] });
-      toast.success(isAr ? 'تم تحديث التمييز' : 'Featured status updated');
+      toast.success(t('adminBundles.toast.featuredUpdated'));
     },
     onError: (err: any) => {
       if (refused(err)) return;
-      toast.error(isAr ? 'فشل التحديث' : 'Failed to update');
+      toast.error(t('adminBundles.toast.updateFailed'));
     },
   });
 
@@ -228,11 +232,11 @@ export default function AdminBundles() {
       adminApi.courseBundles.setActive(id, is_active),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-course-bundles'] });
-      toast.success(isAr ? 'تم تحديث حالة المجموعة' : 'Course bundle status updated');
+      toast.success(t('adminBundles.toast.courseBundleUpdated'));
     },
     onError: (err: any) => {
       if (refused(err)) return;
-      toast.error(isAr ? 'فشل التحديث' : 'Failed to update');
+      toast.error(t('adminBundles.toast.updateFailed'));
     },
   });
 
@@ -262,11 +266,11 @@ export default function AdminBundles() {
       queryClient.invalidateQueries({ queryKey: ['admin-marketplace-bundles'] });
       setPricingDialogOpen(false);
       setEditingBundle(null);
-      toast.success(isAr ? 'تم تحديث التسعير بنجاح' : 'Pricing updated successfully');
+      toast.success(t('adminBundles.toast.pricingUpdated'));
     },
     onError: (err: any) => {
       if (refused(err)) return;
-      toast.error(isAr ? 'فشل تحديث التسعير' : 'Failed to update pricing');
+      toast.error(t('adminBundles.toast.pricingFailed'));
     },
   });
 
@@ -298,8 +302,8 @@ export default function AdminBundles() {
   return (
     <div className="container mx-auto px-4 py-8">
       <SEO
-        title={isAr ? 'إدارة الحزم' : 'Bundle Management'}
-        description={isAr ? 'إدارة حزم المنصة' : 'Manage platform bundles'}
+        title={t('adminBundles.title')}
+        description={t('adminBundles.seoDescription')}
         url="/admin/bundles"
       />
 
@@ -313,43 +317,41 @@ export default function AdminBundles() {
           onClick={() => navigate('/admin')}
           className="flex items-center gap-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 mb-4 transition-colors"
         >
-          <ArrowLeft className="w-4 h-4" />
-          {isAr ? 'لوحة التحكم' : 'Dashboard'}
+          <DirIcon><ArrowLeft className="w-4 h-4" /></DirIcon>
+          {t('adminBundles.back')}
         </button>
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white flex items-center gap-3">
           <Package className="w-8 h-8 text-indigo-500" />
-          {isAr ? 'إدارة الحزم' : 'Bundle Management'}
+          {t('adminBundles.title')}
         </h1>
         <p className="text-gray-500 dark:text-gray-400 mt-1">
-          {isAr
-            ? 'إدارة حزم السوق ومجموعات الدورات من نظامين مختلفين'
-            : 'Manage marketplace bundles and course bundles from two separate systems'}
+          {t('adminBundles.subtitle')}
         </p>
       </motion.div>
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         <StatCard
-          title={isAr ? 'حزم السوق' : 'Marketplace Bundles'}
-          value={marketplaceBundles.length}
+          title={t('adminBundles.stats.marketplace')}
+          value={fmtNumber(marketplaceBundles.length, lang)}
           icon={ShoppingBag}
           color="bg-indigo-50 text-indigo-600 dark:bg-indigo-900/30 dark:text-indigo-400"
         />
         <StatCard
-          title={isAr ? 'نشطة / مميزة' : 'Active / Featured'}
-          value={mpActive}
+          title={t('adminBundles.stats.activeFeatured')}
+          value={fmtNumber(mpActive, lang)}
           icon={Star}
           color="bg-amber-50 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400"
         />
         <StatCard
-          title={isAr ? 'مجموعات رسمية' : 'Official Course Bundles'}
-          value={cbOfficial}
+          title={t('adminBundles.stats.official')}
+          value={fmtNumber(cbOfficial, lang)}
           icon={GraduationCap}
           color="bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400"
         />
         <StatCard
-          title={isAr ? 'مجموعات شخصية (مسار)' : 'Personal (Masar AI)'}
-          value={cbPersonal}
+          title={t('adminBundles.stats.personal')}
+          value={fmtNumber(cbPersonal, lang)}
           icon={Sparkles}
           color="bg-purple-50 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400"
         />
@@ -360,13 +362,13 @@ export default function AdminBundles() {
         <TabsList>
           <TabsTrigger value="marketplace" className="flex items-center gap-2">
             <ShoppingBag className="w-4 h-4" />
-            {isAr ? 'حزم السوق' : 'Marketplace Bundles'}
-            <Badge variant="secondary" className="ms-1">{marketplaceBundles.length}</Badge>
+            {t('adminBundles.tabs.marketplace')}
+            <Badge variant="secondary" className="ms-1"><Bdi>{fmtNumber(marketplaceBundles.length, lang)}</Bdi></Badge>
           </TabsTrigger>
           <TabsTrigger value="course-bundles" className="flex items-center gap-2">
             <GraduationCap className="w-4 h-4" />
-            {isAr ? 'مجموعات الدورات' : 'Course Bundles'}
-            <Badge variant="secondary" className="ms-1">{courseBundles.length}</Badge>
+            {t('adminBundles.tabs.courseBundles')}
+            <Badge variant="secondary" className="ms-1"><Bdi>{fmtNumber(courseBundles.length, lang)}</Bdi></Badge>
           </TabsTrigger>
         </TabsList>
 
@@ -377,12 +379,10 @@ export default function AdminBundles() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <ShoppingBag className="w-5 h-5" />
-                  {isAr ? 'حزم السوق (bundles.Bundle)' : 'Marketplace Bundles (bundles.Bundle)'}
+                  {t('adminBundles.marketplace.title')}
                 </CardTitle>
                 <p className="text-sm text-gray-500 dark:text-gray-400">
-                  {isAr
-                    ? 'حزم تجارية تحتوي على دورات ومحاكاة ورحلات مهنية مع أسعار وخصومات'
-                    : 'Commercial bundles with courses, simulations & career journeys — pricing, discounts & promotions'}
+                  {t('adminBundles.marketplace.subtitle')}
                 </p>
               </CardHeader>
               <CardContent>
@@ -392,7 +392,7 @@ export default function AdminBundles() {
                   </div>
                 ) : marketplaceBundles.length === 0 ? (
                   <EmptyState
-                    message={isAr ? 'لا توجد حزم في السوق بعد' : 'No marketplace bundles yet'}
+                    message={t('adminBundles.marketplace.empty')}
                     icon={Package}
                   />
                 ) : (
@@ -401,25 +401,25 @@ export default function AdminBundles() {
                       <thead>
                         <tr className="border-b border-gray-200 dark:border-gray-700">
                           <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                            {isAr ? 'الاسم' : 'Name'}
+                            {t('adminBundles.cols.name')}
                           </th>
                           <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                            {isAr ? 'النوع' : 'Type'}
+                            {t('adminBundles.cols.type')}
                           </th>
                           <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                            {isAr ? 'المحتوى' : 'Content'}
+                            {t('adminBundles.cols.content')}
                           </th>
                           <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                            {isAr ? 'السعر' : 'Price'}
+                            {t('adminBundles.cols.price')}
                           </th>
                           <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                            {isAr ? 'المشتريات' : 'Purchases'}
+                            {t('adminBundles.cols.purchases')}
                           </th>
                           <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                            {isAr ? 'الحالة' : 'Status'}
+                            {t('adminBundles.cols.status')}
                           </th>
                           <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                            {isAr ? 'إجراءات' : 'Actions'}
+                            {t('adminBundles.cols.actions')}
                           </th>
                         </tr>
                       </thead>
@@ -434,51 +434,51 @@ export default function AdminBundles() {
                             <td className="py-3 px-2">
                               <div>
                                 <p className="font-medium text-gray-900 dark:text-white">
-                                  {isAr ? bundle.name_ar || bundle.name : bundle.name}
+                                  <Bdi>{lang === 'ar' ? bundle.name_ar || bundle.name : bundle.name}</Bdi>
                                 </p>
-                                <p className="text-xs text-gray-400">{bundle.slug}</p>
+                                <p className="text-xs text-gray-400"><Bdi dir="ltr">{bundle.slug}</Bdi></p>
                               </div>
                             </td>
                             <td className="py-3 px-2">
                               <Badge variant="outline" className="text-xs">
-                                {BUNDLE_TYPE_LABELS[bundle.bundle_type] || bundle.bundle_type}
+                                {bundleTypeLabel(bundle.bundle_type)}
                               </Badge>
                             </td>
                             <td className="py-3 px-2">
                               <div className="flex gap-2 text-xs text-gray-500">
                                 {bundle.total_courses > 0 && (
                                   <span className="flex items-center gap-1">
-                                    <BookOpen className="w-3 h-3" /> {bundle.total_courses}
+                                    <BookOpen className="w-3 h-3" /> <Bdi>{fmtNumber(bundle.total_courses, lang)}</Bdi>
                                   </span>
                                 )}
                                 {bundle.total_simulations > 0 && (
                                   <span className="flex items-center gap-1">
-                                    <Layers className="w-3 h-3" /> {bundle.total_simulations}
+                                    <Layers className="w-3 h-3" /> <Bdi>{fmtNumber(bundle.total_simulations, lang)}</Bdi>
                                   </span>
                                 )}
                               </div>
                             </td>
                             <td className="py-3 px-2">
                               <span className="font-medium">
-                                {formatPriceDecimal(bundle.price, bundle.currency, i18n.language)}
+                                <Bdi>{formatPriceDecimal(bundle.price, bundle.currency, lang)}</Bdi>
                               </span>
                               {bundle.discount_percentage > 0 && (
                                 <Badge className="ms-1 bg-red-100 text-red-700 text-xs">
-                                  -{bundle.discount_percentage}%
+                                  <Bdi dir="ltr">{`-${fmtNumber(bundle.discount_percentage, lang)}%`}</Bdi>
                                 </Badge>
                               )}
                             </td>
                             <td className="py-3 px-2 text-gray-600 dark:text-gray-300">
-                              {bundle.purchase_count}
+                              <Bdi>{fmtNumber(bundle.purchase_count, lang)}</Bdi>
                             </td>
                             <td className="py-3 px-2">
                               <div className="flex gap-1 flex-wrap">
                                 <Badge className={`text-xs ${bundle.is_active ? STATUS_COLORS.active : STATUS_COLORS.inactive}`}>
-                                  {bundle.is_active ? (isAr ? 'نشط' : 'Active') : (isAr ? 'معطل' : 'Inactive')}
+                                  {bundle.is_active ? t('adminBundles.status.active') : t('adminBundles.status.inactive')}
                                 </Badge>
                                 {bundle.is_featured && (
                                   <Badge className={`text-xs ${STATUS_COLORS.featured}`}>
-                                    {isAr ? 'مميز' : 'Featured'}
+                                    {t('adminBundles.status.featured')}
                                   </Badge>
                                 )}
                               </div>
@@ -488,14 +488,16 @@ export default function AdminBundles() {
                                 <button
                                   onClick={() => openPricingDialog(bundle)}
                                   className="p-1.5 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                                  title={isAr ? 'تعديل التسعير' : 'Edit Pricing'}
+                                  title={t('adminBundles.actions.editPricing')}
+                                  aria-label={t('adminBundles.actions.editPricing')}
                                 >
                                   <DollarSign className="w-4 h-4 text-green-600" />
                                 </button>
                                 <button
                                   onClick={() => toggleActiveMutation.mutate(bundle.slug)}
                                   className="p-1.5 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                                  title={bundle.is_active ? 'Deactivate' : 'Activate'}
+                                  title={bundle.is_active ? t('adminBundles.actions.deactivate') : t('adminBundles.actions.activate')}
+                                aria-label={bundle.is_active ? t('adminBundles.actions.deactivate') : t('adminBundles.actions.activate')}
                                 >
                                   {bundle.is_active ? (
                                     <EyeOff className="w-4 h-4 text-gray-500" />
@@ -506,7 +508,8 @@ export default function AdminBundles() {
                                 <button
                                   onClick={() => toggleFeaturedMutation.mutate(bundle.slug)}
                                   className="p-1.5 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                                  title={bundle.is_featured ? 'Unfeature' : 'Feature'}
+                                  title={bundle.is_featured ? t('adminBundles.actions.unfeature') : t('adminBundles.actions.feature')}
+                                  aria-label={bundle.is_featured ? t('adminBundles.actions.unfeature') : t('adminBundles.actions.feature')}
                                 >
                                   <Star className={`w-4 h-4 ${bundle.is_featured ? 'text-amber-500 fill-amber-500' : 'text-gray-400'}`} />
                                 </button>
@@ -530,12 +533,10 @@ export default function AdminBundles() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <GraduationCap className="w-5 h-5" />
-                  {isAr ? 'مجموعات الدورات (courses.CourseBundle)' : 'Course Bundles (courses.CourseBundle)'}
+                  {t('adminBundles.course.title')}
                 </CardTitle>
                 <p className="text-sm text-gray-500 dark:text-gray-400">
-                  {isAr
-                    ? 'مجموعات دورات ينشئها نظام مسار الذكي أو يتم إنشاؤها يدويًا — دورات فقط بدون محاكاة'
-                    : 'AI-generated or curated course groupings by Masar — courses only, no simulations'}
+                  {t('adminBundles.course.subtitle')}
                 </p>
               </CardHeader>
               <CardContent>
@@ -545,7 +546,7 @@ export default function AdminBundles() {
                   </div>
                 ) : courseBundles.length === 0 ? (
                   <EmptyState
-                    message={isAr ? 'لا توجد مجموعات دورات بعد' : 'No course bundles yet'}
+                    message={t('adminBundles.course.empty')}
                     icon={GraduationCap}
                   />
                 ) : (
@@ -554,25 +555,25 @@ export default function AdminBundles() {
                       <thead>
                         <tr className="border-b border-gray-200 dark:border-gray-700">
                           <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                            {isAr ? 'العنوان' : 'Title'}
+                            {t('adminBundles.cols.title')}
                           </th>
                           <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                            {isAr ? 'المصدر' : 'Source'}
+                            {t('adminBundles.cols.source')}
                           </th>
                           <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                            {isAr ? 'المجال' : 'Domain'}
+                            {t('adminBundles.cols.domain')}
                           </th>
                           <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                            {isAr ? 'الدورات' : 'Courses'}
+                            {t('adminBundles.cols.courses')}
                           </th>
                           <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                            {isAr ? 'المستوى' : 'Level'}
+                            {t('adminBundles.cols.level')}
                           </th>
                           <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                            {isAr ? 'الحالة' : 'Status'}
+                            {t('adminBundles.cols.status')}
                           </th>
                           <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                            {isAr ? 'إجراءات' : 'Actions'}
+                            {t('adminBundles.cols.actions')}
                           </th>
                         </tr>
                       </thead>
@@ -587,38 +588,38 @@ export default function AdminBundles() {
                             <td className="py-3 px-2">
                               <div>
                                 <p className="font-medium text-gray-900 dark:text-white">
-                                  {isAr ? bundle.title_ar || bundle.title : bundle.title}
+                                  <Bdi>{lang === 'ar' ? bundle.title_ar || bundle.title : bundle.title}</Bdi>
                                 </p>
                                 {bundle.user_email && (
-                                  <p className="text-xs text-gray-400">{bundle.user_email}</p>
+                                  <p className="text-xs text-gray-400"><Bdi dir="ltr">{bundle.user_email}</Bdi></p>
                                 )}
                               </div>
                             </td>
                             <td className="py-3 px-2">
                               <Badge className={`text-xs ${bundle.is_official ? STATUS_COLORS.official : STATUS_COLORS.personal}`}>
                                 {bundle.is_official
-                                  ? (isAr ? 'رسمي' : 'Official')
-                                  : (isAr ? 'مسار AI' : 'Masar AI')}
+                                  ? t('adminBundles.status.official')
+                                  : t('adminBundles.status.masar')}
                               </Badge>
                             </td>
                             <td className="py-3 px-2 text-gray-600 dark:text-gray-300">
-                              {bundle.domain || '—'}
+                              <Bdi>{bundle.domain || '—'}</Bdi>
                             </td>
                             <td className="py-3 px-2">
                               <span className="flex items-center gap-1 text-gray-600 dark:text-gray-300">
-                                <BookOpen className="w-3 h-3" /> {bundle.course_count}
+                                <BookOpen className="w-3 h-3" /> <Bdi>{fmtNumber(bundle.course_count, lang)}</Bdi>
                               </span>
                             </td>
                             <td className="py-3 px-2 text-gray-600 dark:text-gray-300">
-                              {bundle.skill_level || '—'}
+                              <Bdi>{bundle.skill_level || '—'}</Bdi>
                             </td>
                             <td className="py-3 px-2">
                               <Badge className={`text-xs ${bundle.is_active ? STATUS_COLORS.active : STATUS_COLORS.inactive}`}>
-                                {bundle.is_active ? (isAr ? 'نشط' : 'Active') : (isAr ? 'معطل' : 'Inactive')}
+                                {bundle.is_active ? t('adminBundles.status.active') : t('adminBundles.status.inactive')}
                               </Badge>
                               {bundle.show_on_landing && (
                                 <Badge className="text-xs ms-1 bg-blue-50 text-blue-700 border-blue-200">
-                                  {isAr ? 'صفحة هبوط' : 'Landing'}
+                                  {t('adminBundles.status.landing')}
                                 </Badge>
                               )}
                             </td>
@@ -631,7 +632,8 @@ export default function AdminBundles() {
                                   })
                                 }
                                 className="p-1.5 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                                title={bundle.is_active ? 'Deactivate' : 'Activate'}
+                                title={bundle.is_active ? t('adminBundles.actions.deactivate') : t('adminBundles.actions.activate')}
+                                aria-label={bundle.is_active ? t('adminBundles.actions.deactivate') : t('adminBundles.actions.activate')}
                               >
                                 {bundle.is_active ? (
                                   <EyeOff className="w-4 h-4 text-gray-500" />
@@ -658,15 +660,15 @@ export default function AdminBundles() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <DollarSign className="w-5 h-5 text-green-600" />
-              {isAr ? 'تعديل التسعير' : 'Edit Pricing'}
+              {t('adminBundles.actions.editPricing')}
             </DialogTitle>
             <DialogDescription>
-              {editingBundle && (isAr ? editingBundle.name_ar || editingBundle.name : editingBundle.name)}
+              {editingBundle && <Bdi>{lang === 'ar' ? editingBundle.name_ar || editingBundle.name : editingBundle.name}</Bdi>}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div className="space-y-2">
-              <Label>{isAr ? 'نوع التسعير' : 'Pricing Type'}</Label>
+              <Label>{t('adminBundles.pricing.type')}</Label>
               <Select
                 value={pricingForm.pricing_type}
                 onValueChange={(v) => setPricingForm(f => ({ ...f, pricing_type: v as 'free' | 'paid' }))}
@@ -675,26 +677,27 @@ export default function AdminBundles() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="free">{isAr ? 'مجاني' : 'Free'}</SelectItem>
-                  <SelectItem value="paid">{isAr ? 'مدفوع' : 'Paid'}</SelectItem>
+                  <SelectItem value="free">{t('adminBundles.pricing.free')}</SelectItem>
+                  <SelectItem value="paid">{t('adminBundles.pricing.paid')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             {pricingForm.pricing_type === 'paid' && (
               <>
                 <div className="space-y-2">
-                  <Label>{isAr ? 'السعر' : 'Price'}</Label>
+                  <Label>{t('adminBundles.pricing.price')}</Label>
                   <Input
                     type="number"
                     min="0"
                     step="0.01"
                     value={pricingForm.price}
                     onChange={(e) => setPricingForm(f => ({ ...f, price: e.target.value }))}
+                    dir="ltr"
                     placeholder="0.00"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>{isAr ? 'العملة' : 'Currency'}</Label>
+                  <Label>{t('adminBundles.pricing.currency')}</Label>
                   <Select
                     value={pricingForm.currency}
                     onValueChange={(v) => setPricingForm(f => ({ ...f, currency: v as 'EGP' | 'USD' }))}
@@ -703,8 +706,8 @@ export default function AdminBundles() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="EGP">{isAr ? 'جنيه مصري (EGP)' : 'Egyptian Pound (EGP)'}</SelectItem>
-                      <SelectItem value="USD">{isAr ? 'دولار أمريكي (USD)' : 'US Dollar (USD)'}</SelectItem>
+                      <SelectItem value="EGP">{t('adminBundles.pricing.egp')}</SelectItem>
+                      <SelectItem value="USD">{t('adminBundles.pricing.usd')}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -716,7 +719,7 @@ export default function AdminBundles() {
               onClick={() => setPricingDialogOpen(false)}
               className="px-4 py-2 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 transition-colors"
             >
-              {isAr ? 'إلغاء' : 'Cancel'}
+              {t('adminBundles.pricing.cancel')}
             </button>
             <button
               onClick={handlePricingSubmit}
@@ -724,7 +727,7 @@ export default function AdminBundles() {
               className="px-4 py-2 text-sm bg-green-600 text-white rounded-md hover:bg-green-700 disabled:opacity-50 flex items-center gap-2 transition-colors"
             >
               {updatePricingMutation.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
-              {isAr ? 'حفظ' : 'Save'}
+              {t('adminBundles.pricing.save')}
             </button>
           </DialogFooter>
         </DialogContent>

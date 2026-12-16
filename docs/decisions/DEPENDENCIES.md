@@ -14,7 +14,8 @@ Full list with rejected options: `THIRD_PARTY_LICENSES.md`.
 | fsrs (py-fsrs), no `[optimizer]` extra, P27-02 | TODO | not checked | MIT (TODO verify) | FSRS scheduler, server owns due dates | own SM-2 |
 | h5p-standalone, P27-08b | TODO | not checked | MIT player (content has own licences) | play H5P in a sandboxed iframe | full H5P server |
 | inkjs (runtime only), P27-09 | TODO | not checked | MIT (TODO verify) | run ink stories | none |
-| vitest-axe (dev), P27-07a | TODO | not checked | MIT (TODO verify) | axe checks in unit tests | manual checks |
+| vitest-axe (dev), P27-07a | not used | n/a | MIT (TODO verify) | rejected by chat-3 12-15: use axe-core directly | axe-core 4.14.1 |
+| axe-core 4.14.1, MPL-2.0, devDependency, tests only, not shipped (J07a, P27-07a) | 4.14.1 | chat-3 approved 12-15 (date not read here) | MPL-2.0 | axe checks in unit tests through own helper `frontend/src/test/axe.ts` | vitest-axe (rejected) |
 | ts-fsrs | not used | n/a | MIT (TODO verify) | rejected: client can be changed by the learner | server due dates |
 | pyBKT | not used in web image | n/a | MIT (TODO verify) | rejected: numpy, scipy, pandas, compiled extension; offline golden numbers only | own pure-Python BKT |
 

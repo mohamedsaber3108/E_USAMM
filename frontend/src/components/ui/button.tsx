@@ -6,7 +6,26 @@ import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { HOVER_SECONDS, pressScale } from "@/lib/motionTokens";
 
-const buttonVariants = cva(
+/*
+ * WT-17 cursor rules (the native cursor stays; test/noCustomCursor.test.ts enforces it):
+ *  - enabled buttons and links styled as buttons: pointer
+ *  - disabled (disabled or aria-disabled): not-allowed
+ *  - allowed elsewhere: grab, grabbing. Never a cursor image, never a cursor script.
+ *  - visible focus ring comes from the focus-visible ring classes below.
+ * Build flag VITE_WT_BUTTON_CURSOR ("true" or "1") mirrors backend WT_BUTTON_CURSOR_ENABLED.
+ * Unset: class lists are exactly as before.
+ * shortcut: a native disabled button has pointer-events-none, so the browser shows the
+ * element underneath, not not-allowed. Fix when the owner wants it: drop that class (WT-33 owns the next edit).
+ */
+export const BUTTON_CURSOR_CLASSES =
+  "cursor-pointer disabled:cursor-not-allowed aria-disabled:cursor-not-allowed";
+
+export function isButtonCursorOn(): boolean {
+  const v = String(import.meta.env.VITE_WT_BUTTON_CURSOR ?? "").toLowerCase();
+  return v === "true" || v === "1";
+}
+
+const baseButtonVariants = cva(
   "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-all duration-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:transition-transform [&_svg]:duration-200 group",
   {
     variants: {
@@ -31,6 +50,12 @@ const buttonVariants = cva(
     },
   },
 );
+
+const buttonVariants = (props?: Parameters<typeof baseButtonVariants>[0]): string => {
+  const base = baseButtonVariants(props);
+  // Cursor classes go first so a caller's own cursor-* class still wins in cn().
+  return isButtonCursorOn() ? cn(BUTTON_CURSOR_CLASSES, base) : base;
+};
 
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
