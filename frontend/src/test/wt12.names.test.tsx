@@ -1,7 +1,7 @@
 // WT-12: every control on the public pages / , /courses, /pricing, the Footer and the Masar companion
 // has an accessible name, in EN and AR. S0 list = what fails here before the fix.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, act, waitFor } from '@testing-library/react';
+import { render, act, waitFor, within, fireEvent } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { makeT, isMissing, unnamedControls, axeNameViolations, type Lang } from '@/test/accessibleNames';
@@ -89,11 +89,19 @@ beforeEach(() => {
   sessionStorage.setItem('usam-landing-intro-seen', '1');
 });
 
+// Exact strings from wt-12.en.json and wt-12.ar.json. A raw key or an empty name fails these.
+const S: Record<Lang, Record<string, string>> = {
+  en: { masarClose: 'Close Masar', masarTopic: 'Topic', masarName: 'Masar', dismiss: 'Dismiss', catalogSearch: 'Search courses' },
+  ar: { masarClose: 'إغلاق مسار', masarTopic: 'الموضوع', masarName: 'مسار', dismiss: 'إخفاء', catalogSearch: 'ابحث في الدورات' },
+};
+
 describe('WT-12 side file keys', () => {
-  it.each(['wt12.masarClose', 'wt12.masarTopic', 'wt12.catalogSearch'])('%s exists in en and ar and differs', (key) => {
+  it.each(Object.keys(S.en))('wt12.%s has the exact en and ar text', (name) => {
+    const key = `wt12.${name}`;
     expect(isMissing('en', key)).toBe(false);
     expect(isMissing('ar', key)).toBe(false);
-    expect(makeT('ar')(key)).not.toBe(makeT('en')(key));
+    expect(makeT('en')(key)).toBe(S.en[name]);
+    expect(makeT('ar')(key)).toBe(S.ar[name]);
   });
 });
 
@@ -119,6 +127,14 @@ describe.each(LANGS)('WT-12 accessible names (%s)', (lang) => {
   it('CourseCatalog', async () => {
     const { container } = wrap(<CourseCatalog />, '/courses');
     await waitFor(() => expect(container.querySelector('aside')).not.toBeNull());
+    expect(within(container).getAllByLabelText(S[lang].catalogSearch).length).toBeGreaterThan(0);
+    await expectNamed(container);
+  });
+
+  it('CourseCatalog: Masar banner dismiss button', async () => {
+    env.authed = true;
+    const { container } = wrap(<CourseCatalog />, '/courses');
+    await waitFor(() => expect(within(container).getByRole('button', { name: S[lang].dismiss })).toBeTruthy());
     await expectNamed(container);
   });
 
@@ -131,6 +147,7 @@ describe.each(LANGS)('WT-12 accessible names (%s)', (lang) => {
   it('MasarCompanion: floating button', async () => {
     env.authed = true;
     const { container } = wrap(<MasarCompanion />, '/about');
+    expect(within(container).getByRole('button', { name: S[lang].masarName })).toBeTruthy();
     await expectNamed(container);
   });
 
@@ -142,6 +159,12 @@ describe.each(LANGS)('WT-12 accessible names (%s)', (lang) => {
     });
     expect(container.ownerDocument.body.textContent).toContain(lang === 'ar' ? 'مسار' : 'Masar');
     vi.useRealTimers(); // axe needs real timers
+    const body = within(container.ownerDocument.body);
+    expect(body.getByRole('button', { name: S[lang].masarClose })).toBeTruthy();
+    const dots = [1, 2, 3].map((n) => body.getByRole('button', { name: `${S[lang].masarTopic} ${n}` }));
+    expect(dots.map((d) => d.getAttribute('aria-current'))).toEqual(['step', null, null]);
+    fireEvent.click(dots[1]);
+    expect(dots.map((d) => d.getAttribute('aria-current'))).toEqual([null, 'step', null]);
     await expectNamed(container.ownerDocument.body);
   });
 
@@ -152,6 +175,7 @@ describe.each(LANGS)('WT-12 accessible names (%s)', (lang) => {
       window.dispatchEvent(new CustomEvent('platform:character', { detail: { type: 'lesson_completed' } }));
     });
     await waitFor(() => expect(container.ownerDocument.body.textContent).toMatch(/Nicely done|عمل رائع/));
+    expect(within(container.ownerDocument.body).getByRole('button', { name: S[lang].masarClose })).toBeTruthy();
     await expectNamed(container.ownerDocument.body);
   });
 
@@ -164,6 +188,7 @@ describe.each(LANGS)('WT-12 accessible names (%s)', (lang) => {
     });
     expect(container.ownerDocument.body.textContent).toMatch(/Continue Learning|متابعة التعلم/);
     vi.useRealTimers(); // axe needs real timers
+    expect(within(container.ownerDocument.body).getByRole('button', { name: S[lang].masarClose })).toBeTruthy();
     await expectNamed(container.ownerDocument.body);
   });
 });

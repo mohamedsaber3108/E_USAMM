@@ -491,7 +491,7 @@ export default function MasarCompanion() {
               }
             }}
             className="fixed bottom-6 end-6 z-50 cursor-pointer group"
-            aria-label="Masar"
+            aria-label={t('wt12.masarName')}
             style={{ width: '100px', height: '100px' }}
           >
             {/* Ambient glow */}
@@ -625,6 +625,7 @@ export default function MasarCompanion() {
                     <button
                       key={i}
                       aria-label={`${t('wt12.masarTopic')} ${i + 1}`}
+                      aria-current={i === currentScenario ? 'step' : undefined}
                       onClick={() => { setCurrentScenario(i); setSelectedResponse(null); }}
                       className={`w-2 h-2 rounded-full transition-all ${i === currentScenario ? 'bg-teal-600 scale-125' : 'bg-gray-200 dark:bg-gray-600 hover:bg-gray-300'}`}
                     />
