@@ -121,6 +121,51 @@ describe('WT-40 reduce motion switch', () => {
     expect(readMotionData()).toEqual({ saveData: true, reduceMotion: true });
   });
 
+  it('flag unset: no storage read and no listener', () => {
+    const get = vi.spyOn(Storage.prototype, 'getItem');
+    const add = vi.spyOn(window, 'addEventListener');
+    render(<MotionRoot><Probe /></MotionRoot>);
+    expect(get).not.toHaveBeenCalled();
+    expect(add.mock.calls.filter(c => c[0] === 'storage' || c[0] === 'motiondata:change')).toHaveLength(0);
+    get.mockRestore();
+    add.mockRestore();
+  });
+
+  it('storage missing or throwing: reads as empty', () => {
+    const get = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    expect(readMotionData()).toEqual({});
+    get.mockRestore();
+    expect(readMotionData()).toEqual({});
+  });
+
+  it.each(['null', '5', '[]', '"x"', 'true'])('stored JSON %s reads as empty', raw => {
+    window.localStorage.setItem(MOTION_DATA_KEY, raw);
+    expect(readMotionData()).toEqual({});
+  });
+
+  it('flag on with stored null: not reduced', () => {
+    vi.stubEnv('VITE_WT_MOTION_DATA', '1');
+    window.localStorage.setItem(MOTION_DATA_KEY, 'null');
+    render(<MotionRoot><Probe /></MotionRoot>);
+    expect(screen.getByTestId('probe').textContent).toBe('false');
+  });
+
+  it.each([' ', 'Enter'])('keyboard %j toggles the switch', key => {
+    vi.stubEnv('VITE_WT_MOTION_DATA', '1');
+    render(<MotionRoot><MotionDataSection /></MotionRoot>);
+    const sw = screen.getByRole('switch');
+    sw.focus();
+    // No user-event here: jsdom does not turn keys into clicks, so we send the key and the click a browser makes.
+    // The switch is a native button, so it is focusable and reacts to both keys.
+    expect(sw.tagName).toBe('BUTTON');
+    expect(document.activeElement).toBe(sw);
+    fireEvent.keyDown(sw, { key });
+    fireEvent.click(sw);
+    expect(readMotionData().reduceMotion).toBe(true);
+  });
+
   it('survives broken stored data', () => {
     window.localStorage.setItem(MOTION_DATA_KEY, '{nope');
     expect(readMotionData()).toEqual({});

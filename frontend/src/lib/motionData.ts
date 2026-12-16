@@ -47,8 +47,18 @@ function subscribe(cb: () => void): () => void {
 
 /** True when the flag is on and the user switched Reduce motion on. */
 export function useReduceMotionSwitch(): boolean {
-  const on = useSyncExternalStore(subscribe, () => (readMotionData().reduceMotion ? '1' : ''), () => '');
-  return motionDataEnabled() && on === '1';
+  // Flag off: no storage read and no listener (constant snapshot, no-op subscribe).
+  const enabled = motionDataEnabled();
+  const on = useSyncExternalStore(
+    enabled ? subscribe : noopSubscribe,
+    enabled ? () => (readMotionData().reduceMotion === true ? '1' : '') : () => '',
+    () => '',
+  );
+  return on === '1';
+}
+
+function noopSubscribe(): () => void {
+  return () => {};
 }
 
 /** framer-motion's hook, plus the in-app switch. Flag unset: identical to framer-motion's hook. */

@@ -401,7 +401,8 @@
 
   /* WT-40: in-app Reduce motion switch (html.wt-reduce-motion, only with VITE_WT_MOTION_DATA=1).
      Animations end at once (no loops, confetti, slide, scale). Transitions keep only opacity and colours. */
-  html.wt-reduce-motion *, html.wt-reduce-motion *::before, html.wt-reduce-motion *::after {
+  /* Spinners (.animate-spin) keep turning: they show that work is loading. */
+  html.wt-reduce-motion *:not(.animate-spin), html.wt-reduce-motion *:not(.animate-spin)::before, html.wt-reduce-motion *:not(.animate-spin)::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     animation-delay: 0ms !important;
