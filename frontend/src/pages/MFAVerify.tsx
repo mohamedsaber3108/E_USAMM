@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { tooManyAttemptsMessage } from '@/lib/rateLimit';
+import SEO from '@/components/SEO';
 
 export default function MFAVerify() {
   const { t } = useTranslation();
@@ -18,6 +19,7 @@ export default function MFAVerify() {
   if (!mfaChallenge) {
     return (
       <div className="min-h-[80vh] flex items-center justify-center px-4">
+      <SEO title={t('auth.mfaTitle', 'Two-Factor Authentication')} />
         <div className="w-full max-w-md text-center">
           <p className="text-muted-foreground mb-4">
             {t('auth.noMfaSession', 'No MFA session active. Please sign in first.')}
@@ -48,6 +50,7 @@ export default function MFAVerify() {
 
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4">
+      <SEO title={t('auth.mfaTitle', 'Two-Factor Authentication')} />
       <div className="w-full max-w-md">
         <div className="bg-card rounded-2xl shadow-lg border border-border p-8">
           <h1 className="text-2xl font-bold text-foreground mb-1">
