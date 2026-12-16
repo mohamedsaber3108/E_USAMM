@@ -26,6 +26,7 @@ from api.core.permission_classes import HasPermission
 from api.users import staff_mfa
 from services import ai_providers, secret_box
 
+from . import staff_codes
 from .models import AIProviderCredential
 
 logger = logging.getLogger(__name__)
@@ -71,7 +72,11 @@ class CredentialTestThrottle(CredentialWriteThrottle):
 
 
 def _err(detail, code=status.HTTP_400_BAD_REQUEST):
-    return Response({"detail": detail}, status=code)
+    body = {"detail": detail}
+    err_code = staff_codes.code_for(detail, staff_codes.FALLBACK if code == status.HTTP_400_BAD_REQUEST else None)
+    if err_code:
+        body["code"] = err_code
+    return Response(body, status=code)
 
 
 def _present(cred):
@@ -296,6 +301,7 @@ class CredentialTestView(_Base):
                 "validated": ok,
                 "checked": "decrypt and validate only",
                 "message": "format valid, not connected" if ok else "format not valid or cannot be decrypted",
+                "code": "ai.credential_test_ok" if ok else "ai.credential_test_failed",
                 "credential": _present(cred),
             }
         )

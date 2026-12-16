@@ -11,6 +11,7 @@ import AdminUserPackages from '@/components/admin/AdminUserPackages';
 import UserAILimitPanel from '@/components/admin/aiCost/UserAILimitPanel';
 import BulkOverrideBar from '@/components/admin/aiCost/BulkOverrideBar';
 import PeopleImport from '@/components/admin/PeopleImport';
+import { UsersFilters, UsersBulkBar, NO_FILTERS, filterParams, type UserFilters } from '@/components/admin/UsersBulkTools';
 import { useEnabledFlags } from '@/admin/design/useEnabledFlags';
 import SEO from '@/components/SEO';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -353,6 +354,7 @@ export default function AdminUsers() {
   const [detailOpen, setDetailOpen] = useState(false);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [importOpen, setImportOpen] = useState(false);
+  const [filters, setFilters] = useState<UserFilters>(NO_FILTERS);
   const [confirmAction, setConfirmAction] = useState<{
     type: 'toggle_active' | 'toggle_staff';
     user: AdminUser;
@@ -380,6 +382,10 @@ export default function AdminUsers() {
   // The import is hidden until the server flag people_import_enabled is on (default off).
   const { isOn } = useEnabledFlags(Boolean(isAdmin));
   const importEnabled = isOn('PEOPLE_IMPORT_ENABLED');
+  // P24-A2: filters and bulk actions, hidden until the server flag users_bulk_enabled is on (default off).
+  const bulkEnabled = isOn('USERS_BULK_ENABLED');
+  const showSelect = !!user?.is_superuser || bulkEnabled;
+  const activeFilters = bulkEnabled ? filters : NO_FILTERS;
 
   // Fetch stats
   const { data: stats } = useQuery({
@@ -392,18 +398,24 @@ export default function AdminUsers() {
   });
 
   // Fetch users
-  const { data: usersData, isLoading: usersLoading } = useQuery({
-    queryKey: ['admin-users', page, debouncedSearch],
+  const { data: usersData, isLoading: usersLoading, isError: usersError } = useQuery({
+    queryKey: ['admin-users', page, debouncedSearch, activeFilters],
     queryFn: async () => {
       const response = await adminApi.users.list<UsersResponse>({
         page,
         page_size: PAGE_SIZE,
         search: debouncedSearch || undefined,
+        ...filterParams(activeFilters),
       });
       return response.data;
     },
     enabled: !!isAdmin,
   });
+
+  // A new page, search or filter shows other people, so the old selection must not carry over.
+  useEffect(() => {
+    setSelectedIds([]);
+  }, [page, debouncedSearch, activeFilters]);
 
   // Toggle active mutation
   const toggleActiveMutation = useMutation({
@@ -562,6 +574,13 @@ export default function AdminUsers() {
         </div>
       </motion.div>
 
+      {bulkEnabled && (
+        <>
+          <UsersFilters value={filters} onChange={(f) => { setFilters(f); setPage(1); setSelectedIds([]); }} />
+          <UsersBulkBar userIds={selectedIds} canDeactivate={!!user?.is_superuser} onClear={() => setSelectedIds([])} />
+        </>
+      )}
+
       <BulkOverrideBar userIds={selectedIds} staffIds={(usersData?.results ?? []).filter((u) => u.is_staff).map((u) => u.id)} onClear={() => setSelectedIds([])} />
 
       {/* Users Table */}
@@ -588,6 +607,10 @@ export default function AdminUsers() {
                   <div key={i} className="h-14 bg-gray-100 dark:bg-gray-800 rounded-lg animate-pulse" />
                 ))}
               </div>
+            ) : usersError ? (
+              <p role="alert" className="py-12 text-center text-gray-500 dark:text-gray-400">
+                {t('usersBulk.listFailed')}
+              </p>
             ) : !usersData?.results?.length ? (
               <div className="text-center py-12">
                 <Users className="w-12 h-12 text-gray-300 dark:text-gray-600 mx-auto mb-3" />
@@ -603,7 +626,7 @@ export default function AdminUsers() {
                   <table className="w-full">
                     <thead>
                       <tr className="border-b border-gray-200 dark:border-gray-700">
-                        {user?.is_superuser && (
+                        {showSelect && (
                           <th className="py-3 px-3 w-8">
                             <input
                               type="checkbox"
@@ -662,7 +685,7 @@ export default function AdminUsers() {
                               setDetailOpen(true);
                             }}
                           >
-                            {user?.is_superuser && (
+                            {showSelect && (
                               <td className="py-3 px-3" onClick={(e) => e.stopPropagation()}>
                                 <input
                                   type="checkbox"
@@ -870,24 +893,12 @@ export default function AdminUsers() {
         description={
           confirmAction?.type === 'toggle_active'
             ? confirmAction.user.is_active
-              ? t(
-                  'admin.users.deactivateDesc',
-                  `This will prevent ${confirmAction.user.email} from logging in.`
-                )
-              : t(
-                  'admin.users.activateDesc',
-                  `This will allow ${confirmAction.user.email} to log in again.`
-                )
+              ? t('admin.users.deactivateDesc', { email: confirmAction.user.email })
+              : t('admin.users.activateDesc', { email: confirmAction.user.email })
             : confirmAction?.type === 'toggle_staff'
             ? confirmAction.user.is_staff
-              ? t(
-                  'admin.users.removeStaffDesc',
-                  `This will remove admin privileges from ${confirmAction.user.email}.`
-                )
-              : t(
-                  'admin.users.makeStaffDesc',
-                  `This will grant admin privileges to ${confirmAction.user.email}.`
-                )
+              ? t('admin.users.removeStaffDesc', { email: confirmAction.user.email })
+              : t('admin.users.makeStaffDesc', { email: confirmAction.user.email })
             : ''
         }
       />

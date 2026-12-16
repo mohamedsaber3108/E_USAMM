@@ -25,6 +25,7 @@ import logging
 import json
 from services import ai_budget
 from services.agent_tools.untrusted import wrap_untrusted
+from . import staff_codes
 from .operator_policy import (
     DISABLED_MESSAGE,
     REFUSED_MESSAGE,
@@ -89,7 +90,8 @@ class AdminAIChatView(APIView):
         if not operator_enabled() or not self._agent_flag_on(request.user):
             logger.warning("Admin AI Chat blocked for user %s: operator env switch or ai.agent flag is off", request.user.id)
             return Response(
-                {"response": DISABLED_MESSAGE, "success": False, "error": "operator_disabled"},
+                {"response": DISABLED_MESSAGE, "success": False, "error": "operator_disabled",
+                 "code": "admin_ai.operator_disabled"},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
 
@@ -97,7 +99,7 @@ class AdminAIChatView(APIView):
         conversation_history = request.data.get('conversation_history', [])
 
         if not user_message:
-            return Response({"error": "Message is required"}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(staff_codes.with_code({"error": "Message is required"}, "error", "admin_ai.invalid_request"), status=status.HTTP_400_BAD_REQUEST)
 
         logger.info(f"Admin AI Chat from {request.user.email}: {user_message}")
 
@@ -114,7 +116,8 @@ class AdminAIChatView(APIView):
             # EDU-SEC-15: the detail goes to the log only; the page gets a fixed message.
             logger.exception("Admin AI Chat error")
             return Response(
-                {"response": "Something went wrong. The error was logged.", "success": False, "error": "internal_error"},
+                {"response": "Something went wrong. The error was logged.", "success": False, "error": "internal_error",
+                 "code": "admin_ai.internal_error"},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
@@ -895,14 +898,14 @@ class AdminAnalyticsView(APIView):
                     'engagement': analytics.get_engagement_metrics(),
                 }
             else:
-                return Response({"error": f"Unknown analytics type: {analytics_type}"}, status=status.HTTP_400_BAD_REQUEST)
+                return Response(staff_codes.with_code({"error": f"Unknown analytics type: {analytics_type}"}, "error", "admin_ai.invalid_request"), status=status.HTTP_400_BAD_REQUEST)
 
             return Response(data, status=status.HTTP_200_OK)
 
         except Exception as e:
             logger.error(f"Analytics error: {e}", exc_info=True)
             logger.exception("Admin analytics failed")
-            return Response({"error": "internal_error"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            return Response({"error": "internal_error", "code": "admin_ai.internal_error"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
 class AdminUsersView(APIView):
@@ -915,8 +918,11 @@ class AdminUsersView(APIView):
         from django.db.models import Q
 
         User = get_user_model()
-        page = int(request.query_params.get('page', 1))
-        page_size = min(int(request.query_params.get('page_size', 20)), 100)
+        # Bad or huge page values fall back to the defaults (page 1, 20 rows); page size is capped at 100.
+        from api.users import bulk as users_bulk
+        page = users_bulk.ascii_number(request.query_params.get('page', '1'), 1, 1000000) or 1
+        page_size = users_bulk.ascii_number(request.query_params.get('page_size', '20'), 1, 10**9) or 20
+        page_size = min(page_size, 100)
         search = request.query_params.get('search', '').strip()
 
         qs = User.objects.select_related('profile').all().order_by('-date_joined')
@@ -935,13 +941,18 @@ class AdminUsersView(APIView):
                 qs = qs.filter(email__iexact=search)
 
         # P24-A2: tag filter and tag names, only while USERS_BULK_ENABLED is on (default off).
-        from api.users import bulk as users_bulk
         with_tags = users_bulk.enabled()
         tag = request.query_params.get('tag', '').strip()
         if with_tags and tag:
-            if not tag.isdigit():
-                return Response({'error': 'tag must be a tag id'}, status=status.HTTP_400_BAD_REQUEST)
-            qs = qs.filter(tag_links__tag_id=int(tag))
+            tag_id = users_bulk.ascii_number(tag, 1, users_bulk.MAX_ID)
+            if tag_id is None:
+                return Response(staff_codes.with_code({'error': 'tag must be a tag id (a whole number, 1 to 2147483647)'}, "error", "admin_ai.invalid_request"), status=status.HTTP_400_BAD_REQUEST)
+            qs = qs.filter(tag_links__tag_id=tag_id)
+        if with_tags:
+            try:
+                qs = users_bulk.filter_users(qs, request.query_params)
+            except users_bulk.BulkRefused as exc:
+                return Response(staff_codes.with_code({'error': str(exc)}, "error", "admin_ai.invalid_request"), status=status.HTTP_400_BAD_REQUEST)
 
         total = qs.count()
         start = (page - 1) * page_size
@@ -990,10 +1001,10 @@ class AdminUserDetailView(APIView):
         try:
             target = User.objects.get(id=user_id)
         except User.DoesNotExist:
-            return Response({'error': 'User not found'}, status=status.HTTP_404_NOT_FOUND)
+            return Response(staff_codes.with_code({'error': 'User not found'}, "error", "admin_ai.invalid_request"), status=status.HTTP_404_NOT_FOUND)
 
         if target == request.user:
-            return Response({'error': 'Cannot modify your own account'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(staff_codes.with_code({'error': 'Cannot modify your own account'}, "error", "admin_ai.invalid_request"), status=status.HTTP_400_BAD_REQUEST)
 
         allowed_fields = ('is_active', 'is_staff')
         changes = {}
@@ -1006,7 +1017,8 @@ class AdminUserDetailView(APIView):
                 elif isinstance(raw, str) and raw.lower() in ('true', 'false'):
                     parsed[field] = raw.lower() == 'true'
                 else:
-                    return Response({'error': f'{field} must be true or false'},
+                    return Response({'error': f'{field} must be true or false',
+                                     'code': 'admin_ai.field_not_boolean'},
                                     status=status.HTTP_400_BAD_REQUEST)
         for field, new in parsed.items():
             changes[field] = {'from': getattr(target, field), 'to': new}
