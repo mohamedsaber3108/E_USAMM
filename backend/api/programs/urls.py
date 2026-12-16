@@ -5,6 +5,8 @@ from . import (
     views_assessment,
     views_assignments,
     views_admin,
+    views_builder,
+    views_builder_sessions,
     views_automations,
     views_ics,
     views_masar,
@@ -83,6 +85,14 @@ urlpatterns = [
     path("admin/cohorts/<int:pk>/version/", views_versions.CohortVersionView.as_view(), name="admin-cohort-version"),
     path("admin/version-offers/<int:pk>/approve/", views_versions.OfferApproveView.as_view(), name="admin-offer-approve"),
     path("admin/version-offers/<int:pk>/decline/", views_versions.OfferDeclineView.as_view(), name="admin-offer-decline"),
+    # B1a: program builder brief and outline (staff, flag PROGRAM_BUILDER_ENABLED, AI output is draft).
+    path("admin/program-builder/jobs/", views_builder.JobListCreateView.as_view(), name="builder-jobs"),
+    path("admin/program-builder/jobs/<int:pk>/", views_builder.JobDetailView.as_view(), name="builder-job"),
+    path("admin/program-builder/jobs/<int:pk>/outline/", views_builder.JobOutlineView.as_view(), name="builder-outline"),
+    # B1b: per-session deck jobs, quality fix queue, cohort version pinning (same flag and permission as B1a).
+    path("admin/program-builder/outlines/<int:pk>/sessions/", views_builder_sessions.OutlineSessionsView.as_view(), name="builder-sessions"),
+    path("admin/program-builder/fix-queue/", views_builder_sessions.FixQueueView.as_view(), name="builder-fix-queue"),
+    path("admin/program-builder/cohorts/<int:pk>/pin/", views_builder_sessions.CohortPinView.as_view(), name="builder-cohort-pin"),
     # P19-A9-T2 / A4-T6: sponsors and seat pools (staff, flag PROGRAMS_SPONSORS_ENABLED).
     # P19-A9-T3 / A6-T5: certificate rules, batch approval, revoke, overview (staff, flag PROGRAMS_CERT_RULES_ENABLED).
     path("admin/cohorts/<int:cohort_id>/certificate-rule/", views_certs.CohortRuleView.as_view(), name="admin-cert-rule"),
