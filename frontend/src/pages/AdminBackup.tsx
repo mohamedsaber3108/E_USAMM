@@ -7,7 +7,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Loader2, DatabaseBackup, AlertTriangle, Info } from 'lucide-react';
 import { useAdminGuard, AdminPageHeader, AdminLoadingSkeleton } from '@/components/admin/AdminShared';
-import { fmtDate } from '@/lib/formatAdmin';
 
 const STATE_BADGE: Record<string, string> = {
   ok: 'bg-green-100 text-green-700 border-green-200',
@@ -18,7 +17,7 @@ const STATE_BADGE: Record<string, string> = {
 
 function SummaryCard({ title, data, lang }: { title: string; data: BackupSummary; lang: string }) {
   const { t } = useTranslation();
-  const fmt = (iso: string) => fmtDate(iso, lang, { withTime: true });
+  const fmt = (iso: string) => new Date(iso).toLocaleString(lang.startsWith('ar') ? 'ar-EG' : 'en-US');
   const stateLabels: Record<string, string> = {
     ok: t('adminBackup.state.ok'),
     stale: t('adminBackup.state.stale'),

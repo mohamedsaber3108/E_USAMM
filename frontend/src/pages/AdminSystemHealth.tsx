@@ -16,7 +16,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useAdminGuard, AdminPageHeader, AdminLoadingSkeleton } from '@/components/admin/AdminShared';
-import { fmtDate, fmtNumber } from '@/lib/formatAdmin';
+import { fmtNumber } from '@/lib/formatAdmin';
 
 // Shape of GET /admin/health/ (admin_ai AdminSystemHealthView). Every field may be missing.
 interface Check {
@@ -130,7 +130,7 @@ export default function AdminSystemHealth() {
     ) : null;
 
   const when = health?.timestamp ? new Date(health.timestamp) : null;
-  const whenText = when && !Number.isNaN(when.getTime()) ? fmtDate(when, lang, { withTime: true }) : '';
+  const whenText = when && !Number.isNaN(when.getTime()) ? when.toLocaleString(lang?.startsWith('ar') ? 'ar-EG' : 'en-US') : '';
   const queue = health?.queue;
   const gapStatus = health?.model_gaps?.status;
   const gapEntries =
@@ -340,7 +340,7 @@ export default function AdminSystemHealth() {
               ) : (
                 <>
                   <p className="text-gray-700 dark:text-gray-300">
-                    {t('adminSystemHealth.synthetic.lastRun', { time: fmtDate(synRun, lang, { withTime: true }) })}
+                    {t('adminSystemHealth.synthetic.lastRun', { time: synRun.toLocaleString(lang?.startsWith('ar') ? 'ar-EG' : 'en-US') })}
                   </p>
                   {synStale && (
                     <p role="alert" data-testid="synthetic-stale" className="text-amber-700">

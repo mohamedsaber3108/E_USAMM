@@ -10,7 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Loader2, KeyRound } from 'lucide-react';
 import LimitsTab from '@/components/admin/aiCost/LimitsTab';
 import { useAdminGuard, AdminPageHeader, AdminLoadingSkeleton } from '@/components/admin/AdminShared';
-import { fmtDate, fmtNumber } from '@/lib/formatAdmin';
+import { fmtNumber } from '@/lib/formatAdmin';
 
 const TABS = ['credentials', 'routes', 'switches', 'budgets', 'limits', 'status'] as const;
 type Tab = (typeof TABS)[number];
@@ -90,7 +90,7 @@ function CredentialsTab() {
     onError: fail,
   });
 
-  const fmt = (iso: string) => fmtDate(iso, i18n.language, { withTime: true });
+  const fmt = (iso: string) => new Date(iso).toLocaleString(i18n.language?.startsWith('ar') ? 'ar-EG' : 'en-US');
   const rows: AICredential[] = data ?? [];
   const busy = test.isPending || rotate.isPending || create.isPending;
 
