@@ -32,10 +32,9 @@ class FlagDefaultTests(SimpleTestCase):
         for name in P27_FLAGS:
             self.assertTrue(hasattr(settings, name), name)
             self.assertIn(getattr(settings, name), (True, False), name)
-        # The test environment sets none of them; if a developer exports one, skip rather than fail.
+        # Fails (does not skip) if a flag is on by default or exported in the test environment.
         for name in P27_FLAGS:
-            if getattr(settings, name) is True:
-                self.skipTest(f"{name} is on in this environment")
+            self.assertIsNot(getattr(settings, name), True, f"{name} is on by default")
 
     def test_env_parser_accepts_only_explicit_on_values(self):
         for raw in (None, "", "0", "false", "ture", "TRUE;", " ", 1, True):

@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
 import SEO from '@/components/SEO';
+import { StatusRegion, liveRegionsEnabled } from '@/components/ui/status-region';
 import { SkeletonGrid, CourseCardSkeleton } from '@/components/LoadingSkeletons';
 import CourseCard from '@/components/CourseCard';
 import SortSelect from '@/components/SortSelect';
@@ -41,7 +42,7 @@ function MasarGuideBanner({ onDismiss, t }: { onDismiss: () => void; t: (key: st
         <button
           onClick={onDismiss}
           className="absolute top-4 end-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
-          aria-label="Dismiss"
+          aria-label={t('wt12.dismiss')}
         >
           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -151,7 +152,8 @@ export default function CourseCatalog() {
     return p;
   }, [search, difficulty, categoryId, sortMode]);
 
-  const { data, isLoading } = useQuery({
+  const liveOn = liveRegionsEnabled();
+  const { data, isLoading, isError } = useQuery({
     queryKey: ['courses', params],
     queryFn: () => coursesApi.fetchAll(params),
   });
@@ -226,6 +228,7 @@ export default function CourseCatalog() {
               <h3 className="font-semibold text-sm text-foreground mb-2">{t('courses.search').replace('...', '')}</h3>
               <Input
                 placeholder={t('courses.search')}
+                aria-label={t('wt12.catalogSearch')}
                 value={search}
                 onChange={e => updateFilter('search', e.target.value, true)}
                 className="bg-background/50 focus-ring"
@@ -297,6 +300,13 @@ export default function CourseCatalog() {
           <div className="flex justify-end mb-6">
             <SortSelect hide={hideSort} />
           </div>
+          {liveOn && (
+            <StatusRegion
+              className="mb-4"
+              politeness={isError ? 'assertive' : 'polite'}
+              message={isError ? t('wt14.catalogError') : !isLoading && courses.length === 0 ? t('wt14.catalogEmpty') : ''}
+            />
+          )}
           {isLoading ? (
             <SkeletonGrid count={6} CardComponent={CourseCardSkeleton} />
           ) : courses.length === 0 ? (
