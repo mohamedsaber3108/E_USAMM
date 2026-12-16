@@ -29,10 +29,14 @@ logger = logging.getLogger(__name__)
 ALLOWED_KEYS = frozenset({
     "course", "lesson", "card", "concept", "session", "seed", "difficulty",
     "score", "success", "duration_sec", "hint_level", "rating",
+    "source", "h5p_package_id", "verb_id", "score_scaled",  # P27-01, used by the self_reported verb
 })
 VERBS = frozenset({
     "attempted", "answered", "completed", "mastered", "reviewed", "hinted",
     "asked_ai", "started_sim", "decided",
+    # P27-01: learner-reported outside evidence (H5P xAPI). It must never feed mastery, BKT, FSRS, XP,
+    # certificates or gating; only the doer KPI may read it (tests_p27_flags.py checks this).
+    "self_reported",
 })
 
 MAX_TOKEN_LEN = 32  # enum strings; a UUID in text form (36) is also allowed

@@ -150,10 +150,17 @@ MASTERY_CHECK_ENABLED = os.getenv("MASTERY_CHECK_ENABLED", "false").strip().lowe
 # P03 T9: GET /gamification/leaderboard/nearby/. Off by default (the view answers 404).
 # P20-A1 live presence: heartbeat and staff online-now answer 404 unless on.
 OPS_LIVE_TRACKING_ENABLED = os.getenv("OPS_LIVE_TRACKING_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
+# D5 / P24-A4-T5: partner attribution of orders and its staff API. Off: nothing is attributed, API is 404.
+PARTNER_ATTRIBUTION_ENABLED = os.getenv("PARTNER_ATTRIBUTION_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # P20-A1 T5: staff Learner 360 read API (admin/users/<id>/360/). 404 for staff unless on.
 LEARNER_360_ENABLED = os.getenv("LEARNER_360_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
+# P20-A1 T7/T8: staff funnel and heatmap endpoints and the extra segment kinds. 404 for staff unless on.
+OPS_SEGMENTS_ENABLED = os.getenv("OPS_SEGMENTS_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # P20-A1 T10: staff at-risk score (admin/learner-risk/...) and its use in the at_risk_high automation. Off: 404 for staff.
+EMAIL_CAMPAIGNS_ENABLED = os.getenv("EMAIL_CAMPAIGNS_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")  # C4b campaign engine and staff campaign views; off: 404 for staff
 OPS_AT_RISK_ENABLED = os.getenv("OPS_AT_RISK_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
+# B1a: AI program builder (brief and outline, staff API). Off: 404 for staff. Needs PROGRAMS_ENABLED too.
+PROGRAM_BUILDER_ENABLED = os.getenv("PROGRAM_BUILDER_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # P20-A3 T7: staff "AI draft this email template" (notifications/admin/templates/ai-draft/). Off: 404 for staff.
 EMAIL_AI_TEMPLATE_DRAFTS_ENABLED = os.getenv("EMAIL_AI_TEMPLATE_DRAFTS_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 LEADERBOARD_NEARBY_ENABLED = os.getenv("LEADERBOARD_NEARBY_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
@@ -299,6 +306,79 @@ PRACTICE_ADAPTIVE = os.getenv("PRACTICE_ADAPTIVE", "1")
 PRACTICE_ELO_START = os.getenv("PRACTICE_ELO_START", "1000")
 PRACTICE_ELO_K = os.getenv("PRACTICE_ELO_K", "32")
 PRACTICE_ELO_K_LATE = os.getenv("PRACTICE_ELO_K_LATE", "16")
+
+# P27-01: open source and learning science plumbing. Every flag is off unless the env value is an
+# explicit on value (practice_v2_flag), and code reads them with `is True`. Merging code never turns
+# one on. Defaults taken, owner may change. See services/p27_flags.py and docs/decisions/ADR-P27-001-*.md.
+REVIEW_QUEUE_ENABLED = practice_v2_flag(os.getenv("REVIEW_QUEUE_ENABLED"))  # FSRS review queue API and UI
+BKT_SHADOW_ENABLED = practice_v2_flag(os.getenv("BKT_SHADOW_ENABLED"))  # writes p_known, nothing reads it
+BKT_GATING_ENABLED = practice_v2_flag(os.getenv("BKT_GATING_ENABLED"))  # reads p_known; ignored unless BKT_SHADOW_ENABLED is on too
+HINT_LADDERS_ENABLED = practice_v2_flag(os.getenv("HINT_LADDERS_ENABLED"))  # hint endpoint and server hint count
+DOER_KPI_ENABLED = practice_v2_flag(os.getenv("DOER_KPI_ENABLED"))  # doer ratio in course health and quality gate 12
+MASAR_TUTOR_PEDAGOGY_ENABLED = practice_v2_flag(os.getenv("MASAR_TUTOR_PEDAGOGY_ENABLED"))  # scripted tutor prompt
+H5P_EMBED_ENABLED = practice_v2_flag(os.getenv("H5P_EMBED_ENABLED"))  # h5p_embed block and package serving
+INK_STORY_ENABLED = practice_v2_flag(os.getenv("INK_STORY_ENABLED"))  # ink_story block
+LIA_IMPORT_ENABLED = practice_v2_flag(os.getenv("LIA_IMPORT_ENABLED"))  # admin LiaScript import
+LEARNING_GAIN_ENABLED = practice_v2_flag(os.getenv("LEARNING_GAIN_ENABLED"))  # learning gain panel (proxy)
+EXPERIMENTS_ENABLED = practice_v2_flag(os.getenv("EXPERIMENTS_ENABLED"))  # A/B framework
+
+
+def _p27_int(name, default, minimum=1):
+    """Env integer with a floor. A bad or too small value falls back to the default."""
+    try:
+        value = int(os.getenv(name, "").strip() or default)
+    except ValueError:
+        return default
+    return value if value >= minimum else default
+
+
+def _p27_list(name):
+    return [part.strip() for part in os.getenv(name, "").split(",") if part.strip()]
+
+
+# "off" | "shadow" | "live". Any other value means off. "live" needs a judges' decision after the shadow report.
+HINT_WEIGHTS_MODE = os.getenv("HINT_WEIGHTS_MODE", "off").strip()
+if HINT_WEIGHTS_MODE not in ("shadow", "live"):
+    HINT_WEIGHTS_MODE = "off"
+# Course slugs that get the review queue. Empty with the flag on means nobody (fail closed). "*" means all
+# courses and is set only by the owner.
+REVIEW_QUEUE_COURSES = _p27_list("REVIEW_QUEUE_COURSES")
+REVIEW_ITEMS_PER_DAY = _p27_int("REVIEW_ITEMS_PER_DAY", 10)  # free default; paid cap comes from entitlement review.items_per_day
+DOER_RATIO_THRESHOLD = 0.5  # below this ratio the course health row shows a warning (owner may change)
+# Hint evidence weights (P27-04a reads them through services/hint_weights.py): level 0 to 3, then worked step.
+HINT_WEIGHTS = {0: 1.0, 1: 0.8, 2: 0.6, 3: 0.4, "worked": 0.3}
+HINT_WEIGHT_FLOOR = 0.1
+# H5P limits (P27-08a). The library allowlist is machine name plus major.minor, for example "H5P.MultiChoice 1.16".
+# Empty allowlist means no package passes validation.
+H5P_MAX_ZIP_MB = _p27_int("H5P_MAX_ZIP_MB", 50)
+H5P_MAX_FILES = _p27_int("H5P_MAX_FILES", 2000)
+H5P_LIBRARY_ALLOWLIST = _p27_list("H5P_LIBRARY_ALLOWLIST")
+H5P_SERVE_MODE = "accel" if os.getenv("H5P_SERVE_MODE", "").strip().lower() == "accel" else "django"  # "accel" only after the nginx internal location is deployed (P27-08b)
+XAPI_MAX_BYTES = _p27_int("XAPI_MAX_BYTES", 8192)
+XAPI_RATE_PER_MIN = _p27_int("XAPI_RATE_PER_MIN", 60)
+# ink limits (P27-09) and BKT nightly fit caps (P27-12).
+INK_MAX_STORY_KB = _p27_int("INK_MAX_STORY_KB", 256)
+INK_MAX_STEPS = _p27_int("INK_MAX_STEPS", 200)
+BKT_FIT_MAX_CONCEPTS = _p27_int("BKT_FIT_MAX_CONCEPTS", 200)
+BKT_FIT_MAX_OBS = _p27_int("BKT_FIT_MAX_OBS", 5000)
+
+# REG-1 (pack wave W1): flags and limits for the items that follow. Same rule as P27-01: off unless the env
+# value is an explicit on value, code reads them with `is True` (services/pack_flags.py). Merging never turns
+# one on. Defaults taken, owner may change. Each flag has an admin module switch in admin_ai/flags.py.
+PROGRAMS_BUILDER_ENABLED = practice_v2_flag(os.getenv("PROGRAMS_BUILDER_ENABLED"))  # B1a program builder: brief and outline (AI spend, drafts only)
+LIVE_DECKS_ENABLED = practice_v2_flag(os.getenv("LIVE_DECKS_ENABLED"))  # E1 program deck settings
+DECK_GRAMMAR_ENABLED = practice_v2_flag(os.getenv("DECK_GRAMMAR_ENABLED"))  # E2 deck grammar validator and Quality Bar hook
+CAMPAIGNS_ENABLED = practice_v2_flag(os.getenv("CAMPAIGNS_ENABLED"))  # C4a to C4c campaign models, engine and views
+CAMPAIGN_SEND_ENABLED = practice_v2_flag(os.getenv("CAMPAIGN_SEND_ENABLED"))  # C4c real sending; ignored unless CAMPAIGNS_ENABLED is on too
+PARTNER_ATTRIBUTION_ENABLED = practice_v2_flag(os.getenv("PARTNER_ATTRIBUTION_ENABLED"))  # D5 partner attribution on promo codes and orders
+ADMIN_LANGUAGE_ENABLED = practice_v2_flag(os.getenv("ADMIN_LANGUAGE_ENABLED"))  # AR3 staff language setting and toggle
+# C4b engine limits. Hours are Africa/Cairo local hours (0 to 23). A bad value falls back to the default.
+CAMPAIGN_MAILBOX_PER_HOUR = _p27_int("CAMPAIGN_MAILBOX_PER_HOUR", 30)  # per-mailbox send throttle
+CAMPAIGN_QUIET_START_HOUR = _p27_int("CAMPAIGN_QUIET_START_HOUR", 21, minimum=0)
+CAMPAIGN_QUIET_END_HOUR = _p27_int("CAMPAIGN_QUIET_END_HOUR", 8, minimum=0)
+if CAMPAIGN_QUIET_START_HOUR > 23 or CAMPAIGN_QUIET_END_HOUR > 23:  # not a clock hour: use both defaults
+    CAMPAIGN_QUIET_START_HOUR, CAMPAIGN_QUIET_END_HOUR = 21, 8
+CAMPAIGN_MAX_RETRIES = _p27_int("CAMPAIGN_MAX_RETRIES", 3)
 PRACTICE_ELO_K_AFTER = os.getenv("PRACTICE_ELO_K_AFTER", "30")
 PRACTICE_CALIBRATE_MIN = os.getenv("PRACTICE_CALIBRATE_MIN", "20")
 # Mastery and event hook after a graded v2 attempt (plan P14 T14). Off by default. Weight: default taken, owner may change.
