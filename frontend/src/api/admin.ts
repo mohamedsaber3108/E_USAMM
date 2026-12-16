@@ -486,6 +486,9 @@ export const adminApi = {
       }
       return client.post<PeopleImportBatch>('/admin/import/batches/', { text: src.text ?? '' });
     },
+    /** My finished batches that can still be undone (24 hours). Counts only, no rows. */
+    undoable: () =>
+      client.get<{ results: (PeopleImportBatch & { committed_at: string | null })[] }>('/admin/import/batches/'),
     batch: (id: number) =>
       client.get<PeopleImportBatch>(`/admin/import/batches/${id}/`, { params: { rows: 1 } }),
     fixRow: (id: number, rowNo: number, fields: Record<string, string>) =>

@@ -292,3 +292,7 @@ class EmailLog(models.Model):
 
     def __str__(self):
         return f"{self.recipient_email} - {self.subject} ({self.status})"
+
+
+# P20 A3-T6 (C4a): campaign models live in their own file, imported so Django sees them.
+from .models_campaign import Campaign, CampaignRecipient, CampaignSchedule  # noqa: E402,F401
