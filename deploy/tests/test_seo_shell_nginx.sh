@@ -52,7 +52,25 @@ t "location programs" grep -q 'location ~ \^/programs/\[A-Za-z0-9_-\]+/?\$ {' "$
 t "location certificates verify" grep -q 'location ~ "\^/certificates/verify/' "$INC"
 t "GET and HEAD only" test "$(grep -c '"^1(GET|HEAD)\$"' "$INC")" = 4
 t "no POST or other method routed" test "$(grep -ci 'POST\|PUT\|DELETE\|PATCH' "$INC")" = 0
-t "error_page fallback to SPA (4 named shells)" test "$(grep -c 'error_page 404 502 503 = @wt_spa;' "$INC")" = 4
+t "error_page fallback to SPA covers 404 500 502 503 504 (4 named shells)" test "$(grep -c 'error_page 404 500 502 503 504 = @wt_spa;' "$INC")" = 4
+t "5s connect timeout in 4 shell proxies" test "$(grep -c 'proxy_connect_timeout 5s;' "$INC")" = 4
+t "5s read timeout in 4 shell proxies" test "$(grep -c 'proxy_read_timeout 5s;' "$INC")" = 4
+t "X-Forwarded-For set in 4 shell proxies" test "$(grep -c 'proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;' "$INC")" = 4
+
+# Security headers: every location that serves index.html must carry the full server set.
+SECRX='add_header (Strict-Transport-Security|X-Content-Type-Options|X-Frame-Options|X-XSS-Protection|Referrer-Policy|Permissions-Policy|Content-Security-Policy) '
+SRV="$(grep -E "^    $SECRX" "$CONF" | sed 's/^ *//' | sort)"
+t "server block has 7 security headers" test "$(grep -c . <<<"$SRV")" = 7
+IDXBLOCKS=0
+for name in 'location = /' 'location ~ ^/courses/' 'location ~ ^/programs/' 'location ~ "^/certificates/' 'location @wt_spa'; do
+  BLK="$(awk -v k="$name" 'index($0,k)==1{f=1} f{print} f&&/^}/{exit}' "$INC")"
+  t "block has try_files index.html: $name" grep -q 'try_files /index.html' <<<"$BLK"
+  GOT="$(grep -E "^    $SECRX" <<<"$BLK" | sed 's/^ *//' | sort)"
+  t "full server header set equals server block: $name" test "$GOT" = "$SRV"
+  t "Vary User-Agent present: $name" grep -q 'add_header Vary User-Agent always;' <<<"$BLK"
+  IDXBLOCKS=$((IDXBLOCKS + 1))
+done
+t "every try_files index.html block was checked" test "$(grep -c 'try_files /index.html' "$INC")" = "$IDXBLOCKS"
 t "SPA fallback location exists" grep -q '^location @wt_spa {' "$INC"
 t "recursive_error_pages on in every location" test "$(grep -c 'recursive_error_pages on;' "$INC")" = 8
 t "proxies to the shell paths only" test "$(grep -c 'rewrite .* /seo/shell/' "$INC")" = 4
