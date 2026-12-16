@@ -80,6 +80,7 @@ export default function AdminSystemHealth() {
   const { t, i18n } = useTranslation();
   const { isLoading: authLoading, isAdmin } = useAdminGuard();
   const isAr = i18n.language === 'ar';
+  const locale = isAr ? 'ar-EG' : 'en-US';
 
   const { data: health, isLoading, refetch, isFetching } = useQuery<HealthData>({
     queryKey: ['admin-system-health'],
@@ -116,7 +117,7 @@ export default function AdminSystemHealth() {
     ) : null;
 
   const when = health?.timestamp ? new Date(health.timestamp) : null;
-  const whenText = when && !Number.isNaN(when.getTime()) ? when.toLocaleString(isAr ? 'ar-EG' : 'en-US') : '';
+  const whenText = when && !Number.isNaN(when.getTime()) ? when.toLocaleString(locale) : '';
   const queue = health?.queue;
   const gapStatus = health?.model_gaps?.status;
   const gapEntries =
@@ -326,7 +327,7 @@ export default function AdminSystemHealth() {
               ) : (
                 <>
                   <p className="text-gray-700 dark:text-gray-300">
-                    {t('adminSystemHealth.synthetic.lastRun', { time: synRun.toLocaleString(isAr ? 'ar-EG' : 'en-US') })}
+                    {t('adminSystemHealth.synthetic.lastRun', { time: synRun.toLocaleString(locale) })}
                   </p>
                   {synStale && (
                     <p role="alert" data-testid="synthetic-stale" className="text-amber-700">

@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import SEO from '@/components/SEO';
 import client from '@/api/client';
 import { Badge } from '@/components/ui/badge';
+import { Bdi } from '@/components/ui/Bdi';
+import { fmtNumber } from '@/lib/formatAdmin';
 
 // Staff page for programs: list, create, edit. Publishing is a super admin action (the server checks too).
 
@@ -42,24 +44,21 @@ interface Form {
 const BASE = '/programs/admin/programs/';
 const EMPTY: Form = { slug: '', title_en: '', title_ar: '', status: 'draft', items: [] };
 
-const STATUS_LABEL: Record<string, [string, string]> = {
-  draft: ['Draft', 'مسودة'],
-  published: ['Published', 'منشور'],
-  archived: ['Archived', 'مؤرشف'],
-};
-
 export default function AdminPrograms() {
   const navigate = useNavigate();
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user, isLoading } = useAuth();
   const qc = useQueryClient();
-  const isAr = i18n.language === 'ar';
+  const lang = i18n.language;
+  const isAr = lang.startsWith('ar');
   const isAdmin = !!(user?.is_staff || user?.is_superuser);
   const isSuper = !!user?.is_superuser;
-  const tx = (en: string, ar: string) => (isAr ? ar : en);
+  // Static label map: literal keys only, an unknown server value shows as it is.
   const statusLabel = (s: string) => {
-    const l = STATUS_LABEL[s];
-    return l ? tx(l[0], l[1]) : s;
+    if (s === 'draft') return t('adminPrograms.statusDraft');
+    if (s === 'published') return t('adminPrograms.statusPublished');
+    if (s === 'archived') return t('adminPrograms.statusArchived');
+    return s;
   };
   const [editing, setEditing] = useState<number | 'new' | null>(null);
   const [form, setForm] = useState<Form>(EMPTY);
@@ -72,7 +71,7 @@ export default function AdminPrograms() {
 
   const fail = (err: unknown) => {
     const d = (err as { response?: { data?: { detail?: string; code?: string } } })?.response?.data;
-    toast.error(d?.detail || d?.code || tx('The action failed', 'فشل الإجراء'));
+    toast.error(d?.detail || d?.code || t('adminPrograms.failed'));
   };
 
   const open = async (id: number) => {
@@ -98,7 +97,7 @@ export default function AdminPrograms() {
         : client.patch(`${BASE}${editing}/`, body);
     },
     onSuccess: () => {
-      toast.success(tx('Saved', 'تم الحفظ'));
+      toast.success(t('adminPrograms.saved'));
       setEditing(null);
       qc.invalidateQueries({ queryKey: ['admin-programs'] });
     },
@@ -118,9 +117,9 @@ export default function AdminPrograms() {
 
   return (
     <div className="container mx-auto px-4 py-8" dir={isAr ? 'rtl' : 'ltr'}>
-      <SEO title={tx('Programs', 'البرامج')} description="Manage programs" url="/admin/programs" />
+      <SEO title={t('adminPrograms.title')} description={t('adminPrograms.seoDescription')} url="/admin/programs" />
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold">{tx('Programs', 'البرامج')}</h1>
+        <h1 className="text-2xl font-bold">{t('adminPrograms.title')}</h1>
         <button
           type="button"
           className="rounded bg-teal-700 px-3 py-2 text-white"
@@ -129,23 +128,24 @@ export default function AdminPrograms() {
             setEditing('new');
           }}
         >
-          {tx('New program', 'برنامج جديد')}
+          {t('adminPrograms.newProgram')}
         </button>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <section aria-label={tx('Programs', 'البرامج')}>
+        <section aria-label={t('adminPrograms.title')}>
           {list.isLoading ? (
-            <p>{tx('Loading...', 'جاري التحميل...')}</p>
+            <p>{t('adminPrograms.loading')}</p>
           ) : rows.length === 0 ? (
-            <p>{tx('No programs yet', 'لا توجد برامج بعد')}</p>
+            <p>{t('adminPrograms.empty')}</p>
           ) : (
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b">
-                  <th className="text-start py-2">{tx('Title', 'العنوان')}</th>
-                  <th className="text-start py-2">{tx('Status', 'الحالة')}</th>
-                  <th className="text-start py-2">{tx('Items', 'العناصر')}</th>
+                  <th className="text-start py-2">{t('adminPrograms.colTitle')}</th>
+                  <th className="text-start py-2">{t('adminPrograms.colStatus')}</th>
+                  <th className="text-start py-2">{t('adminPrograms.colItems')}</th>
+                  <th className="text-start py-2"><span className="sr-only">{t('adminPrograms.deckSettings')}</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -153,13 +153,18 @@ export default function AdminPrograms() {
                   <tr key={r.id} className="border-b">
                     <td className="py-2">
                       <button type="button" className="text-teal-700 underline" onClick={() => open(r.id)}>
-                        {isAr && r.title_ar ? r.title_ar : r.title_en}
+                        <Bdi>{isAr && r.title_ar ? r.title_ar : r.title_en}</Bdi>
                       </button>
                     </td>
                     <td className="py-2">
                       <Badge variant="outline">{statusLabel(r.status)}</Badge>
                     </td>
-                    <td className="py-2">{r.item_count}</td>
+                    <td className="py-2">{fmtNumber(r.item_count, lang)}</td>
+                    <td className="py-2">
+                      <Link to={`/admin/programs/${r.id}/deck-settings`} className="text-teal-700 underline">
+                        {t('adminPrograms.deckSettings')}
+                      </Link>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -168,27 +173,29 @@ export default function AdminPrograms() {
         </section>
 
         {editing !== null && (
-          <section aria-label={tx('Program form', 'نموذج البرنامج')} className="space-y-3">
+          <section aria-label={t('adminPrograms.form')} className="space-y-3">
             {editing === 'new' && (
               <label className="block text-sm">
-                {tx('Slug (lowercase letters, digits, dashes)', 'المعرّف (حروف إنجليزية صغيرة وأرقام وشرطات)')}
+                {t('adminPrograms.slug')}
                 <input
                   className="mt-1 w-full rounded border px-2 py-1"
+                  dir="ltr"
                   value={form.slug}
                   onChange={(e) => setForm({ ...form, slug: e.target.value })}
                 />
               </label>
             )}
             <label className="block text-sm">
-              {tx('Title (English)', 'العنوان (إنجليزي)')}
+              {t('adminPrograms.titleEn')}
               <input
                 className="mt-1 w-full rounded border px-2 py-1"
+                dir="ltr"
                 value={form.title_en}
                 onChange={(e) => setForm({ ...form, title_en: e.target.value })}
               />
             </label>
             <label className="block text-sm">
-              {tx('Title (Arabic)', 'العنوان (عربي)')}
+              {t('adminPrograms.titleAr')}
               <input
                 className="mt-1 w-full rounded border px-2 py-1"
                 dir="rtl"
@@ -197,7 +204,7 @@ export default function AdminPrograms() {
               />
             </label>
             <label className="block text-sm">
-              {tx('Status', 'الحالة')}
+              {t('adminPrograms.status')}
               <select
                 className="mt-1 w-full rounded border px-2 py-1"
                 value={form.status}
@@ -211,17 +218,17 @@ export default function AdminPrograms() {
               </select>
               {!isSuper && (
                 <span className="block text-xs text-gray-500">
-                  {tx('Only a super admin can publish.', 'النشر لمدير النظام الأعلى فقط.')}
+                  {t('adminPrograms.superOnly')}
                 </span>
               )}
             </label>
 
             <fieldset className="space-y-2">
-              <legend className="text-sm font-medium">{tx('Items (in order)', 'العناصر (بالترتيب)')}</legend>
+              <legend className="text-sm font-medium">{t('adminPrograms.items')}</legend>
               {form.items.map((it, n) => (
                 <div key={n} className="flex items-center gap-2">
                   <select
-                    aria-label={tx('Item type', 'نوع العنصر')}
+                    aria-label={t('adminPrograms.itemType')}
                     className="rounded border px-2 py-1"
                     value={it.item_type}
                     onChange={(e) =>
@@ -232,12 +239,13 @@ export default function AdminPrograms() {
                       })
                     }
                   >
-                    <option value="course">{tx('Course', 'دورة')}</option>
-                    <option value="simulation">{tx('Simulation', 'محاكاة')}</option>
+                    <option value="course">{t('adminPrograms.course')}</option>
+                    <option value="simulation">{t('adminPrograms.simulation')}</option>
                   </select>
                   <input
-                    aria-label={tx('Item ID', 'رقم العنصر')}
+                    aria-label={t('adminPrograms.itemId')}
                     type="number"
+                    dir="ltr"
                     className="w-28 rounded border px-2 py-1"
                     value={(it.item_type === 'course' ? it.course_id : it.simulation_template_id) ?? ''}
                     onChange={(e) => {
@@ -245,13 +253,14 @@ export default function AdminPrograms() {
                       setItem(n, it.item_type === 'course' ? { course_id: v } : { simulation_template_id: v });
                     }}
                   />
-                  {it.title && <span className="text-xs text-gray-500">{it.title}</span>}
+                  {it.title && <span className="text-xs text-gray-500"><Bdi>{it.title}</Bdi></span>}
                   <button
                     type="button"
                     className="ms-auto text-red-700 underline"
+                    aria-label={t('adminPrograms.removeAria', { n: fmtNumber(n + 1, lang) })}
                     onClick={() => setForm({ ...form, items: form.items.filter((_, k) => k !== n) })}
                   >
-                    {tx('Remove', 'حذف')}
+                    {t('adminPrograms.remove')}
                   </button>
                 </div>
               ))}
@@ -265,7 +274,7 @@ export default function AdminPrograms() {
                   })
                 }
               >
-                {tx('Add item', 'إضافة عنصر')}
+                {t('adminPrograms.addItem')}
               </button>
             </fieldset>
 
@@ -276,10 +285,10 @@ export default function AdminPrograms() {
                 disabled={save.isPending}
                 onClick={() => save.mutate()}
               >
-                {tx('Save', 'حفظ')}
+                {t('adminPrograms.save')}
               </button>
               <button type="button" className="rounded border px-3 py-2" onClick={() => setEditing(null)}>
-                {tx('Cancel', 'إلغاء')}
+                {t('adminPrograms.cancel')}
               </button>
             </div>
           </section>

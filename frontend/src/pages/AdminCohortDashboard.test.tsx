@@ -8,19 +8,33 @@ import { ADMIN_NAV_GROUPS } from '@/admin/design/navConfig';
 import en from '@/i18n/en.json';
 import ar from '@/i18n/ar.json';
 
-let lang = 'en';
-
-vi.mock('react-i18next', () => ({
-  initReactI18next: { type: '3rdParty', init: () => {} },
-  useTranslation: () => ({ t: (k: string) => k, i18n: { language: lang } }),
-}));
+// t() reads the real side files (ar7b), so the test sees the text the admin sees.
+// 'b3.openCohort' lives in en.json, so the mock returns the key for it.
+const langRef = vi.hoisted(() => ({ current: 'en' }));
+vi.mock('react-i18next', async () => {
+  const en = (await import('@/i18n/modules/ar7b.en.json')).default as Record<string, unknown>;
+  const ar = (await import('@/i18n/modules/ar7b.ar.json')).default as Record<string, unknown>;
+  const look = (tree: Record<string, unknown>, key: string) =>
+    key.split('.').reduce<unknown>((n, p) => (n && typeof n === 'object' ? (n as Record<string, unknown>)[p] : undefined), tree);
+  return {
+    initReactI18next: { type: '3rdParty', init: () => {} },
+    useTranslation: () => ({
+      t: (k: string, vars?: Record<string, string>) => {
+        const v = look(langRef.current === 'ar' ? ar : en, k);
+        if (typeof v !== 'string') return k;
+        return v.replace(/\{\{(\w+)\}\}/g, (_m, name) => String(vars?.[name] ?? ''));
+      },
+      i18n: { language: langRef.current, dir: () => (langRef.current === 'ar' ? 'rtl' : 'ltr') },
+    }),
+  };
+});
 vi.mock('@/components/SEO', () => ({ default: () => null }));
 vi.mock('@/api/client', () => ({ default: { get: vi.fn() } }));
 
 const get = client.get as unknown as ReturnType<typeof vi.fn>;
 
 const cohort = {
-  id: 7, name: 'Spring', status: 'running', program_title_en: 'Marketing Diploma',
+  id: 7, name: 'Spring', status: 'running', program: 9, program_title_en: 'Marketing Diploma',
   program_title_ar: 'دبلوم التسويق', learners: 12, at_risk: 2, open_tasks: 2,
 };
 const dash = {
@@ -44,7 +58,7 @@ function show() {
 }
 
 beforeEach(() => {
-  lang = 'en';
+  langRef.current = 'en';
   get.mockReset();
   get.mockImplementation((url: string) =>
     Promise.resolve({ data: url.includes('instructor') ? { count: 1, results: [cohort] } : dash }),
@@ -52,20 +66,31 @@ beforeEach(() => {
 });
 
 describe('AdminCohortDashboard', () => {
+  it('links each cohort to its admin page', async () => {
+    show();
+    const link = await screen.findByText('b3.openCohort');
+    expect(link.getAttribute('href')).toBe('/admin/programs/9/cohorts/7');
+  });
+
   it('lists the cohorts and shows the dashboard of the one picked, with learner ids only', async () => {
     show();
-    fireEvent.click(await screen.findByText(/Marketing Diploma \/ Spring/));
+    fireEvent.click(await screen.findByRole('button', { name: /Marketing Diploma \/ Spring/ }));
     expect(await screen.findByText('Intro')).toBeTruthy();
     expect(screen.getByText(/Learner #31/)).toBeTruthy();
     expect(get).toHaveBeenCalledWith('/programs/admin/cohorts/7/dashboard/');
   });
 
   it('shows Arabic text and right-to-left direction', async () => {
-    lang = 'ar';
+    langRef.current = 'ar';
     const { container } = show();
-    fireEvent.click(await screen.findByText(/دبلوم التسويق \/ Spring/));
+    fireEvent.click(await screen.findByRole('button', { name: /دبلوم التسويق \/ Spring/ }));
     expect(await screen.findByText('مقدمة')).toBeTruthy();
     expect(container.firstElementChild?.getAttribute('dir')).toBe('rtl');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('لوحة الدفعة');
+    expect(screen.getByRole('button', { name: 'تصدير CSV' })).toBeTruthy();
+    expect(screen.getByText('المتعلم رقم 31: لا يوجد نشاط منذ أسبوعين')).toBeTruthy();
+    expect(screen.getByText('منشور:', { exact: false })).toBeTruthy();
+    expect(screen.getByRole('columnheader', { name: 'الجلسة' })).toBeTruthy();
   });
 
   it('says so when the flag is off (404) and when the user is not staff (403)', async () => {

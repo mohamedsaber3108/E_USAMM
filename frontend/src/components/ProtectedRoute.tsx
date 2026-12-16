@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { Button } from '@/components/ui/button';
-import { ShieldAlert } from 'lucide-react';
+import { ArrowLeft, ShieldAlert } from 'lucide-react';
+import { DirIcon } from '@/components/ui/DirIcon';
 
 /**
  * ProtectedRoute — gate a route behind authentication.
@@ -75,14 +76,16 @@ export function AccessDenied() {
           <ShieldAlert className="h-8 w-8 text-destructive" />
         </div>
         <h1 className="text-2xl font-bold text-foreground mb-2">
-          {t('common.accessDenied') || 'Access Denied'}
+          {t('common.accessDenied')}
         </h1>
-        <p className="text-muted-foreground mb-6">
-          {t('common.accessDeniedBody') ||
-            'You do not have permission to view this page. This area is restricted to administrators.'}
-        </p>
+        <p className="text-muted-foreground mb-6">{t('common.accessDeniedBody')}</p>
         <Button asChild variant="outline">
-          <a href="/dashboard">{t('common.backToDashboard') || 'Back to Dashboard'}</a>
+          <a href="/dashboard" className="inline-flex items-center gap-2">
+            <DirIcon>
+              <ArrowLeft className="h-4 w-4" />
+            </DirIcon>
+            {t('common.backToDashboard')}
+          </a>
         </Button>
       </div>
     </div>
