@@ -432,6 +432,7 @@ dependencies = [
     { name = "djangorestframework-simplejwt" },
     { name = "drf-spectacular" },
     { name = "faker" },
+    { name = "fsrs" },
     { name = "google-api-python-client" },
     { name = "google-auth" },
     { name = "google-auth-oauthlib" },
@@ -494,6 +495,7 @@ requires-dist = [
     { name = "djangorestframework-simplejwt", specifier = "==5.5.0" },
     { name = "drf-spectacular", specifier = "==0.28.0" },
     { name = "faker", specifier = "==37.3.0" },
+    { name = "fsrs", specifier = "==6.3.4" },
     { name = "google-api-python-client", specifier = ">=2.0.0" },
     { name = "google-auth", specifier = ">=2.0.0" },
     { name = "google-auth-oauthlib", specifier = ">=1.0.0" },
@@ -806,6 +808,18 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/97/4b/5354912eaff922876323f2d07e21408b10867f3295d5f917748341cb6f53/faker-37.3.0.tar.gz", hash = "sha256:77b79e7a2228d57175133af0bbcdd26dc623df81db390ee52f5104d46c010f2f", size = 1901376, upload-time = "2025-05-14T15:24:18.039Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/ce/99/045b2dae19a01b9fbb23b9971bc04f4ef808e7f3a213d08c81067304a210/faker-37.3.0-py3-none-any.whl", hash = "sha256:48c94daa16a432f2d2bc803c7ff602509699fca228d13e97e379cd860a7e216e", size = 1942203, upload-time = "2025-05-14T15:24:16.159Z" },
+]
+
+[[package]]
+name = "fsrs"
+version = "6.3.4"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/b0/d2/d4b869ed8fddc55c57b71241afe608612bb60f0870c4022abf987fee0ca3/fsrs-6.3.4.tar.gz", hash = "sha256:2ae58beaac16143688510a91ea1ece3ee37bcf3b5daab10b063905b5139b7719", size = 34108, upload-time = "2026-11-29T02:55:46.661Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/fc/e7/7c277fdd9265bffbfa9160ab4a757b5ee797575b2c58e595b3c2e12044f6/fsrs-6.3.4-py3-none-any.whl", hash = "sha256:53c9f3fa971cbb7cc8e16e920b7cb83720e82e9139d0b622a3954cd2444e36b1", size = 22993, upload-time = "2026-11-29T02:55:45.489Z" },
 ]
 
 [[package]]
