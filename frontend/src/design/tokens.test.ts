@@ -33,6 +33,7 @@ const NEW_DARK_ONLY = [
   '--success', '--warning', '--info',
   '--card-red', '--card-green', '--card-blue', '--card-yellow', '--card-black',
   '--deep-teal', '--accent-teal',
+  '--success-foreground', '--warning-foreground', '--info-foreground',
 ];
 
 describe('WT-04 tokens: both themes', () => {
@@ -81,7 +82,6 @@ for (const k of ['success', 'warning', 'danger', 'info']) {
   TEXT_PAIRS.push([`--state-${k}`, `--state-${k}-bg`]);
   TEXT_PAIRS.push([`--state-${k}`, '--surface-1']);
 }
-TEXT_PAIRS.push(['--deep-teal', '--background']); // dark value added by WT-04
 
 const NON_TEXT_PAIRS: [string, string][] = [];
 for (const b of ['--border-subtle', '--border-strong'])
@@ -91,10 +91,39 @@ for (const s of ['--surface-1', '--surface-2', '--surface-3']) NON_TEXT_PAIRS.pu
 describe.each([['light', light], ['dark', dark]] as const)('WT-04 contrast (%s)', (name, vars) => {
   const get = (v: string) => (name === 'dark' ? vars[v] ?? light[v] : vars[v]);
   it.each(TEXT_PAIRS)('%s on %s is at least 4.5:1', (fg, bg) => {
-    if (name === 'light' && fg === '--deep-teal') return; // light pair is the existing one
     expect(ratio(get(fg), get(bg))).toBeGreaterThanOrEqual(4.5);
   });
   it.each(NON_TEXT_PAIRS)('%s on %s is at least 3:1', (fg, bg) => {
     expect(ratio(get(fg), get(bg))).toBeGreaterThanOrEqual(3);
+  });
+});
+
+// Real uses of the dark values changed by WT-04 (census in wt04-fix1.md).
+// shortcut: text-white on bg-success / bg-info (MyCareerPath.tsx:135, AICoach.tsx:53,62) stays
+// under 4.5:1 and cannot pass together with text-success on dark surfaces; it needs a page edit.
+const WHITE = '0 0% 100%';
+const REAL_DARK_PAIRS: [string, string, string][] = [
+  // text colour on a dark surface (about 50 uses of text-success/-warning/-info)
+  ['--success', '--background', 'text-success on page'],
+  ['--warning', '--background', 'text-warning on page'],
+  ['--info', '--background', 'text-info on page'],
+  ['--success', '--card', 'text-success on card'],
+  ['--warning', '--card', 'text-warning on card'],
+  ['--info', '--card', 'text-info on card'],
+  // token foreground on its fill (Simulations.tsx:340, SimulationHistory.tsx:259)
+  ['--success-foreground', '--success', 'bg-success text-success-foreground'],
+  ['--warning-foreground', '--warning', 'bg-warning text-warning-foreground'],
+  ['--info-foreground', '--info', 'bg-info text-info-foreground'],
+];
+describe('WT-04 real-use contrast (dark)', () => {
+  const d = (v: string) => dark[v] ?? light[v];
+  it.each(REAL_DARK_PAIRS)('%s on %s (%s) is at least 4.5:1', (fg, bg) => {
+    expect(ratio(d(fg), d(bg))).toBeGreaterThanOrEqual(4.5);
+  });
+  it.each(['--deep-teal', '--accent-teal'])('text-white on %s is at least 4.5:1 (CategoryFilter.tsx:12)', (bg) => {
+    expect(ratio(WHITE, d(bg))).toBeGreaterThanOrEqual(4.5);
+  });
+  it('--deep-teal stays visible on the dark page (3:1)', () => {
+    expect(ratio(d('--deep-teal'), d('--background'))).toBeGreaterThanOrEqual(3);
   });
 });

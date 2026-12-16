@@ -154,7 +154,10 @@
     --card-blue: 217 91% 68%;
     --card-yellow: 45 93% 55%;
     --card-black: 0 0% 85%;
-    --deep-teal: 178 55% 70%;
+    --success-foreground: 178 80% 8%;
+    --warning-foreground: 178 80% 8%;
+    --info-foreground: 178 80% 8%;
+    --deep-teal: 178 55% 33%;
     --accent-teal: 178 45% 30%;
 
     /* WT-04 semantic tokens, dark values */
