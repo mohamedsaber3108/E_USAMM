@@ -5,7 +5,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { lazy, Suspense, useEffect, useRef, useState, Component, type ReactNode, type ErrorInfo } from "react";
 import { useRouteFocus } from "@/lib/routeFocus";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { useReducedMotion } from "@/lib/motionData";
 import { pageTransition } from "@/lib/pageTransition";
 import { useTranslation } from "react-i18next";
 import { MotionRoot } from "@/components/MotionRoot";
@@ -273,7 +274,7 @@ function AnimatedRoutes() {
             <Route path="/admin/programs/:id/deck-settings" element={<AdminRoute><AdminProgramDeckSettings /></AdminRoute>} />
             <Route path="/admin/programs/masar" element={<AdminRoute><AdminMasarSettings /></AdminRoute>} />
             {/* Instructors are not staff, so this one is ProtectedRoute; the API answers 403 to everyone else. */}
-            <Route path="/admin/programs/cohorts" element={<ProtectedRoute><AdminCohortDashboard /></ProtectedRoute>} />
+            <Route path="/admin/programs/cohorts" element={<AdminRoute><AdminCohortDashboard /></AdminRoute>} />
             <Route path="/admin/programs/:id/cohorts/:cid" element={<AdminRoute><AdminCohort /></AdminRoute>} />
             <Route path="/admin/ops/live" element={<AdminRoute><AdminLiveNow /></AdminRoute>} />
             <Route path="/admin/simulations/scenarios" element={<AdminRoute><AdminScenarios /></AdminRoute>} />

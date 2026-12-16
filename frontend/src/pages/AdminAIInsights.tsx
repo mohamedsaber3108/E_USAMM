@@ -70,7 +70,14 @@ function HealthCard({ row, ar }: { row: CourseHealthRow; ar: boolean }) {
           {row.issues.map((i) => (
             <Badge key={i} variant="secondary">{t(`adminAIInsights.issue.${i}`)}</Badge>
           ))}
+          {row.doer_low && <Badge variant="secondary">{t('p27Doer.low')}</Badge>}
         </div>
+        {row.doer_ratio != null && (
+          <p className="text-sm text-gray-600 dark:text-gray-300 text-start" data-testid="p27-doer-ratio">
+            {t('p27Doer.ratio', { percent: Math.round(row.doer_ratio * 100) })}
+            {!!row.doer_self_reported_n && ` (${t('p27Doer.selfReported', { count: row.doer_self_reported_n })})`}
+          </p>
+        )}
         <ul className="text-sm text-gray-600 dark:text-gray-300 text-start">
           {row.issues.includes('stale') && <li>{t('adminAIInsights.staleDays', { days: row.stale_days })}</li>}
           {row.issues.includes('weak_completion') && (

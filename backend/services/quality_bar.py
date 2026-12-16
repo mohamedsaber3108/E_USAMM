@@ -228,6 +228,27 @@ def gate_11_richness(course) -> Dict[str, Any]:
     return _gate(11, name, FAIL if rich.blocking_enabled() else WARN, reason, details)
 
 
+def gate_12_doer_ratio(course) -> Dict[str, Any]:
+    """P27-05: share of learner activity that is doing. WARN or PASS only, never FAIL.
+
+    not_run when DOER_KPI_ENABLED is off or no learner activity exists yet.
+    """
+    from services import doer_kpi
+
+    name = "doer_ratio"
+    if not doer_kpi.enabled():
+        return _not_run(12, name, "gate 12 is switched off (DOER_KPI_ENABLED)")
+    if getattr(course, "pk", None) is None:
+        return _not_run(12, name, "course is not saved")
+    kpi = doer_kpi.course_kpi(course)
+    if kpi["ratio"] is None:
+        return _not_run(12, name, "no learner activity yet")
+    details = {**kpi, "threshold": doer_kpi.threshold()}
+    if kpi["low"]:
+        return _gate(12, name, WARN, f"doing share {kpi['ratio']} is below {details['threshold']}", details)
+    return _gate(12, name, PASS, "", details)
+
+
 # --- Gates with no data source yet ----------------------------------------
 
 _NOT_BUILT = {
@@ -245,6 +266,7 @@ _LIVE: Dict[int, Callable[[Any], Dict[str, Any]]] = {
     7: gate_7_arabic_parity,
     9: gate_9_human_review,
     11: gate_11_richness,
+    12: gate_12_doer_ratio,
 }
 
 _LIVE_NAMES = {
@@ -255,9 +277,10 @@ _LIVE_NAMES = {
     7: "arabic_parity",
     9: "human_review",
     11: "card_richness",
+    12: "doer_ratio",
 }
 
-GATE_NUMBERS = tuple(range(1, 12))
+GATE_NUMBERS = tuple(range(1, 13))
 
 # Fails at import if a gate is in both tables, in neither, or unknown.
 assert not (set(_LIVE) & set(_NOT_BUILT)), "gate in both _LIVE and _NOT_BUILT"
@@ -333,7 +356,7 @@ def get_mode() -> str:
 
 
 def run_quality_bar(course) -> Dict[str, Any]:
-    """Run gates 1 to 11 in order. Returns ``{mode, overall, would_block, gates}``.
+    """Run gates 1 to 12 in order. Returns ``{mode, overall, would_block, gates}``.
 
     WRITES: gate 4 calls ``validate_source_authority``, which saves
     SourceScoreModifier rows. Never call this from a GET handler or any
@@ -355,15 +378,17 @@ def run_quality_bar(course) -> Dict[str, Any]:
             name, reason = _NOT_BUILT[number]
             gates.append(_not_run(number, name, reason))
             continue
+        # Gate 12 is advisory: a crash or bad result is WARN with a reason, never FAIL, in any mode.
+        broken_here = WARN if number == 12 else broken
         try:
             gate = _LIVE[number](course)
             if not isinstance(gate, dict) or gate.get("status") not in VALID_STATUSES:
-                gates.append(_gate(number, _LIVE_NAMES[number], broken, "gate returned an unknown status"))
+                gates.append(_gate(number, _LIVE_NAMES[number], broken_here, "gate returned an unknown status"))
             else:
                 gates.append(gate)
         except Exception:
             logger.exception("Quality bar gate %s failed for course id=%s", number, getattr(course, "id", None))
-            gates.append(_gate(number, _LIVE_NAMES[number], broken, "gate could not run (error)"))
+            gates.append(_gate(number, _LIVE_NAMES[number], broken_here, "gate could not run (error)"))
     if deck_grammar_enabled():
         # E2: runs after the numbered gates and sits outside GATE_NUMBERS. J05 owns the final gate list.
         gates.append(_run_deck_grammar(course, broken))

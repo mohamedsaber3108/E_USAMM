@@ -1,5 +1,6 @@
 import { useEffect, useState, lazy, Suspense } from 'react';
 import { motion } from 'framer-motion';
+import { useReducedMotion } from '@/lib/motionData';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { simulationService, SimulationResult } from '../../services/simulationService';
@@ -24,6 +25,7 @@ const ResultScreen = ({
   const [result, setResult] = useState<SimulationResult | null>(null);
   const [loading, setLoading] = useState(true);
   const [showConfetti, setShowConfetti] = useState(false);
+  const reduceMotion = !!useReducedMotion();
 
   useEffect(() => {
     const fetchResult = async () => {
@@ -85,7 +87,7 @@ const ResultScreen = ({
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 py-12">
-      {showConfetti && (
+      {showConfetti && !reduceMotion && (
         <Suspense fallback={null}>
           <Confetti recycle={false} numberOfPieces={500} />
         </Suspense>
