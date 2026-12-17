@@ -131,14 +131,16 @@ class NotificationService:
         if marketing_blocked(category):
             logger.info("Email blocked (category=%r): not on the allowlist", category or "")
             return False
-        from api.notifications import mail_pause
-
-        if mail_pause.direct_held(category):  # C8: a global pause stops all but security mail
-            logger.info("Email not sent (category=%r): mail is paused", category or "")
-            return False
-
         headers = None
-        from api.notifications import unsubscribe
+        from api.notifications import mail_pause, unsubscribe
+
+        if mail_pause.direct_held(category):  # C8: a global pause holds all but security mail
+            if from_outbox:  # outbox.release holds its own rows; this is a safety net
+                return False
+            if not unsubscribe.is_engagement(category):  # engagement mail is stored in the outbox below
+                mail_pause.hold_direct([to_email], subject, html_content, text_content, category, user)
+                logger.info("Email held (category=%r): mail is paused", category or "")
+                return True  # accepted: it is a held outbox row and goes out once on resume
 
         if unsubscribe.is_engagement(category):
             # Engagement mail needs a known user (for the unsubscribe link) who has not opted out.
