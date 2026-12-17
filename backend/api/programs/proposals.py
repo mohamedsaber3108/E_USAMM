@@ -132,7 +132,9 @@ def _reserve(sponsor_id, program, user):
         if sponsor is None:
             raise Http404
         rows = SponsorProposal.objects.filter(sponsor=sponsor, ai_generated=True)
-        if rows.filter(status=SponsorProposal.STATUS_GENERATING, created_at__gte=now - STALE_AFTER).exists():
+        stale = rows.filter(status=SponsorProposal.STATUS_GENERATING, created_at__lt=now - STALE_AFTER)
+        stale.delete()  # crashed runs only; nothing else is removed
+        if rows.filter(status=SponsorProposal.STATUS_GENERATING).exists():
             raise ProposalRefused("draft_running", 409)
         if rows.filter(created_at__gte=now - timedelta(days=1)).count() >= MAX_AI_PER_DAY:
             raise ProposalRefused("draft_cap", 429)
