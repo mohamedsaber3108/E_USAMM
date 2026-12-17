@@ -73,7 +73,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { labelKey: 'opsInbox', path: '/admin/ops/inbox', icon: 'notifications', flag: 'OPS_INBOX_ENABLED' },
       // Reuses the existing approvals page; only the menu entry is gated.
       { labelKey: 'opsApprovals', path: '/admin/approvals', icon: 'approvals', flag: 'OPS_APPROVALS_ENABLED', routeReady: true },
-      { labelKey: 'opsPeopleImport', path: '/admin/ops/people-import', icon: 'users', flag: 'PEOPLE_IMPORT_ENABLED' },
+      { labelKey: 'opsPeopleImport', path: '/admin/people-import', icon: 'users', flag: 'PEOPLE_IMPORT_ENABLED', routeReady: true },
     ],
   },
   {
