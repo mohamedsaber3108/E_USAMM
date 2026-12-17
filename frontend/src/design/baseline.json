@@ -161,6 +161,9 @@
     "components/admin/StaffStepUp.tsx": {
       "palette": 19
     },
+    "components/admin/UsersBulkTools.tsx": {
+      "palette": 31
+    },
     "components/admin/aiCost/BulkOverrideBar.tsx": {
       "palette": 2
     },
@@ -203,6 +206,9 @@
     "components/learn/FeedbackPanel.tsx": {
       "palette": 2
     },
+    "components/learn/HintLadder.tsx": {
+      "palette": 4
+    },
     "components/learn/LearnReview.tsx": {
       "palette": 1
     },
@@ -235,6 +241,9 @@
     "components/simulation/ResultScreen.tsx": {
       "palette": 71
     },
+    "components/simulation/SimA11y.tsx": {
+      "palette": 3
+    },
     "components/simulation/SimulationHUD.tsx": {
       "palette": 33
     },
@@ -258,6 +267,9 @@
     },
     "components/ui/toast.tsx": {
       "palette": 3
+    },
+    "features/h5p/H5PPlayer.tsx": {
+      "palette": 1
     },
     "features/journey/ExploreMap.tsx": {
       "palette": 5
@@ -297,10 +309,10 @@
       "palette": 67
     },
     "pages/AdminAIInsights.tsx": {
-      "palette": 10
+      "palette": 12
     },
     "pages/AdminApprovals.tsx": {
-      "palette": 38
+      "palette": 46
     },
     "pages/AdminAuditLog.tsx": {
       "palette": 49
@@ -311,6 +323,9 @@
     "pages/AdminBundles.tsx": {
       "palette": 146
     },
+    "pages/AdminCampaigns.tsx": {
+      "palette": 15
+    },
     "pages/AdminCertificateOverview.tsx": {
       "palette": 4
     },
@@ -319,16 +334,19 @@
     },
     "pages/AdminChallenges.tsx": {
       "hex": 1,
-      "palette": 97
+      "palette": 69
     },
     "pages/AdminCohort.tsx": {
       "palette": 2
+    },
+    "pages/AdminCohortActions.tsx": {
+      "palette": 1
     },
     "pages/AdminCohortDashboard.tsx": {
       "palette": 3
     },
     "pages/AdminContentStandards.tsx": {
-      "palette": 158
+      "palette": 120
     },
     "pages/AdminCourses.tsx": {
       "palette": 145
@@ -349,6 +367,10 @@
     "pages/AdminFeatureFlags.tsx": {
       "palette": 74
     },
+    "pages/AdminFunnels.tsx": {
+      "rgb": 1,
+      "palette": 7
+    },
     "pages/AdminInbox.tsx": {
       "palette": 44
     },
@@ -362,7 +384,7 @@
       "palette": 57
     },
     "pages/AdminLearningPaths.tsx": {
-      "palette": 104
+      "palette": 90
     },
     "pages/AdminMailboxes.tsx": {
       "palette": 17
@@ -375,6 +397,9 @@
     },
     "pages/AdminPackages.tsx": {
       "palette": 32
+    },
+    "pages/AdminPeopleImport.tsx": {
+      "palette": 2
     },
     "pages/AdminPracticeTemplates.tsx": {
       "palette": 8
@@ -389,13 +414,16 @@
       "palette": 10
     },
     "pages/AdminRoadmaps.tsx": {
-      "palette": 104
+      "palette": 94
     },
     "pages/AdminRoles.tsx": {
       "palette": 32
     },
     "pages/AdminScenarios.tsx": {
       "palette": 3
+    },
+    "pages/AdminSegments.tsx": {
+      "rgb": 1
     },
     "pages/AdminSessions.tsx": {
       "palette": 23
@@ -413,7 +441,7 @@
       "palette": 84
     },
     "pages/AdminUsers.tsx": {
-      "palette": 214
+      "palette": 216
     },
     "pages/AdminXpRules.tsx": {
       "palette": 42
@@ -509,7 +537,7 @@
       "palette": 134
     },
     "pages/NotFound.tsx": {
-      "palette": 13
+      "palette": 21
     },
     "pages/Notifications.tsx": {
       "palette": 71
