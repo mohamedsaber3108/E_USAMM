@@ -14,14 +14,19 @@ const CERT_RULES_FLAG = 'PROGRAMS_CERT_RULES_ENABLED';
 // E6: DECKS_ENABLED is also a setting. The staff deck list answers 404 while it is off.
 const DECKS_FLAG = 'DECKS_ENABLED';
 
+// PROGRAMS_ASSIGNMENTS_ENABLED (WG-1, grader queue) works the same way: the queue answers 404 while it is off.
+const ASSIGNMENTS_FLAG = 'PROGRAMS_ASSIGNMENTS_ENABLED';
+
 let certProbe: Promise<string[]> | null = null;
 let decksProbe: Promise<string[]> | null = null;
+let assignmentsProbe: Promise<string[]> | null = null;
 
 /** Tests only: forget the cached probe answers. */
 export function resetCertRulesProbe() {
   certProbe = null;
   builderProbe = null;
   decksProbe = null;
+  assignmentsProbe = null;
 }
 
 // B2: PROGRAM_BUILDER_ENABLED is also a server setting. Its staff API answers 404 while off.
@@ -48,10 +53,14 @@ export function useEnabledFlags(enabled = true): EnabledFlags {
       .then(() => [BUILDER_FLAG], () => [] as string[]);
     const builder = builderProbe;
     const decks = decksProbe;
+    assignmentsProbe ??= Promise.resolve()
+      .then(() => adminApi.assignmentsProbe())
+      .then(() => [ASSIGNMENTS_FLAG], () => [] as string[]);
+    const assignments = assignmentsProbe;
     Promise.resolve()
       .then(() => adminApi.featureFlags.list())
       .then(async (res) => {
-        const extra = [...(await certRules), ...(await builder), ...(await decks)];
+        const extra = [...(await certRules), ...(await builder), ...(await decks), ...(await assignments)];
         if (alive) setOn([...res.data.modules.filter((m) => m.enabled).map((m) => m.key.toUpperCase()), ...extra]);
       })
       .catch(() => {

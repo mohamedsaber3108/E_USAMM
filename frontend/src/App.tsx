@@ -111,6 +111,7 @@ const AdminProgramDeckSettings = lazy(() => import("./pages/AdminProgramDeckSett
 const AdminMasarSettings = lazy(() => import("./pages/AdminMasarSettings"));
 const AdminCohortDashboard = lazy(() => import("./pages/AdminCohortDashboard"));
 const AdminCohort = lazy(() => import("./pages/AdminCohort"));
+const AdminGradingQueue = lazy(() => import("./pages/AdminGradingQueue"));
 const AdminLiveNow = lazy(() => import("./pages/AdminLiveNow"));
 const AdminScenarios = lazy(() => import("./pages/AdminScenarios"));
 const AdminSimulationDaily = lazy(() => import("./pages/AdminSimulationDaily"));
@@ -296,6 +297,7 @@ function AnimatedRoutes() {
             <Route path="/admin/programs/masar" element={<AdminRoute><AdminMasarSettings /></AdminRoute>} />
             {/* Instructors are not staff, so this one is ProtectedRoute; the API answers 403 to everyone else. */}
             <Route path="/admin/programs/cohorts" element={<AdminRoute><AdminCohortDashboard /></AdminRoute>} />
+            <Route path="/admin/programs/grading" element={<ProtectedRoute><AdminGradingQueue /></ProtectedRoute>} />
             <Route path="/admin/programs/:id/cohorts/:cid" element={<AdminRoute><AdminCohort /></AdminRoute>} />
             <Route path="/admin/ops/live" element={<AdminRoute><AdminLiveNow /></AdminRoute>} />
             <Route path="/admin/simulations/scenarios" element={<AdminRoute><AdminScenarios /></AdminRoute>} />
