@@ -78,6 +78,11 @@ def send_email_in_background(
     if marketing_blocked(category):
         logger.info("Background email blocked (category=%r): not on the allowlist", category or "")
         return 0
+    from api.notifications import mail_pause
+
+    if mail_pause.direct_held(category):  # C8: a global pause stops this job (it is not requeued)
+        logger.info("Background email not sent (category=%r): mail is paused", category or "")
+        return 0
     msg = EmailMultiAlternatives(
         subject=subject,
         body=plain_body or "",

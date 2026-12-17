@@ -1,10 +1,14 @@
-"""C8: pause and resume of outbox sends, audited.
+"""C8: pause and resume of mail, audited.
 
-outbox.release asks holds(row) before it sends. A held row keeps its status (queued or
-pending_approval), so nothing is dropped and the next release_ready after resume sends it.
+Outbox rows: outbox.release asks holds(row) before it sends. A held row keeps its status
+(queued or pending_approval), so nothing is dropped and the next release after resume sends it.
+Direct sends (NotificationService.send_email_with_retry and the send_email_in_background job)
+ask direct_held(category): a global pause stops them. They are not stored, so a direct mail
+stopped by a pause is NOT queued for later; the caller sees False (or 0).
+Security mail is never paused: see SECURITY_CATEGORIES (the one place that defines the set).
 """
 
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.utils import timezone
 
@@ -16,6 +20,16 @@ from .models_pause import MailPause
 
 SCOPES = tuple(s for s, _ in MailPause.SCOPES)
 HELD_STATUSES = ("queued", "pending_approval")
+REASON_MAX = 200
+# Mail in these categories is ALWAYS sent, paused or not: password reset, email verification,
+# MFA and step-up codes, account security notices. Match is exact and case-sensitive.
+SECURITY_CATEGORIES = frozenset({
+    "password_reset", "email_verification", "mfa_code", "step_up_code", "account_security", "security",
+})
+
+
+def is_security(category):
+    return category in SECURITY_CATEGORIES
 
 
 def _check(scope, target_id):
@@ -29,21 +43,29 @@ def pause(scope, user, reason, target_id=0, request=None):
     target_id = _check(scope, target_id)
     if scope != "global" and not target_id:
         raise ValueError("target_id")
+    reason = reason or ""
+    if len(reason) > REASON_MAX:
+        raise ValueError("reason")
     with transaction.atomic():
         row = MailPause.objects.select_for_update().filter(scope=scope, target_id=target_id, active=True).first()
         if row is not None:
             return row, False
-        row = MailPause.objects.create(
-            scope=scope, target_id=target_id, reason=(reason or "")[:200], paused_by=user
-        )
+        try:
+            with transaction.atomic():  # savepoint: a concurrent create must not poison the outer block
+                row = MailPause.objects.create(scope=scope, target_id=target_id, reason=reason, paused_by=user)
+        except IntegrityError:
+            return MailPause.objects.get(scope=scope, target_id=target_id, active=True), False
         record(user, "mail_pause", "MailPause", object_id=row.pk, object_repr=str(row),
-               changes={"scope": scope, "target_id": target_id}, request=request, reason=reason or "")
+               changes={"scope": scope, "target_id": target_id}, request=request, reason=reason)
     return row, True
 
 
-def resume(scope, user, target_id=0, request=None):
-    """End a pause. Returns (MailPause or None, held_count). Held mail is kept, not sent here."""
+def resume(scope, user, target_id=0, request=None, reason=""):
+    """End a pause. Returns (MailPause or None, held count for this scope). Held mail is kept, not sent here."""
     target_id = _check(scope, target_id)
+    reason = reason or ""
+    if len(reason) > REASON_MAX:
+        raise ValueError("reason")
     with transaction.atomic():
         row = MailPause.objects.select_for_update().filter(scope=scope, target_id=target_id, active=True).first()
         if row is None:
@@ -51,8 +73,9 @@ def resume(scope, user, target_id=0, request=None):
         row.active, row.resumed_by, row.resumed_at = False, user, timezone.now()
         row.save(update_fields=["active", "resumed_by", "resumed_at"])
         record(user, "mail_resume", "MailPause", object_id=row.pk, object_repr=str(row),
-               changes={"scope": scope, "target_id": target_id}, request=request, reason=row.reason)
-    return row, held_count()
+               changes={"scope": scope, "target_id": target_id, "paused_reason": row.reason},
+               request=request, reason=reason)
+    return row, held_count(scope, target_id)
 
 
 def active():
@@ -63,8 +86,25 @@ def global_paused():
     return MailPause.objects.filter(active=True, scope="global").exists()
 
 
-def held_count():
-    return OutboxEmail.objects.filter(status__in=HELD_STATUSES).count()
+def direct_held(category):
+    """True when a direct (not stored) send of this category must stop now."""
+    return not is_security(category) and global_paused()
+
+
+def paused_mailbox_ids():
+    return set(active().filter(scope="mailbox").values_list("target_id", flat=True))
+
+
+def held_count(scope="global", target_id=0, exclude_category=None):
+    """Held outbox rows covered by this scope (global: all of them)."""
+    rows = OutboxEmail.objects.filter(status__in=HELD_STATUSES)
+    if exclude_category:
+        rows = rows.exclude(category=exclude_category)
+    if scope == "global":
+        return rows.count()
+    link = Q(campaign_id=target_id) if scope == "campaign" else Q(campaign__mailbox_id=target_id)
+    ids = CampaignRecipient.objects.filter(link, outbox__isnull=False).values("outbox_id")
+    return rows.filter(pk__in=ids).count()
 
 
 def holds(row):

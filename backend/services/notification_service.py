@@ -23,7 +23,8 @@ GMAIL_PATH_TAG = "gmail_path"
 # Streak, digest, re-engagement, new-course, reminder and promotion mail need
 # unsubscribe and consent first (P20-A3).
 ALLOWED_CATEGORIES = frozenset(
-    {"course_completion", "certificate", "enrollment", "achievement", "transactional"}
+    {"course_completion", "certificate", "enrollment", "achievement", "transactional",
+     "ops_digest"}  # ops_digest (C8): internal staff operations mail, not marketing
 )
 # Notification.notif_type -> category. Any type not listed here is blocked.
 NOTIF_TYPE_CATEGORIES = {"achievement": "achievement", "enrollment": "enrollment"}
@@ -129,6 +130,11 @@ class NotificationService:
         """
         if marketing_blocked(category):
             logger.info("Email blocked (category=%r): not on the allowlist", category or "")
+            return False
+        from api.notifications import mail_pause
+
+        if mail_pause.direct_held(category):  # C8: a global pause stops all but security mail
+            logger.info("Email not sent (category=%r): mail is paused", category or "")
             return False
 
         headers = None
