@@ -36,6 +36,7 @@ def rawmail(mid, sender, verified, when=None):
                    received_at=when or timezone.now(), verified=verified)
 
 
+@override_settings(TIMELINE_ENABLED=True)
 class WriteTests(TestCase):
     def setUp(self):
         self.staff = mk(1, is_staff=True)
@@ -94,12 +95,36 @@ class WriteTests(TestCase):
         self.assertNotIn("SECRET", entry.summary)
         self.assertEqual(InboxMessage.objects.count(), 3)  # storing is unchanged
 
+    def test_pause_after_claim_writes_no_sent_entry_until_really_sent(self):
+        row = queued(self.ann, "k1")
+        with mock.patch(SEND_PATH, return_value=mail_pause.PAUSED):
+            self.assertEqual(outbox.release(row.pk), "queued")
+        self.assertEqual(list(TimelineEntry.objects.values_list("kind", flat=True)), ["mail_held"])
+        self.assertEqual(outbox.release(row.pk), "sent")
+        self.assertEqual(sorted(TimelineEntry.objects.values_list("kind", flat=True)), ["mail_held", "mail_sent"])
+
+    def test_user_read_error_inside_the_hook_never_fails_the_send(self):
+        row = queued(self.ann, "k1")
+        with mock.patch.object(OutboxEmail, "user", new_callable=mock.PropertyMock, side_effect=RuntimeError("x")):
+            self.assertIsNone(timeline.record_outbox(row, "mail_sent"))
+
+    def test_flag_off_writes_nothing(self):
+        row = queued(self.ann, "k1")
+        with override_settings(TIMELINE_ENABLED=False):
+            self.assertEqual(outbox.release(row.pk), "sent")
+            mail_pause.pause("global", self.staff, "x")
+            outbox.release(queued(self.ann, "k2").pk)
+            box = make_box()
+            inbox_fetch.store(box, [rawmail("<v@x>", self.ann.email, True)])
+        self.assertEqual(TimelineEntry.objects.count(), 0)
+
     def test_labels_exist_in_both_languages(self):
         for kind, _ in TimelineEntry.KINDS:
             en, ar = timeline.LABELS[kind]
             self.assertTrue(en and ar)
 
 
+@override_settings(TIMELINE_ENABLED=True)
 class ReadAndPrivacyTests(TestCase):
     def setUp(self):
         self.staff = mk(1, is_staff=True)
@@ -135,11 +160,40 @@ class ReadAndPrivacyTests(TestCase):
         self.assertEqual(body["count"], 3)
         self.assertTrue(body["results"][0]["label_en"] and body["results"][0]["label_ar"])
 
-    def test_kind_filter_and_bad_offset(self):
+    def test_kind_filter_bad_kind_and_bad_offset(self):
         self.add(self.ann, 1)
         self.add(self.ann, 2, kind="inbox_message", src="inbox")
         self.assertEqual(self.get(self.staff, self.ann, kind="inbox_message").json()["count"], 1)
+        bad = self.get(self.staff, self.ann, kind="nope")
+        self.assertEqual((bad.status_code, bad.json()["code"]), (400, "bad_kind"))
+        self.assertEqual(self.get(self.staff, self.ann, kind="mail_sent,nope").status_code, 400)
         self.assertEqual(self.get(self.staff, self.ann, offset="x").status_code, 400)
+
+    def test_paging_limit_and_offset_past_the_first_page(self):
+        for n in range(55):
+            self.add(self.ann, n, ago=0)
+        first = self.get(self.staff, self.ann).json()
+        self.assertEqual((first["count"], first["limit"], len(first["results"])), (55, 50, 50))
+        second = self.get(self.staff, self.ann, offset=50).json()
+        self.assertEqual((second["offset"], len(second["results"])), (50, 5))
+        self.assertEqual(self.get(self.staff, self.ann, offset=500).json()["results"], [])
+
+    def test_flag_off_is_404_for_staff_but_denied_first_for_learner(self):
+        self.add(self.ann, 1)
+        with override_settings(TIMELINE_ENABLED=False):
+            self.assertEqual(self.get(self.staff, self.ann).status_code, 404)
+            self.assertEqual(self.get(self.bob, self.ann).status_code, 403)
+
+    def test_read_is_audited_without_entry_content(self):
+        from api.core.models import AdminAuditLog
+
+        self.add(self.ann, 1)
+        self.get(self.staff, self.ann)
+        log = AdminAuditLog.objects.get(reason="timeline read")
+        self.assertEqual((log.user, log.object_id, log.model_name), (self.staff, str(self.ann.pk), "TimelineEntry"))
+        self.assertNotIn("s1", str(log.changes))
+        self.get(self.staff, 99999)  # 404: nothing audited
+        self.assertEqual(AdminAuditLog.objects.filter(reason="timeline read").count(), 1)
 
     def test_registry_export_and_erase(self):
         self.add(self.ann, 1)
@@ -150,14 +204,27 @@ class ReadAndPrivacyTests(TestCase):
         self.ann.delete()
         self.assertEqual(list(TimelineEntry.objects.values_list("source_id", flat=True)), [2])
 
-    @override_settings(INBOX_RETENTION_DAYS=30)
-    def test_inbox_entries_follow_retention_but_mail_entries_stay(self):
-        self.add(self.ann, 1, kind="inbox_message", src="inbox", ago=40)
+    @override_settings(INBOX_RETENTION_DAYS=30, TIMELINE_RETENTION_DAYS=365)
+    def test_inbox_and_outbox_entries_follow_their_own_retention(self):
+        self.add(self.ann, 1, kind="inbox_message", src="inbox", ago=40)  # past 30
         self.add(self.ann, 2, kind="inbox_message", src="inbox", ago=5)
-        self.add(self.ann, 3, kind="mail_sent", src="outbox", ago=400)
+        self.add(self.ann, 3, kind="mail_sent", src="outbox", ago=400)  # past 365
+        self.add(self.ann, 4, kind="mail_sent", src="outbox", ago=100)  # kept: 100 < 365
         out = StringIO()
         call_command("purge_inbox", "--dry-run", stdout=out)
-        self.assertIn("would delete 1 timeline entries", out.getvalue())
-        self.assertEqual(TimelineEntry.objects.count(), 3)
+        self.assertIn("would delete 2 timeline entries", out.getvalue())
+        self.assertEqual(TimelineEntry.objects.count(), 4)
         call_command("purge_inbox", stdout=StringIO())
-        self.assertEqual(sorted(TimelineEntry.objects.values_list("source_id", flat=True)), [2, 3])
+        self.assertEqual(sorted(TimelineEntry.objects.values_list("source_id", flat=True)), [2, 4])
+
+    @override_settings(TIMELINE_ENABLED=False, INBOX_RETENTION_DAYS=30, TIMELINE_RETENTION_DAYS=10)
+    def test_purge_runs_with_the_flag_off(self):
+        self.add(self.ann, 1, ago=20)
+        call_command("purge_inbox", stdout=StringIO())
+        self.assertEqual(TimelineEntry.objects.count(), 0)
+
+    def test_retention_setting_parse_is_safe(self):
+        from config.settings import base
+
+        for raw, want in ((None, 365), ("", 365), ("x", 365), ("0", 365), ("-3", 365), ("30", 30)):
+            self.assertEqual(base._timeline_retention_days(raw), want)
