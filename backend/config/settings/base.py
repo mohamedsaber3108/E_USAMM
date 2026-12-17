@@ -373,6 +373,7 @@ DECK_GRAMMAR_ENABLED = practice_v2_flag(os.getenv("DECK_GRAMMAR_ENABLED"))  # E2
 DECK_HANDOUT_ENABLED = practice_v2_flag(os.getenv("DECK_HANDOUT_ENABLED"))  # E5 PDF handout of a deck; needs DECKS_ENABLED too. Arabic needs a DejaVu font on the server (DECK_HANDOUT_FONT_DIR)
 CAMPAIGNS_ENABLED = practice_v2_flag(os.getenv("CAMPAIGNS_ENABLED"))  # C4a to C4c campaign models, engine and views
 CAMPAIGN_SEND_ENABLED = practice_v2_flag(os.getenv("CAMPAIGN_SEND_ENABLED"))  # C4c real sending; ignored unless CAMPAIGNS_ENABLED is on too
+INBOX_AI_DRAFT_ENABLED = practice_v2_flag(os.getenv("INBOX_AI_DRAFT_ENABLED"))  # C5b: AI reply drafts for inbox mail. Off by default; drafts only, never sent
 INBOX_FETCH_ENABLED = practice_v2_flag(os.getenv("INBOX_FETCH_ENABLED"))  # C5a staff inbox: IMAP fetch, link, strip quotes. Off: 404 for staff
 INBOX_GMAIL_READ_ENABLED = practice_v2_flag(os.getenv("INBOX_GMAIL_READ_ENABLED"))  # C5a Gmail read path. Off until owner approval OA-14
 # C5a IMAP fallback when a mailbox has no imap_* keys in its secret: IMAP_HOST, IMAP_PORT, IMAP_USER, IMAP_PASSWORD (env names only)
