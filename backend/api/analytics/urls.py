@@ -9,6 +9,7 @@ from .views import (
     course_performance,
 )
 from .views_insights import AdminFunnelView, AdminHeatmapView, MyInsightsView
+from .views_room import RoomFeedView
 from .views_presence import HeartbeatView, OnlineNowView
 
 router = DefaultRouter()
@@ -20,6 +21,7 @@ urlpatterns = [
     path("my-insights/", MyInsightsView.as_view(), name="my-insights"),
     path("admin/funnel/", AdminFunnelView.as_view(), name="admin-funnel"),
     path("admin/heatmap/", AdminHeatmapView.as_view(), name="admin-heatmap"),
+    path("room-feed/", RoomFeedView.as_view(), name="room-feed"),
     path("heartbeat/", HeartbeatView.as_view(), name="presence-heartbeat"),
     path("online-now/", OnlineNowView.as_view(), name="presence-online-now"),
     path("", include(router.urls)),
