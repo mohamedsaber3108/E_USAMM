@@ -34,6 +34,7 @@ export const NAV_ITEM_KEYS: Record<string, string> = {
   programs: 'adminNav.items.programs',
   masarPrograms: 'adminNav.items.masarPrograms',
   cohortDashboard: 'adminNav.items.cohortDashboard',
+  programBuilder: 'adminNav.items.programBuilder',
   simulationScenarios: 'adminNav.items.simulationScenarios',
   simulationDaily: 'adminNav.items.simulationDaily',
   leaderboardAnalytics: 'adminNav.items.leaderboardAnalytics',
