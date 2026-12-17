@@ -10,6 +10,7 @@ from .views import (
 from .unsubscribe_views import UnsubscribeView
 from .views_ai_drafts import AIDraftApproveView, AIDraftView
 from .views_automations_admin import AutomationsAdminView
+from .views_pause import MailPauseView, MailResumeView
 from .views_campaigns import (
     CampaignApproveView, CampaignCancelView, CampaignDetailView, CampaignListView,
     CampaignPreviewView, CampaignReportView, CampaignSendNextBatchView, CampaignSendView,
@@ -39,6 +40,8 @@ urlpatterns = [
     path("admin/campaigns/<int:pk>/send-next-batch/", CampaignSendNextBatchView.as_view(), name="admin-campaign-send-next-batch"),
     path("admin/campaigns/<int:pk>/cancel/", CampaignCancelView.as_view(), name="admin-campaign-cancel"),
     path("admin/campaigns/<int:pk>/report/", CampaignReportView.as_view(), name="admin-campaign-report"),
+    path("admin/mail-pause/", MailPauseView.as_view(), name="admin-mail-pause"),
+    path("admin/mail-pause/resume/", MailResumeView.as_view(), name="admin-mail-resume"),
     path("", include("api.notifications.urls_inbox")),
     path("", include(router.urls)),
 ]

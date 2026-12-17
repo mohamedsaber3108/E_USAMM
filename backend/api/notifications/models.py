@@ -297,3 +297,4 @@ class EmailLog(models.Model):
 # P20 A3-T6 (C4a): campaign models live in their own file, imported so Django sees them.
 from .models_campaign import Campaign, CampaignRecipient, CampaignSchedule  # noqa: E402,F401
 from .models_inbox import InboxMessage, InboxThread  # noqa: E402,F401  (C5a)
+from .models_pause import DigestRun, MailPause  # noqa: E402,F401  (C8)
