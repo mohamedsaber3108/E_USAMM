@@ -55,6 +55,7 @@ describe('AdminNav', () => {
     expect(screen.getByRole('link', { name: 'adminNav.items.opsSegments' })).toBeTruthy(); // flag on and the page exists (WG-2)
     expect(screen.getByRole('link', { name: 'adminNav.items.opsAutomations' })).toBeTruthy(); // flag on and the page exists (WG-3)
     expect(screen.getByRole('link', { name: 'adminNav.items.opsPeopleImport' }).getAttribute('href')).toBe('/admin/people-import'); // WG-4
+    expect(screen.getByRole('link', { name: 'adminNav.items.opsCampaigns' }).getAttribute('href')).toBe('/admin/ops/campaigns'); // WG-5
     for (const i of allItems.filter((x) => isNavItemVisible(x, () => true))) {
       expect(screen.getByRole('link', { name: `adminNav.items.${i.labelKey}` })).toBeTruthy();
     }

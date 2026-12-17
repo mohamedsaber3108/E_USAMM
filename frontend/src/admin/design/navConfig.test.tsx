@@ -55,7 +55,7 @@ describe('admin nav config', () => {
   it('gives every Learner Ops entry its own flag, and only entries with a route are ready', () => {
     const ops = ADMIN_NAV_GROUPS.find((g) => g.key === 'learnerOps')!;
     expect(ops.items.map((i) => i.labelKey)).toEqual([
-      'opsLive', 'opsLearner360', 'opsSegments', 'opsMailboxes', 'opsAutomations', 'opsInbox', 'opsApprovals', 'opsPeopleImport',
+      'opsLive', 'opsLearner360', 'opsSegments', 'opsMailboxes', 'opsAutomations', 'opsInbox', 'opsApprovals', 'opsPeopleImport', 'opsCampaigns',
     ]);
     const flags = ops.items.map((i) => i.flag);
     expect(flags.every(Boolean)).toBe(true);
@@ -104,6 +104,21 @@ describe('grouped sidebar', () => {
     // Live now has a page (RQ-001) and its flag is on, so it shows. Entries without a page stay hidden.
     expect(within(nav).getByRole('link', { name: 'adminNav.items.opsLive' }).getAttribute('href')).toBe('/admin/ops/live');
     expect(within(nav).queryByRole('link', { name: 'adminNav.items.opsSegments' })).toBeNull();
+  });
+
+  it('shows the Campaigns link when ops_campaigns_enabled is in the flag list', async () => {
+    flagState.on = ['ops_campaigns_enabled'];
+    renderNav();
+    const nav = screen.getByRole('navigation');
+    expect((await within(nav).findByRole('link', { name: 'adminNav.items.opsCampaigns' })).getAttribute('href')).toBe('/admin/ops/campaigns');
+  });
+
+  it('hides the Campaigns link when the flag is absent from the list', async () => {
+    flagState.on = ['ops_approvals_enabled'];
+    renderNav();
+    const nav = screen.getByRole('navigation');
+    await within(nav).findByRole('link', { name: 'adminNav.items.opsApprovals' });
+    expect(within(nav).queryByRole('link', { name: 'adminNav.items.opsCampaigns' })).toBeNull();
   });
 
   it('renders every group and marks the active item', () => {

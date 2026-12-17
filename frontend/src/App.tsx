@@ -121,6 +121,7 @@ const AdminMailboxes = lazy(() => import("./pages/AdminMailboxes"));
 const AdminSegments = lazy(() => import("./pages/AdminSegments"));
 const AdminAutomations = lazy(() => import("./pages/AdminAutomations"));
 const AdminPeopleImport = lazy(() => import("./pages/AdminPeopleImport"));
+const AdminCampaigns = lazy(() => import("./pages/AdminCampaigns"));
 const AdminInbox = lazy(() => import("./pages/AdminInbox"));
 const AdminRoles = lazy(() => import("./pages/AdminRoles"));
 const AdminDirectory = lazy(() => import("./pages/AdminDirectory"));
@@ -294,6 +295,7 @@ function AnimatedRoutes() {
             <Route path="/admin/ops/segments" element={<AdminRoute><AdminSegments /></AdminRoute>} />
             <Route path="/admin/ops/automations" element={<AdminRoute><AdminAutomations /></AdminRoute>} />
             <Route path="/admin/people-import" element={<AdminRoute><AdminPeopleImport /></AdminRoute>} />
+            <Route path="/admin/ops/campaigns" element={<AdminRoute><AdminCampaigns /></AdminRoute>} />
             <Route path="/admin/inbox" element={<AdminRoute><AdminInbox /></AdminRoute>} />
             <Route path="/admin/access/roles" element={<AdminRoute><AdminRoles /></AdminRoute>} />
             <Route path="/admin/access/directory" element={<AdminRoute><AdminDirectory /></AdminRoute>} />
