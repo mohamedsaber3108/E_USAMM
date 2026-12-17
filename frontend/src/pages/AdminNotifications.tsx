@@ -11,6 +11,9 @@ import { listData } from '@/lib/listData';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { DirIcon } from '@/components/ui/DirIcon';
+import { Bdi } from '@/components/ui/Bdi';
+import { fmtDate, fmtNumber } from '@/lib/formatAdmin';
 import {
   Bell,
   Mail,
@@ -76,14 +79,8 @@ const EMAIL_STATUS_COLORS: Record<string, string> = {
   failed: 'bg-red-100 text-red-700 border-red-200',
 };
 
-const NOTIF_TYPES = [
-  { value: 'system', label: 'System', label_ar: 'نظام' },
-  { value: 'course', label: 'Course', label_ar: 'دورة' },
-  { value: 'achievement', label: 'Achievement', label_ar: 'إنجاز' },
-  { value: 'reminder', label: 'Reminder', label_ar: 'تذكير' },
-  { value: 'promotion', label: 'Promotion', label_ar: 'ترويج' },
-  { value: 'streak', label: 'Streak', label_ar: 'سلسلة' },
-];
+// Values only; labels come from t() in the component.
+const NOTIF_TYPE_OPTIONS = ['system', 'course', 'achievement', 'reminder', 'promotion', 'streak'];
 
 function StatCard({
   title,
@@ -92,7 +89,7 @@ function StatCard({
   color,
 }: {
   title: string;
-  value: number;
+  value: string;
   icon: React.ElementType;
   color: string;
 }) {
@@ -107,7 +104,7 @@ function StatCard({
           <div className="flex items-start justify-between">
             <div>
               <p className="text-sm font-medium text-gray-500 dark:text-gray-400">{title}</p>
-              <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">{value}</p>
+              <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1"><Bdi>{value}</Bdi></p>
             </div>
             <div className={`p-3 rounded-lg ${color}`}>
               <Icon className="w-5 h-5" />
@@ -147,10 +144,10 @@ function EmptyState({ message, icon: Icon }: { message: string; icon: React.Elem
 
 export default function AdminNotifications() {
   const navigate = useNavigate();
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user, isLoading: authLoading } = useAuth();
   const queryClient = useQueryClient();
-  const isAr = i18n.language === 'ar';
+  const lang = i18n.language;
   const isAdmin = user?.is_staff === true;
 
   const [typeFilter, setTypeFilter] = useState('all');
@@ -161,6 +158,28 @@ export default function AdminNotifications() {
   const [broadcastTitle, setBroadcastTitle] = useState('');
   const [broadcastBody, setBroadcastBody] = useState('');
   const [broadcastUrl, setBroadcastUrl] = useState('');
+
+  // Static t() calls on purpose, so the key test and the gate can see every key.
+  const typeLabel = (value: string) => {
+    if (value === 'system') return t('adminNotifications.types.system');
+    if (value === 'course') return t('adminNotifications.types.course');
+    if (value === 'achievement') return t('adminNotifications.types.achievement');
+    if (value === 'reminder') return t('adminNotifications.types.reminder');
+    if (value === 'promotion') return t('adminNotifications.types.promotion');
+    if (value === 'streak') return t('adminNotifications.types.streak');
+    if (value === 'social') return t('adminNotifications.types.social');
+    return value;
+  };
+  const emailStatusLabel = (value: string) => {
+    if (value === 'pending') return t('adminNotifications.emailStatus.pending');
+    if (value === 'sent') return t('adminNotifications.emailStatus.sent');
+    if (value === 'delivered') return t('adminNotifications.emailStatus.delivered');
+    if (value === 'opened') return t('adminNotifications.emailStatus.opened');
+    if (value === 'clicked') return t('adminNotifications.emailStatus.clicked');
+    if (value === 'bounced') return t('adminNotifications.emailStatus.bounced');
+    if (value === 'failed') return t('adminNotifications.emailStatus.failed');
+    return value;
+  };
 
   // Fetch stats
   const { data: stats } = useQuery<NotificationStats>({
@@ -207,18 +226,14 @@ export default function AdminNotifications() {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['admin-notifications'] });
       queryClient.invalidateQueries({ queryKey: ['admin-notification-stats'] });
-      toast.success(
-        isAr
-          ? `تم إرسال الإشعار إلى ${data.created} مستخدم`
-          : `Broadcast sent to ${data.created} users`
-      );
+      toast.success(t('adminNotifications.toast.broadcastSent', { count: fmtNumber(data.created, lang) }));
       setShowBroadcast(false);
       setBroadcastTitle('');
       setBroadcastBody('');
       setBroadcastUrl('');
     },
     onError: () => {
-      toast.error(isAr ? 'فشل إرسال الإشعار' : 'Failed to broadcast notification');
+      toast.error(t('adminNotifications.toast.broadcastFailed'));
     },
   });
 
@@ -230,10 +245,10 @@ export default function AdminNotifications() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-notifications'] });
       queryClient.invalidateQueries({ queryKey: ['admin-notification-stats'] });
-      toast.success(isAr ? 'تم حذف الإشعار' : 'Notification deleted');
+      toast.success(t('adminNotifications.toast.deleted'));
     },
     onError: () => {
-      toast.error(isAr ? 'فشل حذف الإشعار' : 'Failed to delete notification');
+      toast.error(t('adminNotifications.toast.deleteFailed'));
     },
   });
 
@@ -243,31 +258,34 @@ export default function AdminNotifications() {
       <div className="container mx-auto px-4 py-16 text-center">
         <ShieldOff className="w-16 h-16 text-red-400 mx-auto mb-4" />
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-          {isAr ? 'غير مصرح' : 'Unauthorized'}
+          {t('adminNotifications.unauthorized')}
         </h1>
-        <p className="text-gray-500">{isAr ? 'هذه الصفحة للمشرفين فقط' : 'This page is for administrators only'}</p>
+        <p className="text-gray-500">{t('adminNotifications.unauthorizedBody')}</p>
       </div>
     );
   }
 
+  const thClass = 'text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400';
+
   return (
     <>
-      <SEO title={isAr ? 'إدارة الإشعارات' : 'Notification Management'} />
+      <SEO title={t('adminNotifications.title')} />
       <div className="container mx-auto px-4 py-8">
         {/* Header */}
         <div className="flex items-center gap-4 mb-6">
           <button
             onClick={() => navigate('/admin')}
+            aria-label={t('adminNotifications.back')}
             className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
           >
-            <ArrowLeft className="w-5 h-5" />
+            <DirIcon><ArrowLeft className="w-5 h-5" /></DirIcon>
           </button>
           <div className="flex-1">
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-              {isAr ? 'إدارة الإشعارات' : 'Notification Management'}
+              {t('adminNotifications.title')}
             </h1>
             <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-              {isAr ? 'إشعارات المنصة وسجلات البريد الإلكتروني' : 'Platform notifications and email delivery logs'}
+              {t('adminNotifications.subtitle')}
             </p>
           </div>
           <button
@@ -275,33 +293,33 @@ export default function AdminNotifications() {
             className="inline-flex items-center gap-2 px-4 py-2 bg-teal-700 text-white rounded-lg hover:bg-teal-800 text-sm font-medium"
           >
             <Megaphone className="w-4 h-4" />
-            {isAr ? 'بث إشعار' : 'Broadcast'}
+            {t('adminNotifications.broadcast')}
           </button>
         </div>
 
         {/* Stats */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           <StatCard
-            title={isAr ? 'إجمالي الإشعارات' : 'Total Notifications'}
-            value={stats?.total ?? 0}
+            title={t('adminNotifications.stats.total')}
+            value={fmtNumber(stats?.total ?? 0, lang)}
             icon={Bell}
             color="bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400"
           />
           <StatCard
-            title={isAr ? 'غير مقروءة' : 'Unread'}
-            value={stats?.unread ?? 0}
+            title={t('adminNotifications.stats.unread')}
+            value={fmtNumber(stats?.unread ?? 0, lang)}
             icon={Eye}
             color="bg-amber-50 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400"
           />
           <StatCard
-            title={isAr ? 'رسائل مرسلة' : 'Emails Sent'}
-            value={stats?.emails_sent ?? 0}
+            title={t('adminNotifications.stats.emailsSent')}
+            value={fmtNumber(stats?.emails_sent ?? 0, lang)}
             icon={MailCheck}
             color="bg-green-50 text-green-600 dark:bg-green-900/30 dark:text-green-400"
           />
           <StatCard
-            title={isAr ? 'رسائل فاشلة' : 'Emails Failed'}
-            value={stats?.emails_failed ?? 0}
+            title={t('adminNotifications.stats.emailsFailed')}
+            value={fmtNumber(stats?.emails_failed ?? 0, lang)}
             icon={MailX}
             color="bg-red-50 text-red-600 dark:bg-red-900/30 dark:text-red-400"
           />
@@ -312,11 +330,11 @@ export default function AdminNotifications() {
           <TabsList>
             <TabsTrigger value="notifications">
               <Bell className="w-4 h-4 me-2" />
-              {isAr ? 'الإشعارات' : 'Notifications'}
+              {t('adminNotifications.tabs.notifications')}
             </TabsTrigger>
             <TabsTrigger value="emails">
               <Mail className="w-4 h-4 me-2" />
-              {isAr ? 'سجل البريد' : 'Email Logs'}
+              {t('adminNotifications.tabs.emails')}
             </TabsTrigger>
           </TabsList>
 
@@ -326,14 +344,16 @@ export default function AdminNotifications() {
               <CardHeader>
                 <div className="flex flex-col sm:flex-row justify-between gap-4">
                   <CardTitle className="text-lg">
-                    {isAr ? 'جميع الإشعارات' : 'All Notifications'}
+                    {t('adminNotifications.list.title')}
                   </CardTitle>
                   <div className="flex gap-2 flex-wrap">
                     <div className="relative">
                       <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                       <input
                         type="text"
-                        placeholder={isAr ? 'بحث...' : 'Search...'}
+                        dir="auto"
+                        placeholder={t('adminNotifications.search')}
+                        aria-label={t('adminNotifications.searchLabel')}
                         value={searchQuery}
                         onChange={e => setSearchQuery(e.target.value)}
                         className="ps-9 pe-3 py-2 border rounded-lg text-sm bg-white dark:bg-gray-800 dark:border-gray-600 w-48"
@@ -341,13 +361,14 @@ export default function AdminNotifications() {
                     </div>
                     <select
                       value={typeFilter}
+                      aria-label={t('adminNotifications.list.typeFilter')}
                       onChange={e => setTypeFilter(e.target.value)}
                       className="border rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-800 dark:border-gray-600"
                     >
-                      <option value="all">{isAr ? 'كل الأنواع' : 'All Types'}</option>
-                      {NOTIF_TYPES.map(t => (
-                        <option key={t.value} value={t.value}>
-                          {isAr ? t.label_ar : t.label}
+                      <option value="all">{t('adminNotifications.list.allTypes')}</option>
+                      {NOTIF_TYPE_OPTIONS.map(value => (
+                        <option key={value} value={value}>
+                          {typeLabel(value)}
                         </option>
                       ))}
                     </select>
@@ -361,7 +382,7 @@ export default function AdminNotifications() {
                   </div>
                 ) : notifications.length === 0 ? (
                   <EmptyState
-                    message={isAr ? 'لا توجد إشعارات' : 'No notifications found'}
+                    message={t('adminNotifications.list.empty')}
                     icon={Bell}
                   />
                 ) : (
@@ -369,21 +390,11 @@ export default function AdminNotifications() {
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b dark:border-gray-700">
-                          <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                            {isAr ? 'النوع' : 'Type'}
-                          </th>
-                          <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                            {isAr ? 'العنوان' : 'Title'}
-                          </th>
-                          <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                            {isAr ? 'القراءة' : 'Read'}
-                          </th>
-                          <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                            {isAr ? 'التاريخ' : 'Date'}
-                          </th>
-                          <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                            {isAr ? 'الإجراءات' : 'Actions'}
-                          </th>
+                          <th className={thClass}>{t('adminNotifications.cols.type')}</th>
+                          <th className={thClass}>{t('adminNotifications.cols.title')}</th>
+                          <th className={thClass}>{t('adminNotifications.cols.read')}</th>
+                          <th className={thClass}>{t('adminNotifications.cols.date')}</th>
+                          <th className={thClass}>{t('adminNotifications.cols.actions')}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -399,21 +410,29 @@ export default function AdminNotifications() {
                                 variant="outline"
                                 className={NOTIF_TYPE_COLORS[notif.notif_type] || 'bg-gray-100 text-gray-700'}
                               >
-                                {notif.notif_type}
+                                <Bdi>{typeLabel(notif.notif_type)}</Bdi>
                               </Badge>
                             </td>
                             <td className="py-3 px-2 max-w-[300px] truncate font-medium text-gray-900 dark:text-white">
-                              {notif.title}
+                              <Bdi>{notif.title}</Bdi>
                             </td>
                             <td className="py-3 px-2">
                               {notif.is_read ? (
-                                <CheckCircle className="w-4 h-4 text-green-500" />
+                                <CheckCircle
+                                  className="w-4 h-4 text-green-500"
+                                  role="img"
+                                  aria-label={t('adminNotifications.read')}
+                                />
                               ) : (
-                                <XCircle className="w-4 h-4 text-gray-400" />
+                                <XCircle
+                                  className="w-4 h-4 text-gray-400"
+                                  role="img"
+                                  aria-label={t('adminNotifications.unread')}
+                                />
                               )}
                             </td>
                             <td className="py-3 px-2 text-xs text-gray-500">
-                              {new Date(notif.created_at).toLocaleDateString(isAr ? 'ar' : 'en')}
+                              <Bdi>{fmtDate(notif.created_at, lang)}</Bdi>
                             </td>
                             <td className="py-3 px-2">
                               <button
@@ -421,7 +440,7 @@ export default function AdminNotifications() {
                                 disabled={deleteMutation.isPending}
                                 className="text-red-600 hover:text-red-700 text-xs font-medium disabled:opacity-50"
                               >
-                                {isAr ? 'حذف' : 'Delete'}
+                                {t('adminNotifications.delete')}
                               </button>
                             </td>
                           </motion.tr>
@@ -437,7 +456,7 @@ export default function AdminNotifications() {
             {stats?.by_type && Object.keys(stats.by_type).length > 0 && (
               <Card className="mt-4">
                 <CardHeader>
-                  <CardTitle className="text-lg">{isAr ? 'حسب النوع' : 'By Type'}</CardTitle>
+                  <CardTitle className="text-lg">{t('adminNotifications.list.byType')}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="flex flex-wrap gap-3">
@@ -450,9 +469,9 @@ export default function AdminNotifications() {
                           variant="outline"
                           className={NOTIF_TYPE_COLORS[type] || 'bg-gray-100 text-gray-700'}
                         >
-                          {type}
+                          <Bdi>{typeLabel(type)}</Bdi>
                         </Badge>
-                        <span className="font-bold text-gray-900 dark:text-white">{count}</span>
+                        <span className="font-bold text-gray-900 dark:text-white"><Bdi>{fmtNumber(count, lang)}</Bdi></span>
                       </div>
                     ))}
                   </div>
@@ -467,14 +486,16 @@ export default function AdminNotifications() {
               <CardHeader>
                 <div className="flex flex-col sm:flex-row justify-between gap-4">
                   <CardTitle className="text-lg">
-                    {isAr ? 'سجل البريد الإلكتروني' : 'Email Delivery Logs'}
+                    {t('adminNotifications.emails.title')}
                   </CardTitle>
                   <div className="flex gap-2 flex-wrap">
                     <div className="relative">
                       <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                       <input
                         type="text"
-                        placeholder={isAr ? 'بحث...' : 'Search...'}
+                        dir="auto"
+                        placeholder={t('adminNotifications.search')}
+                        aria-label={t('adminNotifications.searchLabel')}
                         value={emailSearch}
                         onChange={e => setEmailSearch(e.target.value)}
                         className="ps-9 pe-3 py-2 border rounded-lg text-sm bg-white dark:bg-gray-800 dark:border-gray-600 w-48"
@@ -482,15 +503,16 @@ export default function AdminNotifications() {
                     </div>
                     <select
                       value={emailStatusFilter}
+                      aria-label={t('adminNotifications.emails.statusFilter')}
                       onChange={e => setEmailStatusFilter(e.target.value)}
                       className="border rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-800 dark:border-gray-600"
                     >
-                      <option value="all">{isAr ? 'كل الحالات' : 'All Statuses'}</option>
-                      <option value="sent">{isAr ? 'مرسل' : 'Sent'}</option>
-                      <option value="delivered">{isAr ? 'مسلم' : 'Delivered'}</option>
-                      <option value="failed">{isAr ? 'فاشل' : 'Failed'}</option>
-                      <option value="bounced">{isAr ? 'مرتد' : 'Bounced'}</option>
-                      <option value="pending">{isAr ? 'معلق' : 'Pending'}</option>
+                      <option value="all">{t('adminNotifications.emails.allStatuses')}</option>
+                      <option value="sent">{t('adminNotifications.emailStatus.sent')}</option>
+                      <option value="delivered">{t('adminNotifications.emailStatus.delivered')}</option>
+                      <option value="failed">{t('adminNotifications.emailStatus.failed')}</option>
+                      <option value="bounced">{t('adminNotifications.emailStatus.bounced')}</option>
+                      <option value="pending">{t('adminNotifications.emailStatus.pending')}</option>
                     </select>
                   </div>
                 </div>
@@ -502,7 +524,7 @@ export default function AdminNotifications() {
                   </div>
                 ) : emailLogs.length === 0 ? (
                   <EmptyState
-                    message={isAr ? 'لا توجد سجلات' : 'No email logs found'}
+                    message={t('adminNotifications.emails.empty')}
                     icon={Mail}
                   />
                 ) : (
@@ -510,21 +532,11 @@ export default function AdminNotifications() {
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b dark:border-gray-700">
-                          <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                            {isAr ? 'النوع' : 'Type'}
-                          </th>
-                          <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                            {isAr ? 'الموضوع' : 'Subject'}
-                          </th>
-                          <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                            {isAr ? 'المستلم' : 'Recipient'}
-                          </th>
-                          <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                            {isAr ? 'الحالة' : 'Status'}
-                          </th>
-                          <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                            {isAr ? 'التاريخ' : 'Date'}
-                          </th>
+                          <th className={thClass}>{t('adminNotifications.cols.type')}</th>
+                          <th className={thClass}>{t('adminNotifications.cols.subject')}</th>
+                          <th className={thClass}>{t('adminNotifications.cols.recipient')}</th>
+                          <th className={thClass}>{t('adminNotifications.cols.status')}</th>
+                          <th className={thClass}>{t('adminNotifications.cols.date')}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -537,25 +549,25 @@ export default function AdminNotifications() {
                           >
                             <td className="py-3 px-2">
                               <Badge variant="outline" className="bg-gray-50 text-gray-600 border-gray-200 text-[10px]">
-                                {log.email_type}
+                                <Bdi dir="ltr">{log.email_type}</Bdi>
                               </Badge>
                             </td>
                             <td className="py-3 px-2 max-w-[250px] truncate font-medium text-gray-900 dark:text-white">
-                              {log.subject}
+                              <Bdi>{log.subject}</Bdi>
                             </td>
                             <td className="py-3 px-2 text-xs text-gray-500">
-                              {log.recipient_email}
+                              <Bdi dir="ltr">{log.recipient_email}</Bdi>
                             </td>
                             <td className="py-3 px-2">
                               <Badge
                                 variant="outline"
                                 className={EMAIL_STATUS_COLORS[log.status] || 'bg-gray-100 text-gray-700'}
                               >
-                                {log.status}
+                                <Bdi>{emailStatusLabel(log.status)}</Bdi>
                               </Badge>
                             </td>
                             <td className="py-3 px-2 text-xs text-gray-500">
-                              {new Date(log.created_at).toLocaleDateString(isAr ? 'ar' : 'en')}
+                              <Bdi>{fmtDate(log.created_at, lang)}</Bdi>
                             </td>
                           </motion.tr>
                         ))}
@@ -578,28 +590,34 @@ export default function AdminNotifications() {
             >
               <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
                 <Megaphone className="w-5 h-5" />
-                {isAr ? 'بث إشعار للجميع' : 'Broadcast System Notification'}
+                {t('adminNotifications.modal.title')}
               </h3>
               <div className="space-y-3">
                 <input
                   type="text"
+                  dir="auto"
                   value={broadcastTitle}
                   onChange={e => setBroadcastTitle(e.target.value)}
-                  placeholder={isAr ? 'عنوان الإشعار' : 'Notification title'}
+                  placeholder={t('adminNotifications.modal.titlePlaceholder')}
+                  aria-label={t('adminNotifications.modal.titlePlaceholder')}
                   className="w-full border rounded-lg p-3 text-sm bg-white dark:bg-gray-800 dark:border-gray-600"
                 />
                 <textarea
+                  dir="auto"
                   value={broadcastBody}
                   onChange={e => setBroadcastBody(e.target.value)}
-                  placeholder={isAr ? 'محتوى الإشعار' : 'Notification body'}
+                  placeholder={t('adminNotifications.modal.bodyPlaceholder')}
+                  aria-label={t('adminNotifications.modal.bodyPlaceholder')}
                   className="w-full border rounded-lg p-3 text-sm bg-white dark:bg-gray-800 dark:border-gray-600 resize-none"
                   rows={3}
                 />
                 <input
                   type="text"
+                  dir="auto"
                   value={broadcastUrl}
                   onChange={e => setBroadcastUrl(e.target.value)}
-                  placeholder={isAr ? 'رابط الإجراء (اختياري)' : 'Action URL (optional)'}
+                  placeholder={t('adminNotifications.modal.urlPlaceholder')}
+                  aria-label={t('adminNotifications.modal.urlPlaceholder')}
                   className="w-full border rounded-lg p-3 text-sm bg-white dark:bg-gray-800 dark:border-gray-600"
                 />
               </div>
@@ -608,7 +626,7 @@ export default function AdminNotifications() {
                   onClick={() => setShowBroadcast(false)}
                   className="px-4 py-2 text-sm rounded-lg border hover:bg-gray-50 dark:hover:bg-gray-800"
                 >
-                  {isAr ? 'إلغاء' : 'Cancel'}
+                  {t('adminNotifications.modal.cancel')}
                 </button>
                 <button
                   onClick={() =>
@@ -622,8 +640,8 @@ export default function AdminNotifications() {
                   className="px-4 py-2 text-sm rounded-lg bg-teal-700 text-white hover:bg-teal-800 disabled:opacity-50 inline-flex items-center gap-2"
                 >
                   {broadcastMutation.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
-                  <Send className="w-4 h-4" />
-                  {isAr ? 'بث' : 'Send Broadcast'}
+                  <DirIcon><Send className="w-4 h-4" /></DirIcon>
+                  {t('adminNotifications.modal.send')}
                 </button>
               </div>
             </motion.div>
