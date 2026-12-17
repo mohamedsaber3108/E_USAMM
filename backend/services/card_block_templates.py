@@ -4,7 +4,7 @@ Each template tells the generator what a block is for, how to fill its ``beat.da
 example that passes ``card_elements.validate_element`` (a test checks this). The AI writes data only,
 never code or markup. EN and AR text, ``alt`` and ``fallback`` are always required.
 
-shortcut: only the G1a and G1j blocks have a template; the other blocks join as their G1 family lands.
+shortcut: only the G1a, G1j and G1k blocks have a template; the other blocks join as their G1 family lands.
 """
 
 from __future__ import annotations
@@ -19,6 +19,8 @@ def _p(en: str, ar: str) -> Dict[str, str]:
 G1A_BLOCKS = ("metric_panel", "toggle_compare", "scale_stepper", "tradeoff_matrix", "layered_zoom", "timeline_scrub")
 
 G1J_BLOCKS = ("document_annotate", "conversation_sim", "persona_card")
+
+G1K_BLOCKS = ("self_explanation", "confidence_slider", "source_note", "expert_tip", "common_mistake")
 
 _ALT = {"alt": _p("Alt text for the figure", "نص بديل للشكل"), "fallback": _p("Static caption of the figure", "وصف ثابت للشكل")}
 
@@ -74,5 +76,30 @@ BLOCK_TEMPLATES: Dict[str, Dict[str, object]] = {
         "rules": "persona is a text pair (name and role). 1 to 24 goals and 1 to 24 pains, each a text pair.",
         "example": {"persona": _p("Salma, online buyer", "سلمى، مشترية عبر الإنترنت"),
                     "goals": [_p("Pay in one tap", "الدفع بلمسة واحدة")], "pains": [_p("Slow checkout", "دفع بطيء")], **_ALT},
+    },
+    "self_explanation": {
+        "use_when": "After an idea, the learner writes it in their own words. The box only counts words (5 or more to continue). No AI reads or grades the text.",
+        "rules": "prompt is one question as a text pair, up to 240 characters. Plain text only. Do not write an answer key or a model answer.",
+        "example": {"prompt": _p("Explain in your own words why a cache makes pages faster.", "اشرح بكلماتك لماذا تجعل الذاكرة المؤقتة الصفحات أسرع."), **_ALT},
+    },
+    "confidence_slider": {
+        "use_when": "Before an answer is shown, the learner rates how sure they are (guess to certain). Not graded.",
+        "rules": "prompt is one question as a text pair, up to 240 characters. Plain text only.",
+        "example": {"prompt": _p("How sure are you about your answer?", "ما مدى ثقتك في إجابتك؟"), **_ALT},
+    },
+    "source_note": {
+        "use_when": "A fact needs its source named (a report, a law, a paper). Real sources only. Never invent one.",
+        "rules": "source is short plain text, up to 64 characters, no markup, no link.",
+        "example": {"source": "WHO 2023", **_ALT},
+    },
+    "expert_tip": {
+        "use_when": "One practical tip a professional would give. A callout, no motion.",
+        "rules": "text is a text pair, up to 240 characters. Plain text only. One tip, not a list.",
+        "example": {"text": _p("Measure first, then tune.", "قِس أولا ثم حسّن."), **_ALT},
+    },
+    "common_mistake": {
+        "use_when": "A mistake learners often make, and what to do instead. A callout, no motion.",
+        "rules": "text is a text pair, up to 240 characters. Plain text only. Name the mistake and the fix in the same text.",
+        "example": {"text": _p("Tuning before measuring. Measure first.", "التحسين قبل القياس. ابدأ بالقياس."), **_ALT},
     },
 }
