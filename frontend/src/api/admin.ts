@@ -454,6 +454,61 @@ export interface UserGrant {
   active: boolean;
 }
 
+export interface BuilderBrief {
+  title: string;
+  audience: string;
+  goal: string;
+  level: 'beginner' | 'intermediate' | 'advanced';
+  language: 'en' | 'ar';
+  session_count: number;
+}
+export interface BuilderOutlineSession {
+  order: number;
+  title_en: string;
+  title_ar: string;
+  objectives: string[];
+}
+export interface BuilderOutline {
+  id: number;
+  job_id: number;
+  number: number;
+  status: string;
+  sessions: BuilderOutlineSession[];
+}
+export interface BuilderJob {
+  id: number;
+  title: string;
+  brief: Partial<BuilderBrief>;
+  status: string;
+  program_id: number | null;
+  outlines?: BuilderOutline[];
+}
+export interface BuilderSession {
+  id: number;
+  session_order: number;
+  status: string;
+  issues: unknown[];
+  error: unknown;
+}
+export interface BuilderBand {
+  id: number;
+  status: string;
+  low: string;
+  high: string;
+  currency: string;
+  rationale: string;
+  applied: boolean;
+}
+export interface BuilderCosts {
+  tokens_in: number;
+  tokens_out: number;
+  usd: string | null;
+  usd_known_part: string;
+  usd_reason: string;
+  usd_reason_ar: string;
+  rows: { id: number; step: string; tokens_in: number; tokens_out: number; usd: string | null }[];
+}
+
 export const adminApi = {
   // ── Users (api/admin_ai) ──────────────────────────────────────────────
   users: {
@@ -522,6 +577,25 @@ export const adminApi = {
 
   // RQ-082: answers 404 while PROGRAMS_CERT_RULES_ENABLED is off (it is a setting, not a module switch).
   certRulesProbe: () => client.get('/programs/admin/certificates/overview/'),
+
+  // B2: answers 404 while PROGRAM_BUILDER_ENABLED is off (a setting, not a module switch).
+  builderProbe: () => client.get('/programs/admin/program-builder/jobs/'),
+
+  // B2: program builder wizard. Only the existing B1a/B1b/B1c staff routes. Nothing here sets a price.
+  programBuilder: {
+    createJob: (body: BuilderBrief) => client.post<BuilderJob>('/programs/admin/program-builder/jobs/', body),
+    getJob: (id: number) => client.get<BuilderJob>(`/programs/admin/program-builder/jobs/${id}/`),
+    makeOutline: (id: number) => client.post<BuilderOutline>(`/programs/admin/program-builder/jobs/${id}/outline/`),
+    startSessions: (outlineId: number) =>
+      client.post<{ queued: number }>(`/programs/admin/program-builder/outlines/${outlineId}/sessions/`),
+    listSessions: (outlineId: number) =>
+      client.get<{ results: BuilderSession[] }>(`/programs/admin/program-builder/outlines/${outlineId}/sessions/`),
+    listBands: (id: number) =>
+      client.get<{ results: BuilderBand[]; note: string; note_ar: string }>(`/programs/admin/program-builder/jobs/${id}/price-band/`),
+    suggestBand: (id: number) =>
+      client.post<BuilderBand>(`/programs/admin/program-builder/jobs/${id}/price-band/`),
+    costs: (id: number) => client.get<BuilderCosts>(`/programs/admin/program-builder/jobs/${id}/costs/`),
+  },
 
   featureFlags: {
     list: () => client.get<FeatureFlagsResponse>('/admin/feature-flags/'),
