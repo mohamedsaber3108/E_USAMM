@@ -1,8 +1,10 @@
 """B8a: sponsor proposals. The AI gateway is mocked: no real call, no spend."""
 import json
+from datetime import timedelta
 from unittest import mock
 
 from django.test import override_settings
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from api.core.models import AdminAuditLog
@@ -143,13 +145,48 @@ class AiDraftTests(ProposalBase):
         self.assertEqual(service._call_api.call_count, 5)
 
 
+class StaleRowTests(ProposalBase):
+    def test_stale_generating_rows_do_not_count_and_are_cleaned(self):
+        old = timezone.now() - timedelta(minutes=30)
+        stale = [SponsorProposal.objects.create(sponsor=self.sponsor, title="", status="generating", ai_generated=True)
+                 for _ in range(5)]
+        SponsorProposal.objects.filter(pk__in=[s.pk for s in stale]).update(created_at=old)
+        keep = SponsorProposal.objects.create(sponsor=self.sponsor, title="mine", status="draft")  # manual draft
+        patcher, service = fake_ai(GOOD)
+        with patcher:
+            r = self.client.post(self.ai_url, {}, format="json")
+        self.assertEqual(r.status_code, 201, r.content)
+        self.assertFalse(SponsorProposal.objects.filter(pk__in=[s.pk for s in stale]).exists())
+        self.assertTrue(SponsorProposal.objects.filter(pk=keep.pk).exists())
+
+    def test_fresh_generating_row_still_blocks(self):
+        SponsorProposal.objects.create(sponsor=self.sponsor, title="", status="generating", ai_generated=True)
+        patcher, service = fake_ai(GOOD)
+        with patcher:
+            r = self.client.post(self.ai_url, {}, format="json")
+        self.assertEqual(r.status_code, 409)
+        service._call_api.assert_not_called()
+
+
 class LogoTests(ProposalBase):
-    def test_logo_only_when_signed_in_every_api_answer(self):
+    def test_staff_sees_logo_and_flag_public_hides_until_signed(self):
+        logo = "https://acme.test/logo.png"
         for status, shown in ((Sponsor.AGREEMENT_PROSPECT, False), (Sponsor.AGREEMENT_PENDING, False),
                               (Sponsor.AGREEMENT_ENDED, False), (Sponsor.AGREEMENT_SIGNED, True)):
             Sponsor.objects.filter(pk=self.sponsor.pk).update(agreement_status=status)
-            one = self.client.get(f"{API}sponsors/{self.sponsor.pk}/").json()["logo_url"]
-            many = self.client.get(f"{API}sponsors/").json()["results"][0]["logo_url"]
-            expected = "https://acme.test/logo.png" if shown else ""
-            self.assertEqual((one, many), (expected, expected), status)
-            self.assertEqual(Sponsor.objects.get(pk=self.sponsor.pk).public_data()["logo_url"], expected)
+            one = self.client.get(f"{API}sponsors/{self.sponsor.pk}/").json()
+            many = self.client.get(f"{API}sponsors/").json()["results"][0]
+            for body in (one, many):
+                self.assertEqual((body["logo_url"], body["logo_visible"]), (logo, shown), status)
+            self.assertEqual(Sponsor.objects.get(pk=self.sponsor.pk).public_data()["logo_url"], logo if shown else "")
+
+    def test_staff_get_then_patch_whole_object_keeps_logo(self):
+        url = f"{API}sponsors/{self.sponsor.pk}/"
+        body = self.client.get(url).json()
+        body["name"] = "Acme 2"
+        r = self.client.patch(url, body, format="json")
+        self.assertEqual(r.status_code, 200, r.content)
+        self.assertEqual(r.json()["logo_url"], "https://acme.test/logo.png")
+        self.sponsor.refresh_from_db()
+        self.assertEqual((self.sponsor.name, self.sponsor.logo_url), ("Acme 2", "https://acme.test/logo.png"))
+        self.assertEqual(self.sponsor.public_data()["logo_url"], "")
