@@ -27,6 +27,8 @@ class InboxThread(models.Model):
 class InboxMessage(models.Model):
     LINK_CHOICES = [("none", "None"), ("address", "Address"), ("ambiguous", "Ambiguous"), ("unverified", "Unverified")]
     STATUS_CHOICES = [("new", "New"), ("read", "Read"), ("handled", "Handled")]
+    REVIEW_CHOICES = [("new", "New"), ("drafted", "Drafted"), ("approved", "Approved"),
+                      ("rejected", "Rejected"), ("sent", "Sent")]
 
     thread = models.ForeignKey(InboxThread, on_delete=models.CASCADE, related_name="messages")
     external_id = models.CharField(max_length=200)  # Message-ID header or provider id; unique per thread's mailbox
@@ -45,6 +47,21 @@ class InboxMessage(models.Model):
     draft_text = models.TextField(blank=True, default="", db_default="")
     draft_confidence = models.FloatField(null=True, blank=True)
     draft_sources = models.JSONField(default=list, db_default=[], blank=True)
+    # Written by C6 only: staff review of the AI draft. `status` above is the read state; this is the review state.
+    review_state = models.CharField(max_length=10, choices=REVIEW_CHOICES, default="new", db_default="new")
+    assigned_to = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+",
+    )
+    approved_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+",
+    )
+    approved_at = models.DateTimeField(null=True, blank=True)
+    rejected_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+",
+    )
+    rejected_at = models.DateTimeField(null=True, blank=True)
+    reject_reason = models.CharField(max_length=300, blank=True, default="", db_default="")
+    sla_due_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

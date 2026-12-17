@@ -10,8 +10,9 @@ import { Bell, Loader2 } from 'lucide-react';
 import { fmtNumber } from '@/lib/formatAdmin';
 import { Bdi } from '@/components/ui/Bdi';
 import { useAdminGuard, AdminPageHeader, AdminLoadingSkeleton } from '@/components/admin/AdminShared';
+import InboxMailPanel, { useInboxMail } from '@/components/admin/InboxMailPanel';
 
-type View = 'open' | 'acked';
+type View = 'open' | 'acked' | 'mail';
 
 const SEVERITY_CLASS: Record<AdminInboxRow['severity'], string> = {
   info: 'bg-blue-100 text-blue-800 border-blue-200 dark:bg-blue-900/30 dark:text-blue-200',
@@ -21,15 +22,18 @@ const SEVERITY_CLASS: Record<AdminInboxRow['severity'], string> = {
 
 export default function AdminInbox() {
   const { t, i18n } = useTranslation();
-  const { isLoading: authLoading, isAdmin } = useAdminGuard();
+  const { user, isLoading: authLoading, isAdmin } = useAdminGuard();
+  // C6: the mail tab shows only when the mail list loads and INBOX_AI_DRAFT_ENABLED is on.
+  const mailProbe = useInboxMail(false, !!isAdmin);
+  const mailOn = mailProbe.data?.ai_draft_enabled === true;
   const queryClient = useQueryClient();
   const [view, setView] = useState<View>('open');
   const [ackError, setAckError] = useState(false);
 
   const { data, isLoading, isError, refetch, isFetching } = useQuery({
     queryKey: ['admin-inbox', view],
-    queryFn: async () => (await adminApi.inbox.list(view)).data,
-    enabled: !!isAdmin,
+    queryFn: async () => (await adminApi.inbox.list(view === 'acked' ? 'acked' : 'open')).data,
+    enabled: !!isAdmin && view !== 'mail',
   });
 
   const ack = useMutation({
@@ -81,6 +85,11 @@ export default function AdminInbox() {
         <button type="button" aria-pressed={view === 'acked'} className={tab('acked')} onClick={() => setView('acked')}>
           {t('adminInbox.acked')}
         </button>
+        {mailOn && (
+          <button type="button" aria-pressed={view === 'mail'} className={tab('mail')} onClick={() => setView('mail')}>
+            {t('adminInbox.mail.tab')}
+          </button>
+        )}
       </div>
 
       {ackError && (
@@ -89,7 +98,9 @@ export default function AdminInbox() {
         </p>
       )}
 
-      {isLoading ? (
+      {view === 'mail' && mailOn ? (
+        <InboxMailPanel userId={(user as { id?: number } | undefined)?.id} />
+      ) : isLoading ? (
         <div className="flex justify-center py-20" role="status" aria-label={t('adminInbox.loading')}>
           <Loader2 className="w-8 h-8 animate-spin text-gray-400" aria-hidden="true" />
         </div>
