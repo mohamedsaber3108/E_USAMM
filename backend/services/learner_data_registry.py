@@ -21,6 +21,8 @@ LEARNER_DATA = [
     ("courses.H5PXapiEvent", "user"),  # P27-08a
     ("gamification.RoomPoint", "user"),  # E4: room points (its tracking rows are LearningEvent, listed above)
     ("analytics.ExperimentAssignment", "user"),  # P27-15
+    ("learning.ReviewItem", "user"),  # J02 / P27-02
+    ("learning.ReviewLog", "user"),  # J02 / P27-02
 ]
 
 

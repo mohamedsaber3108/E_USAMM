@@ -117,6 +117,14 @@ def feature_on(user, key):
     return entitlements.has(user, key)
 
 
+def enforce_feature(user, key, units=1, idempotency_key=None):
+    """Count units of a metered feature. Raises EntitlementDenied (402) at the cap, only when the flag
+    entitlements.enforce is on. Review (J02) asks here, so only allowed modules reach the resolver."""
+    from services import entitlements
+
+    return entitlements.enforce(user, key, units=units, idempotency_key=idempotency_key)
+
+
 def require_course_access(request, course):
     """Raise CourseAccessLocked (403) when the flag is on and the user may not open the course."""
     decision = evaluate(request, course)
