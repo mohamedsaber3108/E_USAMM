@@ -268,6 +268,7 @@ OTHER_TIERS = [
     (r"^api/v1/ops/landing-sections/", "PUBLIC"),  # public landing page reads its section order (tests_landing_sections)
     (r"^api/v1/auth/(staff-mfa/|sessions/revoke/|users/me|user/$)", "AUTH"),
     (r"^api/v1/auth/", "PUBLIC"),  # login, register, social, cognito, password reset (open by design)
+    (r"^api/v1/simulations/sim/v2/instructor/", "AUTH"),  # H5b: instructor run routes; anon GET and POST must be 401/403
     (r"^(api/schema/|swagger/)", "ADMIN_SITE"),  # config/urls.py wraps both in staff_member_required
     (r"^(api/v1/$|i18n/|seo/|sitemap\.xml)", "PUBLIC"),
 ]
