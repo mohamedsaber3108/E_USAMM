@@ -11,6 +11,7 @@ import { pricingAdminApi, type PackageVersionStatus, type PricingVersion } from 
 import ApiError, { readApiError } from '@/admin/packages/ApiError';
 import VersionEditor from '@/admin/packages/VersionEditor';
 import ComparePanel from '@/admin/packages/ComparePanel';
+import { Bdi } from '@/components/ui/Bdi';
 
 const BADGE: Record<PackageVersionStatus, string> = {
   active: 'bg-green-100 text-green-700 border-green-200 dark:bg-green-900/30 dark:text-green-300',
@@ -44,6 +45,14 @@ export default function AdminPackages() {
     enabled: !!isAdmin && !!code,
     retry: false,
   });
+
+  // Static map: no run-time t() key. An unknown status from the server shows raw.
+  const statusLabel = (s: string) => {
+    if (s === 'active') return t('adminPackages.status.active');
+    if (s === 'draft') return t('adminPackages.status.draft');
+    if (s === 'archived') return t('adminPackages.status.archived');
+    return <Bdi>{s}</Bdi>;
+  };
 
   if (authLoading) return <AdminLoadingSkeleton statCards={3} />;
   if (!isAdmin) return <Navigate to="/" replace />;
@@ -97,7 +106,7 @@ export default function AdminPackages() {
                 {(pkgs.data ?? []).map((p) => (
                   <Card key={p.code} data-testid={`pkg-${p.code}`} className={code === p.code ? 'ring-2 ring-teal-600' : ''}>
                     <CardContent className="space-y-1 py-4 text-start">
-                      <p className="font-semibold">{isAr && p.name_ar ? p.name_ar : p.name}</p>
+                      <p className="font-semibold"><Bdi>{isAr && p.name_ar ? p.name_ar : p.name}</Bdi></p>
                       <bdi dir="ltr" className="block font-mono text-xs text-gray-500">{p.code}</bdi>
                       <p className="text-xs text-gray-600 dark:text-gray-300">
                         {t('adminPackages.versionsCount', { count: p.versions })}
@@ -144,7 +153,7 @@ export default function AdminPackages() {
                     >
                       <bdi dir="ltr">v{v.version}</bdi>
                       <Badge className={BADGE[v.status]} data-testid={`status-${v.version}`}>
-                        {t(`adminPackages.status.${v.status}`)}
+                        {statusLabel(v.status)}
                       </Badge>
                     </button>
                   </li>
