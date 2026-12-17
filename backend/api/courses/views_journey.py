@@ -102,6 +102,9 @@ class JourneyOutlineView(JourneyBaseView):
         data = journey_service.outline(course, request.user)
         data["mastery_ux"] = learn_mastery_ux.enabled()  # P02 S2: the player shows the extra UI only when true
         data["optional_card_ids"] = learn_mastery_ux.optional_card_ids(request.user, course)  # T08
+        data["hint_ladders"] = flag_on("HINT_LADDERS_ENABLED")  # P27-04b: the player draws the hint UI only when true
+        # P27-04b fix-1: true only when hints really change credit (flag on AND HINT_WEIGHTS_MODE live).
+        data["hints_affect_credit"] = flag_on("HINT_LADDERS_ENABLED") and hint_weights_mode() == "live"
         return Response(data)
 
 
@@ -148,7 +151,16 @@ class JourneyCardView(JourneyBaseView):
             raise Http404
         if not allowed:
             return self.locked(reason)
-        response = Response(public_card(card))
+        data = dict(public_card(card))
+        if flag_on("HINT_LADDERS_ENABLED"):
+            # P27-04b fix-1: steps this learner already opened (server count), so a reload shows them again.
+            steps = hint_ladder.ladder(card)
+            used = min(hint_ladder.used_count(request.user, card), len(steps))
+            data["hints_served"] = [
+                {"card_id": card.id, "level": i + 1, "of": len(steps), "last": i + 1 == len(steps), **step}
+                for i, step in enumerate(steps[:used])
+            ]
+        response = Response(data)
         response["Cache-Control"] = "no-store"
         return response
 
