@@ -49,6 +49,13 @@ class SponsorSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["id", "created_at", "updated_at"]
 
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        # B8a: a logo is returned by any API only when the agreement is signed (staff still write it).
+        if instance.agreement_status != Sponsor.AGREEMENT_SIGNED:
+            data["logo_url"] = ""
+        return data
+
 
 def pool_data(pool):
     return {
