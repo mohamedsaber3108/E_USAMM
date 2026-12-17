@@ -4,7 +4,7 @@ import { adminApi } from '@/api/admin';
 import { resetCertRulesProbe, useEnabledFlags } from './useEnabledFlags';
 
 vi.mock('@/api/admin', () => ({
-  adminApi: { featureFlags: { list: vi.fn() }, certRulesProbe: vi.fn() },
+  adminApi: { featureFlags: { list: vi.fn() }, certRulesProbe: vi.fn(), assignmentsProbe: vi.fn() },
 }));
 
 const list = adminApi.featureFlags.list as unknown as ReturnType<typeof vi.fn>;
@@ -35,5 +35,22 @@ describe('useEnabledFlags: certificate rules switch (RQ-082)', () => {
     const off = renderHook(() => useEnabledFlags(true));
     await waitFor(() => expect(off.result.current.loaded).toBe(true));
     expect(off.result.current.isOn('PROGRAMS_CERT_RULES_ENABLED')).toBe(false);
+  });
+
+  it('turns the assignments flag on only when the grading queue probe answers (WG-1)', async () => {
+    list.mockResolvedValue({ data: { modules: [] } });
+    probe.mockRejectedValue({ response: { status: 404 } });
+    const aProbe = (adminApi as unknown as { assignmentsProbe: ReturnType<typeof vi.fn> }).assignmentsProbe;
+    resetCertRulesProbe();
+    aProbe.mockResolvedValue({ data: { results: [] } });
+    const on = renderHook(() => useEnabledFlags(true));
+    await waitFor(() => expect(on.result.current.loaded).toBe(true));
+    expect(on.result.current.isOn('PROGRAMS_ASSIGNMENTS_ENABLED')).toBe(true);
+
+    resetCertRulesProbe();
+    aProbe.mockRejectedValue({ response: { status: 404 } });
+    const off = renderHook(() => useEnabledFlags(true));
+    await waitFor(() => expect(off.result.current.loaded).toBe(true));
+    expect(off.result.current.isOn('PROGRAMS_ASSIGNMENTS_ENABLED')).toBe(false);
   });
 });
