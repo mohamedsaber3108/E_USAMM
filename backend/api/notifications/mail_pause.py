@@ -86,6 +86,23 @@ def global_paused():
     return MailPause.objects.filter(active=True, scope="global").exists()
 
 
+class _PausedResult:
+    """Falsy result of send_email_with_retry for an outbox send stopped by a pause.
+
+    It is False for any caller that only tests the result; outbox.release compares with
+    `is PAUSED` and puts the row back to held instead of marking it failed.
+    """
+
+    def __bool__(self):
+        return False
+
+    def __repr__(self):
+        return "PAUSED"
+
+
+PAUSED = _PausedResult()
+
+
 class PausedError(Exception):
     """A direct mail arrived during a pause and cannot be stored as an outbox row."""
 

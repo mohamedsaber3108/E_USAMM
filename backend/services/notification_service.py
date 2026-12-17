@@ -135,10 +135,18 @@ class NotificationService:
         from api.notifications import mail_pause, unsubscribe
 
         if mail_pause.direct_held(category):  # C8: a global pause holds all but security mail
-            if from_outbox:  # outbox.release holds its own rows; this is a safety net
-                return False
+            if from_outbox:
+                # A pause landed after outbox.release claimed the row. PAUSED is falsy, and
+                # release puts the row back to held (not failed, no attempt burned).
+                return mail_pause.PAUSED
             if not unsubscribe.is_engagement(category):  # engagement mail is stored in the outbox below
-                mail_pause.hold_direct([to_email], subject, html_content, text_content, category, user)
+                try:
+                    mail_pause.hold_direct([to_email], subject, html_content, text_content, category, user)
+                except mail_pause.PausedError as exc:
+                    # Keep the bool contract: this mail cannot be held, so it is not sent.
+                    logger.warning("Email not sent and not held (category=%r, user=%s): %s",
+                                   category or "", getattr(user, "pk", None), exc)
+                    return False
                 logger.info("Email held (category=%r): mail is paused", category or "")
                 return True  # accepted: it is a held outbox row and goes out once on resume
 

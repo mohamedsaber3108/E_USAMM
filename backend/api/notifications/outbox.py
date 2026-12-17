@@ -159,6 +159,11 @@ def release(row_id):
         user=row.user, tag=f"outbox:{row.pk}", category=row.category, from_outbox=True,
         idempotency_key=f"outbox:{row.pk}",
     )
+    if ok is mail_pause.PAUSED:  # a pause landed after the claim: back to held, nothing failed
+        row.status = "queued" if row.mode == "auto" else "pending_approval"
+        row.error_message = ""
+        row.save(update_fields=["status", "error_message", "updated_at"])
+        return row.status
     row.status = "sent" if ok else "failed"
     row.sent_at = timezone.now() if ok else None
     row.error_message = "" if ok else "send failed or user opted out"

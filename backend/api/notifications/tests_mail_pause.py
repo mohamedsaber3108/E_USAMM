@@ -185,13 +185,38 @@ class DirectSendTests(TestCase):
             self.assertEqual(outbox.release_ready(), {})  # exactly once
         self.assertEqual(len(mail.outbox), 1)
 
-    def test_direct_mail_that_cannot_be_held_raises(self):
+    def test_direct_mail_that_cannot_be_held_keeps_the_bool_contract(self):
         from services.notification_service import NotificationService
 
         with self.settings(EMAIL_REMINDERS_MARKETING_BLOCKED=False, EMAIL_UNSUBSCRIBE_LIVE=True):
-            with self.assertRaises(mail_pause.PausedError):
-                NotificationService.send_email_with_retry("s", "nobody@example.test", "<p>x</p>", category="transactional")
+            result = NotificationService.send_email_with_retry(
+                "s", "nobody@example.test", "<p>x</p>", category="transactional")
+        self.assertIs(result, False)  # no exception, a real bool
         self.assertFalse(OutboxEmail.objects.exists())
+
+    def test_pause_after_claim_puts_the_row_back_to_held_not_failed(self):
+        from django.core import mail
+
+        mail_pause.resume("global", self.admin)
+        row = OutboxEmail.objects.create(user=self.admin, category="transactional", subject="s", mode="auto",
+                                         status="queued", idempotency_key="race1")
+        # The release check passes (no pause yet); the pause lands before the send runs.
+        mail_pause.pause("global", self.admin, "race")
+        with self.settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+                           EMAIL_REMINDERS_MARKETING_BLOCKED=False, EMAIL_UNSUBSCRIBE_LIVE=True):
+            with mock.patch.object(mail_pause, "holds", return_value=False):
+                self.assertEqual(outbox.release(row.pk), "queued")
+            row.refresh_from_db()
+            self.assertEqual((row.status, row.error_message, row.sent_at), ("queued", "", None))
+            self.assertEqual(len(mail.outbox), 0)
+            mail_pause.resume("global", self.admin)
+            self.assertEqual(outbox.release(row.pk), "sent")
+            self.assertEqual(outbox.release(row.pk), "sent")  # a sent row is skipped
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_paused_result_is_falsy_and_only_the_outbox_reads_it(self):
+        self.assertFalse(mail_pause.PAUSED)
+        self.assertIsNot(mail_pause.PAUSED, False)
 
     def test_security_mail_still_sends_while_paused(self):
         from django.core import mail
