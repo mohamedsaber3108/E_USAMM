@@ -26,7 +26,9 @@ logger = logging.getLogger(__name__)
 
 MODES = ("off", "draft", "approve_each", "approve_batch", "auto")
 # A category that starts with one of these is never auto.
-NEVER_AUTO_PREFIXES = ("money", "payment", "refund", "dispute", "complaint", "legal", "sponsor")
+# C5b fix1: grade_dispute, deletion and crisis added so every inbox never-auto category is blocked here too.
+NEVER_AUTO_PREFIXES = ("money", "payment", "refund", "dispute", "complaint", "legal", "sponsor",
+                       "grade_dispute", "deletion", "crisis")
 
 
 def never_auto(category):
