@@ -111,7 +111,7 @@ describe('AdminMailboxes', () => {
     await screen.findByTestId('mailbox-7');
     expect(screen.getByTestId('mailboxes-paused').textContent).toBe('adminMailboxes.pausedNote');
     expect(screen.getByText('adminMailboxes.purpose')).toBeTruthy();
-    expect(screen.getByText('adminMailboxes.providers.smtp{"defaultValue":"smtp"}')).toBeTruthy();
+    expect(screen.getByText('adminMailboxes.providers.smtp')).toBeTruthy();
   });
 
   it('shows a plain next step, not the raw error, when saving fails', async () => {
