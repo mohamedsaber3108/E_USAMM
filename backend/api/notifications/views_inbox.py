@@ -38,16 +38,33 @@ def present(m):
         "sender_email": m.sender_email, "subject": m.subject, "body_text": m.body_text,
         "received_at": m.received_at.isoformat(), "status": m.status,
         "user_id": m.user_id, "link_state": m.link_state,
+        "created_at": m.created_at.isoformat(),
     }
+
+
+def _error(code, en, ar, http=status.HTTP_400_BAD_REQUEST, **extra):
+    return Response({"code": code, "detail": en, "detail_ar": ar, **extra}, status=http)
 
 
 class InboxMessageListView(_Base):
     def get(self, request):
         qs = InboxMessage.objects.all()
-        wanted = request.query_params.get("status")
-        if wanted in dict(InboxMessage.STATUS_CHOICES):
-            qs = qs.filter(status=wanted)
-        return Response({"results": [present(m) for m in qs[:PAGE]]})
+        params = request.query_params
+        if params.get("status") in dict(InboxMessage.STATUS_CHOICES):
+            qs = qs.filter(status=params["status"])
+        for name, column in (("mailbox", "mailbox_id"), ("thread", "thread_id"), ("user", "user_id")):
+            if params.get(name):
+                try:
+                    qs = qs.filter(**{column: int(params[name])})
+                except ValueError:
+                    return _error("bad_filter", f"{name} must be a number.", f"قيمة {name} يجب أن تكون رقماً.")
+        try:
+            offset = max(int(params.get("offset", 0)), 0)
+        except ValueError:
+            return _error("bad_offset", "offset must be a number.", "قيمة offset يجب أن تكون رقماً.")
+        total = qs.count()
+        return Response({"count": total, "offset": offset,
+                         "results": [present(m) for m in qs[offset:offset + PAGE]]})
 
 
 class InboxSyncView(_Base):
@@ -56,15 +73,16 @@ class InboxSyncView(_Base):
         try:
             mailbox = GmailAccount.objects.get(pk=int(data.get("mailbox_id")), is_active=True)
         except (TypeError, ValueError, GmailAccount.DoesNotExist):
-            return Response({"detail": "Unknown mailbox."}, status=status.HTTP_400_BAD_REQUEST)
+            return _error("unknown_mailbox", "Unknown mailbox.", "صندوق البريد غير معروف.")
         try:
             limit = min(max(int(data.get("limit", 20)), 1), MAX_SYNC)
         except (TypeError, ValueError):
-            return Response({"detail": "limit must be a number."}, status=status.HTTP_400_BAD_REQUEST)
+            return _error("bad_limit", "limit must be a number.", "قيمة limit يجب أن تكون رقماً.")
         try:
             counts = sync_mailbox(mailbox, limit)
         except InboxReadError as exc:
-            return Response({"detail": f"Could not read the mailbox: {exc}"}, status=status.HTTP_502_BAD_GATEWAY)
+            return _error("mailbox_read_failed", "Could not read the mailbox.", "تعذّرت قراءة صندوق البريد.",
+                          status.HTTP_502_BAD_GATEWAY, reason=str(exc)[:80])
         audit.record(
             request.user, "update", "GmailAccount", object_id=mailbox.pk,
             object_repr=f"mailbox {mailbox.pk} inbox sync", changes={"op": "inbox_sync", **counts},
