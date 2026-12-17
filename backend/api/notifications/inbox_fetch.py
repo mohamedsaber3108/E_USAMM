@@ -26,6 +26,7 @@ from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
+from . import timeline
 from .inbox_link import link_user
 from .models_inbox import InboxMessage, InboxThread
 
@@ -322,11 +323,12 @@ def store(mailbox, mails, skipped=0):
             with transaction.atomic():
                 thread, _ = InboxThread.objects.get_or_create(
                     mailbox=mailbox, thread_key=mail.thread_key, defaults={"subject": mail.subject})
-                InboxMessage.objects.create(
+                saved = InboxMessage.objects.create(
                     thread=thread, mailbox=mailbox, external_id=mail.external_id,
                     sender_email=mail.sender, subject=mail.subject, body_text=strip_quotes(mail.body),
                     received_at=mail.received_at, user=user, link_state=state,
                 )
+                timeline.record_inbox(saved)  # C3: only a verified, linked learner; never raises
                 if not thread.last_message_at or mail.received_at > thread.last_message_at:
                     thread.last_message_at = mail.received_at
                     thread.save(update_fields=["last_message_at"])

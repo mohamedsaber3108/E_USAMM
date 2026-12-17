@@ -10,6 +10,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db.models import Exists, OuterRef
 from django.utils import timezone
 
+from api.notifications import timeline
 from api.notifications.models_inbox import InboxMessage, InboxThread
 
 
@@ -46,3 +47,5 @@ class Command(BaseCommand):
             raise CommandError(str(exc))
         verb = "would delete" if opts["dry_run"] else "deleted"
         self.stdout.write(f"purge_inbox: {verb} {n_msg} messages and {n_thr} empty threads (older than {days} days)")
+        n_tl = timeline.purge_inbox_entries(days, opts["dry_run"])  # C3: timeline entries follow the same window
+        self.stdout.write(f"purge_inbox: {verb} {n_tl} timeline entries")

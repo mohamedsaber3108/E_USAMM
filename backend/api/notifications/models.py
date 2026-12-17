@@ -298,3 +298,4 @@ class EmailLog(models.Model):
 from .models_campaign import Campaign, CampaignRecipient, CampaignSchedule  # noqa: E402,F401
 from .models_inbox import InboxMessage, InboxThread  # noqa: E402,F401  (C5a)
 from .models_pause import DigestRun, MailPause  # noqa: E402,F401  (C8)
+from .models_timeline import TimelineEntry  # noqa: E402,F401  (C3)
