@@ -3930,5 +3930,11 @@
     "low": "Low doing share",
     "ratio": "Doing share: {{percent}}% of learner activity is practice, not reading",
     "selfReported": "{{count}} self-reported activity counted as doing"
+  },
+  "p27A11y": {
+    "simRegionLabel": "Simulation",
+    "simGenericLabel": "Interactive simulation. Use Tab to reach the controls, arrow keys to move between buttons, Enter to choose, Escape to leave.",
+    "reduceMotion": "Reduce motion",
+    "closePanel": "Close panel"
   }
 }

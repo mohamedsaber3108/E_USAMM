@@ -2,6 +2,7 @@ import { useState, useRef, lazy, Suspense } from 'react';
 import { motion } from 'framer-motion';
 import { Loader2, Send, MessageSquare } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { withSimA11y } from './SimA11y';
 
 const LazyCodeSandbox = lazy(() => import('../CodeSandbox'));
 
@@ -515,4 +516,4 @@ function HybridInput({
   );
 }
 
-export default NarrativeInterface;
+export default withSimA11y(NarrativeInterface);
