@@ -56,9 +56,9 @@ describe('pageTitles route map', () => {
     const en = (await import('@/i18n/modules/wt-10.en.json')).default.wt10 as Record<string, string>
     const ar = (await import('@/i18n/modules/wt-10.ar.json')).default.wt10 as Record<string, string>
     for (const r of PAGE_TITLE_ROUTES) {
-      const k = r.key.replace('wt10.', '')
-      expect(en[k], r.key).toBeTruthy()
-      expect(ar[k], r.key).toBeTruthy()
+      const k = r.titleId.replace('wt10.', '')
+      expect(en[k], r.titleId).toBeTruthy()
+      expect(ar[k], r.titleId).toBeTruthy()
     }
   })
 })

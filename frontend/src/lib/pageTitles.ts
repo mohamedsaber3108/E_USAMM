@@ -8,28 +8,28 @@ import { matchPath } from 'react-router-dom'
  * Specific paths come before parameter paths (first match wins).
  * Admin pages are not listed on purpose (left to the admin items).
  */
-export const PAGE_TITLE_ROUTES: ReadonlyArray<{ path: string; key: string }> = [
-  { path: '/pricing', key: 'wt10.pricing' },
-  { path: '/profile', key: 'wt10.profile' },
-  { path: '/profile/edit', key: 'wt10.profile' },
-  { path: '/leagues', key: 'wt10.leagues' },
-  { path: '/my-path', key: 'wt10.myPath' },
-  { path: '/career-journey/:sequenceId', key: 'wt10.careerJourney' },
-  { path: '/course/:slug/assessment', key: 'wt10.assessment' },
-  { path: '/simulations', key: 'wt10.simulations' },
-  { path: '/simulations/history', key: 'wt10.simulationHistory' },
-  { path: '/simulations/result/:sessionId', key: 'wt10.simulationResult' },
-  { path: '/simulations/stakeholders/:scenario', key: 'wt10.simulationPlay' },
-  { path: '/simulations/play/:slug', key: 'wt10.simulationPlay' },
-  { path: '/simulations/dynamic/:sessionId', key: 'wt10.simulationPlay' },
-  { path: '/simulations/:slug/play', key: 'wt10.simulationPlay' },
-  { path: '/simulations/:slug', key: 'wt10.simulationDetail' },
+export const PAGE_TITLE_ROUTES: ReadonlyArray<{ path: string; titleId: string }> = [
+  { path: '/pricing', titleId: 'wt10.pricing' },
+  { path: '/profile', titleId: 'wt10.profile' },
+  { path: '/profile/edit', titleId: 'wt10.profile' },
+  { path: '/leagues', titleId: 'wt10.leagues' },
+  { path: '/my-path', titleId: 'wt10.myPath' },
+  { path: '/career-journey/:sequenceId', titleId: 'wt10.careerJourney' },
+  { path: '/course/:slug/assessment', titleId: 'wt10.assessment' },
+  { path: '/simulations', titleId: 'wt10.simulations' },
+  { path: '/simulations/history', titleId: 'wt10.simulationHistory' },
+  { path: '/simulations/result/:sessionId', titleId: 'wt10.simulationResult' },
+  { path: '/simulations/stakeholders/:scenario', titleId: 'wt10.simulationPlay' },
+  { path: '/simulations/play/:slug', titleId: 'wt10.simulationPlay' },
+  { path: '/simulations/dynamic/:sessionId', titleId: 'wt10.simulationPlay' },
+  { path: '/simulations/:slug/play', titleId: 'wt10.simulationPlay' },
+  { path: '/simulations/:slug', titleId: 'wt10.simulationDetail' },
 ]
 
 /** The title key for a pathname, or null when the route is not listed. */
 export function pageTitleKey(pathname: string): string | null {
   for (const r of PAGE_TITLE_ROUTES) {
-    if (matchPath({ path: r.path, end: true }, pathname)) return r.key
+    if (matchPath({ path: r.path, end: true }, pathname)) return r.titleId
   }
   return null
 }
