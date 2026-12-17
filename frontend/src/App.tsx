@@ -24,6 +24,7 @@ import PWAPrompt from "@/components/PWAPrompt";
 import { CookieConsentProvider } from "@/contexts/CookieConsentContext";
 import { CurrencyProvider } from "@/contexts/CurrencyContext";
 import CookieConsentBanner from "@/components/CookieConsentBanner";
+import { Guard } from "@/components/ErrorBoundary"; // WT-15
 import client from "@/api/client";
 import { useHeartbeat } from "@/hooks/useHeartbeat";
 import { useApplyProfileLanguage } from "@/hooks/useApplyProfileLanguage";
@@ -203,6 +204,7 @@ function AnimatedRoutes() {
         transition={page.transition}
       >
         <ErrorBoundary>
+        <Guard>
         <Suspense fallback={<LoadingSpinner />}>
           <Routes location={location}>
             <Route path="/" element={<Landing />} />
@@ -331,6 +333,7 @@ function AnimatedRoutes() {
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
+        </Guard>
         </ErrorBoundary>
       </motion.div>
     </AnimatePresence>
@@ -393,11 +396,11 @@ function AppContent() {
       >
         {i18n.t('common.skipToContent')}
       </a>
-      <Navbar />
+      <Guard scope="widget"><Navbar /></Guard>
       <main id="main-content" ref={mainRef} tabIndex={-1} aria-label={i18n.t('common.mainContent')} className="min-h-screen focus:outline-none">
         <AnimatedRoutes />
       </main>
-      {!hideFooter && <Footer />}
+      {!hideFooter && <Guard scope="widget"><Footer /></Guard>}
 
       {/* First Login Welcome Overlay */}
       {showWelcome && isFirstLogin && user && (
@@ -408,15 +411,15 @@ function AppContent() {
       )}
       
       {/* Masar — Unified Learning Companion */}
-      <MasarCompanion />
+      <Guard scope="widget"><MasarCompanion /></Guard>
 
       {/* Interactive Tour System - Lazy loaded */}
       <Suspense fallback={null}>
-        <TourEngine />
+        <Guard scope="widget"><TourEngine /></Guard>
       </Suspense>
 
       {/* PWA Install Prompt */}
-      <PWAPrompt />
+      <Guard scope="widget"><PWAPrompt /></Guard>
 
       {/* Cookie consent banner + reopenable preferences (gates optional trackers) */}
       <CookieConsentBanner />
@@ -439,7 +442,7 @@ const App = () => {
               <BrowserRouter>
                 <CookieConsentProvider>
                   <CurrencyProvider>
-                    <AppContent />
+                    <Guard><AppContent /></Guard>
                   </CurrencyProvider>
                 </CookieConsentProvider>
               </BrowserRouter>
