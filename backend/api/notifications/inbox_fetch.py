@@ -16,6 +16,7 @@ import logging
 import os
 import re
 import ssl
+from datetime import timedelta
 from dataclasses import dataclass, field
 from datetime import timezone as dt_timezone
 from email import message_from_bytes, policy
@@ -34,6 +35,7 @@ IMAP_TIMEOUT = 20
 MAX_BODY = 20000
 MAX_STRIP_INPUT = 100000  # characters handed to the reply parser
 MAX_RAW = 2_000_000  # bytes; a larger mail is skipped
+FETCH_BATCH = 10  # bodies downloaded per IMAP call
 SECURITY_MODES = ("ssl", "starttls")
 GMAIL_READ_SCOPE = "https://www.googleapis.com/auth/gmail.readonly"
 
@@ -104,7 +106,8 @@ def _text_of(msg):
         return part.get_content()
     html = msg.get_body(preferencelist=("html",))
     if html is not None:  # no plain part: crude tag removal, enough for a reply preview
-        return re.sub(r"<[^>]+>", " ", html.get_content())
+        # capped input and a bounded tag length: no slow pattern on a hostile mail
+        return re.sub(r"<[^<>]{1,2000}>", " ", html.get_content()[:MAX_STRIP_INPUT])
     return ""
 
 
@@ -112,30 +115,40 @@ def _domain(address):
     return address.rsplit("@", 1)[-1].strip().lower().rstrip(">") if "@" in address else ""
 
 
-def _aligned(found, sender_domain):
-    found = found.strip().strip(";").lower().rstrip(">")
-    found = found.rsplit("@", 1)[-1]
-    return bool(found) and (found == sender_domain or found.endswith("." + sender_domain)
-                            or sender_domain.endswith("." + found))
+def _prop(result, name):
+    m = re.search(rf"(?:^|\s){re.escape(name)}=([^\s;]+)", result)
+    return m.group(1).strip("<>") if m else ""
+
+
+def _result_ok(result, domain):
+    """One `method=result prop=value` part of the header, judged on its own."""
+    if re.match(r"\s*dkim=pass\b", result):
+        d = _prop(result, "header.d")
+        return bool(d) and (domain == d or domain.endswith("." + d))  # exact, or From is a subdomain of d
+    if re.match(r"\s*spf=pass\b", result):
+        return _domain(_prop(result, "smtp.mailfrom")) == domain or _prop(result, "smtp.mailfrom") == domain
+    return False
 
 
 def sender_verified(msg, sender):
-    """True when an Authentication-Results header shows dkim=pass or spf=pass for the From domain.
+    """True when the TRUSTED server's Authentication-Results shows a pass for the From domain.
 
-    shortcut: any Authentication-Results header counts. It is only as honest as the receiving
-    server: it must strip those headers from outside mail (Gmail and SES inbound do). Pin the
-    authserv-id here if the mailbox host does not.
+    Only a header whose authserv-id equals settings.INBOX_AUTHSERV_ID counts, and only the topmost
+    such header (the last server to touch the mail writes on top). With the setting unset nothing
+    is verified. Each `;` part is judged alone: a dkim=pass for another domain next to a failed one
+    for the From domain does not count.
     """
+    trusted = (getattr(settings, "INBOX_AUTHSERV_ID", "") or "").strip().lower()
     domain = _domain(sender)
-    if not domain:
+    if not trusted or not domain:
         return False
     for header in msg.get_all("Authentication-Results") or []:
-        text = str(header).lower()
-        for method, prop in (("dkim", "header.d"), ("spf", "smtp.mailfrom")):
-            if re.search(rf"\b{method}=pass\b", text):
-                for m in re.finditer(rf"{re.escape(prop)}=([^\s;]+)", text):
-                    if _aligned(m.group(1), domain):
-                        return True
+        text = re.sub(r"\([^()]*\)", " ", str(header)).lower()  # drop comments
+        parts = text.split(";")
+        ids = parts[0].split()
+        if not ids or ids[0] != trusted:
+            continue  # a header from some other server: ignore, look further down
+        return any(_result_ok(p, domain) for p in parts[1:])  # topmost trusted header only
     return False
 
 
@@ -215,13 +228,15 @@ def fetch_imap(mailbox, limit=20, client_factory=None):
                 small.append(uid)
             else:
                 result.skipped += 1  # too big, or no size given: never download it
-        data = client.fetch(small, ["BODY.PEEK[]"]) if small else {}
-        for uid in small:
-            body = (data.get(uid) or {}).get(b"BODY[]")
-            if body:
-                _parse_safely(body, mailbox, uid, result)
-            else:
-                result.skipped += 1
+        for start in range(0, len(small), FETCH_BATCH):  # memory: at most FETCH_BATCH x MAX_RAW (20 MB) at once
+            batch = small[start:start + FETCH_BATCH]
+            data = client.fetch(batch, ["BODY.PEEK[]"])
+            for uid in batch:
+                body = (data.get(uid) or {}).get(b"BODY[]")
+                if body:
+                    _parse_safely(body, mailbox, uid, result)
+                else:
+                    result.skipped += 1
     except InboxReadError:
         raise
     except Exception as exc:  # a message can hold an address: keep the class name only
@@ -293,7 +308,12 @@ def store(mailbox, mails, skipped=0):
     One bad mail never stops the run: it is counted as skipped and logged by position only.
     """
     counts = {"new": 0, "linked": 0, "skipped": skipped}
+    # Mail older than the retention window is not stored: a resync must not bring back purged mail.
+    cutoff = timezone.now() - timedelta(days=getattr(settings, "INBOX_RETENTION_DAYS", 180))
     for position, mail in enumerate(mails):
+        if mail.received_at < cutoff:
+            counts["skipped"] += 1
+            continue
         try:
             if InboxMessage.objects.filter(mailbox=mailbox, external_id=mail.external_id).exists():
                 counts["skipped"] += 1

@@ -376,7 +376,22 @@ CAMPAIGN_SEND_ENABLED = practice_v2_flag(os.getenv("CAMPAIGN_SEND_ENABLED"))  # 
 INBOX_FETCH_ENABLED = practice_v2_flag(os.getenv("INBOX_FETCH_ENABLED"))  # C5a staff inbox: IMAP fetch, link, strip quotes. Off: 404 for staff
 INBOX_GMAIL_READ_ENABLED = practice_v2_flag(os.getenv("INBOX_GMAIL_READ_ENABLED"))  # C5a Gmail read path. Off until owner approval OA-14
 # C5a IMAP fallback when a mailbox has no imap_* keys in its secret: IMAP_HOST, IMAP_PORT, IMAP_USER, IMAP_PASSWORD (env names only)
-INBOX_RETENTION_DAYS = int(os.getenv("INBOX_RETENTION_DAYS", "180") or "180")  # C5a: manage.py purge_inbox deletes stored inbox mail older than this
+def _inbox_retention_days(raw):
+    """Days to keep stored inbox mail. A bad value must not stop the server from booting."""
+    try:
+        days = int(raw)
+        if days >= 1:
+            return days
+    except (TypeError, ValueError):
+        pass
+    if raw not in (None, ""):
+        print("WARNING: INBOX_RETENTION_DAYS is not a whole number of 1 or more; using 180", file=sys.stderr)
+    return 180
+
+
+INBOX_RETENTION_DAYS = _inbox_retention_days(os.getenv("INBOX_RETENTION_DAYS"))  # C5a: manage.py purge_inbox deletes stored inbox mail older than this; the sync skips older mail
+# C5a: the authserv-id of YOUR mail server's Authentication-Results header (env name INBOX_AUTHSERV_ID). Unset: every mail is "unverified", nothing is linked to a learner.
+INBOX_AUTHSERV_ID = os.getenv("INBOX_AUTHSERV_ID", "").strip().lower()
 PARTNER_ATTRIBUTION_ENABLED = practice_v2_flag(os.getenv("PARTNER_ATTRIBUTION_ENABLED"))  # D5 partner attribution on promo codes and orders
 ADMIN_LANGUAGE_ENABLED = practice_v2_flag(os.getenv("ADMIN_LANGUAGE_ENABLED"))  # AR3 staff language setting and toggle
 CARD_AI_JUDGE_ENABLED = practice_v2_flag(os.getenv("CARD_AI_JUDGE_ENABLED"))  # G2 card AI judge (P23-A4-T2): advisory, AI spend, default off

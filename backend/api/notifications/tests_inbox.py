@@ -107,6 +107,7 @@ class ParseTests(TestCase):
         self.assertIsNotNone(inbox_fetch.parse_raw(raw(date="not a date")).received_at)
 
 
+@override_settings(INBOX_AUTHSERV_ID="mx.t.local")
 @mock.patch.object(inbox_fetch, "strip_quotes", side_effect=lambda t: t.strip())
 class FetchTests(TestCase):
     def setUp(self):
@@ -336,6 +337,7 @@ class LinkTests(TestCase):
             self.assertEqual(link_user("d@t.local"), (None, "ambiguous"))
 
 
+@override_settings(INBOX_AUTHSERV_ID="mx.t.local")
 class SenderVerifyTests(TestCase):
     def parsed(self, **kw):
         return inbox_fetch.parse_raw(raw(**kw))
@@ -343,17 +345,80 @@ class SenderVerifyTests(TestCase):
     def test_dkim_pass_for_from_domain(self):
         self.assertTrue(self.parsed(auth="mx.t.local; dkim=pass header.d=t.local").verified)
 
+    def test_dkim_pass_for_parent_domain_of_a_subdomain_sender(self):
+        self.assertTrue(self.parsed(sender="a@mail.t.local", auth="mx.t.local; dkim=pass header.d=t.local").verified)
+        self.assertFalse(self.parsed(sender="a@t.local", auth="mx.t.local; dkim=pass header.d=mail.t.local").verified)
+
     def test_spf_pass_for_from_domain(self):
         self.assertTrue(self.parsed(auth="mx.t.local; spf=pass smtp.mailfrom=ann@t.local").verified)
+        self.assertTrue(self.parsed(auth="mx.t.local; spf=pass smtp.mailfrom=t.local").verified)
 
     def test_pass_for_another_domain_does_not_count(self):
         self.assertFalse(self.parsed(auth="mx.t.local; dkim=pass header.d=evil.example").verified)
         self.assertFalse(self.parsed(auth="mx.t.local; spf=pass smtp.mailfrom=x@evil.example").verified)
 
+    def test_pass_for_other_domain_next_to_a_fail_for_the_from_domain(self):
+        # Two results in one header: the pass belongs to evil.example, the From domain failed.
+        self.assertFalse(self.parsed(auth="mx.t.local; dkim=pass header.d=evil.example; dkim=fail header.d=t.local").verified)
+        # A pass word in one result and a header.d in another must not be mixed.
+        self.assertFalse(self.parsed(auth="mx.t.local; dkim=pass header.d=evil.example; spf=fail smtp.mailfrom=t.local header.d=t.local").verified)
+
+    def test_wrong_authserv_id_is_unverified(self):
+        self.assertFalse(self.parsed(auth="evil.example; dkim=pass header.d=t.local").verified)
+
+    def test_unset_setting_means_nothing_is_verified(self):
+        with override_settings(INBOX_AUTHSERV_ID=""):
+            self.assertFalse(self.parsed(auth="mx.t.local; dkim=pass header.d=t.local").verified)
+
+    def test_only_the_topmost_trusted_header_counts(self):
+        top_fail = "Authentication-Results: mx.t.local; dkim=fail header.d=t.local\r\n"
+        good = "Authentication-Results: mx.t.local; dkim=pass header.d=t.local\r\n"
+        forged = "Authentication-Results: evil.example; dkim=pass header.d=t.local\r\n"
+        self.assertFalse(self.parsed(auth="", headers=top_fail + good).verified)  # topmost trusted one failed
+        self.assertTrue(self.parsed(auth="", headers=forged + good).verified)  # other server's header skipped
+        self.assertFalse(self.parsed(auth="", headers=forged).verified)
+
+    def test_comments_are_ignored(self):
+        self.assertTrue(self.parsed(auth="mx.t.local (comment; dkim=fail); dkim=pass (good) header.d=t.local").verified)
+
     def test_fail_none_and_missing_header(self):
         self.assertFalse(self.parsed(auth="mx.t.local; dkim=fail header.d=t.local; spf=fail smtp.mailfrom=t.local").verified)
         self.assertFalse(self.parsed(auth="mx.t.local; dkim=none").verified)
         self.assertFalse(self.parsed(auth="").verified)
+
+    def test_html_strip_is_fast_on_hostile_input(self):
+        import time
+        from email.message import EmailMessage
+
+        msg = EmailMessage()
+        msg["Message-ID"], msg["From"] = "<h@x>", "a@t.local"
+        msg.set_content("<" * 200000, subtype="html")
+        started = time.monotonic()
+        text = inbox_fetch._text_of(msg)
+        self.assertLess(time.monotonic() - started, 2)
+        self.assertLessEqual(len(text), inbox_fetch.MAX_STRIP_INPUT + 10)
+
+    def test_html_tags_are_removed(self):
+        from email.message import EmailMessage
+
+        msg = EmailMessage()
+        msg.set_content("<p>Hello <b>team</b></p>", subtype="html")
+        self.assertEqual(" ".join(inbox_fetch._text_of(msg).split()), "Hello team")
+
+    def test_resync_does_not_bring_back_purged_mail(self):
+        box = make_box(IMAP_SECRET)
+        old = self.parsed(mid="<old@x>", date="Mon, 01 Jan 2024 10:00:00 +0000")
+        counts = inbox_fetch.store(box, [old])
+        self.assertEqual((counts["new"], counts["skipped"]), (0, 1))
+        self.assertEqual(InboxMessage.objects.count(), 0)
+
+    def test_bad_retention_value_does_not_crash_settings(self):
+        from config.settings.base import _inbox_retention_days
+
+        self.assertEqual(_inbox_retention_days("90"), 90)
+        for bad in ("abc", "0", "-5", "1.5"):
+            self.assertEqual(_inbox_retention_days(bad), 180)
+        self.assertEqual(_inbox_retention_days(None), 180)
 
     def test_stored_link_follows_verification(self):
         box = make_box(IMAP_SECRET)
@@ -416,6 +481,34 @@ class RetentionAndRegistryTests(TestCase):
         self.assertEqual(set(rows["notifications.InboxMessage#sender_email"]), {linked, unlinked})
 
 
+    def test_export_then_erase_removes_linked_and_unlinked_mail(self):
+        from services import learner_data_registry as reg
+
+        ann = User.objects.create_user(email="ann@t.local", password="pw12345!")
+        bob = User.objects.create_user(email="bob@t.local", password="pw12345!")
+        self.add("<l@x>", 1, user=ann)
+        self.add("<u1@x>", 1, sender="ANN@t.local")  # unlinked, other letter case
+        self.add("<u2@x>", 1, sender="ann@t.local")
+        self.add("<b@x>", 1, user=bob, sender="bob@t.local")
+        rows = reg.collect_learner_rows(ann)
+        exported = set()
+        for key, qs in rows.items():  # a manual export reads every key, labels or `Model#field`
+            exported |= {m.external_id for m in qs} if key.startswith("notifications.InboxMessage") else set()
+        self.assertEqual(exported, {"<l@x>", "<u1@x>", "<u2@x>"})
+        deleted = reg.erase_sender_rows(ann)
+        self.assertEqual(deleted, {"notifications.InboxMessage#sender_email": 3})
+        ann.delete()
+        left = set(InboxMessage.objects.values_list("external_id", flat=True))
+        self.assertEqual(left, {"<b@x>"})
+
+    def test_erase_with_no_email_does_nothing(self):
+        from services import learner_data_registry as reg
+
+        self.add("<u@x>", 1, sender="ann@t.local")
+        self.assertEqual(reg.erase_sender_rows(User(email="")), {})
+        self.assertEqual(InboxMessage.objects.count(), 1)
+
+
 class StripTests(TestCase):
     def test_input_is_capped_before_parsing(self):
         with mock.patch("email_reply_parser.EmailReplyParser.parse_reply", return_value="ok") as pr:
@@ -437,7 +530,7 @@ class StripTests(TestCase):
         self.assertEqual(len(inbox_fetch.strip_quotes("a" * 50000)), inbox_fetch.MAX_BODY)
 
 
-@override_settings(INBOX_FETCH_ENABLED=True)
+@override_settings(INBOX_FETCH_ENABLED=True, INBOX_AUTHSERV_ID="mx.t.local")
 class ViewTests(TestCase):
     LIST = "/api/v1/notifications/admin/inbox/messages/"
     SYNC = "/api/v1/notifications/admin/inbox/sync/"
