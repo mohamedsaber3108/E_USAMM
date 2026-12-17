@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { HelmetProvider } from 'react-helmet-async';
 import en from '@/i18n/en.json';
 import ar from '@/i18n/ar.json';
 import Register from './Register';
@@ -31,7 +32,7 @@ describe('Register 18+ checkbox', () => {
   beforeEach(() => { registerMock.mockClear(); lang = 'en'; });
 
   it('is required and keeps submit disabled until checked', () => {
-    render(<MemoryRouter><Register /></MemoryRouter>);
+    render(<HelmetProvider><MemoryRouter><Register /></MemoryRouter></HelmetProvider>);
     const box = document.getElementById('age_confirmed') as HTMLInputElement;
     expect(box).toBeRequired();
     expect(box.checked).toBe(false);
@@ -42,7 +43,7 @@ describe('Register 18+ checkbox', () => {
   });
 
   it('sends age_confirmed=true', async () => {
-    render(<MemoryRouter><Register /></MemoryRouter>);
+    render(<HelmetProvider><MemoryRouter><Register /></MemoryRouter></HelmetProvider>);
     fill();
     fireEvent.click(document.getElementById('age_confirmed')!);
     fireEvent.click(screen.getByLabelText(/I agree to the/));
@@ -52,7 +53,7 @@ describe('Register 18+ checkbox', () => {
   });
 
   it('does not submit when the box is not checked', async () => {
-    render(<MemoryRouter><Register /></MemoryRouter>);
+    render(<HelmetProvider><MemoryRouter><Register /></MemoryRouter></HelmetProvider>);
     fill();
     fireEvent.click(screen.getByLabelText(/I agree to the/));
     fireEvent.submit(document.getElementById('email')!.closest('form')!);
@@ -62,7 +63,7 @@ describe('Register 18+ checkbox', () => {
 
   it('shows the Arabic label', () => {
     lang = 'ar';
-    render(<MemoryRouter><Register /></MemoryRouter>);
+    render(<HelmetProvider><MemoryRouter><Register /></MemoryRouter></HelmetProvider>);
     expect(screen.getByText('عمري 18 عامًا أو أكثر')).toBeInTheDocument();
     expect((en as any).legalConsent.ageConfirm).toBe('I am 18 or older');
   });

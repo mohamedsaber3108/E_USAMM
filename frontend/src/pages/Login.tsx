@@ -13,6 +13,7 @@ import { MasarCharacterFull } from '@/components/MasarCharacterFull';
 import { safeRedirect } from '@/lib/safeRedirect';
 import { tooManyAttemptsMessage } from '@/lib/rateLimit';
 import UsamLogo from "@/components/brand/UsamLogo";
+import SEO from '@/components/SEO';
 
 // Animation variants
 const containerVariants = {
@@ -85,6 +86,7 @@ export default function Login() {
 
   return (
     <div className="min-h-[calc(100vh-64px)] grid lg:grid-cols-2">
+      <SEO title={t('seo5.loginTitle')} />
       {/* Branded panel — hidden on small screens */}
       <div className="relative hidden lg:flex flex-col justify-between overflow-hidden bg-gradient-to-br from-primary/90 to-teal-700 text-white p-12">
         <div className="pointer-events-none absolute inset-0 opacity-20">
