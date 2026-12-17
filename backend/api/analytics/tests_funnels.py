@@ -1,6 +1,7 @@
 """C2 (P20-A1 T8): staff funnel and heatmap. Aggregates only, small groups hidden, flag off = 404."""
 
-from datetime import datetime, time, timedelta
+from datetime import datetime, time, timedelta, timezone as dt_timezone
+from unittest import mock
 from zoneinfo import ZoneInfo
 
 from django.contrib.auth import get_user_model
@@ -165,8 +166,8 @@ class HeatmapTests(Base):
     @staticmethod
     def _at(days_back_to_monday_offset, hour, minute=0):
         today = timezone.localtime(timezone.now(), CAIRO).date()
-        monday = today - timedelta(days=3)
-        monday -= timedelta(days=monday.weekday())  # a Monday 3 to 9 days back
+        monday = today - timedelta(days=7)
+        monday -= timedelta(days=monday.weekday())  # a Monday 7 to 13 days back, so its Sunday is already past
         day = monday + timedelta(days=days_back_to_monday_offset)
         return datetime.combine(day, time(hour, minute), tzinfo=CAIRO)
 
@@ -199,6 +200,21 @@ class HeatmapTests(Base):
         self.assertEqual(grid[6][23], 5)  # Sunday 23:xx (UTC would say 21:xx)
         self.assertEqual(grid[2][12], 0)  # staff only: nothing
 
+    FROZEN = None  # subclasses set an aware datetime to pin timezone.now()
+
+    @classmethod
+    def setUpClass(cls):
+        if cls.FROZEN:
+            cls._clock = mock.patch("django.utils.timezone.now", return_value=cls.FROZEN)
+            cls._clock.start()
+        super().setUpClass()
+
+    @classmethod
+    def tearDownClass(cls):
+        super().tearDownClass()
+        if cls.FROZEN:
+            cls._clock.stop()
+
     def test_small_cells_are_hidden(self):
         r = self.get(HEAT, self.root).json()
         self.assertIsNone(r["grid"][1][8])
@@ -220,3 +236,15 @@ class HeatmapTests(Base):
         c.force_authenticate(self.root)
         with self.assertNumQueries(1):  # one grouped query for the whole grid
             self.assertEqual(c.get(HEAT).status_code, 200)
+
+
+def _frozen_heatmap_cases():
+    # The same tests with the clock pinned to every weekday, near the Cairo day change (22:59Z) and midday.
+    for day in range(14, 21):
+        for hh, mm in ((22, 59), (10, 0)):
+            name = f"HeatmapFrozen_Dec{day}_{hh}{mm:02d}Z"
+            frozen = datetime(2026, 12, day, hh, mm, tzinfo=dt_timezone.utc)
+            globals()[name] = type(name, (HeatmapTests,), {"FROZEN": frozen})
+
+
+_frozen_heatmap_cases()
