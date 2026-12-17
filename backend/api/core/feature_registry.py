@@ -104,4 +104,14 @@ REGISTRY = [
     Feature("partner_attribution", "PARTNER_ATTRIBUTION_ENABLED"),  # D5
     Feature("admin_language", "ADMIN_LANGUAGE_ENABLED"),  # AR3
     Feature("card_ai_judge", "CARD_AI_JUDGE_ENABLED"),  # G2, P23-A4-T2 (advisory, no API path yet)
+    # REG-2 (pack wave W2). Same pattern. The WT flags are frontend switches with no API or package key, so they have no row.
+    Feature("admin_copilot_write", "ADMIN_COPILOT_WRITE_ENABLED"),  # I1a to I1c
+    Feature("program_deck_ai_builder", "PROGRAMS_BUILDER_ENABLED", None, None, None, "programs.deck_ai_builder"),  # B1b (shares the B1a flag)
+    # REG-1b (pack wave W1 website-transformation flags). Frontend or deploy switches, so no API path, nav or package key.
+    Feature("wt_seo_shell", "WT_SEO_SHELL_ENABLED"),  # WT-02a, WT-02b
+    Feature("wt_type_scale", "WT_TYPE_SCALE_ENABLED"),  # WT-05a
+    Feature("wt_font_preload", "WT_FONT_PRELOAD_ENABLED"),  # WT-05b (real switch: build variable VITE_WT_FONT_PRELOAD)
+    Feature("wt_share_assets", "WT_SHARE_ASSETS_ENABLED"),  # WT-08
+    Feature("wt_button_cursor", "WT_BUTTON_CURSOR_ENABLED"),  # WT-17
+    Feature("inbox_ai", None, None, None, None, "ops.inbox_ai"),  # C5a (flag: existing ops_inbox_enabled module; no env flag named in the plan)
 ]
