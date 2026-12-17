@@ -11,12 +11,17 @@ export interface EnabledFlags {
 // Its staff API answers 404 while the flag is off, so a successful answer means on (RQ-082).
 const CERT_RULES_FLAG = 'PROGRAMS_CERT_RULES_ENABLED';
 
-let certProbe: Promise<string[]> | null = null;
+// E6: DECKS_ENABLED is also a setting. The staff deck list answers 404 while it is off.
+const DECKS_FLAG = 'DECKS_ENABLED';
 
-/** Tests only: forget the cached probe answer. */
+let certProbe: Promise<string[]> | null = null;
+let decksProbe: Promise<string[]> | null = null;
+
+/** Tests only: forget the cached probe answers. */
 export function resetCertRulesProbe() {
   certProbe = null;
   builderProbe = null;
+  decksProbe = null;
 }
 
 // B2: PROGRAM_BUILDER_ENABLED is also a server setting. Its staff API answers 404 while off.
@@ -34,15 +39,19 @@ export function useEnabledFlags(enabled = true): EnabledFlags {
     certProbe ??= Promise.resolve()
       .then(() => adminApi.certRulesProbe())
       .then(() => [CERT_RULES_FLAG], () => [] as string[]);
+    decksProbe ??= Promise.resolve()
+      .then(() => adminApi.decksProbe())
+      .then(() => [DECKS_FLAG], () => [] as string[]);
     const certRules = certProbe;
     builderProbe ??= Promise.resolve()
       .then(() => adminApi.builderProbe())
       .then(() => [BUILDER_FLAG], () => [] as string[]);
     const builder = builderProbe;
+    const decks = decksProbe;
     Promise.resolve()
       .then(() => adminApi.featureFlags.list())
       .then(async (res) => {
-        const extra = [...(await certRules), ...(await builder)];
+        const extra = [...(await certRules), ...(await builder), ...(await decks)];
         if (alive) setOn([...res.data.modules.filter((m) => m.enabled).map((m) => m.key.toUpperCase()), ...extra]);
       })
       .catch(() => {

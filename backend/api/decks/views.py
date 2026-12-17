@@ -3,6 +3,7 @@
 Order of checks: sign-in and role first (401/403), then the flag (404 when off).
 """
 from django.db import transaction
+from django.db.models import Q
 from django.http import Http404, HttpResponse
 from rest_framework import status as http
 from rest_framework.permissions import BasePermission, IsAdminUser, IsAuthenticated
@@ -22,6 +23,7 @@ from .throttles import DeckHandoutThrottle
 from .models import Deck, DeckCard, DeckSettings, ProgramDeckSettings
 from .serializers import (
     DeckCardsSerializer,
+    DeckListSerializer,
     DeckNotesSerializer,
     DeckSerializer,
     DeckSettingsSerializer,
@@ -51,9 +53,19 @@ def _audit(request, action, deck, changes=None):
 class AdminDeckListCreateView(StaffView):
     def get(self, request):
         qs = _deck_qs()
-        if request.query_params.get("status") in (Deck.STATUS_DRAFT, Deck.STATUS_PUBLISHED):
-            qs = qs.filter(status=request.query_params["status"])
-        return Response(DeckSerializer(qs[:200], many=True).data)
+        params = request.query_params
+        if params.get("status") in (Deck.STATUS_DRAFT, Deck.STATUS_PUBLISHED):
+            qs = qs.filter(status=params["status"])
+        # E6 filters (A8-T1). Bad values are ignored, never an error.
+        p = params.get("program", "")
+        if p.isascii() and p.isdigit() and len(p) <= 9:
+            qs = qs.filter(program_id=int(p))
+        if params.get("ai_generated") in ("1", "true"):
+            qs = qs.filter(ai_generated=True)
+        q = params.get("q", "").strip()[:100]
+        if q:
+            qs = qs.filter(Q(title__icontains=q) | Q(title_ar__icontains=q))
+        return Response(DeckListSerializer(qs.select_related("program", "course")[:200], many=True).data)
 
     def post(self, request):
         ser = DeckSerializer(data=request.data)
@@ -84,8 +96,12 @@ class AdminDeckDetailView(StaffView):
             return Response({"code": "empty_deck", "detail": "Add cards before publishing."}, status=http.HTTP_400_BAD_REQUEST)
         if new_status == Deck.STATUS_PUBLISHED and deck.ai_generated and not deck.approved_by_id:
             return Response({"code": "needs_approval", "detail": "An AI deck is published through the approve route."}, status=http.HTTP_400_BAD_REQUEST)
+        extra = {}
+        if new_status == Deck.STATUS_DRAFT and deck.ai_generated:
+            # Unpublishing an AI deck drops its approval: publishing again goes through the approve route.
+            extra = {"approved_by": None, "approved_at": None}
         with transaction.atomic():
-            ser.save()
+            ser.save(**extra)
             _audit(request, "deck.update", deck, {"fields": sorted(ser.validated_data)})
         return Response(DeckSerializer(self._get(pk)).data)
 

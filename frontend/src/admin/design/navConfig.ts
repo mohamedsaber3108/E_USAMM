@@ -47,6 +47,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { labelKey: 'programBuilder', path: '/admin/programs/builder', icon: 'generator', flag: 'PROGRAM_BUILDER_ENABLED', routeReady: true },
       { labelKey: 'certApproval', path: '/admin/programs/certificates', icon: 'certificates', flag: 'PROGRAMS_CERT_RULES_ENABLED', routeReady: true },
       { labelKey: 'certOverview', path: '/admin/programs/certificates/overview', icon: 'certificates', flag: 'PROGRAMS_CERT_RULES_ENABLED', routeReady: true },
+      { labelKey: 'decks', path: '/admin/decks', icon: 'learningPaths', flag: 'DECKS_ENABLED', routeReady: true },
     ],
   },
   {
