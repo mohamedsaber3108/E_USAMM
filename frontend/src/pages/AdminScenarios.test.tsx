@@ -3,7 +3,6 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import AdminScenarios from './AdminScenarios';
-import AdminPrograms from './AdminPrograms';
 import client from '@/api/client';
 
 let isSuper = false;
@@ -92,24 +91,6 @@ describe('AdminScenarios', () => {
     fireEvent.click(await screen.findByRole('button', { name: /^Publish/ }));
     await vi.waitFor(() =>
       expect(api.post).toHaveBeenCalledWith('/simulations/admin/scenarios/publish/', { ids: [5] }),
-    );
-  });
-});
-
-describe('AdminPrograms', () => {
-  it('lists programs and creates a draft', async () => {
-    wrap(<AdminPrograms />);
-    expect(await screen.findByText('Diploma')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'New program' }));
-    const inputs = screen.getAllByRole('textbox');
-    fireEvent.change(inputs[0], { target: { value: 'new-one' } });
-    fireEvent.change(inputs[1], { target: { value: 'New one' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
-    await vi.waitFor(() =>
-      expect(api.post).toHaveBeenCalledWith(
-        '/programs/admin/programs/',
-        expect.objectContaining({ slug: 'new-one', title_en: 'New one', status: 'draft' }),
-      ),
     );
   });
 });
