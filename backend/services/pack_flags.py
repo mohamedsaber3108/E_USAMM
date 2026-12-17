@@ -36,10 +36,21 @@ W1_WT_FLAGS = (
     "WT_BUTTON_CURSOR_ENABLED",  # WT-17
 )
 
+# REG-3 (wave W3 website-transformation items, PACK-BUILD-ADR section 12).
+W3_FLAGS = (
+    "WT_PAGE_TITLES_ENABLED",  # WT-10
+    "WT_NESTING_FIX_ENABLED",  # WT-13
+    "WT_LIVE_REGIONS_ENABLED",  # WT-14
+    "WT_MOTION_DATA_ENABLED",  # WT-22, WT-40
+    "WT_SEARCH_V2_ENABLED",  # WT-27b
+    "WT_TARGET_SIZE_ENABLED",  # WT-33
+    "WT_AUTH_FLOW_ENABLED",  # WT-51
+)
+
 
 def flag_on(name):
     """True only when settings.<name> is exactly True. Unknown names are off."""
-    return name in W1_FLAGS + W1_WT_FLAGS + W2_FLAGS and getattr(settings, name, False) is True
+    return name in W1_FLAGS + W1_WT_FLAGS + W2_FLAGS + W3_FLAGS and getattr(settings, name, False) is True
 
 
 def campaign_send_effective():
