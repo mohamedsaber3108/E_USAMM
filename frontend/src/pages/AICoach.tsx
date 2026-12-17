@@ -28,7 +28,7 @@ function formatTime(timestamp: string): string {
 function TypingIndicator() {
   return (
     <div className="flex items-end gap-2 mb-4">
-      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-teal-600 flex items-center justify-center shrink-0">
+      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-teal-700 to-teal-800 flex items-center justify-center shrink-0">
         <MasarIcon size={16} className="text-white" />
       </div>
       <div className="bg-card border border-border rounded-2xl rounded-bl-sm px-4 py-3 shadow-sm">
@@ -50,8 +50,8 @@ export function MessageBubble({ message, onCopy, copyLabel, suggestedLabel, enro
     <div className={`flex items-end gap-2 mb-4 ${isUser ? 'flex-row-reverse' : ''}`}>
       <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
         isUser
-          ? 'bg-gradient-to-br from-info to-primary text-white text-xs font-bold'
-          : 'bg-gradient-to-br from-primary to-teal-600'
+          ? 'bg-gradient-to-br from-blue-700 to-teal-800 text-white text-xs font-bold'
+          : 'bg-gradient-to-br from-teal-700 to-teal-800'
       }`}>
         {isUser ? 'U' : <MasarIcon size={16} className="text-white" />}
       </div>
@@ -59,7 +59,7 @@ export function MessageBubble({ message, onCopy, copyLabel, suggestedLabel, enro
         <div
           className={`rounded-2xl px-4 py-3 shadow-sm ${
             isUser
-              ? 'bg-gradient-to-br from-info to-primary text-white rounded-br-sm'
+              ? 'bg-gradient-to-br from-blue-700 to-teal-800 text-white rounded-br-sm'
               : 'bg-card border border-border text-foreground rounded-bl-sm'
           }`}
         >
@@ -375,7 +375,7 @@ export default function AICoach() {
       >
         <div className="flex items-center gap-3">
           <motion.div
-            className="w-10 h-10 bg-gradient-to-br from-primary to-teal-600 rounded-xl flex items-center justify-center shadow-md shadow-primary/10"
+            className="w-10 h-10 bg-gradient-to-br from-teal-700 to-teal-800 rounded-xl flex items-center justify-center shadow-md shadow-primary/10"
             whileHover={{ rotate: [0, -10, 10, 0], scale: 1.1 }}
             transition={{ duration: 0.5 }}
           >
@@ -480,7 +480,7 @@ export default function AICoach() {
               rows={1}
               data-tour="ai-coach-input"
             />
-            <span className="absolute bottom-2.5 end-3 text-[11px] text-muted-foreground/60">
+            <span className="absolute bottom-2.5 end-3 text-[11px] text-muted-foreground">
               {input.length}/500
             </span>
           </div>
@@ -499,7 +499,7 @@ export default function AICoach() {
             )}
           </Button>
         </div>
-        <p className="text-[11px] text-gray-400 mt-1.5 text-center max-w-3xl mx-auto">
+        <p className="text-[11px] text-muted-foreground mt-1.5 text-center max-w-3xl mx-auto">
           {t('aiCoach.enterToSend')}
         </p>
       </motion.div>
