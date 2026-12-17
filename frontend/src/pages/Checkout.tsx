@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { coursesApi, paymentsApi } from '@/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCurrency } from '@/contexts/CurrencyContext';
+import { isAuthFlowOn, loginUrlWithRedirect } from '@/lib/wtAuthFlow';
 import { formatMoney, toMinor, BASE_CURRENCY } from '@/lib/money';
 import { formatQuote, isFreeCourse, usableQuote, type PriceQuotes } from '@/lib/pricing';
 
@@ -54,7 +55,7 @@ export default function Checkout() {
 
   useEffect(() => {
     if (!isAuthenticated) {
-      navigate(`/login?redirect=/checkout/${slug}`);
+      navigate(isAuthFlowOn() ? loginUrlWithRedirect(slug ? `/checkout/${slug}` : '/checkout') : `/login?redirect=/checkout/${slug}`);
       return;
     }
     let cancelled = false;

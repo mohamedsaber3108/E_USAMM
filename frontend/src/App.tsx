@@ -20,6 +20,7 @@ import { ProtectedRoute, AdminRoute } from "@/components/ProtectedRoute";
 import AdminLayout from "@/components/admin/AdminLayout";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import WelcomeOverlayEager from "@/components/WelcomeOverlay";
+import { isAuthFlowOn } from "@/lib/wtAuthFlow";
 import MasarCompanionEager from "@/components/MasarCompanion";
 import PWAPromptEager from "@/components/PWAPrompt";
 import { CookieConsentProvider } from "@/contexts/CookieConsentContext";
@@ -377,7 +378,9 @@ function AppContent() {
           const response = await client.get('/auth/user/');
           const profile = response.data.profile;
 
-          if (profile?.is_first_login === true) {
+          // WT-51: sign-up goes straight to /onboarding, so the welcome overlay must not open there.
+          const onGuidedStart = isAuthFlowOn() && (location.pathname === '/register' || location.pathname === '/onboarding');
+          if (profile?.is_first_login === true && !onGuidedStart) {
             setIsFirstLogin(true);
             setShowWelcome(true);
           } else {

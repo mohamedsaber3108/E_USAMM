@@ -1,0 +1,8 @@
+{
+  "wt51": {
+    "verifyContinue": "Continue to sign in",
+    "verifyFailedGeneric": "We could not verify this email with that code. Check both and try again.",
+    "resendFailedGeneric": "We could not send a new code now. Try again in a minute.",
+    "registerEmailGeneric": "We could not create the account with these details. Check them, or sign in if you already have an account."
+  }
+}
