@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import SEO from '@/components/SEO';
 import client from '@/api/client';
 import { useAuth } from '@/contexts/AuthContext';
+import { Bdi } from '@/components/ui/Bdi';
 
 // Live now (P20-A1-T4). Staff only. The API answers 404 while OPS_LIVE_TRACKING_ENABLED is off.
 // Numbers and times only. Email shows (and can be searched) for super admins only; other staff see the learner id.
@@ -23,7 +24,7 @@ interface OnlineRow {
 export default function AdminLiveNow() {
   const { t, i18n } = useTranslation();
   const { user } = useAuth();
-  const isAr = i18n.language === 'ar';
+  const isAr = Boolean(i18n.language?.startsWith('ar'));
   const canSeeEmail = Boolean(user?.is_superuser);
   const [q, setQ] = useState('');
   const term = canSeeEmail ? q.trim() : '';
@@ -95,10 +96,14 @@ export default function AdminLiveNow() {
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.user_id} className="border-b">
-                    <td className="py-2" dir={r.email ? 'ltr' : undefined}>
-                      {r.email ?? t('adminPresence.learner', { id: r.user_id }) + (r.initials ? ` (${r.initials})` : '')}
+                    <td className="py-2">
+                      {r.email ? (
+                        <Bdi dir="ltr">{r.email}</Bdi>
+                      ) : (
+                        <Bdi>{t('adminPresence.learner', { id: r.user_id }) + (r.initials ? ` (${r.initials})` : '')}</Bdi>
+                      )}
                     </td>
-                    <td className="py-2">{fmt(r.last_seen)}</td>
+                    <td className="py-2"><Bdi>{fmt(r.last_seen)}</Bdi></td>
                     <td className="py-2">{t('adminPresence.minutes', { count: r.minutes_today })}</td>
                     <td className="py-2">{t('adminPresence.sessions', { count: r.sessions_today })}</td>
                   </tr>

@@ -118,6 +118,11 @@ const AdminSessions = lazy(() => import("./pages/AdminSessions"));
 const AdminAIInsights = lazy(() => import("./pages/AdminAIInsights"));
 const AdminApprovals = lazy(() => import("./pages/AdminApprovals"));
 const AdminMailboxes = lazy(() => import("./pages/AdminMailboxes"));
+const AdminSegments = lazy(() => import("./pages/AdminSegments"));
+const AdminAutomations = lazy(() => import("./pages/AdminAutomations"));
+const AdminPeopleImport = lazy(() => import("./pages/AdminPeopleImport"));
+const AdminCampaigns = lazy(() => import("./pages/AdminCampaigns"));
+const AdminFunnels = lazy(() => import("./pages/AdminFunnels"));
 const AdminInbox = lazy(() => import("./pages/AdminInbox"));
 const AdminRoles = lazy(() => import("./pages/AdminRoles"));
 const AdminDirectory = lazy(() => import("./pages/AdminDirectory"));
@@ -273,7 +278,7 @@ function AnimatedRoutes() {
             <Route path="/admin/programs/:id/deck-settings" element={<AdminRoute><AdminProgramDeckSettings /></AdminRoute>} />
             <Route path="/admin/programs/masar" element={<AdminRoute><AdminMasarSettings /></AdminRoute>} />
             {/* Instructors are not staff, so this one is ProtectedRoute; the API answers 403 to everyone else. */}
-            <Route path="/admin/programs/cohorts" element={<ProtectedRoute><AdminCohortDashboard /></ProtectedRoute>} />
+            <Route path="/admin/programs/cohorts" element={<AdminRoute><AdminCohortDashboard /></AdminRoute>} />
             <Route path="/admin/programs/:id/cohorts/:cid" element={<AdminRoute><AdminCohort /></AdminRoute>} />
             <Route path="/admin/ops/live" element={<AdminRoute><AdminLiveNow /></AdminRoute>} />
             <Route path="/admin/simulations/scenarios" element={<AdminRoute><AdminScenarios /></AdminRoute>} />
@@ -288,6 +293,11 @@ function AnimatedRoutes() {
             <Route path="/admin/ai-control/insights" element={<AdminRoute><AdminAIInsights /></AdminRoute>} />
             <Route path="/admin/approvals" element={<AdminRoute><AdminApprovals /></AdminRoute>} />
             <Route path="/admin/ops/mailboxes" element={<AdminRoute><AdminMailboxes /></AdminRoute>} />
+            <Route path="/admin/ops/segments" element={<AdminRoute><AdminSegments /></AdminRoute>} />
+            <Route path="/admin/ops/automations" element={<AdminRoute><AdminAutomations /></AdminRoute>} />
+            <Route path="/admin/people-import" element={<AdminRoute><AdminPeopleImport /></AdminRoute>} />
+            <Route path="/admin/ops/campaigns" element={<AdminRoute><AdminCampaigns /></AdminRoute>} />
+            <Route path="/admin/ops/funnels" element={<AdminRoute><AdminFunnels /></AdminRoute>} />
             <Route path="/admin/inbox" element={<AdminRoute><AdminInbox /></AdminRoute>} />
             <Route path="/admin/access/roles" element={<AdminRoute><AdminRoles /></AdminRoute>} />
             <Route path="/admin/access/directory" element={<AdminRoute><AdminDirectory /></AdminRoute>} />

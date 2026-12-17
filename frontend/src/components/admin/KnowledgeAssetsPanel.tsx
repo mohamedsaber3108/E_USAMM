@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import client from '@/api/client';
+import { fmtNumber } from '@/lib/formatAdmin';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 interface AssetRow {
@@ -37,7 +38,8 @@ const BUTTON = 'px-2 py-1 bg-teal-600 text-white rounded text-xs hover:bg-teal-7
 export default function KnowledgeAssetsPanel() {
   const { t, i18n } = useTranslation();
   const qc = useQueryClient();
-  const ar = i18n.language === 'ar';
+  const lang = i18n.language;
+  const ar = lang.startsWith('ar');
   const { data, isError } = useQuery({
     queryKey: ['kb-assets'],
     queryFn: async () => (await client.get(URL_)).data as AssetsResponse,
@@ -64,14 +66,14 @@ export default function KnowledgeAssetsPanel() {
           <>
             {data?.quota ? (
               <div className="mb-3 text-sm" data-testid="asset-quota">
-                <p className="font-medium">{t('adminKnowledge.quotaTitle', { need: data.quota.need })}</p>
+                <p className="font-medium">{t('adminKnowledge.quotaTitle', { need: fmtNumber(data.quota.need, lang) })}</p>
                 {short.length === 0 ? (
                   <p className="text-gray-500">{t('adminKnowledge.quotaOk')}</p>
                 ) : (
                   <ul className="list-disc ps-5">
                     {short.map((s) => (
                       <li key={s.concept}>
-                        {ar && s.name_ar ? s.name_ar : s.name_en}: <bdi>{s.have}</bdi>/<bdi>{s.need}</bdi>
+                        <bdi>{ar && s.name_ar ? s.name_ar : s.name_en}</bdi>: <bdi>{fmtNumber(s.have, lang)}</bdi>/<bdi>{fmtNumber(s.need, lang)}</bdi>
                       </li>
                     ))}
                   </ul>
@@ -88,7 +90,7 @@ export default function KnowledgeAssetsPanel() {
                 {rows.map((a) => (
                   <li key={a.id} className="p-2 bg-gray-50 dark:bg-gray-800 rounded text-sm">
                     <div className="text-xs text-gray-500">
-                      <bdi>{a.kind}</bdi> · {ar && a.concept_name_ar ? a.concept_name_ar : a.concept_name} ·{' '}
+                      <bdi>{a.kind}</bdi> · <bdi>{ar && a.concept_name_ar ? a.concept_name_ar : a.concept_name}</bdi> ·{' '}
                       {t(STATUS_KEY[a.status])}
                     </div>
                     <p dir="auto" className="break-words">{ar && a.text_ar ? a.text_ar : a.text}</p>

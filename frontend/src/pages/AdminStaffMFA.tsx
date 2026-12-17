@@ -7,6 +7,7 @@ import { staffMfaApi } from '@/api';
 import { ShieldCheck } from 'lucide-react';
 import { useAdminGuard, AdminPageHeader, AdminLoadingSkeleton } from '@/components/admin/AdminShared';
 import { mfaErrorKey } from '@/components/admin/StaffStepUp';
+import { Bdi } from '@/components/ui/Bdi';
 
 const btn = 'px-3 py-1.5 text-sm rounded-md bg-teal-700 text-white hover:bg-teal-800 disabled:opacity-50';
 
@@ -47,6 +48,12 @@ export default function AdminStaffMFA() {
   if (!isAdmin) return <Navigate to="/" replace />;
 
   const dir = i18n.language?.startsWith('ar') ? 'rtl' : 'ltr';
+  const errLabels: Record<string, string> = {
+    locked: t('staffMfa.locked'),
+    invalidCode: t('staffMfa.invalidCode'),
+    invalidPassword: t('staffMfa.invalidPassword'),
+    genericError: t('staffMfa.genericError'),
+  };
   const submit = (e: FormEvent) => { e.preventDefault(); setErrKey(null); confirm.mutate(); };
   const done = () => { setCodes(null); setUri(''); qc.invalidateQueries({ queryKey: ['staff-mfa-status'] }); };
 
@@ -56,14 +63,14 @@ export default function AdminStaffMFA() {
       <AdminPageHeader icon={ShieldCheck} iconColor="text-teal-600" title={t('staffMfa.title')} subtitle={t('staffMfa.subtitle')} />
 
       {status.isError && <p role="alert" className="text-sm text-red-600 text-start">{t('staffMfa.loadFailed')}</p>}
-      {errKey && <p role="alert" className="mb-3 text-sm text-red-600 text-start">{t(`staffMfa.${errKey}`)}</p>}
+      {errKey && <p role="alert" className="mb-3 text-sm text-red-600 text-start">{errLabels[errKey] ?? errLabels.genericError}</p>}
 
       {codes ? (
         <section className="space-y-3" data-testid="staffmfa-recovery">
           <h2 className="text-base font-semibold text-start">{t('staffMfa.recoveryTitle')}</h2>
           <p className="text-sm text-start">{t('staffMfa.recoveryBody')}</p>
           <ul dir="ltr" className="grid grid-cols-2 gap-2 font-mono text-sm">
-            {codes.map((c) => <li key={c}>{c}</li>)}
+            {codes.map((c) => <li key={c}><Bdi>{c}</Bdi></li>)}
           </ul>
           <button type="button" className={btn} onClick={done}>{t('staffMfa.recoveryDone')}</button>
         </section>

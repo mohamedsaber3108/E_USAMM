@@ -57,6 +57,13 @@ class JourneyAttemptThrottle(SimpleRateThrottle):
         return self.cache_format % {"scope": self.scope, "ident": request.user.pk}
 
 
+class JourneyHintThrottle(JourneyAttemptThrottle):
+    """Per-user limit on journey hint calls (each call writes one HintUse row)."""
+
+    scope = "journey_hint"
+    fallback_rate = "30/min"
+
+
 class ProgramEnrollThrottle(SimpleRateThrottle):
     """Per-user limit on program enrolment."""
 
@@ -78,6 +85,22 @@ class DiscussionWriteThrottle(SimpleRateThrottle):
 
     scope = "discussion_write"
     fallback_rate = "20/min"
+
+    def get_rate(self):
+        # Fallback keeps the throttle on if a settings file has no entry.
+        return self.THROTTLE_RATES.get(self.scope) or self.fallback_rate
+
+    def get_cache_key(self, request, view):
+        if not (request.user and request.user.is_authenticated):
+            return None
+        return self.cache_format % {"scope": self.scope, "ident": request.user.pk}
+
+
+class LiaImportUploadThrottle(SimpleRateThrottle):
+    """Per-user limit on LiaScript uploads (P27-13a; each upload can start paid AI calls)."""
+
+    scope = "lia_import_upload"
+    fallback_rate = "10/hour"
 
     def get_rate(self):
         # Fallback keeps the throttle on if a settings file has no entry.

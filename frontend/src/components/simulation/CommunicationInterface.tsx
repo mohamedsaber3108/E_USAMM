@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { withSimA11y } from './SimA11y';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Send, User, Building, Clock, Mail } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -290,4 +291,4 @@ export const CommunicationInterface: React.FC<CommunicationInterfaceProps> = ({
   );
 };
 
-export default CommunicationInterface;
+export default withSimA11y(CommunicationInterface);

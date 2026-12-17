@@ -4,6 +4,18 @@ import { useTranslation } from 'react-i18next';
 import client from '@/api/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
+import type { TFunction } from 'i18next';
+import { fmtNumber } from '@/lib/formatAdmin';
+
+// Static labels. Unknown run statuses from the server show the raw value.
+function runStatusLabel(s: string, t: TFunction): string {
+  if (s === 'queued') return t('adminKnowledge.runStatus_queued');
+  if (s === 'running') return t('adminKnowledge.runStatus_running');
+  if (s === 'done') return t('adminKnowledge.runStatus_done');
+  if (s === 'failed') return t('adminKnowledge.runStatus_failed');
+  return s;
+}
+
 interface Run {
   id: number;
   status: string;
@@ -21,7 +33,8 @@ const BUTTON = 'px-3 py-2 bg-teal-600 text-white rounded-lg text-sm hover:bg-tea
 const INGEST_URL = '/knowledge/kb-manager/ingest/';
 
 export default function KnowledgeIngestionPanel() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language;
   const qc = useQueryClient();
   const [message, setMessage] = useState('');
   const [failed, setFailed] = useState(false);
@@ -38,8 +51,8 @@ export default function KnowledgeIngestionPanel() {
       setMessage(
         dry
           ? t('adminKnowledge.ingestDryResult', {
-              docs: res.report?.documents_chunked ?? 0,
-              chunks: res.report?.chunks_created ?? 0,
+              docs: fmtNumber(res.report?.documents_chunked ?? 0, lang),
+              chunks: fmtNumber(res.report?.chunks_created ?? 0, lang),
             })
           : t('adminKnowledge.ingestQueued'),
       );
@@ -65,11 +78,11 @@ export default function KnowledgeIngestionPanel() {
         ) : (
           <p className="text-sm" data-testid="ingest-status">
             {t('adminKnowledge.ingestStatus', {
-              chunks: data?.chunks_active ?? 0,
-              pending: data?.documents_pending ?? 0,
+              chunks: fmtNumber(data?.chunks_active ?? 0, lang),
+              pending: fmtNumber(data?.documents_pending ?? 0, lang),
             })}{' '}
             {last
-              ? t('adminKnowledge.ingestLastRun', { status: t(`adminKnowledge.runStatus_${last.status}`) })
+              ? t('adminKnowledge.ingestLastRun', { status: runStatusLabel(last.status, t) })
               : t('adminKnowledge.ingestNoRun')}
           </p>
         )}

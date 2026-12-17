@@ -22,6 +22,7 @@ from .admin_views import (
 from .admin_timeline import OrderTimelineView
 from .admin_views_promo import PromoBatchView, PromoImpactView
 from .admin_views_promo_codes import PromoCodeActionView, PromoCodeDetailView, PromoCodeListView
+from .promo_attribution_views import PartnerLinkView, PartnerListView, PartnerReportView
 from .funnel_views import FunnelEventView, FunnelReportView
 
 router = DefaultRouter()
@@ -47,6 +48,9 @@ urlpatterns = [
     path("admin/finance/funnel/", FunnelReportView.as_view(), name="finance-funnel"),
     path("admin/promo/batch/", PromoBatchView.as_view(), name="promo-batch"),
     path("admin/promo/impact/", PromoImpactView.as_view(), name="promo-impact"),
+    path("admin/promo/partners/", PartnerListView.as_view(), name="promo-partners"),
+    path("admin/promo/partners/report/", PartnerReportView.as_view(), name="promo-partners-report"),
+    path("admin/promo/partners/<int:pk>/link/", PartnerLinkView.as_view(), name="promo-partner-link"),
     path("admin/promo/codes/", PromoCodeListView.as_view(), name="promo-codes"),
     path("admin/promo/codes/<int:pk>/", PromoCodeDetailView.as_view(), name="promo-code-detail"),
     path("admin/promo/codes/<int:pk>/<str:action>/", PromoCodeActionView.as_view(), name="promo-code-action"),

@@ -22,6 +22,9 @@ import {
   Star,
   PlayCircle
 } from 'lucide-react';
+import { Bdi } from '@/components/ui/Bdi';
+import { DirIcon } from '@/components/ui/DirIcon';
+import { fmtNumber } from '@/lib/formatAdmin';
 import { dashboardApi } from '@/api';
 import { startOnboarding, isOnboardingComplete } from '@/lib/onboarding/engine';
 
@@ -30,6 +33,7 @@ function AnimatedCounter({ value, duration = 2 }: { value: number; duration?: nu
   const [count, setCount] = useState(0);
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true });
+  const { i18n } = useTranslation();
 
   useEffect(() => {
     if (!isInView) return;
@@ -46,12 +50,12 @@ function AnimatedCounter({ value, duration = 2 }: { value: number; duration?: nu
     requestAnimationFrame(animateCount);
   }, [isInView, value, duration]);
 
-  return <span ref={ref}>{count}</span>;
+  return <span ref={ref}><Bdi>{fmtNumber(count, i18n.language)}</Bdi></span>;
 }
 
 export default function Dashboard() {
   const { t, i18n } = useTranslation();
-  const isAr = i18n.language === 'ar';
+  const lang = i18n.language;
   const { isAuthenticated, isLoading, user } = useAuth();
   const navigate = useNavigate();
   const [showTourButton, setShowTourButton] = useState(false);
@@ -72,7 +76,7 @@ export default function Dashboard() {
   // Handler to restart the platform tour
   const handleRestartTour = () => {
     localStorage.removeItem('eusam_onboarding');
-    startOnboarding(0, i18n.language === 'ar' ? 'ar' : 'en', navigate);
+    startOnboarding(0, lang.startsWith('ar') ? 'ar' : 'en', navigate);
   };
 
   useEffect(() => {
@@ -99,25 +103,25 @@ export default function Dashboard() {
   const quickActions = [
     {
       icon: BookOpen,
-      label: isAr ? 'استكشف الدورات' : 'Explore Courses',
+      label: t('ar8bDashboard.exploreCourses'),
       href: '/courses',
       color: 'from-blue-500 to-cyan-500',
     },
     {
       icon: Compass,
-      label: isAr ? 'مسار AI' : 'Masar AI',
+      label: t('ar8bDashboard.masarAi'),
       href: '/ai-coach',
       color: 'from-purple-500 to-pink-500',
     },
     {
       icon: Trophy,
-      label: isAr ? 'التحديات' : 'Challenges',
+      label: t('ar8bDashboard.challenges'),
       href: '/challenges',
       color: 'from-amber-500 to-orange-500',
     },
     {
       icon: TrendingUp,
-      label: isAr ? 'تحليلات التعلم' : 'My Analytics',
+      label: t('ar8bDashboard.myAnalytics'),
       href: '/analytics',
       color: 'from-emerald-500 to-teal-500',
     },
@@ -126,8 +130,8 @@ export default function Dashboard() {
   return (
     <>
       <SEO
-        title={isAr ? 'لوحة التحكم' : 'Dashboard'}
-        description={isAr ? 'نظرة عامة على تقدمك التعليمي' : 'Overview of your learning progress'}
+        title={t('ar8bDashboard.seoTitle')}
+        description={t('ar8bDashboard.seoDescription')}
       />
 
       <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-pink-50 dark:from-gray-900 dark:via-gray-900 dark:to-purple-900/20" data-tour="dashboard">
@@ -142,10 +146,10 @@ export default function Dashboard() {
             <div className="flex items-start justify-between gap-4 flex-wrap">
               <div>
                 <h1 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-2">
-                  {isAr ? `مرحباً، ${user?.first_name || 'المتعلم'}!` : `Welcome back, ${user?.first_name || 'Learner'}!`}
+                  {t('ar8bDashboard.welcome')} <Bdi>{user?.first_name || t('ar8bDashboard.learner')}</Bdi>!
                 </h1>
                 <p className="text-gray-600 dark:text-gray-400">
-                  {isAr ? 'إليك نظرة عامة على رحلتك التعليمية' : "Here's an overview of your learning journey"}
+                  {t('ar8bDashboard.overview')}
                 </p>
               </div>
 
@@ -160,7 +164,7 @@ export default function Dashboard() {
                   className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white font-medium shadow-md hover:shadow-lg transition-all"
                 >
                   <PlayCircle className="w-5 h-5" />
-                  <span>{isAr ? 'بدء الجولة' : 'Take Tour'}</span>
+                  <span>{t('ar8bDashboard.tour')}</span>
                 </motion.button>
               )}
             </div>
@@ -199,7 +203,7 @@ export default function Dashboard() {
               </div>
               <div className="text-3xl font-bold mb-1"><AnimatedCounter value={totalCourses} /></div>
               <div className="text-blue-100 text-sm">
-                {isAr ? 'دورات نشطة' : 'Active Courses'}
+                {t('ar8bDashboard.activeCourses')}
               </div>
             </motion.div>
 
@@ -218,7 +222,7 @@ export default function Dashboard() {
               </div>
               <div className="text-3xl font-bold mb-1"><AnimatedCounter value={completedCourses} /></div>
               <div className="text-emerald-100 text-sm">
-                {isAr ? 'دورات مكتملة' : 'Completed Courses'}
+                {t('ar8bDashboard.completedCourses')}
               </div>
             </motion.div>
 
@@ -237,7 +241,7 @@ export default function Dashboard() {
               </div>
               <div className="text-3xl font-bold mb-1"><AnimatedCounter value={currentStreak} /></div>
               <div className="text-orange-100 text-sm">
-                {isAr ? 'أيام متتالية' : 'Day Streak'}
+                {t('ar8bDashboard.streak')}
               </div>
             </motion.div>
 
@@ -256,7 +260,7 @@ export default function Dashboard() {
               </div>
               <div className="text-3xl font-bold mb-1"><AnimatedCounter value={totalCertificates} /></div>
               <div className="text-purple-100 text-sm">
-                {isAr ? 'شهادات' : 'Certificates'}
+                {t('ar8bDashboard.certificates')}
               </div>
             </motion.div>
           </motion.div>
@@ -271,7 +275,7 @@ export default function Dashboard() {
           >
             <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
               <Zap className="w-5 h-5 text-purple-600" />
-              {isAr ? 'إجراءات سريعة' : 'Quick Actions'}
+              {t('ar8bDashboard.quickActions')}
             </h2>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               {quickActions.map((action, index) => (
@@ -305,31 +309,31 @@ export default function Dashboard() {
           >
             <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
               <TrendingUp className="w-5 h-5 text-purple-600" />
-              {isAr ? 'نظرة عامة على التقدم' : 'Progress Overview'}
+              {t('ar8bDashboard.progressOverview')}
             </h2>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className="bg-white dark:bg-gray-800 rounded-xl p-4 shadow border border-gray-100 dark:border-gray-700">
-                <div className="text-2xl font-bold text-purple-600 mb-1">{totalEnrollments}</div>
+                <div className="text-2xl font-bold text-purple-600 mb-1"><Bdi>{fmtNumber(totalEnrollments, lang)}</Bdi></div>
                 <div className="text-sm text-gray-600 dark:text-gray-400">
-                  {isAr ? 'إجمالي الدورات' : 'Total Enrolled'}
+                  {t('ar8bDashboard.totalEnrolled')}
                 </div>
               </div>
               <div className="bg-white dark:bg-gray-800 rounded-xl p-4 shadow border border-gray-100 dark:border-gray-700">
-                <div className="text-2xl font-bold text-blue-600 mb-1">{totalBadges}</div>
+                <div className="text-2xl font-bold text-blue-600 mb-1"><Bdi>{fmtNumber(totalBadges, lang)}</Bdi></div>
                 <div className="text-sm text-gray-600 dark:text-gray-400">
-                  {isAr ? 'الشارات المكتسبة' : 'Badges Earned'}
+                  {t('ar8bDashboard.badges')}
                 </div>
               </div>
               <div className="bg-white dark:bg-gray-800 rounded-xl p-4 shadow border border-gray-100 dark:border-gray-700">
-                <div className="text-2xl font-bold text-emerald-600 mb-1">{currentLevel}</div>
+                <div className="text-2xl font-bold text-emerald-600 mb-1"><Bdi>{fmtNumber(currentLevel, lang)}</Bdi></div>
                 <div className="text-sm text-gray-600 dark:text-gray-400">
-                  {isAr ? `المستوى - ${levelName}` : `Level - ${levelName}`}
+                  {t('ar8bDashboard.level')} - <Bdi>{levelName}</Bdi>
                 </div>
               </div>
               <div className="bg-white dark:bg-gray-800 rounded-xl p-4 shadow border border-gray-100 dark:border-gray-700">
-                <div className="text-2xl font-bold text-amber-600 mb-1">{stats?.xp.total || 0}</div>
+                <div className="text-2xl font-bold text-amber-600 mb-1"><Bdi>{fmtNumber(stats?.xp.total || 0, lang)}</Bdi></div>
                 <div className="text-sm text-gray-600 dark:text-gray-400">
-                  {isAr ? 'نقاط الخبرة' : 'Total XP'}
+                  {t('ar8bDashboard.totalXp')}
                 </div>
               </div>
             </div>
@@ -349,13 +353,13 @@ export default function Dashboard() {
                   </div>
                   <div className="flex-1">
                     <h3 className="text-xl font-bold mb-2">
-                      {isAr ? 'احصل على توصيات مخصصة من مسار AI' : 'Get Personalized Recommendations from Masar AI'}
+                      {t('ar8bDashboard.coachTitle')}
                     </h3>
                     <p className="text-purple-100">
-                      {isAr ? 'دع الذكاء الاصطناعي يساعدك في اختيار المسار المناسب لأهدافك' : 'Let AI help you choose the right path for your goals'}
+                      {t('ar8bDashboard.coachText')}
                     </p>
                   </div>
-                  <ChevronRight className="w-8 h-8 group-hover:translate-x-2 transition-transform" />
+                  <DirIcon><ChevronRight className="w-8 h-8 group-hover:translate-x-2 transition-transform" /></DirIcon>
                 </div>
               </div>
             </Link>

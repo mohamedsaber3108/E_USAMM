@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { withSimA11y } from './SimA11y';
 import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { TrendingUp, AlertTriangle, CheckCircle2, FileSpreadsheet } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -313,4 +314,4 @@ export const AnalysisInterface: React.FC<AnalysisInterfaceProps> = ({
   );
 };
 
-export default AnalysisInterface;
+export default withSimA11y(AnalysisInterface);

@@ -21,9 +21,11 @@ from rest_framework.views import APIView
 
 from api.core.throttles import JourneyAttemptThrottle
 from services import (
-    card_grading, card_variants, concept_mastery, journey_service, learn_mastery_ux, learning_events,
+    card_grading, card_variants, concept_mastery, hint_ladder, hint_shadow, hint_weights, journey_service,
+    learn_mastery_ux, learning_events,
 )
 from services.card_public import active_experience, public_card
+from services.p27_flags import flag_on, hint_weights_mode
 
 from .models import Card, CardAttempt, CardBeatProgress, CardProgress, Course, CourseEnrollment
 
@@ -100,6 +102,9 @@ class JourneyOutlineView(JourneyBaseView):
         data = journey_service.outline(course, request.user)
         data["mastery_ux"] = learn_mastery_ux.enabled()  # P02 S2: the player shows the extra UI only when true
         data["optional_card_ids"] = learn_mastery_ux.optional_card_ids(request.user, course)  # T08
+        data["hint_ladders"] = flag_on("HINT_LADDERS_ENABLED")  # P27-04b: the player draws the hint UI only when true
+        # P27-04b fix-1: true only when hints really change credit (flag on AND HINT_WEIGHTS_MODE live).
+        data["hints_affect_credit"] = flag_on("HINT_LADDERS_ENABLED") and hint_weights_mode() == "live"
         return Response(data)
 
 
@@ -146,7 +151,16 @@ class JourneyCardView(JourneyBaseView):
             raise Http404
         if not allowed:
             return self.locked(reason)
-        response = Response(public_card(card))
+        data = dict(public_card(card))
+        if flag_on("HINT_LADDERS_ENABLED"):
+            # P27-04b fix-1: steps this learner already opened (server count), so a reload shows them again.
+            steps = hint_ladder.ladder(card)
+            used = min(hint_ladder.used_count(request.user, card), len(steps))
+            data["hints_served"] = [
+                {"card_id": card.id, "level": i + 1, "of": len(steps), "last": i + 1 == len(steps), **step}
+                for i, step in enumerate(steps[:used])
+            ]
+        response = Response(data)
         response["Cache-Control"] = "no-store"
         return response
 
@@ -350,6 +364,11 @@ class JourneyAttemptView(JourneyBaseView):
             # Row lock: parallel attempts by one learner run one after another, so counts stay right.
             enrollment = CourseEnrollment.objects.select_for_update().get(pk=enrollment.pk)
             now = timezone.now()
+            hint_weight, weights_mode = 1.0, "off"
+            if flag_on("HINT_LADDERS_ENABLED"):
+                # P27-04a: the server counts hints. The client value is ignored completely.
+                hint, worked = hint_ladder.level_and_worked(request.user, card)
+                hint_weight, weights_mode = hint_weights.weight_for(hint, worked), hint_weights_mode()
             attempt = CardAttempt.objects.create(
                 enrollment=enrollment, card=card, answer=answer, is_correct=is_correct,
                 score=score, time_spent_sec=time_spent, hint_level_used=hint, result=result,
@@ -357,8 +376,11 @@ class JourneyAttemptView(JourneyBaseView):
             mastery_delta = None  # no concept or not graded: no update
             if card.concept_id and score is not None:
                 mastery_delta = concept_mastery.record_attempt(
-                    request.user, card.concept, attempt.id, score, confidence
+                    request.user, card.concept, attempt.id, score, confidence,
+                    weight=hint_weight if weights_mode == "live" else 1.0,
                 )
+                if weights_mode == "shadow":  # real p_mastery above is unchanged; weighted value goes aside
+                    hint_shadow.write_shadow(request.user, card.concept, attempt.id, hint_weight)
             progress, _ = CardProgress.objects.get_or_create(enrollment=enrollment, card=card)
             if progress.first_attempt_correct is None:
                 progress.first_attempt_correct = is_correct

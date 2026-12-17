@@ -109,6 +109,22 @@ def deny(request):
     return CourseAccessLocked(entitlements.upsell_for(entitlements.COURSE_PACKAGE_FEATURE), _lang(request))
 
 
+def feature_on(user, key):
+    """True when the user's package includes the boolean feature key. H5P (P27-08a) asks here, so the
+    courses app keeps one place that reaches the entitlement resolver."""
+    from services import entitlements
+
+    return entitlements.has(user, key)
+
+
+def enforce_feature(user, key, units=1, idempotency_key=None):
+    """Count units of a metered feature. Raises EntitlementDenied (402) at the cap, only when the flag
+    entitlements.enforce is on. Review (J02) asks here, so only allowed modules reach the resolver."""
+    from services import entitlements
+
+    return entitlements.enforce(user, key, units=units, idempotency_key=idempotency_key)
+
+
 def require_course_access(request, course):
     """Raise CourseAccessLocked (403) when the flag is on and the user may not open the course."""
     decision = evaluate(request, course)

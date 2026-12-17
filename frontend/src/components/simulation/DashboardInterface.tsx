@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { withSimA11y } from './SimA11y';
 import { motion } from 'framer-motion';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
@@ -396,4 +397,4 @@ export const DashboardInterface: React.FC<DashboardInterfaceProps> = ({
   );
 };
 
-export default DashboardInterface;
+export default withSimA11y(DashboardInterface);

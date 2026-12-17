@@ -3,6 +3,7 @@ import { Navigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAdminGuard, AdminPageHeader, AdminLoadingSkeleton, AdminEmptyState } from '@/components/admin/AdminShared';
 import SEO from '@/components/SEO';
+import { fmtNumber } from '@/lib/formatAdmin';
 import client from '@/api/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -94,8 +95,17 @@ export default function AdminAuditLog() {
   if (!isAdmin) return <Navigate to="/" replace />;
 
   const badFilter = (error as { response?: { status?: number } } | null)?.response?.status === 400;
+  // Browser time zone, as before AR9d.
   const fmt = (iso: string) =>
     new Date(iso).toLocaleString(lang, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  // Static map: no run-time t() key. An unknown action shows raw.
+  const actionLabel = (a: string) => {
+    if (a === 'create') return t('adminAudit.actions.create');
+    if (a === 'update') return t('adminAudit.actions.update');
+    if (a === 'delete') return t('adminAudit.actions.delete');
+    if (a === 'bulk_action') return t('adminAudit.actions.bulk_action');
+    return <bdi>{a}</bdi>;
+  };
   const field = 'flex flex-col gap-1 text-xs font-medium text-gray-600 dark:text-gray-300';
 
   return (
@@ -144,7 +154,7 @@ export default function AdminAuditLog() {
         <CardHeader>
           <CardTitle className="flex items-center justify-between">
             <span>{t('adminAudit.tableTitle')}</span>
-            {data && <span className="text-sm font-normal text-gray-500 dark:text-gray-400">{t('adminAudit.total', { total: data.total })}</span>}
+            {data && <span className="text-sm font-normal text-gray-500 dark:text-gray-400">{t('adminAudit.total', { total: fmtNumber(data.total, i18n.language, { useGrouping: false }) })}</span>}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -177,7 +187,7 @@ export default function AdminAuditLog() {
                           <p className="font-medium text-gray-900 dark:text-white"><bdi>{e.user_name || e.user_email || '—'}</bdi></p>
                           {e.user_name && <p className="text-gray-400"><bdi>{e.user_email}</bdi></p>}
                         </td>
-                        <td className="px-2 py-3"><Badge className={`text-xs ${ACTION_COLORS[e.action] || 'bg-gray-100 text-gray-700'}`}>{t(`adminAudit.actions.${e.action}`, { defaultValue: e.action })}</Badge></td>
+                        <td className="px-2 py-3"><Badge className={`text-xs ${ACTION_COLORS[e.action] || 'bg-gray-100 text-gray-700'}`}>{actionLabel(e.action)}</Badge></td>
                         <td className="px-2 py-3 text-xs text-gray-600 dark:text-gray-300"><bdi>{e.model_name}</bdi></td>
                         <td className="px-2 py-3 text-xs text-gray-700 dark:text-gray-300"><p className="max-w-48 truncate" title={e.object_repr}><bdi>{e.object_repr}</bdi></p></td>
                         <td className="px-2 py-3 font-mono text-xs text-gray-400" dir="ltr">{e.ip_address || '—'}</td>
@@ -188,7 +198,7 @@ export default function AdminAuditLog() {
               </div>
               {data.total_pages > 1 && (
                 <div className="mt-4 flex items-center justify-between border-t border-gray-200 pt-4 dark:border-gray-700">
-                  <p className="text-sm text-gray-500 dark:text-gray-400">{t('adminAudit.pageOf', { page: data.page, pages: data.total_pages })}</p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">{t('adminAudit.pageOf', { page: fmtNumber(data.page, i18n.language, { useGrouping: false }), pages: fmtNumber(data.total_pages, i18n.language, { useGrouping: false }) })}</p>
                   <div className="flex gap-2">
                     <button type="button" aria-label={t('adminAudit.prev')} onClick={() => setPage(page - 1)} disabled={page <= 1}
                       className="rounded-md p-2 transition-colors hover:bg-gray-100 disabled:opacity-30 dark:hover:bg-gray-700">

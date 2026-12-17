@@ -1,0 +1,88 @@
+{
+  "spec": "P23-A3-T1",
+  "version": 1,
+  "status": "draft",
+  "published": false,
+  "owner_approved": false,
+  "ar_status": "machine_drafted_needs_review",
+  "note": "Default patterns and elements per domain (pack 05, section A3). Pattern ids come from backend/services/card_patterns.py, element ids from backend/services/card_elements.py. The first pattern is the preferred default. Draft until the owner approves. Arabic text is machine-drafted and needs a native review.",
+  "packs": [
+    {
+      "id": "software_cloud_devops",
+      "name": {"en": "Software / cloud / DevOps", "ar": "البرمجيات / السحابة / ديف أوبس"},
+      "patterns": ["scale_up_story", "flow_with_tokens", "find_the_error", "compare_three"],
+      "elements": ["scale_stepper", "metric_panel", "failure_injector", "code_trace_stepper", "terminal_sim"],
+      "notes": {"en": "", "ar": ""}
+    },
+    {
+      "id": "data_ai",
+      "name": {"en": "Data / AI", "ar": "البيانات / الذكاء الاصطناعي"},
+      "patterns": ["data_story", "explorable_parameter", "concrete_representational_abstract", "contrasting_cases"],
+      "elements": ["annotated_chart", "equation_build", "what_if_slider"],
+      "notes": {"en": "", "ar": ""}
+    },
+    {
+      "id": "cybersecurity",
+      "name": {"en": "Cybersecurity", "ar": "الأمن السيبراني"},
+      "patterns": ["flow_with_tokens", "find_the_error", "decision_tree_tradeoff"],
+      "elements": ["failure_injector", "network_graph", "terminal_sim"],
+      "notes": {"en": "Flow with tokens shows an attack path. The decision tree covers incident response.", "ar": "تدفق الرموز يعرض مسار الهجوم. وشجرة القرار تغطي الاستجابة للحوادث."}
+    },
+    {
+      "id": "ux_ui",
+      "name": {"en": "UX / UI", "ar": "تجربة المستخدم / واجهة المستخدم"},
+      "patterns": ["anatomy_hotspot", "contrasting_cases", "persona_journey"],
+      "elements": ["hotspot_image", "toggle_compare", "document_annotate"],
+      "notes": {"en": "", "ar": ""}
+    },
+    {
+      "id": "marketing",
+      "name": {"en": "Marketing", "ar": "التسويق"},
+      "patterns": ["scale_up_story", "explorable_parameter", "data_story"],
+      "elements": ["metric_panel", "scale_stepper", "annotated_chart"],
+      "notes": {"en": "Scale-up story shows the funnel. Explorable parameter shows the budget.", "ar": "قصة التوسع تعرض قمع التسويق. والمعامل القابل للتجربة يعرض الميزانية."}
+    },
+    {
+      "id": "sales_customer_success",
+      "name": {"en": "Sales / customer success", "ar": "المبيعات / نجاح العملاء"},
+      "patterns": ["mini_case", "persona_journey"],
+      "elements": ["conversation_sim", "persona_card", "decision_tree"],
+      "notes": {"en": "Conversation simulation is an element, not a pattern.", "ar": "محاكاة المحادثة عنصر وليست نمط شرح."}
+    },
+    {
+      "id": "business_finance",
+      "name": {"en": "Business / finance", "ar": "الأعمال / المالية"},
+      "patterns": ["systems_loop", "explorable_parameter", "framework_builder", "concrete_representational_abstract"],
+      "elements": ["what_if_slider", "tradeoff_matrix", "equation_build"],
+      "notes": {"en": "", "ar": ""}
+    },
+    {
+      "id": "product_project",
+      "name": {"en": "Product / project", "ar": "المنتج / المشروع"},
+      "patterns": ["decision_tree_tradeoff", "flow_with_tokens", "framework_builder"],
+      "elements": ["tradeoff_matrix", "timeline_scrub"],
+      "notes": {"en": "Flow with tokens carries work items.", "ar": "تدفق الرموز يحمل عناصر العمل."}
+    },
+    {
+      "id": "career_freelance",
+      "name": {"en": "Career / freelance", "ar": "المسار المهني / العمل الحر"},
+      "patterns": ["persona_journey", "find_the_error", "framework_builder"],
+      "elements": ["document_annotate", "persona_card"],
+      "notes": {"en": "Find the error applies to a CV or a proposal.", "ar": "نمط اعثر على الخطأ يطبق على السيرة الذاتية أو العرض."}
+    },
+    {
+      "id": "personal_effectiveness",
+      "name": {"en": "Personal effectiveness", "ar": "الفعالية الشخصية"},
+      "patterns": ["systems_loop", "misconception_confrontation"],
+      "elements": ["self_explanation", "confidence_slider"],
+      "notes": {"en": "Systems loop applies to habits. Self-explanation is an element.", "ar": "حلقة النظام تطبق على العادات. والشرح الذاتي عنصر."}
+    },
+    {
+      "id": "communication_leadership",
+      "name": {"en": "Communication / leadership", "ar": "التواصل / القيادة"},
+      "patterns": ["contrasting_cases", "mini_case", "peer_instruction_cycle"],
+      "elements": ["conversation_sim", "decision_tree"],
+      "notes": {"en": "Conversation simulation is an element, not a pattern.", "ar": "محاكاة المحادثة عنصر وليست نمط شرح."}
+    }
+  ]
+}

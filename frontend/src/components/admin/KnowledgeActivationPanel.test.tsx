@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 const get = vi.fn();
 vi.mock('@/api/client', () => ({ default: { get: (...a: unknown[]) => get(...a) } }));
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
+vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'en' } }) }));
 
 import KnowledgeActivationPanel from './KnowledgeActivationPanel';
 

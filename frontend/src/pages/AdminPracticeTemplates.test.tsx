@@ -7,13 +7,27 @@ import client from '@/api/client';
 import en from '@/i18n/en.json';
 import ar from '@/i18n/ar.json';
 
-let lang = 'en';
 vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ user: { is_staff: true, is_superuser: false }, isLoading: false, isAuthenticated: true }),
 }));
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (k: string) => k, i18n: { language: lang } }),
-}));
+// t() reads the real side files (ar7b), so the test sees the text the admin sees.
+const langRef = vi.hoisted(() => ({ current: 'en' }));
+vi.mock('react-i18next', async () => {
+  const en = (await import('@/i18n/modules/ar7b.en.json')).default as Record<string, unknown>;
+  const ar = (await import('@/i18n/modules/ar7b.ar.json')).default as Record<string, unknown>;
+  const look = (tree: Record<string, unknown>, key: string) =>
+    key.split('.').reduce<unknown>((n, p) => (n && typeof n === 'object' ? (n as Record<string, unknown>)[p] : undefined), tree);
+  return {
+    useTranslation: () => ({
+      t: (k: string, vars?: Record<string, string>) => {
+        const v = look(langRef.current === 'ar' ? ar : en, k);
+        if (typeof v !== 'string') return k;
+        return v.replace(/\{\{(\w+)\}\}/g, (_m, name) => String(vars?.[name] ?? ''));
+      },
+      i18n: { language: langRef.current, dir: () => (langRef.current === 'ar' ? 'rtl' : 'ltr') },
+    }),
+  };
+});
 vi.mock('@/components/SEO', () => ({ default: () => null }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/api/client', () => ({ default: { get: vi.fn(), post: vi.fn() } }));
@@ -39,7 +53,7 @@ function renderPage() {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  lang = 'en';
+  langRef.current = 'en';
   detail = { ...row, stem: 'What is {a} mod {b}?', stem_ar: 'ما هو الباقي؟', answer_spec: {}, validation_report: {} };
   api.get.mockImplementation((url: string) => {
     if (url === '/practice/admin/templates/') return Promise.resolve({ data: { count: 1, results: [row] } });
@@ -102,11 +116,18 @@ describe('AdminPracticeTemplates', () => {
   });
 
   it('renders right to left in Arabic', async () => {
-    lang = 'ar';
+    langRef.current = 'ar';
+    detail.validation_report = { passed: true, seeds: 50, failures: [] };
     renderPage();
-    await screen.findByText('pilot-js-num-remainder');
+    fireEvent.click(await screen.findByRole('button', { name: 'pilot-js-num-remainder' }));
+    await screen.findByText('ما هو الباقي؟');
     expect(document.querySelector('div[dir="rtl"]')).toBeTruthy();
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('قوالب التدريب');
+    expect(screen.getByText('الباقي')).toBeTruthy();
+    expect(screen.getByText('قيد المراجعة الإصدار 1')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'نشر' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'معاينة 5 أمثلة' })).toBeTruthy();
+    expect(screen.getByTestId('report').textContent).toContain('المدقق: ناجح (50 مثال)');
   });
 
   it('has the nav label in English and Arabic', () => {
