@@ -15,7 +15,7 @@ from .views_experiments import (
     ExperimentStopView,
     ExperimentWinnerView,
 )
-from .views_insights import AdminFunnelView, AdminHeatmapView, MyInsightsView
+from .views_insights import AdminFunnelView, AdminHeatmapView, AdminSegmentsView, MyInsightsView
 from .views_room import RoomFeedView
 from .views_presence import HeartbeatView, OnlineNowView
 
@@ -34,6 +34,7 @@ urlpatterns = [
     path("admin/experiments/<int:pk>/start/", ExperimentStartView.as_view(), name="admin-experiment-start"),
     path("admin/experiments/<int:pk>/stop/", ExperimentStopView.as_view(), name="admin-experiment-stop"),
     path("admin/experiments/<int:pk>/winner/", ExperimentWinnerView.as_view(), name="admin-experiment-winner"),
+    path("admin/segments/", AdminSegmentsView.as_view(), name="admin-segments"),
     path("heartbeat/", HeartbeatView.as_view(), name="presence-heartbeat"),
     path("online-now/", OnlineNowView.as_view(), name="presence-online-now"),
     path("", include(router.urls)),
