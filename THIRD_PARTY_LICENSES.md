@@ -10,7 +10,8 @@ Rule: newest version older than 7 days and outside advisories. The Lead supplies
 | fsrs (py-fsrs), no `[optimizer]` extra | backend | TODO | MIT (TODO verify in metadata) | P27-02 | planned |
 | h5p-standalone | frontend | TODO | MIT player; content types carry their own licences | P27-08b | planned |
 | inkjs (runtime only) | frontend | TODO | MIT (TODO verify) | P27-09 | planned |
-| vitest-axe | frontend dev | TODO | MIT (TODO verify) | P27-07a | planned |
+| vitest-axe | frontend dev | not used | MIT (TODO verify) | none | rejected (chat-3 12-15), axe-core used directly |
+| axe-core 4.14.1, MPL-2.0, devDependency, tests only, not shipped | frontend dev | 4.14.1 | MPL-2.0 | J07a (P27-07a) | added |
 | ts-fsrs | frontend | not used | MIT (TODO verify) | none | rejected (server owns due dates) |
 | pyBKT | offline only | not used in the web image | MIT (TODO verify) | none | offline golden numbers only, separate venv |
 | LiaScript | none | not used | BSD-3-Clause | none | own stdlib parser, no code copied |
