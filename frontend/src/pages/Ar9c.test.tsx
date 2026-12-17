@@ -20,6 +20,7 @@ vi.mock('react-i18next', () => ({
   }),
 }));
 vi.mock('@/components/SEO', () => ({ default: () => null }));
+vi.mock('@/admin/design/useEnabledFlags', () => ({ useEnabledFlags: () => ({ loaded: true, isOn: () => true }) }));
 vi.mock('@/api/admin', () => ({
   adminApi: {
     approvals: {

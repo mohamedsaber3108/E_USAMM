@@ -1,0 +1,9 @@
+{
+  "c7Approvals": {
+    "forbiddenTitle": "You do not have access to approvals",
+    "forbiddenBody": "Your role cannot see these requests. Ask a super admin to give you the approvals permission.",
+    "flagOffTitle": "Approvals are switched off",
+    "flagOffBody": "A super admin can switch on the approvals module in Feature flags.",
+    "pricingKind": "Pricing"
+  }
+}
