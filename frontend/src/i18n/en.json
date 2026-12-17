@@ -2240,6 +2240,22 @@
     "usedNote": "Hints used: {{count}}.",
     "creditNote": "Answers with hints count a little less toward mastery."
   },
+  "h5p": {
+    "loading": "Loading the interactive activity...",
+    "frameTitle": "Interactive activity",
+    "frameTitleNamed": "Interactive activity: {{title}}",
+    "failed": "The activity could not be loaded. Please try again later.",
+    "notEnrolled": "Enrol in this course to use this activity.",
+    "entitlementRequired": "This activity is part of a paid package.",
+    "by": "by {{author}}",
+    "source": "Source",
+    "timeout": "The activity is taking too long to load.",
+    "retry": "Try again",
+    "continue": "Continue the lesson",
+    "skipped": "Activity skipped. You can continue the lesson.",
+    "upgrade": "See plans",
+    "draft_ai": "Arabic is an AI draft, waiting for owner review"
+  },
   "learn": {
     "loading": "Loading your lessons...",
     "sourcesTitle": "Sources and references",
