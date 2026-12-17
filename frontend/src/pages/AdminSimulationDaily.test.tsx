@@ -8,9 +8,24 @@ import client from '@/api/client';
 vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ user: { is_staff: true, is_superuser: false }, isLoading: false, isAuthenticated: true }),
 }));
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'en' } }),
-}));
+// t() reads the real side files (ar7c), so the test sees the text the admin sees.
+const lang = vi.hoisted(() => ({ current: 'en' }));
+vi.mock('react-i18next', async () => {
+  const en = (await import('@/i18n/modules/ar7c.en.json')).default as Record<string, unknown>;
+  const ar = (await import('@/i18n/modules/ar7c.ar.json')).default as Record<string, unknown>;
+  const look = (tree: Record<string, unknown>, key: string) =>
+    key.split('.').reduce<unknown>((n, p) => (n && typeof n === 'object' ? (n as Record<string, unknown>)[p] : undefined), tree);
+  return {
+    useTranslation: () => ({
+      t: (k: string, vars?: Record<string, string>) => {
+        const v = look(lang.current === 'ar' ? ar : en, k);
+        if (typeof v !== 'string') return k;
+        return v.replace(/\{\{(\w+)\}\}/g, (_m, name) => String(vars?.[name] ?? ''));
+      },
+      i18n: { language: lang.current, dir: () => (lang.current === 'ar' ? 'rtl' : 'ltr') },
+    }),
+  };
+});
 vi.mock('@/components/SEO', () => ({ default: () => null }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/api/client', () => ({ default: { get: vi.fn(), post: vi.fn() } }));
@@ -28,6 +43,7 @@ function wrap() {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  lang.current = 'en';
   api.get.mockResolvedValue({
     data: {
       enabled: false,
@@ -40,6 +56,15 @@ beforeEach(() => {
 });
 
 describe('AdminSimulationDaily', () => {
+  it('shows Arabic text, translated levels and right-to-left direction', async () => {
+    lang.current = 'ar';
+    const { container } = wrap();
+    expect(await screen.findByText('عادي')).toBeTruthy();
+    expect(screen.getByTestId('daily-flag').textContent).toContain('المفتاح مغلق');
+    expect(screen.getByRole('button', { name: /^تعديل/ })).toBeTruthy();
+    expect(container.firstElementChild?.getAttribute('dir')).toBe('rtl');
+  });
+
   it('shows the pick and says learners cannot see it while the switch is off', async () => {
     wrap();
     expect(await screen.findByText('marketing_budget_v2')).toBeTruthy();
@@ -48,7 +73,7 @@ describe('AdminSimulationDaily', () => {
 
   it('needs a reason, then posts the override', async () => {
     wrap();
-    fireEvent.click(await screen.findByRole('button', { name: 'Override' }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Override/ }));
     const save = screen.getByRole('button', { name: 'Save override' }) as HTMLButtonElement;
     expect(save.disabled).toBe(true);
     fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'launch day' } });

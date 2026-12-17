@@ -7,6 +7,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import SEO from '@/components/SEO';
 import client from '@/api/client';
 import { Badge } from '@/components/ui/badge';
+import { Bdi } from '@/components/ui/Bdi';
+import { fmtNumber } from '@/lib/formatAdmin';
 
 // Staff page for the Masar controls of each cohort (P22-A4). The server enforces them only while the
 // module flag masar.programs is on (Feature flags page); with it off, Masar answers as before.
@@ -33,29 +35,31 @@ interface Row extends Settings {
 
 const BASE = '/programs/admin/masar-settings/';
 
-const SWITCHES: { key: keyof Settings; en: string; ar: string }[] = [
-  { key: 'masar_enabled', en: 'Masar on', ar: 'تشغيل مسار' },
-  { key: 'guide_enabled', en: 'Guide role', ar: 'دور المرشد' },
-  { key: 'tutor_enabled', en: 'Tutor role', ar: 'دور المدرّس' },
-  { key: 'coach_enabled', en: 'Coach role', ar: 'دور المدرّب' },
-  { key: 'proactive_nudges', en: 'Proactive nudges (in the app)', ar: 'تنبيهات استباقية (داخل التطبيق)' },
-  { key: 'staff_assistant_enabled', en: 'Staff assistant', ar: 'مساعد الطاقم' },
-];
-
-const HINT_LEVELS: [number, string, string][] = [
-  [1, 'Level 1: subtle hints only', 'المستوى 1: تلميحات خفيفة فقط'],
-  [2, 'Level 2: up to a moderate hint', 'المستوى 2: حتى تلميح متوسط'],
-  [3, 'Level 3: up to a strong hint (default)', 'المستوى 3: حتى تلميح قوي (الافتراضي)'],
+const SWITCH_KEYS: (keyof Settings)[] = [
+  'masar_enabled',
+  'guide_enabled',
+  'tutor_enabled',
+  'coach_enabled',
+  'proactive_nudges',
+  'staff_assistant_enabled',
 ];
 
 export default function AdminMasarSettings() {
   const navigate = useNavigate();
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user, isLoading } = useAuth();
   const qc = useQueryClient();
   const isAr = i18n.language === 'ar';
+  const lang = i18n.language;
   const isAdmin = !!(user?.is_staff || user?.is_superuser);
-  const tx = (en: string, ar: string) => (isAr ? ar : en);
+  const switchLabel = (k: keyof Settings) => {
+    if (k === 'masar_enabled') return t('adminMasarSettings.switches.masar_enabled');
+    if (k === 'guide_enabled') return t('adminMasarSettings.switches.guide_enabled');
+    if (k === 'tutor_enabled') return t('adminMasarSettings.switches.tutor_enabled');
+    if (k === 'coach_enabled') return t('adminMasarSettings.switches.coach_enabled');
+    if (k === 'proactive_nudges') return t('adminMasarSettings.switches.proactive_nudges');
+    return t('adminMasarSettings.switches.staff_assistant_enabled');
+  };
   const [editing, setEditing] = useState<Row | null>(null);
   const [form, setForm] = useState<Settings | null>(null);
   const [cap, setCap] = useState('');
@@ -68,7 +72,7 @@ export default function AdminMasarSettings() {
 
   const fail = (err: unknown) => {
     const d = (err as { response?: { data?: { detail?: string; code?: string } } })?.response?.data;
-    toast.error(d?.detail || d?.code || tx('The action failed', 'فشل الإجراء'));
+    toast.error(d?.detail || d?.code || t('adminMasarSettings.failed'));
   };
 
   const open = (row: Row) => {
@@ -93,7 +97,7 @@ export default function AdminMasarSettings() {
     mutationFn: async () =>
       client.patch(`${BASE}${editing!.cohort_id}/`, { ...form, daily_message_cap: capValue }),
     onSuccess: () => {
-      toast.success(tx('Saved', 'تم الحفظ'));
+      toast.success(t('adminMasarSettings.saved'));
       setEditing(null);
       qc.invalidateQueries({ queryKey: ['admin-masar-settings'] });
     },
@@ -111,35 +115,30 @@ export default function AdminMasarSettings() {
 
   return (
     <div className="container mx-auto px-4 py-8" dir={isAr ? 'rtl' : 'ltr'}>
-      <SEO title={tx('Masar in programs', 'مسار في البرامج')} description="Masar settings per cohort" url="/admin/programs/masar" />
+      <SEO title={t('adminMasarSettings.title')} description={t('adminMasarSettings.seoDescription')} url="/admin/programs/masar" />
       <div className="flex items-center justify-between mb-2">
-        <h1 className="text-2xl font-bold">{tx('Masar in programs', 'مسار في البرامج')}</h1>
+        <h1 className="text-2xl font-bold">{t('adminMasarSettings.title')}</h1>
         <Link to="/admin/programs" className="text-teal-700 underline">
-          {tx('Back to programs', 'العودة إلى البرامج')}
+          {t('adminMasarSettings.back')}
         </Link>
       </div>
-      <p className="mb-6 text-sm text-gray-600">
-        {tx(
-          'These limits apply to learners of each cohort only while the module flag masar.programs is on (Feature flags page).',
-          'تنطبق هذه الحدود على متعلمي كل دفعة فقط عندما يكون مفتاح الوحدة masar.programs مفعّلًا (صفحة مفاتيح الميزات).',
-        )}
-      </p>
+      <p className="mb-6 text-sm text-gray-600">{t('adminMasarSettings.intro')}</p>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <section aria-label={tx('Cohorts', 'الدفعات')}>
+        <section aria-label={t('adminMasarSettings.cohorts')}>
           {list.isLoading ? (
-            <p>{tx('Loading...', 'جاري التحميل...')}</p>
+            <p>{t('adminMasarSettings.loading')}</p>
           ) : notFound ? (
-            <p>{tx('Cohorts are not turned on yet.', 'الدفعات غير مفعّلة بعد.')}</p>
+            <p>{t('adminMasarSettings.notOn')}</p>
           ) : rows.length === 0 ? (
-            <p>{tx('No cohorts yet', 'لا توجد دفعات بعد')}</p>
+            <p>{t('adminMasarSettings.empty')}</p>
           ) : (
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b">
-                  <th className="text-start py-2">{tx('Program / cohort', 'البرنامج / الدفعة')}</th>
-                  <th className="text-start py-2">{tx('Masar', 'مسار')}</th>
-                  <th className="text-start py-2">{tx('Daily cap', 'الحد اليومي')}</th>
+                  <th className="text-start py-2">{t('adminMasarSettings.colProgram')}</th>
+                  <th className="text-start py-2">{t('adminMasarSettings.colMasar')}</th>
+                  <th className="text-start py-2">{t('adminMasarSettings.colCap')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -147,16 +146,18 @@ export default function AdminMasarSettings() {
                   <tr key={r.cohort_id} className="border-b">
                     <td className="py-2">
                       <button type="button" className="text-teal-700 underline" onClick={() => open(r)}>
-                        {(isAr && r.program_title_ar ? r.program_title_ar : r.program_title_en)} / {r.cohort_name}
+                        <Bdi>{`${isAr && r.program_title_ar ? r.program_title_ar : r.program_title_en} / ${r.cohort_name}`}</Bdi>
                       </button>
                     </td>
                     <td className="py-2">
                       <Badge variant="outline">
-                        {r.masar_enabled ? tx('On', 'يعمل') : tx('Off', 'متوقف')}
-                        {r.configured ? '' : ` (${tx('default', 'افتراضي')})`}
+                        {r.masar_enabled ? t('adminMasarSettings.on') : t('adminMasarSettings.off')}
+                        {r.configured ? '' : ` (${t('adminMasarSettings.default')})`}
                       </Badge>
                     </td>
-                    <td className="py-2">{r.daily_message_cap ?? tx('No limit', 'بلا حد')}</td>
+                    <td className="py-2">
+                      {r.daily_message_cap === null ? t('adminMasarSettings.noLimit') : <Bdi>{fmtNumber(r.daily_message_cap, lang)}</Bdi>}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -165,36 +166,35 @@ export default function AdminMasarSettings() {
         </section>
 
         {editing && form && (
-          <section aria-label={tx('Masar settings', 'إعدادات مسار')} className="space-y-3">
-            <h2 className="font-semibold">{editing.cohort_name}</h2>
-            {SWITCHES.map((s) => (
-              <label key={s.key} className="flex items-center gap-2 text-sm">
+          <section aria-label={t('adminMasarSettings.settings')} className="space-y-3">
+            <h2 className="font-semibold"><Bdi>{editing.cohort_name}</Bdi></h2>
+            {SWITCH_KEYS.map((k) => (
+              <label key={k} className="flex items-center gap-2 text-sm">
                 <input
                   type="checkbox"
-                  checked={form[s.key] as boolean}
-                  onChange={(e) => setForm({ ...form, [s.key]: e.target.checked })}
+                  checked={form[k] as boolean}
+                  onChange={(e) => setForm({ ...form, [k]: e.target.checked })}
                 />
-                {tx(s.en, s.ar)}
+                {switchLabel(k)}
               </label>
             ))}
             <label className="block text-sm">
-              {tx('Tutor strictness (highest hint level)', 'صرامة المدرّس (أعلى مستوى تلميح)')}
+              {t('adminMasarSettings.strictness')}
               <select
                 className="mt-1 w-full rounded border px-2 py-1"
                 value={form.tutor_max_hint_level}
                 onChange={(e) => setForm({ ...form, tutor_max_hint_level: Number(e.target.value) })}
               >
-                {HINT_LEVELS.map(([v, en, ar]) => (
-                  <option key={v} value={v}>
-                    {tx(en, ar)}
-                  </option>
-                ))}
+                <option value={1}>{t('adminMasarSettings.hint1')}</option>
+                <option value={2}>{t('adminMasarSettings.hint2')}</option>
+                <option value={3}>{t('adminMasarSettings.hint3')}</option>
               </select>
             </label>
             <label className="block text-sm">
-              {tx('Daily message cap per learner (empty = no cohort limit)', 'الحد اليومي للرسائل لكل متعلم (فارغ = بلا حد)')}
+              {t('adminMasarSettings.cap')}
               <input
                 type="number"
+                dir="ltr"
                 min={1}
                 max={1000}
                 className="mt-1 w-full rounded border px-2 py-1"
@@ -203,7 +203,7 @@ export default function AdminMasarSettings() {
               />
               {!capValid && (
                 <span role="alert" className="block text-xs text-red-700">
-                  {tx('Enter a whole number from 1 to 1000.', 'أدخل عددًا صحيحًا من 1 إلى 1000.')}
+                  {t('adminMasarSettings.capInvalid')}
                 </span>
               )}
             </label>
@@ -214,10 +214,10 @@ export default function AdminMasarSettings() {
                 disabled={save.isPending || !capValid}
                 onClick={() => save.mutate()}
               >
-                {tx('Save', 'حفظ')}
+                {t('adminMasarSettings.save')}
               </button>
               <button type="button" className="rounded border px-3 py-2" onClick={() => setEditing(null)}>
-                {tx('Cancel', 'إلغاء')}
+                {t('adminMasarSettings.cancel')}
               </button>
             </div>
           </section>
