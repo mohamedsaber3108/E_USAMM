@@ -25,6 +25,7 @@ import { CookieConsentProvider } from "@/contexts/CookieConsentContext";
 import { CurrencyProvider } from "@/contexts/CurrencyContext";
 import CookieConsentBanner from "@/components/CookieConsentBanner";
 import { Guard } from "@/components/ErrorBoundary"; // WT-15
+import { createQueryClientConfig } from "@/lib/networkToast"; // WT-16
 import client from "@/api/client";
 import { useHeartbeat } from "@/hooks/useHeartbeat";
 import { useApplyProfileLanguage } from "@/hooks/useApplyProfileLanguage";
@@ -148,14 +149,7 @@ const AdminPromoCodes = lazy(() => import("./pages/AdminPromoCodes"));
 const AdminPricing = lazy(() => import("./pages/AdminPricing"));
 const AdminPackages = lazy(() => import("./pages/AdminPackages"));
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 5 * 60 * 1000,
-      retry: 2,
-    },
-  },
-});
+const queryClient = new QueryClient(createQueryClientConfig()); // WT-16: unset build variable = old options
 
 // Error boundary for routed pages
 class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean; error: Error | null }> {

@@ -1,0 +1,8 @@
+{
+  "wt16": {
+    "network": "No connection. Check your internet and try again.",
+    "timeout": "The server took too long to answer. Please try again in a moment.",
+    "rate": "Too many requests. Please wait a moment and try again.",
+    "server": "Something went wrong on our side. Please try again soon."
+  }
+}
