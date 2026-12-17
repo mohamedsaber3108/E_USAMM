@@ -146,18 +146,30 @@ class AiDraftTests(ProposalBase):
 
 
 class StaleRowTests(ProposalBase):
-    def test_stale_generating_rows_do_not_count_and_are_cleaned(self):
-        old = timezone.now() - timedelta(minutes=30)
-        stale = [SponsorProposal.objects.create(sponsor=self.sponsor, title="", status="generating", ai_generated=True)
-                 for _ in range(5)]
-        SponsorProposal.objects.filter(pk__in=[s.pk for s in stale]).update(created_at=old)
-        keep = SponsorProposal.objects.create(sponsor=self.sponsor, title="mine", status="draft")  # manual draft
+    def _stale(self, n):
+        rows = [SponsorProposal.objects.create(sponsor=self.sponsor, title="", status="generating", ai_generated=True)
+                for _ in range(n)]
+        SponsorProposal.objects.filter(pk__in=[s.pk for s in rows]).update(created_at=timezone.now() - timedelta(minutes=30))
+        return rows
+
+    def test_stale_row_is_not_deleted_and_does_not_block(self):
+        stale = self._stale(1)
         patcher, service = fake_ai(GOOD)
         with patcher:
             r = self.client.post(self.ai_url, {}, format="json")
         self.assertEqual(r.status_code, 201, r.content)
-        self.assertFalse(SponsorProposal.objects.filter(pk__in=[s.pk for s in stale]).exists())
-        self.assertTrue(SponsorProposal.objects.filter(pk=keep.pk).exists())
+        self.assertEqual(SponsorProposal.objects.count(), 2)
+        row = SponsorProposal.objects.get(pk=stale[0].pk)
+        self.assertEqual(row.status, "generating")
+
+    def test_stale_rows_still_count_in_the_daily_cap(self):
+        self._stale(5)
+        patcher, service = fake_ai(GOOD)
+        with patcher:
+            r = self.client.post(self.ai_url, {}, format="json")
+        self.assertEqual(r.status_code, 429)
+        service._call_api.assert_not_called()
+        self.assertEqual(SponsorProposal.objects.count(), 5)
 
     def test_fresh_generating_row_still_blocks(self):
         SponsorProposal.objects.create(sponsor=self.sponsor, title="", status="generating", ai_generated=True)
