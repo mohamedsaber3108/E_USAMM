@@ -57,6 +57,34 @@ export const liveApi = {
   respond: (sid: number, body: LiveAnswer) => client.post<{ id: number; status: string }>(`/decks/live/${sid}/respond/`, body),
 };
 
+/** One row of the admin deck list (E6). */
+export interface AdminDeckRow {
+  id: number;
+  title: string;
+  title_ar: string;
+  status: 'draft' | 'published';
+  ai_generated: boolean;
+  approved_at: string | null;
+  program: number | null;
+  program_title: string | null;
+  program_title_ar: string | null;
+  course_title: string | null;
+  card_count: number;
+  updated_at: string;
+}
+
+export interface AdminDeckFilters {
+  status?: 'draft' | 'published';
+  q?: string;
+  ai_generated?: '1';
+}
+
+export const adminDecksApi = {
+  list: (params: AdminDeckFilters) => client.get<AdminDeckRow[]>('/decks/admin/decks/', { params }),
+  approve: (id: number) => client.post(`/decks/admin/decks/${id}/approve/`),
+  setStatus: (id: number, status: 'draft' | 'published') => client.patch(`/decks/admin/decks/${id}/`, { status }),
+};
+
 export const decksApi = {
   study: (id: number) => client.get<DeckStudy>(`/decks/${id}/`),
   present: (id: number) => client.get<DeckPresent>(`/decks/${id}/present/`),

@@ -79,6 +79,21 @@ class DeckSerializer(serializers.ModelSerializer):
         return attrs
 
 
+class DeckListSerializer(DeckSerializer):
+    """Admin list row (E6): the deck plus titles to show and a card count. Every old field stays."""
+
+    program_title = serializers.CharField(source="program.title_en", default=None, read_only=True)
+    program_title_ar = serializers.CharField(source="program.title_ar", default=None, read_only=True)
+    course_title = serializers.CharField(source="course.title", default=None, read_only=True)
+    card_count = serializers.SerializerMethodField()
+
+    class Meta(DeckSerializer.Meta):
+        fields = DeckSerializer.Meta.fields + ["program_title", "program_title_ar", "course_title", "card_count"]
+
+    def get_card_count(self, obj):
+        return len(obj.deck_cards.all())
+
+
 class DeckNoteItemSerializer(serializers.Serializer):
     card_id = serializers.IntegerField(min_value=1)
     speaker_notes = serializers.CharField(required=False, allow_blank=True, max_length=5000)

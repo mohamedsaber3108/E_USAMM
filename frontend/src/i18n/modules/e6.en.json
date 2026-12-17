@@ -1,0 +1,28 @@
+{
+  "e6": {
+    "title": "Lecture decks",
+    "hint": "All decks with their status. An AI deck stays a draft until you approve it.",
+    "search": "Search by title",
+    "statusAll": "All statuses",
+    "draft": "Draft",
+    "published": "Published",
+    "aiOnly": "AI decks only",
+    "colTitle": "Deck",
+    "colProgram": "Program",
+    "colCards": "Cards",
+    "colStatus": "Status",
+    "colActions": "Actions",
+    "ai": "AI",
+    "noProgram": "None",
+    "approve": "Approve",
+    "publish": "Publish",
+    "unpublish": "Unpublish",
+    "present": "Open presenter",
+    "empty": "No decks match.",
+    "loading": "Loading...",
+    "loadError": "Could not load the decks.",
+    "actionError": "The action failed. Check that the deck has cards and passed the quality check.",
+    "notOn": "Lecture decks are not turned on.",
+    "noAccess": "You do not have access to this page."
+  }
+}
