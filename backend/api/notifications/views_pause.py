@@ -26,12 +26,26 @@ class PausePermission(BasePermission):
 def _json(p):
     return {
         "id": p.pk, "scope": p.scope, "target_id": p.target_id, "reason": p.reason,
-        "paused_by": p.paused_by_id, "paused_at": p.paused_at,
+        "paused_by": p.paused_by.email if p.paused_by_id else None, "paused_at": p.paused_at,
     }
 
 
 def _state():
-    return {"results": [_json(p) for p in mail_pause.active()], "held": mail_pause.held_count()}
+    return {"results": [_json(p) for p in mail_pause.active().select_related("paused_by")],
+            "held": mail_pause.held_count()}
+
+
+def _reason(data, required):
+    """(reason, None) or (None, error Response). Over 200 characters is refused, not cut."""
+    reason = data.get("reason")
+    if reason is None and not required:
+        return "", None
+    if not isinstance(reason, str) or (required and len(reason.strip()) < 3):
+        return None, _err("reason_required", "Say why you are pausing mail.", "اكتب سبب إيقاف البريد.", 400)
+    if len(reason.strip()) > mail_pause.REASON_MAX:
+        return None, _err("reason_too_long", "The reason is limited to 200 characters.",
+                          "السبب لا يزيد عن 200 حرف.", 400)
+    return reason.strip(), None
 
 
 def _target(data):
@@ -68,11 +82,10 @@ class MailPauseView(APIView):
         target = _target(data)
         if isinstance(target, Response):
             return target
-        reason = data.get("reason")
-        if not isinstance(reason, str) or len(reason.strip()) < 3:
-            return _err("reason_required", "Say why you are pausing mail.",
-                        "اكتب سبب إيقاف البريد.", 400)
-        _row, created = mail_pause.pause(target[0], request.user, reason.strip(), target[1], request=request)
+        reason, bad = _reason(data, True)
+        if bad is not None:
+            return bad
+        _row, created = mail_pause.pause(target[0], request.user, reason, target[1], request=request)
         return Response(_state(), status=201 if created else 200)
 
 
@@ -84,7 +97,10 @@ class MailResumeView(APIView):
         target = _target(data)
         if isinstance(target, Response):
             return target
-        row, held = mail_pause.resume(target[0], request.user, target[1], request=request)
+        reason, bad = _reason(data, False)
+        if bad is not None:
+            return bad
+        row, held = mail_pause.resume(target[0], request.user, target[1], request=request, reason=reason)
         if row is None:
             return _err("not_paused", "That target is not paused.", "هذا الهدف غير موقوف.", 404)
         return Response({**_state(), "held": held})

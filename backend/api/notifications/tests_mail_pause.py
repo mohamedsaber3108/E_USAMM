@@ -90,6 +90,99 @@ class PauseHoldTests(TestCase):
     def test_resume_without_pause_is_none(self):
         self.assertEqual(mail_pause.resume("global", self.admin), (None, 0))
 
+    def test_security_set_is_one_place(self):
+        mail_pause.pause("global", self.admin, "incident")
+        for cat in ("password_reset", "email_verification", "mfa_code", "step_up_code", "account_security"):
+            self.assertTrue(mail_pause.is_security(cat), cat)
+            self.assertFalse(mail_pause.direct_held(cat), cat)
+        for cat in ("transactional", "achievement", "ops_digest", "", None, "marketing"):
+            self.assertTrue(mail_pause.direct_held(cat), cat)
+
+    def test_background_job_stops_on_pause_but_security_would_not(self):
+        from django.core import mail
+
+        from api.core.tasks import send_email_in_background
+
+        with self.settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend"):
+            self.assertEqual(send_email_in_background("s", "<p>x</p>", ["a@example.test"], category="transactional"), 1)
+            mail_pause.pause("global", self.admin, "incident")
+            self.assertEqual(send_email_in_background("s", "<p>x</p>", ["a@example.test"], category="transactional"), 0)
+            self.assertEqual(len(mail.outbox), 1)
+
+    def test_resume_returns_held_for_its_own_scope_and_own_reason(self):
+        camp = Campaign.objects.create(name="c", template_key="t")
+        mine, other = queued(self.learner, "a"), queued(self.admin, "b")
+        CampaignRecipient.objects.create(campaign=camp, user=self.learner, idempotency_key="r1", outbox=mine)
+        mail_pause.pause("campaign", self.admin, "bad copy", camp.pk)
+        row, held = mail_pause.resume("campaign", self.admin, camp.pk, reason="copy fixed")
+        self.assertEqual(held, 1)  # not 2: the other row is not in this campaign
+        log = AdminAuditLog.objects.get(action="mail_resume")
+        self.assertEqual(log.reason, "copy fixed")
+        self.assertEqual(log.changes["paused_reason"], "bad copy")
+
+    def test_reason_over_200_is_refused(self):
+        with self.assertRaises(ValueError):
+            mail_pause.pause("global", self.admin, "x" * 201)
+        self.assertFalse(MailPause.objects.exists())
+
+    def test_concurrent_create_returns_the_existing_row(self):
+        from django.db import IntegrityError
+
+        first, _ = mail_pause.pause("global", self.admin, "one")
+        real_create = MailPause.objects.create
+        with mock.patch.object(MailPause.objects, "create", side_effect=IntegrityError("dup")) as create:
+            # a pause that lost the race: the first lookup saw nothing, then the create collided
+            with mock.patch.object(mail_pause.MailPause.objects, "select_for_update") as sfu:
+                sfu.return_value.filter.return_value.first.return_value = None
+                row, created = mail_pause.pause("global", self.admin, "two")
+        create.assert_called_once()
+        self.assertEqual((row.pk, created), (first.pk, False))
+        self.assertIsNotNone(real_create)
+
+
+class DirectSendTests(TestCase):
+    """The real send_email_with_retry runs; only the transport is replaced (Django locmem mail)."""
+
+    def setUp(self):
+        self.admin = mk(1, is_staff=True)
+        p = mock.patch("services.notification_service.get_email_service", side_effect=RuntimeError("no gmail"))
+        p.start()
+        self.addCleanup(p.stop)
+        mail_pause.pause("global", self.admin, "incident")
+
+    def send(self, category):
+        from services.notification_service import NotificationService
+
+        # the marketing allowlist is a separate switch: open it so only the pause decides
+        with self.settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+                           EMAIL_REMINDERS_MARKETING_BLOCKED=False, EMAIL_UNSUBSCRIBE_LIVE=True):
+            return NotificationService.send_email_with_retry("s", "to@example.test", "<p>x</p>", category=category)
+
+    def test_paused_direct_mail_is_not_sent(self):
+        from django.core import mail
+
+        self.assertFalse(self.send("transactional"))
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_security_mail_still_sends_while_paused(self):
+        from django.core import mail
+
+        self.assertTrue(self.send("password_reset"))
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_mailbox_pause_removes_the_box_from_the_pool_pick(self):
+        from api.core.models import GmailAccount
+        from services import mailbox_send
+
+        box = GmailAccount.objects.create(name="b", email="b@example.test", pool="a", is_active=True)
+        seen = {}
+        with mock.patch.object(mailbox_send.mailbox_pool, "select", side_effect=lambda cands, **kw: seen.update(n=len(cands))):
+            mail_pause.resume("global", self.admin)
+            mailbox_send.pick_mailbox("transactional")
+            self.assertEqual(seen["n"], 1)
+            mail_pause.pause("mailbox", self.admin, "limit", box.pk)
+            self.assertIsNone(mailbox_send.pick_mailbox("transactional"))
+
 
 class PauseViewTests(TestCase):
     @classmethod
@@ -147,8 +240,8 @@ class DigestTests(TestCase):
         with mock.patch(SEND_PATH, return_value=True):
             first = mail_digest.run_daily_digest()
             second = mail_digest.run_daily_digest()
-        self.assertEqual(first, {"queued": 1, "already_sent": 0})
-        self.assertEqual(second, {"queued": 0, "already_sent": 1})
+        self.assertEqual(first, {"queued": 1, "already_sent": 0, "retry": 0})
+        self.assertEqual(second, {"queued": 0, "already_sent": 1, "retry": 0})
         self.assertEqual(DigestRun.objects.count(), 1)
         rows = OutboxEmail.objects.filter(category="ops_digest")
         self.assertEqual([r.user for r in rows], [self.admin])
@@ -168,6 +261,60 @@ class DigestTests(TestCase):
         FeatureFlag.objects.filter(key="ops_automations_enabled").update(enabled=False)
         self.assertEqual(mail_digest.run_daily_digest(), {"skipped": "module_off"})
         self.assertFalse(DigestRun.objects.exists())
+
+    def test_digest_sends_while_marketing_is_blocked(self):
+        # no mock of marketing_blocked: the real allowlist decides
+        from django.core import mail
+
+        with self.settings(EMAIL_REMINDERS_MARKETING_BLOCKED=True,
+                           EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend"), \
+                mock.patch("services.notification_service.get_email_service", side_effect=RuntimeError("no gmail")):
+            self.assertEqual(mail_digest.run_daily_digest()["queued"], 1)
+        self.assertEqual(OutboxEmail.objects.get(category="ops_digest").status, "sent")
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_digest_is_not_counted_in_itself(self):
+        OutboxEmail.objects.all().delete()
+        OutboxEmail.objects.create(user=self.admin, category="ops_digest", subject="s", mode="auto",
+                                   status="failed", idempotency_key="digest:old")
+        self.assertEqual(mail_digest.run_daily_digest(), {"skipped": "nothing_to_report"})
+
+    def test_failure_leaves_the_day_retryable(self):
+        with mock.patch(SEND_PATH, return_value=False):
+            first = mail_digest.run_daily_digest()
+        self.assertEqual((first["queued"], first["retry"]), (0, 1))
+        self.assertFalse(DigestRun.objects.exists())
+        self.assertEqual(OutboxEmail.objects.get(category="ops_digest").status, "failed")
+        with mock.patch(SEND_PATH, return_value=True):
+            second = mail_digest.run_daily_digest()
+        self.assertEqual((second["queued"], second["retry"]), (1, 0))
+        self.assertEqual(DigestRun.objects.count(), 1)
+        self.assertEqual(OutboxEmail.objects.filter(category="ops_digest").count(), 1)
+        self.assertEqual(OutboxEmail.objects.get(category="ops_digest").status, "sent")
+
+    def test_one_failing_recipient_does_not_stop_the_loop(self):
+        second_admin = mk(9, is_staff=True)
+        Grant.objects.create(user=second_admin, code="ops.campaigns.manage")
+        real = outbox.release
+        calls = []
+
+        def flaky(pk):
+            calls.append(pk)
+            if len(calls) == 1:
+                raise RuntimeError("boom")
+            return real(pk)
+
+        with mock.patch(SEND_PATH, return_value=True), mock.patch.object(outbox, "release", side_effect=flaky):
+            result = mail_digest.run_daily_digest()
+        self.assertEqual((result["queued"], result["retry"]), (1, 1))
+
+    def test_digest_mentions_pauses_and_held_and_has_rtl_block(self):
+        mail_pause.pause("campaign", self.admin, "wrong copy", Campaign.objects.create(name="c", template_key="t").pk)
+        with mock.patch(SEND_PATH, return_value=True):
+            mail_digest.run_daily_digest()
+        row = OutboxEmail.objects.get(category="ops_digest")
+        self.assertIn("Active pauses: 1", row.text_content)
+        self.assertIn('dir="rtl"', row.html_content)
 
     def test_digest_row_is_held_by_a_pause_that_starts_after_queueing(self):
         row = queued(self.admin, "d1")
