@@ -93,8 +93,12 @@ class AdminDeckDetailView(StaffView):
             return Response({"code": "empty_deck", "detail": "Add cards before publishing."}, status=http.HTTP_400_BAD_REQUEST)
         if new_status == Deck.STATUS_PUBLISHED and deck.ai_generated and not deck.approved_by_id:
             return Response({"code": "needs_approval", "detail": "An AI deck is published through the approve route."}, status=http.HTTP_400_BAD_REQUEST)
+        extra = {}
+        if new_status == Deck.STATUS_DRAFT and deck.ai_generated:
+            # Unpublishing an AI deck drops its approval: publishing again goes through the approve route.
+            extra = {"approved_by": None, "approved_at": None}
         with transaction.atomic():
-            ser.save()
+            ser.save(**extra)
             _audit(request, "deck.update", deck, {"fields": sorted(ser.validated_data)})
         return Response(DeckSerializer(self._get(pk)).data)
 

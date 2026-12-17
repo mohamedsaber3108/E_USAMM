@@ -47,7 +47,7 @@ class AdminDeckListTests(DecksBase):
         self.assertEqual(self.ids("?program=" + "9" * 20), both)
         self.assertEqual(self.ids("?program=%D9%A3"), both)  # Arabic-Indic digit three
 
-    def test_unpublish_ai_deck_keeps_approval_fields(self):
+    def test_unpublish_ai_deck_clears_approval_and_republish_needs_approve(self):
         DeckCard.objects.create(deck=self.d2, card=self.c1, order=0)
         r = self.api.post(f"{ADMIN}{self.d2.pk}/approve/")
         self.assertEqual(r.status_code, 200, r.content)
@@ -55,8 +55,18 @@ class AdminDeckListTests(DecksBase):
         self.assertEqual(r.status_code, 200, r.content)
         self.d2.refresh_from_db()
         self.assertEqual(self.d2.status, Deck.STATUS_DRAFT)
-        self.assertIsNotNone(self.d2.approved_by_id)
-        self.assertIsNotNone(self.d2.approved_at)
+        self.assertIsNone(self.d2.approved_by_id)
+        self.assertIsNone(self.d2.approved_at)
+        r = self.api.patch(f"{ADMIN}{self.d2.pk}/", {"status": "published"}, format="json")
+        self.assertEqual(r.status_code, 400, r.content)
+        self.assertEqual(r.json()["code"], "needs_approval")
+        self.d2.refresh_from_db()
+        self.assertEqual(self.d2.status, Deck.STATUS_DRAFT)
+
+    def test_unpublish_manual_deck_is_unchanged(self):
+        self.assertEqual(self.api.patch(f"{ADMIN}{self.d1.pk}/", {"status": "published"}, format="json").status_code, 200)
+        r = self.api.patch(f"{ADMIN}{self.d1.pk}/", {"status": "draft"}, format="json")
+        self.assertEqual(r.status_code, 200, r.content)
 
     def test_list_query_count_is_flat(self):
         for i in range(5):
