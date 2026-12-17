@@ -39,5 +39,6 @@ urlpatterns = [
     path("admin/campaigns/<int:pk>/send-next-batch/", CampaignSendNextBatchView.as_view(), name="admin-campaign-send-next-batch"),
     path("admin/campaigns/<int:pk>/cancel/", CampaignCancelView.as_view(), name="admin-campaign-cancel"),
     path("admin/campaigns/<int:pk>/report/", CampaignReportView.as_view(), name="admin-campaign-report"),
+    path("", include("api.notifications.urls_inbox")),
     path("", include(router.urls)),
 ]
