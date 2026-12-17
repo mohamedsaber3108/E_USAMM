@@ -99,6 +99,7 @@ REGISTRY = [
     Feature("program_builder", "PROGRAMS_BUILDER_ENABLED", None, None, None, "programs.ai_builder"),  # B1a
     Feature("program_live_decks", "LIVE_DECKS_ENABLED", None, None, None, "programs.live_decks"),  # E1
     Feature("deck_grammar", "DECK_GRAMMAR_ENABLED"),  # E2
+    Feature("deck_handout", "DECK_HANDOUT_ENABLED", "/api/v1/decks/1/handout/"),  # E5; no learner page yet
     Feature("campaigns", "CAMPAIGNS_ENABLED", None, None, None, "ops.campaigns"),  # C4a, C4b, C4c
     Feature("campaign_send", "CAMPAIGN_SEND_ENABLED"),  # C4c
     Feature("partner_attribution", "PARTNER_ATTRIBUTION_ENABLED"),  # D5

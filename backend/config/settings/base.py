@@ -370,6 +370,7 @@ BKT_FIT_MAX_OBS = _p27_int("BKT_FIT_MAX_OBS", 5000)
 PROGRAMS_BUILDER_ENABLED = practice_v2_flag(os.getenv("PROGRAMS_BUILDER_ENABLED"))  # B1a program builder: brief and outline (AI spend, drafts only)
 LIVE_DECKS_ENABLED = practice_v2_flag(os.getenv("LIVE_DECKS_ENABLED"))  # E1 program deck settings
 DECK_GRAMMAR_ENABLED = practice_v2_flag(os.getenv("DECK_GRAMMAR_ENABLED"))  # E2 deck grammar validator and Quality Bar hook
+DECK_HANDOUT_ENABLED = practice_v2_flag(os.getenv("DECK_HANDOUT_ENABLED"))  # E5 PDF handout of a deck; needs DECKS_ENABLED too. Arabic needs a DejaVu font on the server (DECK_HANDOUT_FONT_DIR)
 CAMPAIGNS_ENABLED = practice_v2_flag(os.getenv("CAMPAIGNS_ENABLED"))  # C4a to C4c campaign models, engine and views
 CAMPAIGN_SEND_ENABLED = practice_v2_flag(os.getenv("CAMPAIGN_SEND_ENABLED"))  # C4c real sending; ignored unless CAMPAIGNS_ENABLED is on too
 PARTNER_ATTRIBUTION_ENABLED = practice_v2_flag(os.getenv("PARTNER_ATTRIBUTION_ENABLED"))  # D5 partner attribution on promo codes and orders
