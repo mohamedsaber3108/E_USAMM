@@ -19,7 +19,7 @@ from django.utils import timezone
 
 from api.ops import services as approvals
 
-from . import suppression, unsubscribe
+from . import mail_pause, suppression, unsubscribe
 from .models import OutboxEmail
 
 logger = logging.getLogger(__name__)
@@ -127,6 +127,8 @@ def release(row_id):
     with transaction.atomic():
         row = OutboxEmail.objects.select_for_update(of=("self",)).select_related("approval", "user").get(pk=row_id)
         if not _may_send(row):
+            return row.status
+        if mail_pause.holds(row):  # C8: a pause holds the row as it is; resume lets it go
             return row.status
         if row.user is None:
             row.status = "failed"
