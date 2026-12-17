@@ -28,6 +28,7 @@ LEARNER_DATA = [
     ("learning.ReviewItem", "user"),  # J02 / P27-02
     ("learning.ReviewLog", "user"),  # J02 / P27-02
     ("notifications.InboxMessage", "user"),  # C5a: mail a learner sent to a staff mailbox
+    ("notifications.TimelineEntry", "user"),  # C3: communication timeline (subjects, no bodies)
 ]
 
 

@@ -19,7 +19,7 @@ from django.utils import timezone
 
 from api.ops import services as approvals
 
-from . import mail_pause, suppression, unsubscribe
+from . import mail_pause, suppression, timeline, unsubscribe
 from .models import OutboxEmail
 
 logger = logging.getLogger(__name__)
@@ -129,6 +129,7 @@ def release(row_id):
         if not _may_send(row):
             return row.status
         if mail_pause.holds(row):  # C8: a pause holds the row as it is; resume lets it go
+            timeline.record_outbox(row, "mail_held")  # C3: one entry per row, never raises
             return row.status
         if row.user is None:
             row.status = "failed"
@@ -163,11 +164,14 @@ def release(row_id):
         row.status = "queued" if row.mode == "auto" else "pending_approval"
         row.error_message = ""
         row.save(update_fields=["status", "error_message", "updated_at"])
+        timeline.record_outbox(row, "mail_held")  # C3
         return row.status
     row.status = "sent" if ok else "failed"
     row.sent_at = timezone.now() if ok else None
     row.error_message = "" if ok else "send failed or user opted out"
     row.save(update_fields=["status", "sent_at", "error_message", "updated_at"])
+    if ok:
+        timeline.record_outbox(row, "mail_sent")  # C3
     _close_approval(row)
     return row.status
 
