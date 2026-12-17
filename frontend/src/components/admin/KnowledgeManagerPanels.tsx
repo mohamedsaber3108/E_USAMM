@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import client from '@/api/client';
+import { fmtNumber } from '@/lib/formatAdmin';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 interface RightsRow {
@@ -52,7 +53,7 @@ function RightsQueuePanel() {
           <ul className="space-y-2">
             {rows.map((r) => (
               <li key={r.id} className="flex items-center justify-between p-2 bg-gray-50 dark:bg-gray-800 rounded">
-                <span className="text-sm">{i18n.language === 'ar' && r.title_ar ? r.title_ar : r.title}</span>
+                <span className="text-sm"><bdi>{i18n.language.startsWith('ar') && r.title_ar ? r.title_ar : r.title}</bdi></span>
                 <span className="text-xs text-gray-500">
                   {t('adminKnowledge.allowedUse')}: <bdi>{r.allowed_use}</bdi>
                 </span>
@@ -66,7 +67,8 @@ function RightsQueuePanel() {
 }
 
 function ChunkPreviewPanel() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language;
   const [input, setInput] = useState('');
   const [doc, setDoc] = useState<number | null>(null);
   const [page, setPage] = useState(1);
@@ -101,6 +103,7 @@ function ChunkPreviewPanel() {
             aria-label={t('adminKnowledge.documentId')}
             placeholder={t('adminKnowledge.documentId')}
             inputMode="numeric"
+            dir="ltr"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             className={INPUT}
@@ -117,7 +120,7 @@ function ChunkPreviewPanel() {
               {rows.map((c) => (
                 <li key={c.id} className="p-2 bg-gray-50 dark:bg-gray-800 rounded text-sm">
                   <div className="text-xs text-gray-500">
-                    #{c.order} <bdi>{c.heading_path}</bdi>
+                    <bdi>#{fmtNumber(c.order, lang)}</bdi> <bdi>{c.heading_path}</bdi>
                   </div>
                   <p dir="auto" className="break-words">{c.text}</p>
                 </li>
@@ -127,7 +130,7 @@ function ChunkPreviewPanel() {
               <button type="button" className={BUTTON} disabled={page <= 1} onClick={() => setPage(page - 1)}>
                 {t('adminKnowledge.prev')}
               </button>
-              <span className="text-xs">{t('adminKnowledge.pageOf', { page, pages })}</span>
+              <span className="text-xs">{t('adminKnowledge.pageOf', { page: fmtNumber(page, lang), pages: fmtNumber(pages, lang) })}</span>
               <button type="button" className={BUTTON} disabled={page >= pages} onClick={() => setPage(page + 1)}>
                 {t('adminKnowledge.next')}
               </button>
@@ -140,7 +143,8 @@ function ChunkPreviewPanel() {
 }
 
 function TestRetrievalPanel() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language;
   const [input, setInput] = useState('');
   const [q, setQ] = useState('');
   const { data, isError } = useQuery({
@@ -181,8 +185,8 @@ function TestRetrievalPanel() {
           <ol className="space-y-1 text-sm">
             {rows.map((h) => (
               <li key={h.chunk_id}>
-                {t('adminKnowledge.chunkId')} <bdi>{h.chunk_id}</bdi> · {t('adminKnowledge.score')}{' '}
-                <bdi>{h.score}</bdi>
+                {t('adminKnowledge.chunkId')} <bdi>{fmtNumber(h.chunk_id, lang, { useGrouping: false })}</bdi> · {t('adminKnowledge.score')}{' '}
+                <bdi>{fmtNumber(h.score, lang, { maximumFractionDigits: 4 })}</bdi>
               </li>
             ))}
           </ol>
