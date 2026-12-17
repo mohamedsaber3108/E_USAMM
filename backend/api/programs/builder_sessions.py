@@ -29,6 +29,7 @@ from api.core.audit import record
 from services import ai_budget, ai_switches, ai_usage_log, deck_grammar
 from services.ai_service import TaskType, get_ai_service
 
+from . import builder_costs
 from .builder import BuilderRefused, _parse
 from .models import Cohort, ProgramVersion
 from .models_builder import BuilderOutline, BuilderSessionJob
@@ -290,7 +291,7 @@ def _ask_ai(job, info, cfg, user):
         raise BuilderRefused("ai_budget_reached", 429)
     try:
         with ai_usage_log.program_scope(job.program_id, None, "staff"), ai_budget.for_user(user.id):
-            with ai_usage_log.feature_tag("program_builder"):
+            with ai_usage_log.feature_tag("program_builder"), builder_costs.capture(job, f"session_{info.get('order', 0)}"):
                 reply = get_ai_service()._call_api(
                     prompt=_prompt(job, info, cfg), task_type=task, max_tokens=6000, temperature=0.4,
                     system_prompt=SYSTEM,

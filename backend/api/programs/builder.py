@@ -17,6 +17,7 @@ from api.core.audit import record
 from services import ai_budget, ai_switches, ai_usage_log
 from services.ai_service import TaskType, get_ai_service
 
+from . import builder_costs
 from .models_builder import BuilderJob, BuilderOutline
 from .program_context import neutralise
 
@@ -175,7 +176,7 @@ def _ask_ai(job, user):
     )
     try:
         with ai_usage_log.program_scope(job.program_id, None, "staff"), ai_budget.for_user(user.id):
-            with ai_usage_log.feature_tag("program_builder"):
+            with ai_usage_log.feature_tag("program_builder"), builder_costs.capture(job, "outline"):  # B1c cost log
                 reply = get_ai_service()._call_api(
                     prompt=prompt, task_type=TaskType.COURSE_GENERATION, max_tokens=2500,
                     temperature=0.4, system_prompt=SYSTEM,
