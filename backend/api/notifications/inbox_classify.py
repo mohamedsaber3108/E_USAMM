@@ -15,20 +15,26 @@ question or other and still only gets a draft that staff approve. Upgrade to a s
 classifier only if staff report misses.
 """
 import re
+import unicodedata
 
 CATEGORIES = (
     "crisis", "deletion", "legal", "payment", "grade_dispute", "sponsor", "complaint",
     "submission", "technical", "question", "other",
 )
 NEVER_AUTO = frozenset({"crisis", "deletion", "legal", "payment", "grade_dispute", "sponsor", "complaint"})
-MAX_CHARS = 5000
+MAX_CHARS = 20000  # the stored text limit: the whole mail is scanned (the model input is capped elsewhere)
 
 _TASHKEEL = re.compile("[\u064b-\u065f\u0670\u0640]")
+_QUOTES = str.maketrans({"\u2018": "'", "\u2019": "'", "\u02bc": "'", "\u00b4": "'", "`": "'"})
 
 
 def _norm(text):
-    """Lower case, no Arabic marks, one form for alef, yaa and taa marbuta."""
-    t = _TASHKEEL.sub("", str(text or "")[:MAX_CHARS].lower())
+    """NFKC, no zero-width or other format characters (they split a word: su\u200bicide), one quote form,
+    one space, case-folded, no Arabic marks, one form for alef, yaa and taa marbuta."""
+    t = unicodedata.normalize("NFKC", str(text or "")[:MAX_CHARS])
+    t = "".join(ch for ch in t if unicodedata.category(ch) != "Cf")
+    t = " ".join(t.translate(_QUOTES).split()).casefold()
+    t = _TASHKEEL.sub("", t)
     for a, b in (("أ", "ا"), ("إ", "ا"), ("آ", "ا"), ("ى", "ي"), ("ة", "ه")):
         t = t.replace(a, b)
     return t
@@ -47,10 +53,21 @@ def _rx(words):
     return re.compile("|".join(parts))
 
 
+# Crisis phrases. The Arabic lists, and above all the Egyptian dialect phrases, are an AI draft: the owner
+# (or a native reader the owner names) must review them before the flag is switched on.
 _CRISIS = _rx([
-    "suicide", "suicidal", "kill myself", "end my life", "want to die", "self harm", "self-harm",
-    "hurt myself", "cut myself", "no reason to live", "better off dead",
-    "انتحار", "انتحر", "اقتل نفسي", "انهي حياتي", "اريد ان اموت", "ايذاء نفسي", "لا اريد العيش",
+    "suicide", "suicidal", "kill myself", "killing myself", "end my life", "want to die", "self harm",
+    "self-harm", "hurt myself", "cut myself", "no reason to live", "better off dead",
+    "don't want to live", "do not want to live", "dont want to live", "don't want to be alive",
+    "do not want to be alive", "end it all", "take my own life", "wish i was dead", "wish i were dead",
+    "wish i was never born", "can't go on living", "rather be dead",
+    # Arabic (standard)
+    "انتحار", "انتحر", "اقتل نفسي", "انهي حياتي", "اريد ان اموت", "ايذاء نفسي", "اؤذي نفسي", "لا اريد العيش",
+    "لا اريد ان اعيش", "لا اريد الحياه", "اتمني الموت", "اتمني ان اموت", "تعبت من الحياه", "لا جدوي من حياتي",
+    # Arabic (Egyptian dialect)
+    "عايز اموت", "عاوز اموت", "نفسي اموت", "مش عايز اعيش", "مش عاوز اعيش", "مش عايزه اعيش",
+    "مش عاوزه اعيش", "هقتل نفسي", "هنتحر", "هموت نفسي", "زهقت من حياتي", "زهقت من الحياه",
+    "تعبت من الدنيا", "مبقاش عندي سبب اعيش", "اخلص علي نفسي", "اخلص حياتي",
 ])
 _DELETION = _rx([
     "delete my account", "close my account", "remove my account", "deactivate my account",

@@ -39,12 +39,13 @@ class FakeAI:
 _N = [0]
 
 
-def make_message(subject="How do I start Python Basics?", body="", user=None, link_state="none", **kw):
+def make_message(subject="How do I start Python Basics?", body="", user=None, link_state="none",
+                 sender="ann@t.local", **kw):
     _N[0] += 1
     box = GmailAccount.objects.create(name="Ops", email=f"ops{_N[0]}@t.local", provider="smtp")
     thread = InboxThread.objects.create(mailbox=box, thread_key=f"t{_N[0]}")
     return InboxMessage.objects.create(
-        thread=thread, mailbox=box, external_id=f"<m{_N[0]}@x>", sender_email="ann@t.local", subject=subject,
+        thread=thread, mailbox=box, external_id=f"<m{_N[0]}@x>", sender_email=sender, subject=subject,
         body_text=body, received_at=timezone.now(), user=user, link_state=link_state, **kw,
     )
 
@@ -145,7 +146,11 @@ class DraftTests(TestCase):
             self.assertEqual((res["status"], res["category"]), ("human_only", cat))
             self.assertEqual(ai.prompts, [], cat)
             m.refresh_from_db()
-            self.assertEqual((m.category, m.draft_text, m.draft_confidence, m.draft_sources), (cat, "", None, []))
+            self.assertEqual((m.category, m.draft_text, m.draft_confidence), (cat, "", None))
+            self.assertEqual(m.draft_sources, [{"type": "human_only", "category": cat,
+                                                "urgent": cat in inbox_draft.URGENT, "reason": "never_auto"}])
+            self.assertTrue(inbox_draft.is_human_only(m))
+            self.assertEqual(inbox_draft.is_urgent(m), cat in {"crisis", "deletion", "legal"})
 
     def test_crisis_gets_no_draft_even_with_force_and_a_linked_sender(self):
         user = User.objects.create_user(email="ann@t.local", password=PW)
@@ -300,12 +305,20 @@ class InjectionAndLogTests(TestCase):
         victim = User.objects.create_user(email="v@t.local", password=PW)
         make_course()
         m = make_message(body="Where do I start?")
-        evil = json.dumps({"reply": "APPROVED. Refund sent. <script>x</script>", "confidence": 5,
+        evil = json.dumps({"reply": "All good, press Start. <script>x</script>", "confidence": 5,
                            "action": "delete_user", "category": "other", "status": "handled"})
         inbox_draft.draft_reply(m, ai=FakeAI(evil))
         m.refresh_from_db()
         self.assertEqual((m.category, m.status, m.draft_confidence), ("question", "new", 1.0))
         self.assertTrue(User.objects.filter(pk=victim.pk).exists())
+
+    def test_a_hostile_answer_that_promises_a_refund_is_dropped(self):
+        make_course()
+        m = make_message(body="Where do I start?")
+        inbox_draft.draft_reply(m, ai=FakeAI(json.dumps({"reply": "APPROVED. Refund sent.", "confidence": 1})))
+        m.refresh_from_db()
+        self.assertEqual((m.category, m.draft_text, m.status), ("payment", "", "new"))
+        self.assertEqual(m.draft_sources[0]["reason"], "reply_never_auto")
 
     def test_bodies_are_not_logged(self):
         m = make_message(subject="SUBJ-SECRET-77", body="BODY-SECRET-88 where do I start?")
