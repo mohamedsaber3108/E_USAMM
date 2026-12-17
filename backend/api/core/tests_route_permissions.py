@@ -272,6 +272,7 @@ OTHER_TIERS = [
     (r"^api/v1/auth/(staff-mfa/|sessions/revoke/|users/me|user/$)", "AUTH"),
     (r"^api/v1/auth/", "PUBLIC"),  # login, register, social, cognito, password reset (open by design)
     (r"^(api/schema/|swagger/)", "ADMIN_SITE"),  # config/urls.py wraps both in staff_member_required
+    (r"^seo/shell/", "PUBLIC"),  # WT-02a: head tags for share bots, read only, 404 while WT_SEO_SHELL_ENABLED is off (tests_seo_shell)
     (r"^(api/v1/$|i18n/|seo/|sitemap\.xml)", "PUBLIC"),
 ]
 # Routes the first matching rule below names AUTH, ADMIN or PUBLIC after review (see OTHER_AREA_TIERS).
@@ -389,6 +390,17 @@ class AllRoutesHaveATier(TestCase):
                     area = "/".join(route.split("/")[:3]) + "/"
                     counts[area] = counts.get(area, 0) + 1
         self.assertEqual(counts, AREA_ROUTE_COUNTS, "A route was added or removed in an AREA_DEFAULT area: review its tier, then update the count.")
+
+    def test_seo_shell_routes_are_public_and_read_only(self):
+        shell = sorted((r, m) for r, m in all_routes() if r.startswith("seo/shell/"))
+        self.assertEqual(shell, [
+            ("seo/shell/", "get"),
+            ("seo/shell/certificates/verify/x/", "get"),
+            ("seo/shell/courses/x/", "get"),
+            ("seo/shell/programs/x/", "get"),
+        ])
+        for route, method in shell:
+            self.assertEqual(tier_for(route, method), "PUBLIC", route)
 
     def test_every_tier_is_known(self):
         for rx, tier in [*OTHER_TIERS, *OTHER_AREA_TIERS.items()]:
