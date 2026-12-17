@@ -523,6 +523,9 @@ export const adminApi = {
   // RQ-082: answers 404 while PROGRAMS_CERT_RULES_ENABLED is off (it is a setting, not a module switch).
   certRulesProbe: () => client.get('/programs/admin/certificates/overview/'),
 
+  // E6: answers 404 while DECKS_ENABLED is off (a setting, not a module switch).
+  decksProbe: () => client.get('/decks/admin/decks/', { params: { status: 'draft', q: '-' } }),
+
   featureFlags: {
     list: () => client.get<FeatureFlagsResponse>('/admin/feature-flags/'),
     set: (data: { key: string; enabled?: boolean; kill_switch?: boolean; reason: string }) =>

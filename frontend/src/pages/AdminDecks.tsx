@@ -43,7 +43,11 @@ export default function AdminDecks() {
         ? adminDecksApi.approve(v.row.id)
         : adminDecksApi.setStatus(v.row.id, v.kind === 'publish' ? 'published' : 'draft'),
     onSuccess: () => { setError(''); qc.invalidateQueries({ queryKey: ['admin-decks'] }); },
-    onError: () => setError(s.actionError),
+    onError: (e) => {
+      const code = (e as { response?: { data?: { code?: string } } } | null)?.response?.data?.code;
+      const known = code ? (s as Record<string, string>)[`err_${code}`] : undefined;
+      setError(known ?? s.actionError);
+    },
   });
 
   const st = httpStatus(q.error);
@@ -107,11 +111,19 @@ export default function AdminDecks() {
                     <td className="p-2 flex flex-wrap gap-2">
                       {needsApproval ? (
                         <button type="button" className={btn} disabled={act.isPending || r.card_count === 0}
+                          title={r.card_count === 0 ? s.approveNeedsCards : undefined}
                           onClick={() => act.mutate({ row: r, kind: 'approve' })} data-testid={`e6-approve-${r.id}`}>{s.approve}</button>
-                      ) : !r.ai_generated && (
-                        <button type="button" className={btn} disabled={act.isPending || (r.status === 'draft' && r.card_count === 0)}
-                          onClick={() => act.mutate({ row: r, kind: r.status === 'draft' ? 'publish' : 'unpublish' })}
-                          data-testid={`e6-toggle-${r.id}`}>{r.status === 'draft' ? s.publish : s.unpublish}</button>
+                      ) : (
+                        // An AI deck is published only by Approve, so Publish is hidden for it. Unpublish shows for every published deck.
+                        (!r.ai_generated || r.status === 'published') && (
+                          <button type="button" className={btn} disabled={act.isPending || (r.status === 'draft' && r.card_count === 0)}
+                            title={r.status === 'draft' && r.card_count === 0 ? s.approveNeedsCards : undefined}
+                            onClick={() => act.mutate({ row: r, kind: r.status === 'draft' ? 'publish' : 'unpublish' })}
+                            data-testid={`e6-toggle-${r.id}`}>{r.status === 'draft' ? s.publish : s.unpublish}</button>
+                        )
+                      )}
+                      {needsApproval && r.card_count === 0 && (
+                        <span className="text-xs text-gray-600 dark:text-gray-300" data-testid={`e6-hint-${r.id}`}>{s.approveNeedsCards}</span>
                       )}
                       <Link to={`/present/${r.id}`} className="text-teal-700 underline">{s.present}</Link>
                     </td>

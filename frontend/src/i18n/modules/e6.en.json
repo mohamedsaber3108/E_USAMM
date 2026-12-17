@@ -22,6 +22,12 @@
     "loading": "Loading...",
     "loadError": "Could not load the decks.",
     "actionError": "The action failed. Check that the deck has cards and passed the quality check.",
+    "approveNeedsCards": "Add cards to this deck first.",
+    "err_needs_approval": "An AI deck must be approved before it is published.",
+    "err_empty_deck": "The deck has no cards. Add cards first.",
+    "err_quality_gate_failed": "The quality check failed. Fix the deck and run the check again.",
+    "err_published": "The deck is already published.",
+    "err_not_ai_deck": "Only an AI deck needs approval.",
     "notOn": "Lecture decks are not turned on.",
     "noAccess": "You do not have access to this page."
   }

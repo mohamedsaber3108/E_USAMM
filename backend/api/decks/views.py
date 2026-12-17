@@ -54,8 +54,9 @@ class AdminDeckListCreateView(StaffView):
         if params.get("status") in (Deck.STATUS_DRAFT, Deck.STATUS_PUBLISHED):
             qs = qs.filter(status=params["status"])
         # E6 filters (A8-T1). Bad values are ignored, never an error.
-        if params.get("program", "").isdigit():
-            qs = qs.filter(program_id=int(params["program"]))
+        p = params.get("program", "")
+        if p.isascii() and p.isdigit() and len(p) <= 9:
+            qs = qs.filter(program_id=int(p))
         if params.get("ai_generated") in ("1", "true"):
             qs = qs.filter(ai_generated=True)
         q = params.get("q", "").strip()[:100]

@@ -41,6 +41,23 @@ class AdminDeckListTests(DecksBase):
     def test_bad_filter_values_are_ignored(self):
         self.assertEqual(self.ids("?program=abc&ai_generated=zz&status=nope"), {self.d1.pk, self.d2.pk})
 
+    def test_program_filter_ignores_non_ascii_and_huge_numbers(self):
+        both = {self.d1.pk, self.d2.pk}
+        self.assertEqual(self.ids("?program=%C2%B2"), both)  # superscript two: isdigit() is true, int() would fail
+        self.assertEqual(self.ids("?program=" + "9" * 20), both)
+        self.assertEqual(self.ids("?program=%D9%A3"), both)  # Arabic-Indic digit three
+
+    def test_unpublish_ai_deck_keeps_approval_fields(self):
+        DeckCard.objects.create(deck=self.d2, card=self.c1, order=0)
+        r = self.api.post(f"{ADMIN}{self.d2.pk}/approve/")
+        self.assertEqual(r.status_code, 200, r.content)
+        r = self.api.patch(f"{ADMIN}{self.d2.pk}/", {"status": "draft"}, format="json")
+        self.assertEqual(r.status_code, 200, r.content)
+        self.d2.refresh_from_db()
+        self.assertEqual(self.d2.status, Deck.STATUS_DRAFT)
+        self.assertIsNotNone(self.d2.approved_by_id)
+        self.assertIsNotNone(self.d2.approved_at)
+
     def test_list_query_count_is_flat(self):
         for i in range(5):
             Deck.objects.create(title=f"x{i}", owner=self.staff, program=self.program)
