@@ -27,6 +27,13 @@ LEARNER_DATA = [
 ]
 
 
+# Tables that can hold a person's data with no user link (mail from an unverified or unknown sender).
+# Matched on the person's email address, case-insensitive. Export and erase read these rows too.
+SENDER_DATA = [
+    ("notifications.InboxMessage", "sender_email"),  # C5a
+]
+
+
 def installed_entries():
     """Yield (model, user_field) for each listed model that exists. Unknown labels are skipped."""
     for label, field in LEARNER_DATA:
@@ -41,7 +48,16 @@ def collect_learner_rows(user):
     """Return {model label: QuerySet} with this user's rows from every registered table."""
     if user is None or getattr(user, "pk", None) is None:
         return {}
-    return {
+    rows = {
         model._meta.label: model._default_manager.filter(**{field: user})
         for model, field in installed_entries()
     }
+    email = (getattr(user, "email", "") or "").strip()
+    if email:
+        for label, field in SENDER_DATA:
+            try:
+                model = apps.get_model(label)
+            except (LookupError, ValueError):
+                continue
+            rows[f"{model._meta.label}#{field}"] = model._default_manager.filter(**{f"{field}__iexact": email})
+    return rows

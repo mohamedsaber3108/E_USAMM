@@ -25,7 +25,7 @@ class InboxThread(models.Model):
 
 
 class InboxMessage(models.Model):
-    LINK_CHOICES = [("none", "None"), ("address", "Address"), ("ambiguous", "Ambiguous")]
+    LINK_CHOICES = [("none", "None"), ("address", "Address"), ("ambiguous", "Ambiguous"), ("unverified", "Unverified")]
     STATUS_CHOICES = [("new", "New"), ("read", "Read"), ("handled", "Handled")]
 
     thread = models.ForeignKey(InboxThread, on_delete=models.CASCADE, related_name="messages")

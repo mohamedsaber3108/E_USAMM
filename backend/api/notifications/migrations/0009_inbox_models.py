@@ -37,7 +37,7 @@ class Migration(migrations.Migration):
                 ('subject', models.CharField(blank=True, db_default='', default='', max_length=300)),
                 ('body_text', models.TextField(blank=True, db_default='', default='')),
                 ('received_at', models.DateTimeField()),
-                ('link_state', models.CharField(choices=[('none', 'None'), ('address', 'Address'), ('ambiguous', 'Ambiguous')], db_default='none', default='none', max_length=10)),
+                ('link_state', models.CharField(choices=[('none', 'None'), ('address', 'Address'), ('ambiguous', 'Ambiguous'), ('unverified', 'Unverified')], db_default='none', default='none', max_length=10)),
                 ('status', models.CharField(choices=[('new', 'New'), ('read', 'Read'), ('handled', 'Handled')], db_default='new', default='new', max_length=10)),
                 ('category', models.CharField(blank=True, db_default='', default='', max_length=20)),
                 ('draft_text', models.TextField(blank=True, db_default='', default='')),
