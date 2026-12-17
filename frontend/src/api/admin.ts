@@ -318,6 +318,36 @@ export interface UserEntitlements {
   available_packages: { code: string; name: string; name_ar: string; version: number }[];
 }
 
+export interface InboxMailRow {
+  id: number;
+  sender_email: string;
+  subject: string;
+  body_text: string;
+  received_at: string;
+  category: string;
+  urgent: boolean;
+  human_only: boolean;
+  review_state: 'new' | 'drafted' | 'approved' | 'rejected' | 'sent';
+  draft_text: string;
+  draft_confidence: number | null;
+  draft_sources: { type: string; id: number; title: string }[];
+  edited: boolean;
+  assigned_to: number | null;
+  assigned_to_email: string | null;
+  reject_reason: string;
+  sla_due_at: string;
+  sla_breached: boolean;
+  draft_status?: string | null;
+  outbox_mode?: string | null;
+}
+
+export interface InboxMailList {
+  count: number;
+  offset: number;
+  ai_draft_enabled: boolean;
+  results: InboxMailRow[];
+}
+
 export interface AdminInboxRow {
   id: number;
   severity: 'info' | 'warning' | 'critical';
@@ -629,6 +659,18 @@ export const adminApi = {
     list: (status: 'open' | 'acked') =>
       client.get<{ results: AdminInboxRow[]; open_count: number }>('/admin/inbox/', { params: { status } }),
     ack: (id: number) => client.post<AdminInboxRow>(`/admin/inbox/${id}/ack/`),
+    // C6: mail messages with an AI draft (the 404 means INBOX_FETCH_ENABLED is off)
+    mail: {
+      list: (params: { assigned?: 'me' | 'none'; urgent?: boolean; review_state?: string; offset?: number } = {}) =>
+        client.get<InboxMailList>('/notifications/admin/inbox/messages/', {
+          params: { ...params, urgent: params.urgent ? '1' : undefined },
+        }),
+      draft: (id: number, force = false) => client.post<InboxMailRow>(`/notifications/admin/inbox/messages/${id}/draft/`, { force }),
+      edit: (id: number, draft_text: string) => client.post<InboxMailRow>(`/notifications/admin/inbox/messages/${id}/edit/`, { draft_text }),
+      approve: (id: number) => client.post<InboxMailRow>(`/notifications/admin/inbox/messages/${id}/approve/`, {}),
+      reject: (id: number, reason: string) => client.post<InboxMailRow>(`/notifications/admin/inbox/messages/${id}/reject/`, { reason }),
+      assign: (id: number, user_id: number | null) => client.post<InboxMailRow>(`/notifications/admin/inbox/messages/${id}/assign/`, { user_id }),
+    },
   },
 
   // ── Role builder and masked directory (P06 S2 T02, T06) ───────────────
