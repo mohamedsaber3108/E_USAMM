@@ -390,6 +390,23 @@ def _inbox_retention_days(raw):
 
 
 INBOX_RETENTION_DAYS = _inbox_retention_days(os.getenv("INBOX_RETENTION_DAYS"))  # C5a: manage.py purge_inbox deletes stored inbox mail older than this; the sync skips older mail
+TIMELINE_ENABLED = practice_v2_flag(os.getenv("TIMELINE_ENABLED"))  # C3 communication timeline: entries are written and the staff read API answers. Off: nothing written, 404 for staff
+
+
+def _timeline_retention_days(raw):
+    """Days to keep outbox timeline entries. A bad value must not stop the server from booting."""
+    try:
+        days = int(raw)
+        if days >= 1:
+            return days
+    except (TypeError, ValueError):
+        pass
+    if raw not in (None, ""):
+        print("WARNING: TIMELINE_RETENTION_DAYS is not a whole number of 1 or more; using 365", file=sys.stderr)
+    return 365
+
+
+TIMELINE_RETENTION_DAYS = _timeline_retention_days(os.getenv("TIMELINE_RETENTION_DAYS"))  # C3: purge_inbox also deletes outbox timeline entries older than this
 # C5a: the authserv-id of YOUR mail server's Authentication-Results header (env name INBOX_AUTHSERV_ID). Unset: every mail is "unverified", nothing is linked to a learner.
 INBOX_AUTHSERV_ID = os.getenv("INBOX_AUTHSERV_ID", "").strip().lower()
 PARTNER_ATTRIBUTION_ENABLED = practice_v2_flag(os.getenv("PARTNER_ATTRIBUTION_ENABLED"))  # D5 partner attribution on promo codes and orders
