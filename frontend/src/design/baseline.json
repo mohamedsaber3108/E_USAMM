@@ -49,6 +49,9 @@
     "components/DiscussionPanel.tsx": {
       "palette": 41
     },
+    "components/ErrorBoundary.tsx": {
+      "palette": 9
+    },
     "components/ExploreCoursesModal.tsx": {
       "palette": 3
     },
@@ -295,12 +298,15 @@
     "lib/animations.ts": {
       "rgb": 4
     },
+    "lib/contrastText.ts": {
+      "hex": 4
+    },
     "lib/onboarding/engine.ts": {
       "hex": 7,
       "rgb": 5
     },
     "pages/AICoach.tsx": {
-      "palette": 19
+      "palette": 25
     },
     "pages/About.tsx": {
       "palette": 2
@@ -350,6 +356,12 @@
     },
     "pages/AdminCourses.tsx": {
       "palette": 145
+    },
+    "pages/AdminDecks.tsx": {
+      "palette": 15
+    },
+    "pages/AdminGradingQueue.tsx": {
+      "palette": 18
     },
     "pages/AdminDashboard.tsx": {
       "hex": 24,
