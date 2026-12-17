@@ -9,6 +9,10 @@ New learner tables add ONE line below, in this order: P27-02 (ReviewItem, Review
 ConceptMasteryShadow), P27-08a (H5PXapiEvent), P27-15 (ExperimentAssignment). A label whose app model
 is not installed yet is skipped, so a line can be added in the same PR that adds the model.
 BktSkillParams holds no learner id and is not listed.
+
+Keys with a `#` (SENDER_DATA) are rows matched on the person's email address, not on a user field.
+No code in the repo calls collect_learner_rows yet (export and deletion are manual, see legal/views.py);
+manual handling must read every key and call erase_sender_rows(user) with the user delete.
 """
 
 from django.apps import apps
@@ -34,6 +38,29 @@ SENDER_DATA = [
 ]
 
 
+def _sender_querysets(user):
+    email = (getattr(user, "email", "") or "").strip()
+    if not email:
+        return {}
+    out = {}
+    for label, field in SENDER_DATA:
+        try:
+            model = apps.get_model(label)
+        except (LookupError, ValueError):
+            continue
+        out[f"{model._meta.label}#{field}"] = model._default_manager.filter(**{f"{field}__iexact": email})
+    return out
+
+
+def erase_sender_rows(user):
+    """Delete the rows `collect_learner_rows` lists under a `Model#field` key (mail with no user link).
+
+    Rows linked by a user field are removed when the user is deleted (CASCADE). Call this next to
+    that delete so unlinked mail from the same address goes too. Returns {key: rows deleted}.
+    """
+    return {key: qs.delete()[0] for key, qs in _sender_querysets(user).items()}
+
+
 def installed_entries():
     """Yield (model, user_field) for each listed model that exists. Unknown labels are skipped."""
     for label, field in LEARNER_DATA:
@@ -52,12 +79,5 @@ def collect_learner_rows(user):
         model._meta.label: model._default_manager.filter(**{field: user})
         for model, field in installed_entries()
     }
-    email = (getattr(user, "email", "") or "").strip()
-    if email:
-        for label, field in SENDER_DATA:
-            try:
-                model = apps.get_model(label)
-            except (LookupError, ValueError):
-                continue
-            rows[f"{model._meta.label}#{field}"] = model._default_manager.filter(**{f"{field}__iexact": email})
+    rows.update(_sender_querysets(user))  # keys look like "app.Model#field": not a model label
     return rows
