@@ -103,11 +103,21 @@ class PauseHoldTests(TestCase):
 
         from api.core.tasks import send_email_in_background
 
+        to = [self.learner.email]
         with self.settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend"):
-            self.assertEqual(send_email_in_background("s", "<p>x</p>", ["a@example.test"], category="transactional"), 1)
+            self.assertEqual(send_email_in_background("s", "<p>x</p>", to, category="transactional"), 1)
             mail_pause.pause("global", self.admin, "incident")
-            self.assertEqual(send_email_in_background("s", "<p>x</p>", ["a@example.test"], category="transactional"), 0)
+            # held in the outbox, not sent, not dropped
+            self.assertEqual(send_email_in_background("s2", "<p>x</p>", to, category="transactional", plain_body="p"), 1)
             self.assertEqual(len(mail.outbox), 1)
+            row = OutboxEmail.objects.get(subject="s2")
+            self.assertEqual((row.status, row.user, row.category, row.text_content), ("queued", self.learner, "transactional", "p"))
+            # a recipient with no account, or a custom sender, raises instead of dropping
+            with self.assertRaises(mail_pause.PausedError):
+                send_email_in_background("s3", "<p>x</p>", ["nobody@example.test"], category="transactional")
+            with self.assertRaises(mail_pause.PausedError):
+                send_email_in_background("s4", "<p>x</p>", to, from_email="other@example.test", category="transactional")
+            self.assertFalse(OutboxEmail.objects.filter(subject__in=("s3", "s4")).exists())
 
     def test_resume_returns_held_for_its_own_scope_and_own_reason(self):
         camp = Campaign.objects.create(name="c", template_key="t")
@@ -150,19 +160,38 @@ class DirectSendTests(TestCase):
         self.addCleanup(p.stop)
         mail_pause.pause("global", self.admin, "incident")
 
-    def send(self, category):
+    def send(self, category, to=None):
         from services.notification_service import NotificationService
 
         # the marketing allowlist is a separate switch: open it so only the pause decides
         with self.settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
                            EMAIL_REMINDERS_MARKETING_BLOCKED=False, EMAIL_UNSUBSCRIBE_LIVE=True):
-            return NotificationService.send_email_with_retry("s", "to@example.test", "<p>x</p>", category=category)
+            return NotificationService.send_email_with_retry(
+                "s", to or self.admin.email, "<p>x</p>", category=category, user=self.admin)
 
-    def test_paused_direct_mail_is_not_sent(self):
+    def test_paused_direct_mail_becomes_a_held_row_and_resume_sends_it_once(self):
         from django.core import mail
 
-        self.assertFalse(self.send("transactional"))
+        self.assertTrue(self.send("transactional"))  # accepted as queued
         self.assertEqual(len(mail.outbox), 0)
+        row = OutboxEmail.objects.get()
+        self.assertEqual((row.status, row.user, row.category, row.mode), ("queued", self.admin, "transactional", "auto"))
+        with self.settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+                           EMAIL_REMINDERS_MARKETING_BLOCKED=False, EMAIL_UNSUBSCRIBE_LIVE=True):
+            self.assertEqual(outbox.release_ready(), {"queued": 1})  # still held
+            self.assertEqual(len(mail.outbox), 0)
+            mail_pause.resume("global", self.admin)
+            self.assertEqual(outbox.release_ready(), {"sent": 1})
+            self.assertEqual(outbox.release_ready(), {})  # exactly once
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_direct_mail_that_cannot_be_held_raises(self):
+        from services.notification_service import NotificationService
+
+        with self.settings(EMAIL_REMINDERS_MARKETING_BLOCKED=False, EMAIL_UNSUBSCRIBE_LIVE=True):
+            with self.assertRaises(mail_pause.PausedError):
+                NotificationService.send_email_with_retry("s", "nobody@example.test", "<p>x</p>", category="transactional")
+        self.assertFalse(OutboxEmail.objects.exists())
 
     def test_security_mail_still_sends_while_paused(self):
         from django.core import mail

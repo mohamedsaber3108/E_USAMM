@@ -86,6 +86,43 @@ def global_paused():
     return MailPause.objects.filter(active=True, scope="global").exists()
 
 
+class PausedError(Exception):
+    """A direct mail arrived during a pause and cannot be stored as an outbox row."""
+
+
+def hold_direct(recipients, subject, html_content, text_content, category, user=None, from_email=None):
+    """Store direct mail as held outbox rows (status queued) so resume sends each one once.
+
+    An outbox row has one user and sends from the default sender. A mail that does not fit
+    (no account for the address, a custom sender, a subject over 200 characters, a
+    never-auto category) raises PausedError and nothing is stored. Returns the rows.
+    """
+    import uuid
+    from django.conf import settings
+    from django.contrib.auth import get_user_model
+
+    from . import outbox
+
+    if from_email and from_email != getattr(settings, "DEFAULT_FROM_EMAIL", None):
+        raise PausedError("mail is paused and this mail has its own sender: it cannot be held")
+    if outbox.never_auto(category) or len(subject or "") > 200:
+        raise PausedError("mail is paused and this mail cannot be stored as an outbox row")
+    users = []
+    for addr in recipients:
+        if user is not None and (user.email or "").lower() == (addr or "").lower():
+            users.append(user)
+            continue
+        found = list(get_user_model().objects.filter(email__iexact=addr)[:2])
+        if len(found) != 1:
+            raise PausedError("mail is paused and the recipient is not one account: it cannot be held")
+        users.append(found[0])
+    return [
+        outbox.enqueue(u, category, subject, html_content, text_content or "", mode="auto",
+                       idempotency_key=f"held:{uuid.uuid4().hex}")
+        for u in users
+    ]
+
+
 def direct_held(category):
     """True when a direct (not stored) send of this category must stop now."""
     return not is_security(category) and global_paused()

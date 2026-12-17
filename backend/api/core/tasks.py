@@ -80,9 +80,12 @@ def send_email_in_background(
         return 0
     from api.notifications import mail_pause
 
-    if mail_pause.direct_held(category):  # C8: a global pause stops this job (it is not requeued)
-        logger.info("Background email not sent (category=%r): mail is paused", category or "")
-        return 0
+    if mail_pause.direct_held(category):  # C8: a global pause holds the mail in the outbox
+        recipients = recipient_list if isinstance(recipient_list, (list, tuple)) else [recipient_list]
+        held = mail_pause.hold_direct(  # PausedError (job fails visibly) when it cannot be stored
+            recipients, subject, html_body, plain_body, category, from_email=from_email)
+        logger.info("Background email held (category=%r): mail is paused", category or "")
+        return len(held)
     msg = EmailMultiAlternatives(
         subject=subject,
         body=plain_body or "",
