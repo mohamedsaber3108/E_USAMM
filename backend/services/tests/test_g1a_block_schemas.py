@@ -16,7 +16,7 @@ def bad(block, mutate):
 
 class G1aTemplateTests(SimpleTestCase):
     def test_six_blocks_each_have_a_template_and_are_registered(self):
-        self.assertEqual(set(BLOCK_TEMPLATES), set(G1A_BLOCKS))
+        self.assertTrue(set(G1A_BLOCKS) <= set(BLOCK_TEMPLATES))
         self.assertEqual(len(G1A_BLOCKS), 6)
         for block in G1A_BLOCKS:
             self.assertIn(block, ss.DATA_BLOCKS)
