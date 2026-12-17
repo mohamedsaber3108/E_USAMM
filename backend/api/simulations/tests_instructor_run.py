@@ -165,5 +165,5 @@ class JoinAndDashboardTests(Base):
         self.assertEqual(d['score_distribution']['70-100'], 1)
         self.assertEqual(d['strategy_counts']['listen'], 1)
         self.assertEqual(d['learners'][0]['label'], 'Learner 1')
-        self.assertEqual(set(d['learners'][0]), {'label', 'closed_rounds', 'best_score'})
         self.assertNotIn('lr1', str(d))
+        self.assertEqual(set(d['learners'][0]), {'label', 'member_id', 'closed_rounds', 'best_score'})

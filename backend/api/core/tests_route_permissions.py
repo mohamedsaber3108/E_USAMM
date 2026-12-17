@@ -271,6 +271,7 @@ OTHER_TIERS = [
     (r"^api/v1/ops/landing-sections/", "PUBLIC"),  # public landing page reads its section order (tests_landing_sections)
     (r"^api/v1/auth/(staff-mfa/|sessions/revoke/|users/me|user/$)", "AUTH"),
     (r"^api/v1/auth/", "PUBLIC"),  # login, register, social, cognito, password reset (open by design)
+    (r"^api/v1/simulations/sim/v2/instructor/", "AUTH"),  # H5b: instructor run routes; anon GET and POST must be 401/403
     (r"^(api/schema/|swagger/)", "ADMIN_SITE"),  # config/urls.py wraps both in staff_member_required
     (r"^seo/shell/", "PUBLIC"),  # WT-02a: head tags for share bots, read only, 404 while WT_SEO_SHELL_ENABLED is off (tests_seo_shell)
     (r"^(api/v1/$|i18n/|seo/|sitemap\.xml)", "PUBLIC"),
@@ -298,7 +299,7 @@ AREA_ROUTE_COUNTS = {
     "api/v1/domains/": 3, "api/v1/enrollments/": 1, "api/v1/flags/": 1, "api/v1/gamification/": 33,
     "api/v1/health/": 1, "api/v1/knowledge/": 65, "api/v1/marketing/": 5, "api/v1/my-progress/": 1,
     "api/v1/notifications/": 19, "api/v1/onboarding/": 33, "api/v1/practice/": 24, "api/v1/requests/": 2,
-    "api/v1/reviews/": 1, "api/v1/sandbox/": 2, "api/v1/search/": 1, "api/v1/simulations/": 109,
+    "api/v1/reviews/": 1, "api/v1/sandbox/": 2, "api/v1/search/": 1, "api/v1/simulations/": 101,
     "api/v1/translation/": 10, "api/v1/workspace/": 5,
 }
 
