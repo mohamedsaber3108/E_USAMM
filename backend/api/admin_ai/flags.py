@@ -117,6 +117,10 @@ def bucket_for(key, user):
     return _bucket(key, user)
 
 
+def bucket(key, user):  # P27-15: public name for the stable bucket (experiments reuse it)
+    return _bucket(key, user)
+
+
 def _current_environment():
     return getattr(settings, "ENVIRONMENT", "") or os.environ.get("ENVIRONMENT", "")
 
