@@ -46,7 +46,7 @@ describe('429 message', () => {
   });
 
   it('Login shows it in role=alert, not the response detail', async () => {
-    render(<MemoryRouter><Login /></MemoryRouter>);
+    render(<HelmetProvider><MemoryRouter><Login /></MemoryRouter></HelmetProvider>);
     fireEvent.change(document.getElementById('email')!, { target: { value: 'a@b.co' } });
     fireEvent.change(document.getElementById('password')!, { target: { value: 'x' } });
     fireEvent.submit(document.getElementById('email')!.closest('form')!);
