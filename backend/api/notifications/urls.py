@@ -9,6 +9,7 @@ from .views import (
 
 from .unsubscribe_views import UnsubscribeView
 from .views_ai_drafts import AIDraftApproveView, AIDraftView
+from .views_automations_admin import AutomationsAdminView
 from .views_campaigns import (
     CampaignApproveView, CampaignCancelView, CampaignDetailView, CampaignListView,
     CampaignPreviewView, CampaignReportView, CampaignSendNextBatchView, CampaignSendView,
@@ -27,6 +28,7 @@ urlpatterns = [
     path("unsubscribe/<str:token>/", UnsubscribeView.as_view(), name="email-unsubscribe"),
     path("admin/templates/ai-draft/", AIDraftView.as_view(), name="admin-email-template-ai-draft"),
     path("admin/templates/<int:pk>/approve/", AIDraftApproveView.as_view(), name="admin-email-template-approve"),
+    path("admin/automations/", AutomationsAdminView.as_view(), name="admin-automations"),
     path("admin/campaigns/", CampaignListView.as_view(), name="admin-campaign-list"),
     path("admin/campaigns/<int:pk>/", CampaignDetailView.as_view(), name="admin-campaign-detail"),
     path("admin/campaigns/<int:pk>/preview/", CampaignPreviewView.as_view(), name="admin-campaign-preview"),
