@@ -1337,3 +1337,4 @@ from .models_experience import (  # noqa: E402,F401
 )
 from .models_specs import ScenarioSpec  # noqa: E402,F401
 from .models_rounds import SimulationRound  # noqa: E402,F401
+from .models_instructor import InstructorRun, InstructorRunMember  # noqa: E402,F401
