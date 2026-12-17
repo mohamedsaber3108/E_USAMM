@@ -43,6 +43,8 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { labelKey: 'programs', path: '/admin/programs', icon: 'learningPaths' },
       { labelKey: 'masarPrograms', path: '/admin/programs/masar', icon: 'learningPaths' },
       { labelKey: 'cohortDashboard', path: '/admin/programs/cohorts', icon: 'learningPaths' },
+      // B2: hidden until PROGRAM_BUILDER_ENABLED is on (probed from the builder API, which answers 404 while off).
+      { labelKey: 'programBuilder', path: '/admin/programs/builder', icon: 'generator', flag: 'PROGRAM_BUILDER_ENABLED', routeReady: true },
       { labelKey: 'certApproval', path: '/admin/programs/certificates', icon: 'certificates', flag: 'PROGRAMS_CERT_RULES_ENABLED', routeReady: true },
       { labelKey: 'certOverview', path: '/admin/programs/certificates/overview', icon: 'certificates', flag: 'PROGRAMS_CERT_RULES_ENABLED', routeReady: true },
     ],
