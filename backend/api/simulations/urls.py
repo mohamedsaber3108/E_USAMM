@@ -38,6 +38,7 @@ router.register(r'feedback', SimulationFeedbackViewSet, basename='feedback')
 
 urlpatterns = [
     # P04 engine v2 runtime API (every route is 404 unless SIM_ENGINE_V2_ENABLED)
+    path('sim/v2/instructor/', include('api.simulations.urls_instructor')),
     path('sim/v2/', include('api.simulations.urls_v2')),
 
     # Admin simulation generation endpoint

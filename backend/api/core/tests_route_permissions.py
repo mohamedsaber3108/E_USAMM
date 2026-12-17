@@ -294,7 +294,7 @@ AREA_ROUTE_COUNTS = {
     "api/v1/domains/": 3, "api/v1/enrollments/": 1, "api/v1/flags/": 1, "api/v1/gamification/": 33,
     "api/v1/health/": 1, "api/v1/knowledge/": 62, "api/v1/marketing/": 5, "api/v1/my-progress/": 1,
     "api/v1/notifications/": 19, "api/v1/onboarding/": 33, "api/v1/practice/": 24, "api/v1/requests/": 2,
-    "api/v1/reviews/": 1, "api/v1/sandbox/": 2, "api/v1/search/": 1, "api/v1/simulations/": 101,
+    "api/v1/reviews/": 1, "api/v1/sandbox/": 2, "api/v1/search/": 1, "api/v1/simulations/": 109,
     "api/v1/translation/": 10, "api/v1/workspace/": 5,
 }
 
