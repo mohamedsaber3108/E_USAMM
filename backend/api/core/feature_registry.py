@@ -103,4 +103,5 @@ REGISTRY = [
     Feature("campaign_send", "CAMPAIGN_SEND_ENABLED"),  # C4c
     Feature("partner_attribution", "PARTNER_ATTRIBUTION_ENABLED"),  # D5
     Feature("admin_language", "ADMIN_LANGUAGE_ENABLED"),  # AR3
+    Feature("card_ai_judge", "CARD_AI_JUDGE_ENABLED"),  # G2, P23-A4-T2 (advisory, no API path yet)
 ]

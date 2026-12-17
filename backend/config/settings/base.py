@@ -372,6 +372,7 @@ CAMPAIGNS_ENABLED = practice_v2_flag(os.getenv("CAMPAIGNS_ENABLED"))  # C4a to C
 CAMPAIGN_SEND_ENABLED = practice_v2_flag(os.getenv("CAMPAIGN_SEND_ENABLED"))  # C4c real sending; ignored unless CAMPAIGNS_ENABLED is on too
 PARTNER_ATTRIBUTION_ENABLED = practice_v2_flag(os.getenv("PARTNER_ATTRIBUTION_ENABLED"))  # D5 partner attribution on promo codes and orders
 ADMIN_LANGUAGE_ENABLED = practice_v2_flag(os.getenv("ADMIN_LANGUAGE_ENABLED"))  # AR3 staff language setting and toggle
+CARD_AI_JUDGE_ENABLED = practice_v2_flag(os.getenv("CARD_AI_JUDGE_ENABLED"))  # G2 card AI judge (P23-A4-T2): advisory, AI spend, default off
 # C4b engine limits. Hours are Africa/Cairo local hours (0 to 23). A bad value falls back to the default.
 CAMPAIGN_MAILBOX_PER_HOUR = _p27_int("CAMPAIGN_MAILBOX_PER_HOUR", 30)  # per-mailbox send throttle
 CAMPAIGN_QUIET_START_HOUR = _p27_int("CAMPAIGN_QUIET_START_HOUR", 21, minimum=0)
