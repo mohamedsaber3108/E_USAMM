@@ -1,8 +1,10 @@
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import fs from "fs";
 import path from "path";
 import { visualizer } from "rollup-plugin-visualizer";
+// @ts-expect-error plain .mjs helper without types (WT-08)
+import { wtHtmlFlags } from "./scripts/wt-html-flags.mjs";
 
 // P27-08b: the H5P player files of h5p-standalone are served by the app itself at /h5p-player/lib/ (no CDN).
 // The sealed player page in public/h5p-player/ loads them. Build copies them to dist; dev serves them from node_modules.
@@ -46,6 +48,8 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     h5pPlayerAssets(),
+    // WT-08: index.html share and install lines follow VITE_WT_SHARE_ASSETS (off by default)
+    wtHtmlFlags(loadEnv(mode, __dirname, "VITE_")),
     // Bundle analyzer - generates stats.html after build
     visualizer({
       open: false, // Set to true to auto-open after build
