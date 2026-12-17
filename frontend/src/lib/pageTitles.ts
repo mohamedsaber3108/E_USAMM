@@ -10,13 +10,8 @@ import { matchPath } from 'react-router-dom'
  */
 export const PAGE_TITLE_ROUTES: ReadonlyArray<{ path: string; key: string }> = [
   { path: '/pricing', key: 'wt10.pricing' },
-  { path: '/login', key: 'wt10.login' },
-  { path: '/register', key: 'wt10.register' },
-  { path: '/forgot-password', key: 'wt10.forgotPassword' },
-  { path: '/onboarding', key: 'wt10.onboarding' },
   { path: '/profile', key: 'wt10.profile' },
   { path: '/profile/edit', key: 'wt10.profile' },
-  { path: '/notifications', key: 'wt10.notifications' },
   { path: '/leagues', key: 'wt10.leagues' },
   { path: '/my-path', key: 'wt10.myPath' },
   { path: '/career-journey/:sequenceId', key: 'wt10.careerJourney' },

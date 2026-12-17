@@ -5,7 +5,7 @@ const pages = import.meta.glob('../pages/*.tsx', { query: '?raw', import: 'defau
 
 // Page file behind each listed route (one title source per page).
 const FILES = [
-  'Pricing', 'Login', 'Register', 'ForgotPassword', 'Onboarding', 'Profile', 'Notifications', 'Leagues',
+  'Pricing', 'Profile', 'Leagues',
   'MyCareerPath', 'CareerJourney', 'CourseAssessment', 'Simulations', 'SimulationHistory',
   'SimulationResultPage', 'SimulationStakeholders', 'SimulationPlayer', 'DynamicSimulationPlayer',
   'SimulationPlayV2', 'SimulationDetail',
@@ -25,11 +25,30 @@ describe('pageTitles route map', () => {
     }
   })
 
-  it('no listed page renders <SEO>, Helmet or sets document.title itself', () => {
+  it('pages that get <SEO> from PR 489 are not in the map', () => {
+    for (const p of ['/login', '/register', '/forgot-password', '/onboarding', '/notifications']) {
+      expect(pageTitleKey(p), p).toBeNull()
+    }
+  })
+
+  // The page file and every page file it imports from the same folder
+  // (a wrapper component there can render <SEO> for the page).
+  function sources(name: string, seen = new Set<string>()): string[] {
+    if (seen.has(name)) return []
+    seen.add(name)
+    const src = pages[`../pages/${name}.tsx`]
+    if (!src) return []
+    const out = [`${name}\n${src}`]
+    for (const m of src.matchAll(/from\s+['"](?:\.\/|@\/pages\/)(\w+)['"]/g)) out.push(...sources(m[1], seen))
+    return out
+  }
+
+  it('no listed page, or page file it imports, renders <SEO>, Helmet or sets document.title', () => {
     for (const f of FILES) {
-      const src = pages[`../pages/${f}.tsx`]
-      expect(src, f).toBeTruthy()
-      expect(src, f).not.toMatch(/<SEO|Helmet|document\.title/)
+      expect(pages[`../pages/${f}.tsx`], f).toBeTruthy()
+      for (const src of sources(f)) {
+        expect(src, f).not.toMatch(/<SEO|Helmet|document\.title/)
+      }
     }
   })
 
