@@ -1,0 +1,225 @@
+{
+  "adminRoadmaps": {
+    "draft_ai": "Arabic is an AI draft, waiting for owner review",
+    "seoTitle": "Career Roadmap Management",
+    "title": "Career Roadmaps",
+    "subtitle": "Career goals, roadmaps, stages, and milestones",
+    "unauthorized": "Unauthorized",
+    "unauthorizedBody": "This page is for administrators only",
+    "back": "Back to admin",
+    "stats": {
+      "goals": "Career Goals",
+      "activeGoals": "Active Goals",
+      "roadmaps": "Roadmaps",
+      "totalHours": "Total Hours"
+    },
+    "tabs": {
+      "goals": "Career Goals",
+      "roadmaps": "Roadmaps"
+    },
+    "search": "Search...",
+    "searchLabel": "Search career goals",
+    "goals": {
+      "title": "Career Goals",
+      "empty": "No career goals found"
+    },
+    "roadmaps": {
+      "title": "Roadmaps & Stages",
+      "empty": "No roadmaps found"
+    },
+    "cols": {
+      "title": "Title",
+      "level": "Level",
+      "timeline": "Timeline",
+      "users": "Users",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "difficulty": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    },
+    "months": "{{count}} months",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "activateNamed": "Activate {{name}}",
+    "deactivateNamed": "Deactivate {{name}}",
+    "goalLabel": "Goal:",
+    "stages": "{{count}} stages",
+    "hours": "{{count}}h",
+    "showStages": "Show stages",
+    "hideStages": "Hide stages",
+    "stageMeta": "{{milestones}} milestones · {{weeks}} weeks",
+    "toast": {
+      "updated": "Status updated",
+      "updateFailed": "Update failed"
+    }
+  },
+  "adminLearningPaths": {
+    "draft_ai": "Arabic is an AI draft, waiting for owner review",
+    "seoTitle": "Learning Path Management",
+    "title": "Learning Paths",
+    "subtitle": "AI-generated learning paths for users",
+    "unauthorized": "Unauthorized",
+    "unauthorizedBody": "This page is for administrators only",
+    "back": "Back to admin",
+    "stats": {
+      "total": "Total Paths",
+      "active": "Active",
+      "accepted": "Accepted",
+      "uniqueUsers": "Unique Users"
+    },
+    "list": {
+      "title": "All Learning Paths",
+      "empty": "No learning paths found"
+    },
+    "search": "Search...",
+    "searchLabel": "Search learning paths",
+    "filterLabel": "Filter by status",
+    "filter": {
+      "all": "All",
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "cols": {
+      "title": "Title",
+      "user": "User",
+      "type": "Type",
+      "courses": "Courses",
+      "hours": "Hours",
+      "progress": "Progress",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "pathTypes": {
+      "recommended": "Recommended",
+      "fast_track": "Fast track",
+      "comprehensive": "Comprehensive"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "accepted": "Accepted"
+    },
+    "hours": "{{count}}h",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "activateNamed": "Activate {{name}}",
+    "deactivateNamed": "Deactivate {{name}}",
+    "delete": "Delete",
+    "deleteNamed": "Delete {{name}}",
+    "confirmDelete": "Delete this path?",
+    "toast": {
+      "updated": "Status updated",
+      "updateFailed": "Update failed",
+      "deleted": "Deleted",
+      "deleteFailed": "Delete failed"
+    }
+  },
+  "adminContentStandards": {
+    "draft_ai": "Arabic is an AI draft, waiting for owner review",
+    "title": "Content Standards",
+    "subtitle": "Quality standards, terminology glossary, and concept graph",
+    "unauthorized": "Unauthorized",
+    "unauthorizedBody": "This page is for administrators only",
+    "back": "Back to admin",
+    "stats": {
+      "standards": "Quality Standards",
+      "terms": "Glossary Terms",
+      "concepts": "Concepts"
+    },
+    "tabs": {
+      "standards": "Quality Standards",
+      "glossary": "Glossary",
+      "concepts": "Concept Graph"
+    },
+    "standards": {
+      "title": "Quality Standards by Domain",
+      "empty": "No quality standards defined",
+      "peerReview": "Peer Review",
+      "sources": "Sources/Course:",
+      "cards": "Cards/Course:",
+      "minQuality": "Min Quality:",
+      "outcomes": "Outcomes:",
+      "aiTemp": "AI Temp:",
+      "minTier": "Min Tier:"
+    },
+    "glossary": {
+      "title": "Translation Glossary (Terminology Engine)",
+      "search": "Search terms...",
+      "empty": "No glossary terms found",
+      "confirmDelete": "Delete this term?",
+      "deleteNamed": "Delete term {{name}}"
+    },
+    "concepts": {
+      "title": "Concepts",
+      "search": "Search concepts...",
+      "empty": "No concepts found",
+      "confirmDelete": "Delete this concept?",
+      "deleteNamed": "Delete concept {{name}}"
+    },
+    "cols": {
+      "english": "English",
+      "arabic": "Arabic",
+      "context": "Context",
+      "tier": "Tier",
+      "confidence": "Confidence",
+      "actions": "Actions",
+      "nameEn": "Name (EN)",
+      "nameAr": "Name (AR)",
+      "domain": "Domain",
+      "description": "Description",
+      "source": "Source",
+      "relation": "Relation",
+      "target": "Target",
+      "strength": "Strength"
+    },
+    "tiers": {
+      "primary": "Primary",
+      "secondary": "Secondary",
+      "tertiary": "Tertiary",
+      "supplementary": "Supplementary"
+    },
+    "relations": {
+      "title": "Concept Relationships",
+      "prerequisite": "Prerequisite",
+      "related": "Related",
+      "part_of": "Part of"
+    },
+    "toast": {
+      "termDeleted": "Term deleted",
+      "conceptDeleted": "Concept deleted",
+      "deleteFailed": "Delete failed"
+    }
+  },
+  "adminLeaderboardAnalytics": {
+    "draft_ai": "Arabic is an AI draft, waiting for owner review",
+    "title": "Leaderboard Analytics",
+    "seoDescription": "XP and leaderboard analytics",
+    "subtitle": "XP distribution, top movers, and engagement metrics",
+    "periodLabel": "Period",
+    "period": {
+      "daily": "Daily",
+      "weekly": "Weekly",
+      "monthly": "Monthly"
+    },
+    "stats": {
+      "activeUsers": "Active Users",
+      "totalXp": "Total XP Awarded",
+      "badges": "Badges Earned",
+      "avgXp": "Avg XP/User"
+    },
+    "xpAmount": "{{count}} XP",
+    "distribution": "XP Distribution",
+    "topMovers": "Top Movers",
+    "noActivity": "No activity in this period",
+    "level": "Level {{level}}",
+    "bySource": "XP by Source",
+    "loadFailed": "Failed to load analytics data"
+  }
+}
