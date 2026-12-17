@@ -16,6 +16,10 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
 }));
 vi.mock('@/components/SEO', () => ({ default: () => null }));
+let flagOn = true;
+vi.mock('@/admin/design/useEnabledFlags', () => ({
+  useEnabledFlags: () => ({ loaded: true, isOn: () => flagOn }),
+}));
 vi.mock('@/api/admin', () => ({
   adminApi: { approvals: { list: vi.fn(), decide: vi.fn() } },
 }));
@@ -59,6 +63,7 @@ const keysDeep = (o: Record<string, unknown>, p = ''): string[] =>
 describe('AdminApprovals', () => {
   beforeEach(() => {
     mockUser = { is_staff: true, is_superuser: true };
+    flagOn = true;
     vi.mocked(adminApi.approvals.list).mockReset();
     vi.mocked(adminApi.approvals.decide).mockReset();
   });
@@ -128,6 +133,29 @@ describe('AdminApprovals', () => {
     vi.mocked(adminApi.approvals.list).mockRejectedValue(new Error('boom'));
     renderPage();
     expect(await screen.findByText('adminApprovals.loadFailed')).toBeDefined();
+  });
+
+  it('shows the switched-off state and makes no call while the flag is off', () => {
+    flagOn = false;
+    renderPage();
+    expect(screen.getByTestId('approvals-flag-off')).toBeDefined();
+    expect(adminApi.approvals.list).not.toHaveBeenCalled();
+  });
+
+  it('shows the 403 state when the server refuses the list', async () => {
+    vi.mocked(adminApi.approvals.list).mockRejectedValue({ response: { status: 403, data: { detail: 'no' } } });
+    renderPage();
+    expect(await screen.findByTestId('approvals-403')).toBeDefined();
+    expect(screen.getByText('c7Approvals.forbiddenTitle')).toBeDefined();
+  });
+
+  it('c7 side files have the same keys in en and ar, and the pricing kind has a label', async () => {
+    const [e, a] = await Promise.all([import('@/i18n/modules/c7.en.json'), import('@/i18n/modules/c7.ar.json')]);
+    expect(keysDeep(a.default as never).sort()).toEqual(keysDeep(e.default as never).sort());
+    vi.mocked(adminApi.approvals.list).mockResolvedValue({ data: { results: [row(3, { kind: 'pricing' })] } } as never);
+    renderPage();
+    await screen.findByTestId('approval-3');
+    expect(screen.getByText('c7Approvals.pricingKind')).toBeDefined();
   });
 
   it('sends a non-staff user home and makes no call', () => {
