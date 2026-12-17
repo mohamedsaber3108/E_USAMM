@@ -27,6 +27,7 @@ import CookieConsentBanner from "@/components/CookieConsentBanner";
 import { Guard } from "@/components/ErrorBoundary"; // WT-15
 import { createQueryClientConfig } from "@/lib/networkToast"; // WT-16
 import client from "@/api/client";
+import { usePageTitle } from "@/hooks/usePageTitle"; // WT-10
 import { useHeartbeat } from "@/hooks/useHeartbeat";
 import { useApplyProfileLanguage } from "@/hooks/useApplyProfileLanguage";
 import { isV2PlayRoute } from "@/features/simplay/machine";
@@ -194,6 +195,7 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boole
 function AnimatedRoutes() {
   const location = useLocation();
   const page = pageTransition(location.pathname, useReducedMotion() ?? false);
+  usePageTitle(); // WT-10
 
   return (
     <AnimatePresence mode="wait">

@@ -1,0 +1,20 @@
+{
+  "wt10": {
+    "pricing": "Pricing",
+    "login": "Sign in",
+    "register": "Create account",
+    "forgotPassword": "Forgot password",
+    "onboarding": "Get started",
+    "profile": "Profile",
+    "notifications": "Notifications",
+    "leagues": "Leagues",
+    "myPath": "My career path",
+    "careerJourney": "Career journey",
+    "assessment": "Course assessment",
+    "simulations": "Simulations",
+    "simulationHistory": "Simulation history",
+    "simulationResult": "Simulation result",
+    "simulationPlay": "Simulation",
+    "simulationDetail": "Simulation details"
+  }
+}

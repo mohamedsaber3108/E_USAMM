@@ -1,0 +1,20 @@
+{
+  "wt10": {
+    "pricing": "الأسعار",
+    "login": "تسجيل الدخول",
+    "register": "إنشاء حساب",
+    "forgotPassword": "نسيت كلمة المرور",
+    "onboarding": "ابدأ الآن",
+    "profile": "الملف الشخصي",
+    "notifications": "الإشعارات",
+    "leagues": "الدوريات",
+    "myPath": "مساري المهني",
+    "careerJourney": "الرحلة المهنية",
+    "assessment": "تقييم الدورة",
+    "simulations": "المحاكاة",
+    "simulationHistory": "سجل المحاكاة",
+    "simulationResult": "نتيجة المحاكاة",
+    "simulationPlay": "المحاكاة",
+    "simulationDetail": "تفاصيل المحاكاة"
+  }
+}
