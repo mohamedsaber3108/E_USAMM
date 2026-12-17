@@ -1200,6 +1200,50 @@ class IngestionRun(TimeStampedModel):
         return f"ingestion run {self.pk} [{self.status}]"
 
 
+class LiaImportJob(TimeStampedModel):
+    """P27-13a: one admin upload of a LiaScript file, turned into a DRAFT course by a background job.
+
+    The admin must attest the rights and name the licence (same idea as P15 rights): no attestation,
+    no row, no job. The result is a draft course only; this model never publishes anything.
+    source_text holds the upload until the job ends, then it is blanked (the hash stays).
+    result_course_id is a plain id, so deleting the course never breaks this row.
+    """
+
+    STATUS_QUEUED = "queued"
+    STATUS_RUNNING = "running"
+    STATUS_DONE = "done"
+    STATUS_FAILED = "failed"
+    STATUS_CHOICES = [
+        (STATUS_QUEUED, "Queued"),
+        (STATUS_RUNNING, "Running"),
+        (STATUS_DONE, "Done"),
+        (STATUS_FAILED, "Failed"),
+    ]
+
+    user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    rights_attested = models.BooleanField(default=False)
+    attested_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    licence_text = models.TextField(help_text="Licence and source of the file. Required.")
+    file_name = models.CharField(max_length=200, blank=True, default="")
+    file_sha256 = models.CharField(max_length=64, db_index=True)
+    source_text = models.TextField(blank=True, default="")
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_QUEUED)
+    warnings = models.JSONField(default=list, blank=True)
+    gate_result = models.JSONField(default=dict, blank=True)
+    error = models.CharField(max_length=100, blank=True, default="")
+    result_course_id = models.PositiveIntegerField(null=True, blank=True)
+    ai_calls = models.PositiveIntegerField(default=0)
+    ai_cost_usd = models.DecimalField(max_digits=12, decimal_places=6, default=0)
+    started_at = models.DateTimeField(null=True, blank=True)
+    finished_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+
+    def __str__(self):
+        return f"lia import {self.pk} [{self.status}]"
+
+
 # ============================================================================
 # P15 task 10: certification blueprints (domain names and weights only)
 # ============================================================================

@@ -46,5 +46,6 @@ urlpatterns = [
     path("kb-manager/assets/<int:pk>/status/", KnowledgeAssetStatusView.as_view(), name="kb-asset-status"),
     path("kb-manager/alerts/", UpdateAlertListView.as_view(), name="kb-alerts"),
     path("kb-manager/alerts/<int:pk>/status/", UpdateAlertStatusView.as_view(), name="kb-alert-status"),
+    path("lia-import/", include("api.knowledge.views_lia_import")),  # P27-13a
     path("", include(router.urls)),
 ]
