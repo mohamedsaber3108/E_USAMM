@@ -1,0 +1,37 @@
+# Deploy playbook (production, edu.usamif.com)
+
+Written by Claude from the deploy of 2026-12-19 (r16 flags + main `87766c7`), which worked end to end.
+Host `ip-172-31-34-239`, repo `/home/ubuntu/.openclaw/workspace-architect/E-USAM`, web root `/var/www/eusam`.
+
+## Two traps found on 2026-12-19
+1. `http://127.0.0.1:8002/api/v1/health/` answers **301** to https, so the default `HEALTH_URL` of
+   `deploy.sh` and `flag_enable_progressive.sh` reads as "not healthy". Always pass
+   `HEALTH_URL=https://edu.usamif.com/api/v1/health/`.
+2. The backup page (`/admin/backup`) only stores a typed date. It does not prove a file exists.
+   Take the real dump first (step 1), then record it. The date field rejects any time in the future (server is UTC).
+
+## Steps (run in the repo folder)
+0. State, read only: `git rev-parse HEAD; git branch --show-current; curl -s https://edu.usamif.com/api/v1/health/`
+1. Real backup:
+   `sudo mkdir -p /var/backups/eusam && F=/var/backups/eusam/eusam_db_$(date -u +%Y%m%dT%H%MZ)_pre-<release>.dump && sudo -u postgres pg_dump -Fc eusam_db | sudo tee "$F" >/dev/null && ls -lh "$F" && sudo pg_restore -l "$F" | head -3`
+2. Record it at https://edu.usamif.com/admin/backup (kind Backup, result Worked, date empty or in the past).
+3. Keep the old frontend: `sudo cp -a /var/www/eusam /var/backups/eusam/www-eusam-<current-release>`
+4. Branch: `deploy.sh` needs branch `main` checked out. If HEAD is detached on the live commit:
+   `git checkout -B main <live full SHA>` (moves the branch, changes no file).
+5. Dry run: `DEPLOY_EXPECTED_HOST=ip-172-31-34-239 HEALTH_URL=https://edu.usamif.com/api/v1/health/ FRONTEND_PUBLISH_DIR=/var/www/eusam bash deploy/deploy.sh <origin/main full SHA>`
+6. Apply: the same line + `--apply`. Good end: `HEALTH ok ... commit <7> matches the target` and `deploy done ... previous=<old SHA>`.
+7. Flags, one per run, never Ctrl+C (about 2 min each):
+   `sudo HEALTH_URL=https://edu.usamif.com/api/v1/health/ bash deploy/flag_enable_progressive.sh <FLAG>`
+   Turn a flag on only when the feature code it gates is live (a flag defined in settings may have no feature yet).
+
+## Rollback
+`DEPLOY_EXPECTED_HOST=ip-172-31-34-239 HEALTH_URL=https://edu.usamif.com/api/v1/health/ bash deploy/rollback.sh <previous full SHA> --apply`
+then `sudo rsync -a /var/backups/eusam/www-eusam-<release>/ /var/www/eusam/`. Migrations are not reversed (additive ones are safe for old code).
+Restore the dump only for data damage, and only with the owner.
+
+## Live history
+| Date (UTC) | Commit | What |
+|---|---|---|
+| 2026-12-15/18 | `925afb8` | r16 (tag release-20261215-16) |
+| 2026-12-19 22:44–23:00 | `925afb8` | flags ON: ADMIN_ACCESS_ENABLED, OPS_AT_RISK_ENABLED, SIM_PUBLISH_GATE_ENABLED, EMAIL_AI_TEMPLATE_DRAFTS_ENABLED |
+| 2026-12-19 23:09 | `87766c7` | main: RG1 part 1 (16 PRs) + RG0 (sitemap, dark 404); migrations decks.0005, users.0019 |
