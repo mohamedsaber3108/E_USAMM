@@ -418,11 +418,16 @@ class CertificateRequiresCompletionTest(TestCase):
         self.enrollment.progress_percentage = 100
         self.enrollment.save()
 
-        cert = Certificate.objects.create(
+        # The completion event may already have issued the certificate
+        # (CertificateEngine listens to course.completed). Either way exactly
+        # one certificate must exist for this user and course.
+        cert, _ = Certificate.objects.get_or_create(
             user=self.user,
             course=self.course,
-            completion_date=tz.now(),
-            final_score=85.00,
+            defaults={"completion_date": tz.now(), "final_score": 85.00},
+        )
+        self.assertEqual(
+            Certificate.objects.filter(user=self.user, course=self.course).count(), 1
         )
         self.assertIsNotNone(cert.certificate_id)
         self.assertEqual(cert.user, self.user)
