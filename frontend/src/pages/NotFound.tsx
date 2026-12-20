@@ -2,6 +2,7 @@ import { Link, useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import { Home, Search } from "lucide-react";
 import { useTranslation } from 'react-i18next';
+import SEO from '@/components/SEO';
 
 // WT-03: flag WT_DARK_404_ENABLED, build-time VITE_WT_DARK_404_ENABLED, default OFF.
 // OFF keeps the old classes exactly. ON uses the existing --background and --foreground tokens
@@ -35,6 +36,7 @@ const NotFound = () => {
 
   return (
     <div className={`min-h-screen flex items-center justify-center ${c.page}`}>
+      <SEO noindex />
       <div className="text-center px-4">
         <h1 className={`text-9xl font-bold ${c.code}`}>404</h1>
         <h2 className={`text-3xl font-semibold mt-4 ${c.title}`}>
