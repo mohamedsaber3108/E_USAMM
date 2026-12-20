@@ -1,0 +1,27 @@
+{
+  "strategyStudio": {
+    "title": "Strategy Studio",
+    "subtitle": "Practise the frameworks top business schools teach, on your own company. Every point needs evidence.",
+    "unavailableTitle": "Strategy Studio is not open yet",
+    "unavailableBody": "It will appear here when it opens.",
+    "open": "Open",
+    "back": "All studios",
+    "point": "Point",
+    "addRow": "Add a row",
+    "removeRow": "Remove row",
+    "rating": "Rating (1 to 5)",
+    "submit": "Check my work",
+    "checking": "Checking…",
+    "needsWork": "Fix these first. No AI was used yet.",
+    "score": "Score",
+    "rubric": "Rubric",
+    "genericPoints": "Points that could fit any company",
+    "strengths": "What works",
+    "improvements": "What to improve",
+    "nextStep": "Next step",
+    "history": "Your last attempts",
+    "noHistory": "No attempts yet.",
+    "error": "Something went wrong. Your answers are still on this page.",
+    "status": { "needs_work": "Needs work", "evaluated": "Feedback ready", "ai_unavailable": "AI not available" }
+  }
+}

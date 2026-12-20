@@ -102,6 +102,7 @@ INSTALLED_APPS = [
      "api.practice",
      "api.legal",
      "api.learning",
+     "api.strategy_studio",
      "api.billing",
  ]
 
@@ -376,6 +377,7 @@ CAMPAIGN_SEND_ENABLED = practice_v2_flag(os.getenv("CAMPAIGN_SEND_ENABLED"))  # 
 PARTNER_ATTRIBUTION_ENABLED = practice_v2_flag(os.getenv("PARTNER_ATTRIBUTION_ENABLED"))  # D5 partner attribution on promo codes and orders
 ADMIN_LANGUAGE_ENABLED = practice_v2_flag(os.getenv("ADMIN_LANGUAGE_ENABLED"))  # AR3 staff language setting and toggle
 CARD_AI_JUDGE_ENABLED = practice_v2_flag(os.getenv("CARD_AI_JUDGE_ENABLED"))  # G2 card AI judge (P23-A4-T2): advisory, AI spend, default off
+STRATEGY_STUDIO_ENABLED = practice_v2_flag(os.getenv("STRATEGY_STUDIO_ENABLED"))  # P28-14 Strategy Studio (SWOT/TOWS, JTBD, five forces, board memo); AI feedback, default off
 # C4b engine limits. Hours are Africa/Cairo local hours (0 to 23). A bad value falls back to the default.
 CAMPAIGN_MAILBOX_PER_HOUR = _p27_int("CAMPAIGN_MAILBOX_PER_HOUR", 30)  # per-mailbox send throttle
 CAMPAIGN_QUIET_START_HOUR = _p27_int("CAMPAIGN_QUIET_START_HOUR", 21, minimum=0)
@@ -537,6 +539,7 @@ REST_FRAMEWORK = {
         "anon": os.getenv("DRF_THROTTLE_ANON", "300/min"),
         "user": os.getenv("DRF_THROTTLE_USER", "1200/min"),
         "workspace_hint": os.getenv("DRF_THROTTLE_WORKSPACE_HINT", "20/hour"),
+        "strategy_studio": os.getenv("DRF_THROTTLE_STRATEGY_STUDIO", "15/hour"),
         "leaderboard_nearby": os.getenv("DRF_THROTTLE_LEADERBOARD_NEARBY", "30/min"),
         "practice_v2": os.getenv("DRF_THROTTLE_PRACTICE_V2", "60/min"),  # ADR-P14-005
         "discussion_write": os.getenv("DRF_THROTTLE_DISCUSSION_WRITE", "20/min"),
