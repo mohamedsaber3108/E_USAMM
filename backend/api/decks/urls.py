@@ -23,6 +23,7 @@ urlpatterns = [
     path("live/<int:sid>/presenter/", views_live.LivePresenterView.as_view(), name="live-presenter"),
     path("live/<int:sid>/control/", views_live.LiveControlView.as_view(), name="live-control"),
     path("live/<int:sid>/moderate/<int:rid>/", views_live.LiveModerateView.as_view(), name="live-moderate"),
+    path("<int:pk>/handout/", views.DeckHandoutView.as_view(), name="handout"),
     path("<int:pk>/", views.DeckReadView.as_view(), name="read"),
     path("<int:pk>/present/", views.DeckPresentView.as_view(), name="present"),
 ]
