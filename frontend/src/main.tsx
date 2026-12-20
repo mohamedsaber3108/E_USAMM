@@ -4,6 +4,14 @@ import { logger } from "./lib/logger";
 import "./i18n";
 import "./index.css";
 import "./styles/mobile.css";
+import { applyTypeScaleFlag } from "./lib/typeScaleFlag";
+
+import { applyFontPreloadFlag } from "./lib/fontPreloadFlag";
+import latinFont from "@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url";
+import arabicFont from "@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2?url";
+
+applyTypeScaleFlag(import.meta.env.VITE_WT_TYPE_SCALE);
+applyFontPreloadFlag(import.meta.env.VITE_WT_FONT_PRELOAD, [latinFont, arabicFont]);
 
 // Register Service Worker for PWA
 if ('serviceWorker' in navigator) {

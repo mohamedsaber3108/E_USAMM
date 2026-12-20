@@ -454,6 +454,61 @@ export interface UserGrant {
   active: boolean;
 }
 
+export interface BuilderBrief {
+  title: string;
+  audience: string;
+  goal: string;
+  level: 'beginner' | 'intermediate' | 'advanced';
+  language: 'en' | 'ar';
+  session_count: number;
+}
+export interface BuilderOutlineSession {
+  order: number;
+  title_en: string;
+  title_ar: string;
+  objectives: string[];
+}
+export interface BuilderOutline {
+  id: number;
+  job_id: number;
+  number: number;
+  status: string;
+  sessions: BuilderOutlineSession[];
+}
+export interface BuilderJob {
+  id: number;
+  title: string;
+  brief: Partial<BuilderBrief>;
+  status: string;
+  program_id: number | null;
+  outlines?: BuilderOutline[];
+}
+export interface BuilderSession {
+  id: number;
+  session_order: number;
+  status: string;
+  issues: unknown[];
+  error: unknown;
+}
+export interface BuilderBand {
+  id: number;
+  status: string;
+  low: string;
+  high: string;
+  currency: string;
+  rationale: string;
+  applied: boolean;
+}
+export interface BuilderCosts {
+  tokens_in: number;
+  tokens_out: number;
+  usd: string | null;
+  usd_known_part: string;
+  usd_reason: string;
+  usd_reason_ar: string;
+  rows: { id: number; step: string; tokens_in: number; tokens_out: number; usd: string | null }[];
+}
+
 export const adminApi = {
   // ── Users (api/admin_ai) ──────────────────────────────────────────────
   users: {
@@ -473,6 +528,11 @@ export const adminApi = {
       client.post<UserGrant>(`/admin/users/${userId}/grants/`, data),
     revokeGrant: (userId: number, grantId: number) =>
       client.post<UserGrant>(`/admin/users/${userId}/grants/${grantId}/revoke/`, {}),
+    // P24-A2 T5: tags and bulk actions (server flag USERS_BULK_ENABLED). 202 = a second person must approve.
+    tags: () => client.get<{ results: { id: number; name: string; users: number }[] }>('/admin/users/tags/'),
+    bulk: (data: { action: string; user_ids: number[]; params?: Record<string, unknown>; reason?: string }) =>
+      client.post<{ affected?: number; requested?: number; approval_required?: boolean; approval_id?: number }>(
+        '/admin/users/bulk/', data),
   },
 
   // ── People import (api/people). Staff only; the server also needs PEOPLE_IMPORT_ENABLED. ──
@@ -486,6 +546,9 @@ export const adminApi = {
       }
       return client.post<PeopleImportBatch>('/admin/import/batches/', { text: src.text ?? '' });
     },
+    /** My finished batches that can still be undone (24 hours). Counts only, no rows. */
+    undoable: () =>
+      client.get<{ results: (PeopleImportBatch & { committed_at: string | null })[] }>('/admin/import/batches/'),
     batch: (id: number) =>
       client.get<PeopleImportBatch>(`/admin/import/batches/${id}/`, { params: { rows: 1 } }),
     fixRow: (id: number, rowNo: number, fields: Record<string, string>) =>
@@ -522,6 +585,34 @@ export const adminApi = {
 
   // RQ-082: answers 404 while PROGRAMS_CERT_RULES_ENABLED is off (it is a setting, not a module switch).
   certRulesProbe: () => client.get('/programs/admin/certificates/overview/'),
+
+  // E6: answers 404 while DECKS_ENABLED is off (a setting, not a module switch).
+  decksProbe: () => client.get('/decks/admin/decks/', { params: { status: 'draft', q: '-' } }),
+  // WG-1: PROGRAMS_ASSIGNMENTS_ENABLED is a setting too. Its queue is per cohort, so read the caller's first
+  // cohort, then its queue: 404 (flag off), 403 (no grading role) or no cohort all reject, so the entry stays hidden.
+  assignmentsProbe: async () => {
+    const { data } = await client.get<{ results: { id: number }[] }>('/programs/admin/instructor/cohorts/');
+    if (!data.results.length) throw new Error('no cohort');
+    return client.get(`/programs/admin/cohorts/${data.results[0].id}/grading-queue/`);
+  },
+  // B2: answers 404 while PROGRAM_BUILDER_ENABLED is off (a setting, not a module switch).
+  builderProbe: () => client.get('/programs/admin/program-builder/jobs/'),
+
+  // B2: program builder wizard. Only the existing B1a/B1b/B1c staff routes. Nothing here sets a price.
+  programBuilder: {
+    createJob: (body: BuilderBrief) => client.post<BuilderJob>('/programs/admin/program-builder/jobs/', body),
+    getJob: (id: number) => client.get<BuilderJob>(`/programs/admin/program-builder/jobs/${id}/`),
+    makeOutline: (id: number) => client.post<BuilderOutline>(`/programs/admin/program-builder/jobs/${id}/outline/`),
+    startSessions: (outlineId: number) =>
+      client.post<{ queued: number }>(`/programs/admin/program-builder/outlines/${outlineId}/sessions/`),
+    listSessions: (outlineId: number) =>
+      client.get<{ results: BuilderSession[] }>(`/programs/admin/program-builder/outlines/${outlineId}/sessions/`),
+    listBands: (id: number) =>
+      client.get<{ results: BuilderBand[]; note: string; note_ar: string }>(`/programs/admin/program-builder/jobs/${id}/price-band/`),
+    suggestBand: (id: number) =>
+      client.post<BuilderBand>(`/programs/admin/program-builder/jobs/${id}/price-band/`),
+    costs: (id: number) => client.get<BuilderCosts>(`/programs/admin/program-builder/jobs/${id}/costs/`),
+  },
 
   featureFlags: {
     list: () => client.get<FeatureFlagsResponse>('/admin/feature-flags/'),

@@ -12,6 +12,7 @@ from django.db.models import Count, Q
 from django.utils import timezone
 
 from api.courses.models import Card, Course
+from services import doer_kpi
 
 from .models import CourseHealthReport
 
@@ -58,13 +59,17 @@ def check_course(course, now=None, enrolled=0, completed=0):
         issues.append(WEAK)
     if bad_ids:
         issues.append(BAD_QUESTIONS)
-    return {
+    values = {
         "issues": issues,
         "stale_days": stale_days,
         "enrolled": enrolled,
         "completed": completed,
         "bad_card_ids": bad_ids[:MAX_BAD_IDS],
     }
+    if doer_kpi.enabled():  # flag off: the doer columns keep their defaults
+        kpi = doer_kpi.course_kpi(course)
+        values.update(doer_ratio=kpi["ratio"], doer_low=kpi["low"], doer_self_reported_n=kpi["self_reported"])
+    return values
 
 
 def run(now=None):
@@ -92,7 +97,7 @@ def latest(only_issues=True, limit=200):
         return []
     rows = CourseHealthReport.objects.filter(day=newest).select_related("course")
     if only_issues:
-        rows = rows.exclude(issues=[])
+        rows = rows.exclude(issues=[], doer_low=False)
     out = [
         {
             "course_id": r.course_id,
@@ -104,8 +109,11 @@ def latest(only_issues=True, limit=200):
             "enrolled": r.enrolled,
             "completed": r.completed,
             "bad_card_ids": r.bad_card_ids,
+            "doer_ratio": r.doer_ratio,
+            "doer_low": r.doer_low,
+            "doer_self_reported_n": r.doer_self_reported_n,
         }
         for r in rows
     ]
-    out.sort(key=lambda x: (-len(x["issues"]), x["course_id"]))
+    out.sort(key=lambda x: (-len(x["issues"]) - int(x["doer_low"]), x["course_id"]))
     return out[:limit]

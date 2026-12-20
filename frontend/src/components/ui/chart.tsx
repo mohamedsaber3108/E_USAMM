@@ -1,7 +1,10 @@
 import * as React from "react";
 import * as RechartsPrimitive from "recharts";
 
+import { useTranslation } from "react-i18next";
+
 import { cn } from "@/lib/utils";
+import { fmtNumber } from "@/lib/formatAdmin";
 
 // Format: { THEME_NAME: CSS_SELECTOR }
 const THEMES = { light: "", dark: ".dark" } as const;
@@ -43,6 +46,9 @@ const ChartContainer = React.forwardRef<
     <ChartContext.Provider value={{ config }}>
       <div
         data-chart={chartId}
+        // The plot (axes, bars, lines) always runs left to right, also on Arabic pages.
+        // Tooltip and legend set their own direction below. A caller can still pass dir.
+        dir="ltr"
         ref={ref}
         className={cn(
           "flex aspect-video justify-center text-xs [&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground [&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-border/50 [&_.recharts-curve.recharts-tooltip-cursor]:stroke-border [&_.recharts-dot[stroke='#fff']]:stroke-transparent [&_.recharts-layer]:outline-none [&_.recharts-polar-grid_[stroke='#ccc']]:stroke-border [&_.recharts-radial-bar-background-sector]:fill-muted [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted [&_.recharts-reference-line_[stroke='#ccc']]:stroke-border [&_.recharts-sector[stroke='#fff']]:stroke-transparent [&_.recharts-sector]:outline-none [&_.recharts-surface]:outline-none",
@@ -119,6 +125,7 @@ const ChartTooltipContent = React.forwardRef<
     ref,
   ) => {
     const { config } = useChart();
+    const { i18n } = useTranslation();
 
     const tooltipLabel = React.useMemo(() => {
       if (hideLabel || !payload?.length) {
@@ -153,6 +160,7 @@ const ChartTooltipContent = React.forwardRef<
     return (
       <div
         ref={ref}
+        dir={i18n.dir(i18n.language)}
         className={cn(
           "grid min-w-[8rem] items-start gap-1.5 rounded-lg border border-border/50 bg-background px-2.5 py-1.5 text-xs shadow-xl",
           className,
@@ -209,7 +217,7 @@ const ChartTooltipContent = React.forwardRef<
                       </div>
                       {item.value && (
                         <span className="font-mono font-medium tabular-nums text-foreground">
-                          {item.value.toLocaleString()}
+                          <bdi>{typeof item.value === "number" ? fmtNumber(item.value, i18n.language) : String(item.value)}</bdi>
                         </span>
                       )}
                     </div>
@@ -236,6 +244,7 @@ const ChartLegendContent = React.forwardRef<
     }
 >(({ className, hideIcon = false, payload, verticalAlign = "bottom", nameKey }, ref) => {
   const { config } = useChart();
+  const { i18n } = useTranslation();
 
   if (!payload?.length) {
     return null;
@@ -244,6 +253,7 @@ const ChartLegendContent = React.forwardRef<
   return (
     <div
       ref={ref}
+      dir={i18n.dir(i18n.language)}
       className={cn("flex items-center justify-center gap-4", verticalAlign === "top" ? "pb-3" : "pt-3", className)}
     >
       {payload.map((item) => {

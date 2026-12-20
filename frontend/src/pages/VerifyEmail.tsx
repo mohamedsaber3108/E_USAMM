@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { tooManyAttemptsMessage } from '@/lib/rateLimit';
+import SEO from '@/components/SEO';
+import { isAuthFlowOn } from '@/lib/wtAuthFlow';
 
 export default function VerifyEmail() {
   const { t } = useTranslation();
@@ -19,6 +21,8 @@ export default function VerifyEmail() {
   const [loading, setLoading] = useState(false);
   const [resendLoading, setResendLoading] = useState(false);
   const [countdown, setCountdown] = useState(0);
+  const flow = isAuthFlowOn();
+  const [verified, setVerified] = useState(false);
 
   useEffect(() => {
     if (countdown > 0) {
@@ -35,9 +39,10 @@ export default function VerifyEmail() {
     try {
       await verifyEmail(email, code);
       setSuccess(t('auth.emailVerified', 'Email verified successfully! You can now sign in.'));
-      setTimeout(() => navigate('/login'), 2000);
+      if (flow) setVerified(true);
+      else setTimeout(() => navigate('/login'), 2000);
     } catch (err: any) {
-      setError(tooManyAttemptsMessage(err, t) || err.response?.data?.detail || t('auth.verificationFailed', 'Verification failed. Please try again.'));
+      setError(tooManyAttemptsMessage(err, t) || (flow ? t('wt51.verifyFailedGeneric') : err.response?.data?.detail) || t('auth.verificationFailed', 'Verification failed. Please try again.'));
     } finally {
       setLoading(false);
     }
@@ -51,7 +56,7 @@ export default function VerifyEmail() {
       setSuccess(t('auth.codeResent', 'Verification code resent. Check your email.'));
       setCountdown(60);
     } catch (err: any) {
-      setError(tooManyAttemptsMessage(err, t) || err.response?.data?.detail || t('auth.resendFailed', 'Failed to resend code.'));
+      setError(tooManyAttemptsMessage(err, t) || (flow ? t('wt51.resendFailedGeneric') : err.response?.data?.detail) || t('auth.resendFailed', 'Failed to resend code.'));
     } finally {
       setResendLoading(false);
     }
@@ -59,6 +64,7 @@ export default function VerifyEmail() {
 
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4">
+      <SEO title={t('auth.verifyEmail', 'Verify Your Email')} />
       <div className="w-full max-w-md">
         <div className="bg-card rounded-2xl shadow-lg border border-border p-8">
           <h1 className="text-2xl font-bold text-foreground mb-1">
@@ -77,6 +83,11 @@ export default function VerifyEmail() {
             <div className="bg-green-500/10 text-green-700 dark:text-green-400 text-sm rounded-lg p-3 mb-4">
               {success}
             </div>
+          )}
+          {flow && verified && (
+            <Button type="button" className="w-full mb-4" autoFocus onClick={() => navigate('/login')}>
+              {t('wt51.verifyContinue')}
+            </Button>
           )}
 
           <form onSubmit={handleVerify} className="space-y-4">

@@ -1,0 +1,8 @@
+{
+  "wt22": {
+    "saveData": {
+      "label": "Save data",
+      "help": "Pictures load only when needed, some decorative pictures are skipped, and moving effects turn off. If you have not chosen, your device's data saver setting is used."
+    }
+  }
+}

@@ -3,7 +3,8 @@
 Order of checks: sign-in and role first (401/403), then the flag (404 when off).
 """
 from django.db import transaction
-from django.http import Http404
+from django.db.models import Q
+from django.http import Http404, HttpResponse
 from rest_framework import status as http
 from rest_framework.permissions import BasePermission, IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
@@ -14,11 +15,15 @@ from api.courses.models import Card, CourseEnrollment
 from api.core.permission_classes import HasPermission
 from api.programs.models import Program, ProgramEnrollment
 from services.card_public import public_card
+from services.pack_flags import flag_on
 
 from .flags import decks_enabled
+from .handout import HandoutFontMissing, build_handout
+from .throttles import DeckHandoutThrottle
 from .models import Deck, DeckCard, DeckSettings, ProgramDeckSettings
 from .serializers import (
     DeckCardsSerializer,
+    DeckListSerializer,
     DeckNotesSerializer,
     DeckSerializer,
     DeckSettingsSerializer,
@@ -48,9 +53,19 @@ def _audit(request, action, deck, changes=None):
 class AdminDeckListCreateView(StaffView):
     def get(self, request):
         qs = _deck_qs()
-        if request.query_params.get("status") in (Deck.STATUS_DRAFT, Deck.STATUS_PUBLISHED):
-            qs = qs.filter(status=request.query_params["status"])
-        return Response(DeckSerializer(qs[:200], many=True).data)
+        params = request.query_params
+        if params.get("status") in (Deck.STATUS_DRAFT, Deck.STATUS_PUBLISHED):
+            qs = qs.filter(status=params["status"])
+        # E6 filters (A8-T1). Bad values are ignored, never an error.
+        p = params.get("program", "")
+        if p.isascii() and p.isdigit() and len(p) <= 9:
+            qs = qs.filter(program_id=int(p))
+        if params.get("ai_generated") in ("1", "true"):
+            qs = qs.filter(ai_generated=True)
+        q = params.get("q", "").strip()[:100]
+        if q:
+            qs = qs.filter(Q(title__icontains=q) | Q(title_ar__icontains=q))
+        return Response(DeckListSerializer(qs.select_related("program", "course")[:200], many=True).data)
 
     def post(self, request):
         ser = DeckSerializer(data=request.data)
@@ -81,8 +96,12 @@ class AdminDeckDetailView(StaffView):
             return Response({"code": "empty_deck", "detail": "Add cards before publishing."}, status=http.HTTP_400_BAD_REQUEST)
         if new_status == Deck.STATUS_PUBLISHED and deck.ai_generated and not deck.approved_by_id:
             return Response({"code": "needs_approval", "detail": "An AI deck is published through the approve route."}, status=http.HTTP_400_BAD_REQUEST)
+        extra = {}
+        if new_status == Deck.STATUS_DRAFT and deck.ai_generated:
+            # Unpublishing an AI deck drops its approval: publishing again goes through the approve route.
+            extra = {"approved_by": None, "approved_at": None}
         with transaction.atomic():
-            ser.save()
+            ser.save(**extra)
             _audit(request, "deck.update", deck, {"fields": sorted(ser.validated_data)})
         return Response(DeckSerializer(self._get(pk)).data)
 
@@ -300,26 +319,72 @@ def entitled(user, deck):
     return False
 
 
+def readable_deck(request, pk):
+    """The deck a learner may read: published and entitled (staff any). Anything else is 404, so ids do not leak."""
+    try:
+        deck = _deck_qs().get(pk=pk)
+    except Deck.DoesNotExist:
+        raise Http404
+    if not request.user.is_staff and deck.status != Deck.STATUS_PUBLISHED:
+        raise Http404
+    if not entitled(request.user, deck):
+        raise Http404
+    if deck.course_id and not deck.program_id:
+        # RQ-104b: a deck tied to a course follows the course access rule (flag off: no-op).
+        # A deck that also belongs to a program keeps the program rule, so cohorts are not locked out.
+        from api.courses import access_gate
+
+        access_gate.require_course_access(request, deck.course)
+    return deck
+
+
+class DeckHandoutView(FlagGatedView):
+    """E5: PDF handout. Order: sign-in (401), both flags (404), throttle (429), same access as the learner read.
+
+    ?lang=en (default) or ar. Staff and enrolled learners get published decks; no speaker notes, no answer keys.
+    """
+
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [DeckHandoutThrottle]
+
+    def get_throttles(self):
+        # Flag off: no throttle runs, so a 404 request never spends a token. Auth still runs first.
+        if not (decks_enabled() and flag_on("DECK_HANDOUT_ENABLED")):
+            return []
+        return super().get_throttles()
+
+    def initial(self, request, *args, **kwargs):
+        super().initial(request, *args, **kwargs)
+        if not flag_on("DECK_HANDOUT_ENABLED"):
+            raise Http404
+
+    def get(self, request, pk):
+        lang = request.query_params.get("lang", "en")
+        if lang not in ("en", "ar"):
+            return Response({"code": "bad_lang", "detail": "lang must be en or ar.", "detail_ar": "يجب أن تكون اللغة en أو ar."},
+                            status=http.HTTP_400_BAD_REQUEST)
+        deck = readable_deck(request, pk)
+        cards = [public_card(dc.card) for dc in deck.deck_cards.select_related("card", "card__experience")]
+        title = (deck.title_ar if lang == "ar" else "") or deck.title
+        try:
+            pdf = build_handout(title, cards, lang)
+        except HandoutFontMissing:
+            return Response({"code": "font_missing", "detail": "The handout cannot be made in Arabic: no Arabic font on the server.",
+                             "detail_ar": "تعذر إنشاء الملزمة بالعربية: لا يوجد خط عربي على الخادم."},
+                            status=http.HTTP_503_SERVICE_UNAVAILABLE)
+        resp = HttpResponse(pdf, content_type="application/pdf")
+        resp["Content-Disposition"] = f'attachment; filename="deck-{deck.pk}-{lang}.pdf"'
+        resp["Cache-Control"] = "private, no-store"
+        return resp
+
+
 class DeckReadView(FlagGatedView):
     """Learner read: published and entitled only. Anything else is 404, so ids do not leak."""
 
     permission_classes = [IsAuthenticated]
 
     def get(self, request, pk):
-        try:
-            deck = _deck_qs().get(pk=pk)
-        except Deck.DoesNotExist:
-            raise Http404
-        if not request.user.is_staff and deck.status != Deck.STATUS_PUBLISHED:
-            raise Http404
-        if not entitled(request.user, deck):
-            raise Http404
-        if deck.course_id and not deck.program_id:
-            # RQ-104b: a deck tied to a course follows the course access rule (flag off: no-op).
-            # A deck that also belongs to a program keeps the program rule, so cohorts are not locked out.
-            from api.courses import access_gate
-
-            access_gate.require_course_access(request, deck.course)
+        deck = readable_deck(request, pk)
         cards = [dc.card for dc in deck.deck_cards.select_related("card", "card__experience")]
         settings_row = getattr(deck, "settings", None)
         return Response({

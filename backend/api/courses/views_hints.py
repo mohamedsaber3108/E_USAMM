@@ -60,6 +60,8 @@ class JourneyHintView(JourneyBaseView):
             if served_new:
                 HintUse.objects.create(user=request.user, card=card, level=level)
         step = steps[level - 1]
+        # The learner's arm is assigned here but never put in the reply (P27-15: learners must not see it).
+        hint_strategy.variant_for(request.user, "hint_strategy")
         if served_new:
             self._emit(request.user, course, card, level)
         response = Response({
@@ -71,7 +73,6 @@ class JourneyHintView(JourneyBaseView):
             "text_ar": step["text_ar"],
             "text_ar_is_fallback": step["text_ar_is_fallback"],
             "last": level == len(steps),
-            "variant": hint_strategy.variant_for(request.user, "hint_strategy"),
         })
         response["Cache-Control"] = "no-store"
         return response

@@ -1,0 +1,11 @@
+{
+  "wt14": {
+    "draft_ai": "Arabic is an AI draft, waiting for owner review",
+    "loading": "Loading",
+    "contactSuccess": "Your message was sent.",
+    "contactError": "Your message was not sent. Please try again.",
+    "pricingError": "Prices could not be loaded. Please try again.",
+    "catalogError": "Courses could not be loaded. Please try again.",
+    "catalogEmpty": "No courses match your search."
+  }
+}

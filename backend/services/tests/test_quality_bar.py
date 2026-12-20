@@ -206,7 +206,7 @@ class RegistryTest(CourseFixtureMixin, TestCase):
         course = self._make(cards=3)
         first = qb.run_quality_bar(course)
         second = qb.run_quality_bar(course)
-        self.assertEqual([g["gate"] for g in first["gates"]], list(range(1, 12)))
+        self.assertEqual([g["gate"] for g in first["gates"]], list(range(1, 13)))
         self.assertEqual(
             [(g["gate"], g["name"]) for g in first["gates"]],
             [(g["gate"], g["name"]) for g in second["gates"]],

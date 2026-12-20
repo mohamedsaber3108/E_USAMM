@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { useScroll, useTransform, useMotionValue, useSpring, useReducedMotion } from 'framer-motion';
+import { useScroll, useTransform, useMotionValue, useSpring } from 'framer-motion';
+import { useReducedMotion } from '@/lib/motionData';
 import LandingIntro, { RETURN_FOCUS_ID } from '@/components/landing/LandingIntro';
 import { motion, LoopPauseContext } from '@/lib/motion';
 import { useTranslation } from 'react-i18next';

@@ -33,6 +33,7 @@ urlpatterns = [
     path("h5p-content/<str:sha256>/<str:token>/<path:rel_path>", h5p_content, name="h5p-content"),  # P27-08a
     path("sitemap.xml", sitemap, {"sitemaps": sitemaps}, name="django.contrib.sitemaps.views.sitemap"),
     path("seo/courses/<slug:slug>/", course_seo_page, name="seo-course"),
+    path("seo/shell/", include("api.core.urls_seo")),  # WT-02a, 404 while WT_SEO_SHELL_ENABLED is off
     path("i18n/", include("django.conf.urls.i18n")),
     # Legacy Django admin lives here so /admin/ belongs to the React admin SPA.
     path("django-admin/", admin.site.urls),
@@ -65,6 +66,7 @@ urlpatterns = [
      path("api/v1/practice/", include("api.practice.urls")),
      path("api/v1/legal/", include("api.legal.urls")),
      # Knowledge & Sources
+    path("api/v1/learning/", include("api.learning.urls")),
     path("api/v1/knowledge/", include("api.knowledge.urls")),
     path("api/v1/admin/approvals/", include("api.ops.urls")),
     path("api/v1/admin/import/", include("api.people.urls")),

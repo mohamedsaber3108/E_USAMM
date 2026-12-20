@@ -139,6 +139,69 @@ def _check_who(actor, action):
         raise BulkRefused("Only a super admin may do this.", 403)
 
 
+# ------------------------------------------------------------------ list filters (P24-A2 T4)
+
+LIST_STATUSES = ("active", "inactive", "invited")
+# shortcut: no package, source or consent filter yet (they need the P20 segment tables); add them there.
+
+
+MAX_ID = 2147483647  # largest id a Postgres integer column holds; bigger values would give a 500 there
+
+
+def ascii_number(raw, low, high):
+    """Return int(raw) when raw is 1 to 10 plain ASCII digits and low <= value <= high, else None.
+    str.isdigit() also accepts superscripts and Arabic-Indic digits, and int() then fails."""
+    if not isinstance(raw, str) or not re.fullmatch(r"[0-9]{1,10}", raw):
+        return None
+    value = int(raw)
+    return value if low <= value <= high else None
+
+
+def _filter_days(params, key):
+    raw = params.get(key, "").strip()
+    if not raw:
+        return None
+    value = ascii_number(raw, 1, 3650)
+    if value is None:
+        raise BulkRefused(f"{key} must be a whole number of days, 1 to 3650.")
+    return value
+
+
+def filter_users(qs, params, now=None):
+    """Narrow the staff users list. ``params`` is request.query_params. Raises BulkRefused on a bad value.
+    status: invited = active account, never signed in, no usable password (Django marks those with "!")."""
+    now = now or timezone.now()
+    status = params.get("status", "").strip()
+    if status:
+        if status not in LIST_STATUSES:
+            raise BulkRefused("status must be active, inactive or invited.")
+        invited = Q(is_active=True, last_login__isnull=True, password__startswith="!")
+        qs = qs.filter(invited) if status == "invited" else \
+            qs.filter(is_active=(status == "active")).exclude(invited)
+    language = params.get("language", "").strip()
+    if language:
+        from .models import UserProfile
+
+        if language not in dict(UserProfile.LANGUAGE_CHOICES):
+            raise BulkRefused("Unknown language.")
+        qs = qs.filter(profile__language=language)
+    seen = _filter_days(params, "seen_within_days")
+    if seen:
+        qs = qs.filter(last_login__gte=now - timedelta(days=seen))
+    unseen = _filter_days(params, "not_seen_for_days")
+    if unseen:
+        qs = qs.filter(Q(last_login__lt=now - timedelta(days=unseen)) | Q(last_login__isnull=True))
+    course = params.get("course", "").strip()
+    if course:
+        course_id = ascii_number(course, 1, MAX_ID)
+        if course_id is None:
+            raise BulkRefused("course must be a course id (a whole number, 1 to 2147483647).")
+        from api.courses.models import CourseEnrollment
+
+        qs = qs.filter(pk__in=CourseEnrollment.objects.filter(course_id=course_id).values("user_id"))
+    return qs
+
+
 # ------------------------------------------------------------------ approval
 
 def _recent_affected(actor, now):

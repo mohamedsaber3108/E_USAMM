@@ -32,6 +32,8 @@ import {
 
 import LoadingSpinner from '@/components/LoadingSpinner';
 import LeaderboardOptOutSwitch from '@/components/LeaderboardOptOutSwitch';
+import MotionDataSection from '@/components/MotionDataSection';
+import { motionDataEnabled } from '@/lib/motionData';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
@@ -731,6 +733,13 @@ export default function Profile() {
           <ProfileSection title={t('profile.privacy')} icon={Shield}>
             <LeaderboardOptOutSwitch />
           </ProfileSection>
+
+          {/* WT-40: Motion and data (build variable VITE_WT_MOTION_DATA; unset = no section) */}
+          {motionDataEnabled() && (
+            <ProfileSection title={t('wt40.title')} icon={Settings}>
+              <MotionDataSection />
+            </ProfileSection>
+          )}
         </div>
       )}
     </div>

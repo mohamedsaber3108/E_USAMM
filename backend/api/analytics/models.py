@@ -189,6 +189,51 @@ class AtRiskSettings(models.Model):
         return "at-risk settings"
 
 
+class Experiment(models.Model):
+    """P27-15: an A/B experiment. variants is a list of 2 to 5 ids; the first is the control arm.
+
+    A variant only changes presentation. At most one experiment per kind is running (partial unique
+    constraint). Nothing is promoted automatically: `winner` is set by an admin and changes nothing else.
+    """
+
+    KINDS = [("card_variant", "Card variant"), ("hint_strategy", "Hint strategy")]
+    STATUSES = [("draft", "Draft"), ("running", "Running"), ("stopped", "Stopped")]
+
+    key = models.SlugField(max_length=60, unique=True)
+    kind = models.CharField(max_length=20, choices=KINDS)
+    variants = models.JSONField(default=list)
+    status = models.CharField(max_length=10, choices=STATUSES, default="draft")
+    winner = models.CharField(max_length=40, blank=True, default="")
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    started_at = models.DateTimeField(null=True, blank=True)
+    stopped_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["kind"], condition=models.Q(status="running"), name="one_running_experiment_per_kind"
+            )
+        ]
+
+    def __str__(self):
+        return self.key
+
+
+class ExperimentAssignment(models.Model):
+    """P27-15: which arm a learner is in. Learner data: deleted with the user."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    experiment = models.ForeignKey(Experiment, on_delete=models.CASCADE, related_name="assignments")
+    variant = models.CharField(max_length=40)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user", "experiment"], name="uniq_experiment_user")]
+
+
 class CourseAnalytics(models.Model):
     """Aggregated analytics for a course"""
 

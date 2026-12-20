@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { HelmetProvider } from 'react-helmet-async';
 import en from '@/i18n/en.json';
 import ar from '@/i18n/ar.json';
 import { tooManyAttemptsMessage } from '@/lib/rateLimit';
@@ -45,7 +46,7 @@ describe('429 message', () => {
   });
 
   it('Login shows it in role=alert, not the response detail', async () => {
-    render(<MemoryRouter><Login /></MemoryRouter>);
+    render(<HelmetProvider><MemoryRouter><Login /></MemoryRouter></HelmetProvider>);
     fireEvent.change(document.getElementById('email')!, { target: { value: 'a@b.co' } });
     fireEvent.change(document.getElementById('password')!, { target: { value: 'x' } });
     fireEvent.submit(document.getElementById('email')!.closest('form')!);
@@ -55,7 +56,7 @@ describe('429 message', () => {
   });
 
   it('MFAVerify shows it in role=alert', async () => {
-    render(<MemoryRouter><MFAVerify /></MemoryRouter>);
+    render(<HelmetProvider><MemoryRouter><MFAVerify /></MemoryRouter></HelmetProvider>);
     fireEvent.change(document.getElementById('mfaCode')!, { target: { value: '123456' } });
     fireEvent.submit(document.getElementById('mfaCode')!.closest('form')!);
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('in 2 minutes'));

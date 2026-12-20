@@ -1,13 +1,14 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Bdi } from '@/components/ui/Bdi';
 import { fmtDate, fmtNumber } from '@/lib/formatAdmin';
+import { AtRiskPanel, AttendancePanel, AutomationSwitch, VersionPanel } from './AdminCohortActions';
 import { EmptyTab, TabState, useCohortData, useLocalized } from './AdminCohortShared';
 
 // The nine tab panels of the cohort admin page (B3, P19 A1-T5). Each panel reads an endpoint that
 // already exists. Communications and Certificates have no cohort endpoint yet: they show a plain
-// empty state. WG-7 wires write actions, the version view and pause/resume to the merged endpoints;
-// B4 mounts the people import in Roster; B6 adds the owner overview. Nothing here writes.
+// empty state. WG-7 (AdminCohortActions.tsx) adds attendance marks, at-risk closing, automation
+// switches and the version offer. B4 mounts the people import in Roster; B6 adds the owner overview.
 
 type Props = { cohortId: number };
 
@@ -124,19 +125,31 @@ export function SessionsTab({ cohortId }: Props) {
   const { t } = useTranslation();
   const { lang, pick } = useLocalized();
   const q = useCohortData<{ results: Session[] }>(cohortId, 'sessions');
+  const [picked, setPicked] = useState<number | null>(null);
   const rows = q.data?.results ?? [];
   return (
     <TabState query={q} empty={rows.length === 0}>
-      <Table heads={[t('b3.sessions.title'), t('b3.sessions.starts'), t('b3.sessions.mode'), t('b3.roster.status')]}>
+      <Table heads={[t('b3.sessions.title'), t('b3.sessions.starts'), t('b3.sessions.mode'), t('b3.roster.status'), t('b3.attendance.title')]}>
         {rows.map((s) => (
           <tr key={s.id} className="border-b">
             <Cell>{pick(s.title_en, s.title_ar)}</Cell>
             <Cell><Bdi>{fmtDate(s.starts_at, lang, { withTime: true })}</Bdi></Cell>
             <Cell><Bdi>{s.mode}</Bdi></Cell>
             <Cell>{s.is_cancelled ? t('b3.sessions.cancelled') : s.is_published ? t('b3.sessions.published') : t('b3.sessions.draft')}</Cell>
+            <Cell>
+              <button
+                type="button"
+                className="px-2 py-1 border rounded text-xs"
+                aria-expanded={picked === s.id}
+                onClick={() => setPicked(picked === s.id ? null : s.id)}
+              >
+                {picked === s.id ? t('b3.attendance.hide') : t('b3.attendance.show')}
+              </button>
+            </Cell>
           </tr>
         ))}
       </Table>
+      {picked !== null && <AttendancePanel cohortId={cohortId} sessionId={picked} />}
     </TabState>
   );
 }
@@ -230,18 +243,7 @@ export function TrackingTab({ cohortId }: Props) {
               </Table>
             )}
           </section>
-          <section aria-label={t('b3.tracking.atRisk')}>
-            <h2 className="font-semibold mb-2">
-              {t('b3.tracking.atRisk')} (<Bdi>{fmtNumber(d.at_risk.open, lang)}</Bdi>)
-            </h2>
-            <ul className="space-y-1">
-              {d.at_risk.results.map((r) => (
-                <li key={r.task}>
-                  {t('b3.tracking.learnerId', { id: r.user })}: {pick(r.reason_en, r.reason_ar)}
-                </li>
-              ))}
-            </ul>
-          </section>
+          <AtRiskPanel cohortId={cohortId} />
         </div>
       )}
     </TabState>
@@ -256,26 +258,30 @@ export function CertificatesTab() {
 
 interface Automation { key: string; enabled: boolean; send_mode: string; effective_mode: string }
 
-// Read only. Pause/resume and the version view arrive with WG-7.
-export function SettingsTab({ cohortId }: Props) {
+// Automations (switch on or off) and the program version view with the offer action (WG-7).
+export function SettingsTab({ cohortId, programId }: Props & { programId: number }) {
   const { t } = useTranslation();
   const q = useCohortData<{ results: Automation[] }>(cohortId, 'automations');
   const rows = q.data?.results ?? [];
   return (
-    <TabState query={q} empty={rows.length === 0}>
-      <div className="space-y-3">
-        <h2 className="font-semibold">{t('b3.settings.automations')}</h2>
-        <p>{t('b3.settings.note')}</p>
-        <Table heads={[t('b3.settings.key'), t('b3.settings.enabled'), t('b3.settings.mode')]}>
-          {rows.map((a) => (
-            <tr key={a.key} className="border-b">
-              <Cell><Bdi>{a.key}</Bdi></Cell>
-              <Cell>{a.enabled ? t('b3.settings.yes') : t('b3.settings.no')}</Cell>
-              <Cell><Bdi>{a.effective_mode}</Bdi></Cell>
-            </tr>
-          ))}
-        </Table>
-      </div>
-    </TabState>
+    <div className="space-y-8">
+      <TabState query={q} empty={rows.length === 0}>
+        <div className="space-y-3">
+          <h2 className="font-semibold">{t('b3.settings.automations')}</h2>
+          <p>{t('b3.settings.note')}</p>
+          <Table heads={[t('b3.settings.key'), t('b3.settings.enabled'), t('b3.settings.mode'), t('b3.automations.action')]}>
+            {rows.map((a) => (
+              <tr key={a.key} className="border-b">
+                <Cell><Bdi>{a.key}</Bdi></Cell>
+                <Cell>{a.enabled ? t('b3.settings.yes') : t('b3.settings.no')}</Cell>
+                <Cell><Bdi>{a.effective_mode}</Bdi></Cell>
+                <Cell><AutomationSwitch cohortId={cohortId} row={a} /></Cell>
+              </tr>
+            ))}
+          </Table>
+        </div>
+      </TabState>
+      <VersionPanel cohortId={cohortId} programId={programId} />
+    </div>
   );
 }

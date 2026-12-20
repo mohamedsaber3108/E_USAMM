@@ -317,4 +317,19 @@ describe('PeopleImport fix r1', () => {
     expect(list.textContent).toContain('peopleImport.dryRun.existing|{"count":1}');
     expect(screen.getByTestId('people-import-counts').textContent).toContain('peopleImport.counts.total|{"count":3}');
   });
+
+  it('refuses a wrong file type or a file over 5 MB before any upload', () => {
+    render(<PeopleImport canGrant={false} onClose={() => {}} />);
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+    const check = screen.getByText('peopleImport.check') as HTMLButtonElement;
+    fireEvent.change(input, { target: { files: [new File(['x'], 'list.pdf')] } });
+    expect(check.disabled).toBe(true);
+    const big = new File(['x'], 'big.csv');
+    Object.defineProperty(big, 'size', { value: 5 * 1024 * 1024 + 1 });
+    fireEvent.change(input, { target: { files: [big] } });
+    expect(check.disabled).toBe(true);
+    fireEvent.change(input, { target: { files: [new File(['a,b'], 'ok.csv')] } });
+    expect(check.disabled).toBe(false);
+    expect(api.createBatch).not.toHaveBeenCalled();
+  });
 });

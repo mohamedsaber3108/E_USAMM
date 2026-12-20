@@ -8,6 +8,8 @@ import { Label } from '@/components/ui/label';
 import SocialLoginButtons from '@/components/auth/SocialLoginButtons';
 import { safeRedirect } from '@/lib/safeRedirect';
 import { legalApi } from '@/api';
+import SEO from '@/components/SEO';
+import { isAuthFlowOn } from '@/lib/wtAuthFlow';
 
 export default function Register() {
   const { t } = useTranslation();
@@ -44,10 +46,22 @@ export default function Register() {
         if (terms) await legalApi.acceptPolicy(terms.id, 'signup');
         await legalApi.updateConsent('marketing_email', marketingOptIn);
       } catch { /* non-blocking */ }
-      navigate(redirect);
+      if (isAuthFlowOn() && !searchParams.get('redirect')) {
+        // WT-51: first sign-up lands on the guided start. Mark first login done so the
+        // welcome overlay does not open on top of it (best-effort, same call the overlay makes).
+        try {
+          const { default: client } = await import('@/api/client'); // lazy: flag off never loads it here
+          await client.patch('/auth/user/', { profile: { is_first_login: false, onboarding_path_choice: 'masar_guided' } });
+        } catch { /* non-blocking */ }
+        navigate('/onboarding');
+      } else {
+        navigate(redirect);
+      }
     } catch (err: any) {
       const data = err.response?.data;
-      const msg = (data?.age_confirmed ? t('legalConsent.mustBe18') : '') || data?.email?.[0] || data?.password1?.[0] || data?.non_field_errors?.[0] || t('auth.registrationFailed');
+      // WT-51: never echo the server's email message (it can say the email is taken).
+      const emailMsg = isAuthFlowOn() && data?.email?.[0] ? t('wt51.registerEmailGeneric') : data?.email?.[0];
+      const msg = (data?.age_confirmed ? t('legalConsent.mustBe18') : '') || emailMsg || data?.password1?.[0] || data?.non_field_errors?.[0] || t('auth.registrationFailed');
       setError(msg);
     } finally {
       setLoading(false);
@@ -56,6 +70,7 @@ export default function Register() {
 
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4">
+      <SEO title={t('seo5.registerTitle')} />
       <div className="w-full max-w-md">
         <div className="bg-card rounded-2xl shadow-lg border border-border p-8">
           <h1 className="text-2xl font-bold text-foreground mb-1">{t('auth.createAccount')}</h1>

@@ -10,6 +10,9 @@ import { adminApi } from '@/api/admin';
 import { listData } from '@/lib/listData';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { DirIcon } from '@/components/ui/DirIcon';
+import { Bdi } from '@/components/ui/Bdi';
+import { fmtNumber } from '@/lib/formatAdmin';
 import {
   Route as RouteIcon,
   ArrowLeft,
@@ -17,7 +20,6 @@ import {
   ShieldOff,
   Search,
   CheckCircle,
-  XCircle,
   ToggleLeft,
   BookOpen,
   Clock,
@@ -54,7 +56,7 @@ function StatCard({
   color,
 }: {
   title: string;
-  value: number;
+  value: string;
   icon: React.ElementType;
   color: string;
 }) {
@@ -69,7 +71,7 @@ function StatCard({
           <div className="flex items-start justify-between">
             <div>
               <p className="text-sm font-medium text-gray-500 dark:text-gray-400">{title}</p>
-              <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">{value}</p>
+              <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1"><Bdi>{value}</Bdi></p>
             </div>
             <div className={`p-3 rounded-lg ${color}`}>
               <Icon className="w-5 h-5" />
@@ -109,11 +111,21 @@ function EmptyState({ message, icon: Icon }: { message: string; icon: React.Elem
 
 export default function AdminLearningPaths() {
   const navigate = useNavigate();
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user, isLoading: authLoading } = useAuth();
   const queryClient = useQueryClient();
-  const isAr = i18n.language === 'ar';
+  const lang = i18n.language;
+  const arabic = lang.startsWith('ar');
   const isAdmin = user?.is_staff === true;
+
+  // Static t() calls on purpose, so the key test and the gate can see every key.
+  // A value the server adds later shows as it is.
+  const pathTypeLabel = (value: string) => {
+    if (value === 'recommended') return t('adminLearningPaths.pathTypes.recommended');
+    if (value === 'fast_track') return t('adminLearningPaths.pathTypes.fast_track');
+    if (value === 'comprehensive') return t('adminLearningPaths.pathTypes.comprehensive');
+    return value;
+  };
 
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState('all');
@@ -137,10 +149,10 @@ export default function AdminLearningPaths() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-learning-paths'] });
-      toast.success(isAr ? 'تم تحديث الحالة' : 'Status updated');
+      toast.success(t('adminLearningPaths.toast.updated'));
     },
     onError: () => {
-      toast.error(isAr ? 'فشل التحديث' : 'Update failed');
+      toast.error(t('adminLearningPaths.toast.updateFailed'));
     },
   });
 
@@ -150,10 +162,10 @@ export default function AdminLearningPaths() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-learning-paths'] });
-      toast.success(isAr ? 'تم الحذف' : 'Deleted');
+      toast.success(t('adminLearningPaths.toast.deleted'));
     },
     onError: () => {
-      toast.error(isAr ? 'فشل الحذف' : 'Delete failed');
+      toast.error(t('adminLearningPaths.toast.deleteFailed'));
     },
   });
 
@@ -163,9 +175,9 @@ export default function AdminLearningPaths() {
       <div className="container mx-auto px-4 py-16 text-center">
         <ShieldOff className="w-16 h-16 text-red-400 mx-auto mb-4" />
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-          {isAr ? 'غير مصرح' : 'Unauthorized'}
+          {t('adminLearningPaths.unauthorized')}
         </h1>
-        <p className="text-gray-500">{isAr ? 'هذه الصفحة للمشرفين فقط' : 'This page is for administrators only'}</p>
+        <p className="text-gray-500">{t('adminLearningPaths.unauthorizedBody')}</p>
       </div>
     );
   }
@@ -174,53 +186,56 @@ export default function AdminLearningPaths() {
   const activePaths = paths.filter(p => p.is_active).length;
   const acceptedPaths = paths.filter(p => p.is_accepted).length;
   const uniqueUsers = new Set(paths.map(p => p.user)).size;
+  const pick = (en: string, ar: string) => (arabic ? ar || en : en);
+  const th = 'text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400';
 
   return (
     <>
-      <SEO title={isAr ? 'إدارة مسارات التعلم' : 'Learning Path Management'} />
+      <SEO title={t('adminLearningPaths.seoTitle')} />
       <div className="container mx-auto px-4 py-8">
         <div className="flex items-center gap-4 mb-6">
           <button
             onClick={() => navigate('/admin')}
+            aria-label={t('adminLearningPaths.back')}
             className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
           >
-            <ArrowLeft className="w-5 h-5" />
+            <DirIcon><ArrowLeft className="w-5 h-5" /></DirIcon>
           </button>
           <div>
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-              {isAr ? 'مسارات التعلم' : 'Learning Paths'}
+              {t('adminLearningPaths.title')}
               <Badge variant="outline" className="ms-2 text-[10px] bg-blue-50 text-blue-700 border-blue-200">
-                onboarding.LearningPath
+                <Bdi dir="ltr">onboarding.LearningPath</Bdi>
               </Badge>
             </h1>
             <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-              {isAr ? 'مسارات التعلم المُنشأة للمستخدمين' : 'AI-generated learning paths for users'}
+              {t('adminLearningPaths.subtitle')}
             </p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           <StatCard
-            title={isAr ? 'إجمالي المسارات' : 'Total Paths'}
-            value={totalPaths}
+            title={t('adminLearningPaths.stats.total')}
+            value={fmtNumber(totalPaths, lang)}
             icon={RouteIcon}
             color="bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400"
           />
           <StatCard
-            title={isAr ? 'نشطة' : 'Active'}
-            value={activePaths}
+            title={t('adminLearningPaths.stats.active')}
+            value={fmtNumber(activePaths, lang)}
             icon={CheckCircle}
             color="bg-green-50 text-green-600 dark:bg-green-900/30 dark:text-green-400"
           />
           <StatCard
-            title={isAr ? 'مقبولة' : 'Accepted'}
-            value={acceptedPaths}
+            title={t('adminLearningPaths.stats.accepted')}
+            value={fmtNumber(acceptedPaths, lang)}
             icon={BookOpen}
             color="bg-purple-50 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400"
           />
           <StatCard
-            title={isAr ? 'مستخدمون فريدون' : 'Unique Users'}
-            value={uniqueUsers}
+            title={t('adminLearningPaths.stats.uniqueUsers')}
+            value={fmtNumber(uniqueUsers, lang)}
             icon={Users}
             color="bg-amber-50 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400"
           />
@@ -230,14 +245,16 @@ export default function AdminLearningPaths() {
           <CardHeader>
             <div className="flex flex-col sm:flex-row justify-between gap-4">
               <CardTitle className="text-lg">
-                {isAr ? 'جميع المسارات' : 'All Learning Paths'}
+                {t('adminLearningPaths.list.title')}
               </CardTitle>
               <div className="flex gap-2 flex-wrap">
                 <div className="relative">
                   <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                   <input
                     type="text"
-                    placeholder={isAr ? 'بحث...' : 'Search...'}
+                    dir="auto"
+                    placeholder={t('adminLearningPaths.search')}
+                    aria-label={t('adminLearningPaths.searchLabel')}
                     value={searchQuery}
                     onChange={e => setSearchQuery(e.target.value)}
                     className="ps-9 pe-3 py-2 border rounded-lg text-sm bg-white dark:bg-gray-800 dark:border-gray-600 w-48"
@@ -246,11 +263,12 @@ export default function AdminLearningPaths() {
                 <select
                   value={activeFilter}
                   onChange={e => setActiveFilter(e.target.value)}
+                  aria-label={t('adminLearningPaths.filterLabel')}
                   className="border rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-800 dark:border-gray-600"
                 >
-                  <option value="all">{isAr ? 'الكل' : 'All'}</option>
-                  <option value="true">{isAr ? 'نشطة' : 'Active'}</option>
-                  <option value="false">{isAr ? 'غير نشطة' : 'Inactive'}</option>
+                  <option value="all">{t('adminLearningPaths.filter.all')}</option>
+                  <option value="true">{t('adminLearningPaths.filter.active')}</option>
+                  <option value="false">{t('adminLearningPaths.filter.inactive')}</option>
                 </select>
               </div>
             </div>
@@ -262,7 +280,7 @@ export default function AdminLearningPaths() {
               </div>
             ) : paths.length === 0 ? (
               <EmptyState
-                message={isAr ? 'لا توجد مسارات' : 'No learning paths found'}
+                message={t('adminLearningPaths.list.empty')}
                 icon={RouteIcon}
               />
             ) : (
@@ -270,30 +288,14 @@ export default function AdminLearningPaths() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b dark:border-gray-700">
-                      <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                        {isAr ? 'العنوان' : 'Title'}
-                      </th>
-                      <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                        {isAr ? 'المستخدم' : 'User'}
-                      </th>
-                      <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                        {isAr ? 'النوع' : 'Type'}
-                      </th>
-                      <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                        {isAr ? 'الدورات' : 'Courses'}
-                      </th>
-                      <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                        {isAr ? 'الساعات' : 'Hours'}
-                      </th>
-                      <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                        {isAr ? 'التقدم' : 'Progress'}
-                      </th>
-                      <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                        {isAr ? 'الحالة' : 'Status'}
-                      </th>
-                      <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">
-                        {isAr ? 'الإجراءات' : 'Actions'}
-                      </th>
+                      <th className={th}>{t('adminLearningPaths.cols.title')}</th>
+                      <th className={th}>{t('adminLearningPaths.cols.user')}</th>
+                      <th className={th}>{t('adminLearningPaths.cols.type')}</th>
+                      <th className={th}>{t('adminLearningPaths.cols.courses')}</th>
+                      <th className={th}>{t('adminLearningPaths.cols.hours')}</th>
+                      <th className={th}>{t('adminLearningPaths.cols.progress')}</th>
+                      <th className={th}>{t('adminLearningPaths.cols.status')}</th>
+                      <th className={th}>{t('adminLearningPaths.cols.actions')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -305,25 +307,25 @@ export default function AdminLearningPaths() {
                         className="border-b dark:border-gray-700/50 hover:bg-gray-50 dark:hover:bg-gray-800/50"
                       >
                         <td className="py-3 px-2 max-w-[200px] truncate font-medium text-gray-900 dark:text-white">
-                          {isAr ? (path.title_ar || path.title) : path.title}
+                          <Bdi>{pick(path.title, path.title_ar)}</Bdi>
                         </td>
-                        <td className="py-3 px-2 text-xs text-gray-500">{path.user_email}</td>
+                        <td className="py-3 px-2 text-xs text-gray-500"><Bdi dir="ltr">{path.user_email}</Bdi></td>
                         <td className="py-3 px-2">
                           <Badge
                             variant="outline"
                             className={PATH_TYPE_COLORS[path.path_type] || 'bg-gray-100 text-gray-700'}
                           >
-                            {path.path_type}
+                            <Bdi>{pathTypeLabel(path.path_type)}</Bdi>
                           </Badge>
                         </td>
                         <td className="py-3 px-2">
                           <span className="inline-flex items-center gap-1">
-                            <BookOpen className="w-3 h-3" /> {path.total_courses}
+                            <BookOpen className="w-3 h-3" /> <Bdi>{fmtNumber(path.total_courses, lang)}</Bdi>
                           </span>
                         </td>
                         <td className="py-3 px-2">
                           <span className="inline-flex items-center gap-1">
-                            <Clock className="w-3 h-3" /> {path.total_hours}h
+                            <Clock className="w-3 h-3" /> {t('adminLearningPaths.hours', { count: fmtNumber(path.total_hours, lang) })}
                           </span>
                         </td>
                         <td className="py-3 px-2">
@@ -334,23 +336,25 @@ export default function AdminLearningPaths() {
                                 style={{ width: `${path.progress_percentage}%` }}
                               />
                             </div>
-                            <span className="text-xs text-gray-500">{Math.round(path.progress_percentage)}%</span>
+                            <span className="text-xs text-gray-500">
+                              <Bdi dir="ltr">{`${fmtNumber(Math.round(path.progress_percentage), lang)}%`}</Bdi>
+                            </span>
                           </div>
                         </td>
                         <td className="py-3 px-2">
                           <div className="flex gap-1">
                             {path.is_active ? (
                               <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200 text-[10px]">
-                                {isAr ? 'نشط' : 'Active'}
+                                {t('adminLearningPaths.status.active')}
                               </Badge>
                             ) : (
                               <Badge variant="outline" className="bg-gray-50 text-gray-500 border-gray-200 text-[10px]">
-                                {isAr ? 'معطل' : 'Inactive'}
+                                {t('adminLearningPaths.status.inactive')}
                               </Badge>
                             )}
                             {path.is_accepted && (
                               <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200 text-[10px]">
-                                {isAr ? 'مقبول' : 'Accepted'}
+                                {t('adminLearningPaths.status.accepted')}
                               </Badge>
                             )}
                           </div>
@@ -360,21 +364,25 @@ export default function AdminLearningPaths() {
                             <button
                               onClick={() => toggleActiveMutation.mutate(path.id)}
                               disabled={toggleActiveMutation.isPending}
+                              aria-label={path.is_active
+                                ? t('adminLearningPaths.deactivateNamed', { name: pick(path.title, path.title_ar) })
+                                : t('adminLearningPaths.activateNamed', { name: pick(path.title, path.title_ar) })}
                               className="text-xs font-medium text-blue-600 hover:text-blue-700 disabled:opacity-50 inline-flex items-center gap-1"
                             >
                               <ToggleLeft className="w-3.5 h-3.5" />
-                              {path.is_active ? (isAr ? 'تعطيل' : 'Deactivate') : (isAr ? 'تفعيل' : 'Activate')}
+                              {path.is_active ? t('adminLearningPaths.deactivate') : t('adminLearningPaths.activate')}
                             </button>
                             <button
                               onClick={() => {
-                                if (confirm(isAr ? 'حذف هذا المسار؟' : 'Delete this path?')) {
+                                if (confirm(t('adminLearningPaths.confirmDelete'))) {
                                   deleteMutation.mutate(path.id);
                                 }
                               }}
                               disabled={deleteMutation.isPending}
+                              aria-label={t('adminLearningPaths.deleteNamed', { name: pick(path.title, path.title_ar) })}
                               className="text-xs font-medium text-red-600 hover:text-red-700 disabled:opacity-50"
                             >
-                              {isAr ? 'حذف' : 'Delete'}
+                              {t('adminLearningPaths.delete')}
                             </button>
                           </div>
                         </td>

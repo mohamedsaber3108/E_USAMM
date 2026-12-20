@@ -5,7 +5,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { lazy, Suspense, useEffect, useRef, useState, Component, type ReactNode, type ErrorInfo } from "react";
 import { useRouteFocus } from "@/lib/routeFocus";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { useReducedMotion } from "@/lib/motionData";
 import { pageTransition } from "@/lib/pageTransition";
 import { useTranslation } from "react-i18next";
 import { MotionRoot } from "@/components/MotionRoot";
@@ -18,13 +19,17 @@ import { Footer } from "@/components/Footer";
 import { ProtectedRoute, AdminRoute } from "@/components/ProtectedRoute";
 import AdminLayout from "@/components/admin/AdminLayout";
 import LoadingSpinner from "@/components/LoadingSpinner";
-import WelcomeOverlay from "@/components/WelcomeOverlay";
-import MasarCompanion from "@/components/MasarCompanion";
-import PWAPrompt from "@/components/PWAPrompt";
+import WelcomeOverlayEager from "@/components/WelcomeOverlay";
+import MasarCompanionEager from "@/components/MasarCompanion";
+import PWAPromptEager from "@/components/PWAPrompt";
+import { isAuthFlowOn } from "@/lib/wtAuthFlow";
 import { CookieConsentProvider } from "@/contexts/CookieConsentContext";
 import { CurrencyProvider } from "@/contexts/CurrencyContext";
 import CookieConsentBanner from "@/components/CookieConsentBanner";
+import { Guard } from "@/components/ErrorBoundary"; // WT-15
+import { createQueryClientConfig } from "@/lib/networkToast"; // WT-16
 import client from "@/api/client";
+import { usePageTitle } from "@/hooks/usePageTitle"; // WT-10
 import { useHeartbeat } from "@/hooks/useHeartbeat";
 import { useApplyProfileLanguage } from "@/hooks/useApplyProfileLanguage";
 import { isV2PlayRoute } from "@/features/simplay/machine";
@@ -101,10 +106,12 @@ const AdminPracticeTemplates = lazy(() => import("./pages/AdminPracticeTemplates
 const AdminPrograms = lazy(() => import("./pages/AdminPrograms"));
 const AdminProgramCertificates = lazy(() => import("./pages/AdminProgramCertificates"));
 const AdminCertificateOverview = lazy(() => import("./pages/AdminCertificateOverview"));
+const AdminDecks = lazy(() => import("./pages/AdminDecks"));
 const AdminProgramDeckSettings = lazy(() => import("./pages/AdminProgramDeckSettings"));
 const AdminMasarSettings = lazy(() => import("./pages/AdminMasarSettings"));
 const AdminCohortDashboard = lazy(() => import("./pages/AdminCohortDashboard"));
 const AdminCohort = lazy(() => import("./pages/AdminCohort"));
+const AdminGradingQueue = lazy(() => import("./pages/AdminGradingQueue"));
 const AdminLiveNow = lazy(() => import("./pages/AdminLiveNow"));
 const AdminScenarios = lazy(() => import("./pages/AdminScenarios"));
 const AdminSimulationDaily = lazy(() => import("./pages/AdminSimulationDaily"));
@@ -118,6 +125,12 @@ const AdminSessions = lazy(() => import("./pages/AdminSessions"));
 const AdminAIInsights = lazy(() => import("./pages/AdminAIInsights"));
 const AdminApprovals = lazy(() => import("./pages/AdminApprovals"));
 const AdminMailboxes = lazy(() => import("./pages/AdminMailboxes"));
+const AdminSegments = lazy(() => import("./pages/AdminSegments"));
+const AdminAutomations = lazy(() => import("./pages/AdminAutomations"));
+const AdminPeopleImport = lazy(() => import("./pages/AdminPeopleImport"));
+const AdminCampaigns = lazy(() => import("./pages/AdminCampaigns"));
+const AdminFunnels = lazy(() => import("./pages/AdminFunnels"));
+const AdminProgramBuilder = lazy(() => import("./pages/AdminProgramBuilder"));
 const AdminInbox = lazy(() => import("./pages/AdminInbox"));
 const AdminRoles = lazy(() => import("./pages/AdminRoles"));
 const AdminDirectory = lazy(() => import("./pages/AdminDirectory"));
@@ -141,14 +154,20 @@ const AdminPromoCodes = lazy(() => import("./pages/AdminPromoCodes"));
 const AdminPricing = lazy(() => import("./pages/AdminPricing"));
 const AdminPackages = lazy(() => import("./pages/AdminPackages"));
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 5 * 60 * 1000,
-      retry: 2,
-    },
-  },
-});
+// WT-18a: build variable VITE_WT_LAZY_WIDGETS unset = the eager components above, as before.
+// Set = lazy chunks; the off branch is dropped at build time so the eager imports leave the entry chunk.
+// The test is written inline (not through a helper) so the bundler can fold it to a constant.
+// fix1: each dynamic import has its own catch, so a failed chunk renders nothing and never blanks the app,
+// whatever VITE_WT_ERROR_BOUNDARY says. shortcut: a rejected import stays rejected until reload (React.lazy caches it).
+const widgetLoadFailed = (name: string) => (error: unknown): { default: () => null } => {
+  console.error(`[WT-18a] widget chunk failed to load: ${name}`, error);
+  return { default: () => null };
+};
+const WelcomeOverlay = import.meta.env.VITE_WT_LAZY_WIDGETS === 'true' ? lazy(() => import("@/components/WelcomeOverlay").catch(widgetLoadFailed("WelcomeOverlay"))) : WelcomeOverlayEager;
+const MasarCompanion = import.meta.env.VITE_WT_LAZY_WIDGETS === 'true' ? lazy(() => import("@/components/MasarCompanion").catch(widgetLoadFailed("MasarCompanion"))) : MasarCompanionEager;
+const PWAPrompt = import.meta.env.VITE_WT_LAZY_WIDGETS === 'true' ? lazy(() => import("@/components/PWAPrompt").catch(widgetLoadFailed("PWAPrompt"))) : PWAPromptEager;
+
+const queryClient = new QueryClient(createQueryClientConfig()); // WT-16: unset build variable = old options
 
 // Error boundary for routed pages
 class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean; error: Error | null }> {
@@ -186,6 +205,7 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boole
 function AnimatedRoutes() {
   const location = useLocation();
   const page = pageTransition(location.pathname, useReducedMotion() ?? false);
+  usePageTitle(); // WT-10
 
   return (
     <AnimatePresence mode="wait">
@@ -197,6 +217,7 @@ function AnimatedRoutes() {
         transition={page.transition}
       >
         <ErrorBoundary>
+        <Guard>
         <Suspense fallback={<LoadingSpinner />}>
           <Routes location={location}>
             <Route path="/" element={<Landing />} />
@@ -270,10 +291,13 @@ function AnimatedRoutes() {
             <Route path="/admin/programs" element={<AdminRoute><AdminPrograms /></AdminRoute>} />
             <Route path="/admin/programs/certificates" element={<AdminRoute><AdminProgramCertificates /></AdminRoute>} />
             <Route path="/admin/programs/certificates/overview" element={<AdminRoute><AdminCertificateOverview /></AdminRoute>} />
+            <Route path="/admin/decks" element={<AdminRoute><AdminDecks /></AdminRoute>} />
             <Route path="/admin/programs/:id/deck-settings" element={<AdminRoute><AdminProgramDeckSettings /></AdminRoute>} />
+            <Route path="/admin/programs/builder" element={<AdminRoute><AdminProgramBuilder /></AdminRoute>} />
             <Route path="/admin/programs/masar" element={<AdminRoute><AdminMasarSettings /></AdminRoute>} />
             {/* Instructors are not staff, so this one is ProtectedRoute; the API answers 403 to everyone else. */}
             <Route path="/admin/programs/cohorts" element={<AdminRoute><AdminCohortDashboard /></AdminRoute>} />
+            <Route path="/admin/programs/grading" element={<ProtectedRoute><AdminGradingQueue /></ProtectedRoute>} />
             <Route path="/admin/programs/:id/cohorts/:cid" element={<AdminRoute><AdminCohort /></AdminRoute>} />
             <Route path="/admin/ops/live" element={<AdminRoute><AdminLiveNow /></AdminRoute>} />
             <Route path="/admin/simulations/scenarios" element={<AdminRoute><AdminScenarios /></AdminRoute>} />
@@ -288,6 +312,11 @@ function AnimatedRoutes() {
             <Route path="/admin/ai-control/insights" element={<AdminRoute><AdminAIInsights /></AdminRoute>} />
             <Route path="/admin/approvals" element={<AdminRoute><AdminApprovals /></AdminRoute>} />
             <Route path="/admin/ops/mailboxes" element={<AdminRoute><AdminMailboxes /></AdminRoute>} />
+            <Route path="/admin/ops/segments" element={<AdminRoute><AdminSegments /></AdminRoute>} />
+            <Route path="/admin/ops/automations" element={<AdminRoute><AdminAutomations /></AdminRoute>} />
+            <Route path="/admin/people-import" element={<AdminRoute><AdminPeopleImport /></AdminRoute>} />
+            <Route path="/admin/ops/campaigns" element={<AdminRoute><AdminCampaigns /></AdminRoute>} />
+            <Route path="/admin/ops/funnels" element={<AdminRoute><AdminFunnels /></AdminRoute>} />
             <Route path="/admin/inbox" element={<AdminRoute><AdminInbox /></AdminRoute>} />
             <Route path="/admin/access/roles" element={<AdminRoute><AdminRoles /></AdminRoute>} />
             <Route path="/admin/access/directory" element={<AdminRoute><AdminDirectory /></AdminRoute>} />
@@ -319,6 +348,7 @@ function AnimatedRoutes() {
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
+        </Guard>
         </ErrorBoundary>
       </motion.div>
     </AnimatePresence>
@@ -352,7 +382,9 @@ function AppContent() {
           const response = await client.get('/auth/user/');
           const profile = response.data.profile;
 
-          if (profile?.is_first_login === true) {
+          // WT-51: sign-up goes straight to /onboarding, so the welcome overlay must not open there.
+          const onGuidedStart = isAuthFlowOn() && (location.pathname === '/register' || location.pathname === '/onboarding');
+          if (profile?.is_first_login === true && !onGuidedStart) {
             setIsFirstLogin(true);
             setShowWelcome(true);
           } else {
@@ -381,30 +413,34 @@ function AppContent() {
       >
         {i18n.t('common.skipToContent')}
       </a>
-      <Navbar />
+      <Guard scope="widget"><Navbar /></Guard>
       <main id="main-content" ref={mainRef} tabIndex={-1} aria-label={i18n.t('common.mainContent')} className="min-h-screen focus:outline-none">
         <AnimatedRoutes />
       </main>
-      {!hideFooter && <Footer />}
+      {!hideFooter && <Guard scope="widget"><Footer /></Guard>}
 
       {/* First Login Welcome Overlay */}
       {showWelcome && isFirstLogin && user && (
-        <WelcomeOverlay
-          userName={user.first_name || user.email.split('@')[0]}
-          onClose={handleCloseWelcome}
-        />
+        <Suspense fallback={null}>
+          <Guard scope="widget">
+            <WelcomeOverlay
+              userName={user.first_name || user.email.split('@')[0]}
+              onClose={handleCloseWelcome}
+            />
+          </Guard>
+        </Suspense>
       )}
       
-      {/* Masar — Unified Learning Companion */}
-      <MasarCompanion />
+      {/* Masar — Unified Learning Companion (WT-18a: Suspense is a no-op while the widget is eager) */}
+      <Suspense fallback={null}><Guard scope="widget"><MasarCompanion /></Guard></Suspense>
 
       {/* Interactive Tour System - Lazy loaded */}
       <Suspense fallback={null}>
-        <TourEngine />
+        <Guard scope="widget"><TourEngine /></Guard>
       </Suspense>
 
       {/* PWA Install Prompt */}
-      <PWAPrompt />
+      <Suspense fallback={null}><Guard scope="widget"><PWAPrompt /></Guard></Suspense>
 
       {/* Cookie consent banner + reopenable preferences (gates optional trackers) */}
       <CookieConsentBanner />
@@ -427,7 +463,7 @@ const App = () => {
               <BrowserRouter>
                 <CookieConsentProvider>
                   <CurrencyProvider>
-                    <AppContent />
+                    <Guard><AppContent /></Guard>
                   </CurrencyProvider>
                 </CookieConsentProvider>
               </BrowserRouter>

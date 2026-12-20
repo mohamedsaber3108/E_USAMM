@@ -60,6 +60,7 @@
     "driver.js": "^1.8.0",
     "embla-carousel-react": "^8.6.0",
     "framer-motion": "^12.40.0",
+    "h5p-standalone": "3.8.2",
     "howler": "^2.2.4",
     "i18next": "^26.3.6",
     "i18next-browser-languagedetector": "^8.2.1",

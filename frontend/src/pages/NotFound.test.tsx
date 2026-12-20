@@ -1,15 +1,18 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { HelmetProvider } from 'react-helmet-async';
 import NotFound, { NOT_FOUND_CLASSES } from './NotFound';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
 
 const renderPage = () =>
   render(
-    <MemoryRouter initialEntries={['/nope']}>
-      <NotFound />
-    </MemoryRouter>,
+    <HelmetProvider>
+      <MemoryRouter initialEntries={['/nope']}>
+        <NotFound />
+      </MemoryRouter>
+    </HelmetProvider>,
   );
 
 afterEach(() => {

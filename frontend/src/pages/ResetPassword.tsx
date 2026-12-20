@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { tooManyAttemptsMessage } from '@/lib/rateLimit';
+import SEO from '@/components/SEO';
 
 export default function ResetPassword() {
   const { t } = useTranslation();
@@ -21,6 +22,7 @@ export default function ResetPassword() {
   if (!uid || !token) {
     return (
       <div className="min-h-[80vh] flex items-center justify-center px-4">
+      <SEO title={t('auth.resetPasswordTitle', 'Reset Password')} />
         <div className="w-full max-w-md">
           <div className="bg-card rounded-2xl shadow-lg border border-border p-8 text-center">
             <div className="text-4xl mb-4">&#9888;</div>
@@ -70,6 +72,7 @@ export default function ResetPassword() {
   if (success) {
     return (
       <div className="min-h-[80vh] flex items-center justify-center px-4">
+      <SEO title={t('auth.resetPasswordTitle', 'Reset Password')} />
         <div className="w-full max-w-md">
           <div className="bg-card rounded-2xl shadow-lg border border-border p-8 text-center">
             <div className="text-4xl mb-4">&#10003;</div>
@@ -90,6 +93,7 @@ export default function ResetPassword() {
 
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4">
+      <SEO title={t('auth.resetPasswordTitle', 'Reset Password')} />
       <div className="w-full max-w-md">
         <div className="bg-card rounded-2xl shadow-lg border border-border p-8">
           <h1 className="text-2xl font-bold text-foreground mb-1">

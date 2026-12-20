@@ -194,6 +194,43 @@ class AdminHeatmapView(_StaffAggregate):
         }
 
 
+class AdminSegmentsView(APIView):
+    """WG-2: saved segments with learner counts. Read only. Same checks as the funnel.
+
+    No learner id, name or email is returned. A count under MIN_GROUP is hidden (null).
+    shortcut: one count query per saved segment; add a cache if the list grows past a few dozen.
+    """
+
+    permission_classes = [HasPermission.for_code("analytics.report.view")]
+
+    def initial(self, request, *args, **kwargs):
+        super().initial(request, *args, **kwargs)
+        if not _flag_on():
+            raise Http404
+
+    def get(self, request):
+        from api.analytics.models import Segment
+        from services import segments
+
+        out = []
+        for seg in Segment.objects.order_by("name"):
+            try:
+                n = segments.count(seg.definition)
+                ok = n >= MIN_GROUP
+                error = False
+            except ValueError:
+                n, ok, error = 0, False, True
+            out.append({
+                "id": seg.pk, "name": seg.name, "is_system": seg.is_system,
+                "kind": seg.definition.get("kind") if isinstance(seg.definition, dict) else None,
+                "count": n if ok else None, "suppressed": not ok and not error, "invalid": error,
+            })
+        return Response({
+            "min_group": MIN_GROUP, "results": out,
+            "not_available": [{"kind": k, "reason": v} for k, v in segments.NOT_AVAILABLE.items()],
+        })
+
+
 class MyInsightsView(APIView):
     permission_classes = [IsAuthenticated]
 

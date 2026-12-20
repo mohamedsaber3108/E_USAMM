@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import LoadingSpinner from '@/components/LoadingSpinner';
+import { StatusRegion, liveRegionsEnabled } from '@/components/ui/status-region';
 
 interface PricingItem {
   id: number;
@@ -41,6 +42,8 @@ export default function PricingPage() {
   const [bundles, setBundles] = useState<PricingItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<'all' | 'free' | 'paid'>('all');
+  const [loadFailed, setLoadFailed] = useState(false);
+  const liveOn = liveRegionsEnabled();
 
   useEffect(() => {
     fetchPricing();
@@ -57,6 +60,7 @@ export default function PricingPage() {
       setBundles(bundlesRes.data.map((item: any) => ({ ...item, type: 'bundle' })));
     } catch (error) {
       // Non-fatal: empty state renders below.
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -71,14 +75,33 @@ export default function PricingPage() {
     return filter === 'free' ? item.is_free : !item.is_free;
   });
 
+  // Flag on: regions stay mounted (empty) through loading; text is added after the load fails.
+  const errorRegion = liveOn ? (
+    <StatusRegion
+      className="text-center"
+      politeness={loadFailed ? 'assertive' : 'polite'}
+      message={loadFailed ? t('wt14.pricingError') : ''}
+    />
+  ) : null;
   const freeCourses = courses.filter(c => c.is_free).length;
   const paidCourses = courses.filter(c => !c.is_free).length;
 
   if (loading) {
+    // Flag on: the (empty) error region is mounted during loading too, so the later text is announced.
+    if (liveOn) {
+      return (
+        <>
+          {errorRegion}
+          <LoadingSpinner />
+        </>
+      );
+    }
     return <LoadingSpinner />;
   }
 
   return (
+    <>
+    {errorRegion}
     <div className="min-h-screen bg-background">
       {/* Header */}
       <div className="relative overflow-hidden bg-gradient-to-r from-primary to-teal-700 dark:from-primary/80 dark:to-teal-900">
@@ -256,5 +279,6 @@ export default function PricingPage() {
         </p>
       </div>
     </div>
+    </>
   );
 }

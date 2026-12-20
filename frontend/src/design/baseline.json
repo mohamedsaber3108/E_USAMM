@@ -1,0 +1,602 @@
+{
+  "version": 1,
+  "files": {
+    "App.css": {
+      "hex": 3
+    },
+    "App.tsx": {
+      "palette": 7
+    },
+    "admin/packages/ApiError.tsx": {
+      "palette": 5
+    },
+    "admin/packages/ComparePanel.tsx": {
+      "palette": 6
+    },
+    "admin/packages/VersionEditor.tsx": {
+      "palette": 41
+    },
+    "components/AIWorkspace.tsx": {
+      "palette": 46
+    },
+    "components/AchievementPopup.tsx": {
+      "palette": 45
+    },
+    "components/BundlesSection.tsx": {
+      "palette": 22
+    },
+    "components/CardVisualElement.tsx": {
+      "hex": 2
+    },
+    "components/CategoryFilter.tsx": {
+      "palette": 3
+    },
+    "components/CategoryIcon.tsx": {
+      "palette": 121
+    },
+    "components/CodeSandbox.tsx": {
+      "palette": 21
+    },
+    "components/CookieConsentBanner.tsx": {
+      "palette": 1
+    },
+    "components/CourseAccessLocked.tsx": {
+      "palette": 4
+    },
+    "components/CourseCard.tsx": {
+      "palette": 21
+    },
+    "components/DiscussionPanel.tsx": {
+      "palette": 41
+    },
+    "components/ErrorBoundary.tsx": {
+      "palette": 9
+    },
+    "components/ExploreCoursesModal.tsx": {
+      "palette": 3
+    },
+    "components/Footer.tsx": {
+      "palette": 1
+    },
+    "components/GlobalSearch.tsx": {
+      "palette": 8
+    },
+    "components/Header.tsx": {
+      "palette": 8
+    },
+    "components/LeaderboardOptOutSwitch.tsx": {
+      "palette": 4
+    },
+    "components/LearningOnboardingModal.tsx": {
+      "palette": 71
+    },
+    "components/LevelProgress.tsx": {
+      "palette": 54
+    },
+    "components/LoadingSkeletons.tsx": {
+      "palette": 16
+    },
+    "components/LoadingSpinner.tsx": {
+      "palette": 1
+    },
+    "components/MasarCharacter.tsx": {
+      "hex": 5,
+      "rgb": 1,
+      "hsl": 48
+    },
+    "components/MasarCharacterFull.tsx": {
+      "hsl": 6
+    },
+    "components/MasarCompanion.tsx": {
+      "hex": 6,
+      "palette": 74
+    },
+    "components/MasarIcon.tsx": {
+      "hex": 1
+    },
+    "components/MasarSuggestions.tsx": {
+      "palette": 34
+    },
+    "components/Navbar.tsx": {
+      "palette": 1
+    },
+    "components/OptimizedImage.tsx": {
+      "hex": 3,
+      "palette": 3
+    },
+    "components/PWAPrompt.tsx": {
+      "palette": 29
+    },
+    "components/QuickActions.tsx": {
+      "palette": 4
+    },
+    "components/SolutionsMenu.tsx": {
+      "palette": 21
+    },
+    "components/SourcesPanel.tsx": {
+      "palette": 1
+    },
+    "components/StreakWidget.tsx": {
+      "palette": 3
+    },
+    "components/WeeklyGoalWidget.tsx": {
+      "palette": 50
+    },
+    "components/WelcomeOverlay.tsx": {
+      "palette": 8
+    },
+    "components/admin/AdminCommandPalette.tsx": {
+      "palette": 4
+    },
+    "components/admin/AdminEnvBar.tsx": {
+      "palette": 6
+    },
+    "components/admin/AdminLangToggle.tsx": {
+      "palette": 1
+    },
+    "components/admin/AdminLayout.tsx": {
+      "palette": 2
+    },
+    "components/admin/AdminNav.tsx": {
+      "palette": 13
+    },
+    "components/admin/AdminShared.tsx": {
+      "palette": 29
+    },
+    "components/admin/KnowledgeActivationPanel.tsx": {
+      "palette": 2
+    },
+    "components/admin/KnowledgeAssetsPanel.tsx": {
+      "palette": 12
+    },
+    "components/admin/KnowledgeIngestionPanel.tsx": {
+      "palette": 6
+    },
+    "components/admin/KnowledgeManagerPanels.tsx": {
+      "palette": 20
+    },
+    "components/admin/LaunchStateCard.tsx": {
+      "palette": 21
+    },
+    "components/admin/PeopleImport.tsx": {
+      "palette": 20
+    },
+    "components/admin/StaffStepUp.tsx": {
+      "palette": 19
+    },
+    "components/admin/UsersBulkTools.tsx": {
+      "palette": 31
+    },
+    "components/admin/aiCost/BulkOverrideBar.tsx": {
+      "palette": 2
+    },
+    "components/admin/aiCost/LimitForm.tsx": {
+      "palette": 3
+    },
+    "components/admin/aiCost/LimitsTab.tsx": {
+      "palette": 21
+    },
+    "components/admin/aiCost/LiveSpend.tsx": {
+      "palette": 35
+    },
+    "components/admin/aiCost/OverrideForm.tsx": {
+      "palette": 3
+    },
+    "components/admin/aiCost/UserAILimitPanel.tsx": {
+      "palette": 4
+    },
+    "components/admin/aiCost/useGuarded.tsx": {
+      "palette": 15
+    },
+    "components/animations/index.tsx": {
+      "palette": 2
+    },
+    "components/auth/SocialLoginButtons.tsx": {
+      "hex": 4
+    },
+    "components/cards/MatchCard.tsx": {
+      "palette": 3
+    },
+    "components/cards/McqCard.tsx": {
+      "palette": 4
+    },
+    "components/cards/experience/blocks/LivePublicStrip.tsx": {
+      "palette": 1
+    },
+    "components/learn/ConfidenceTaps.tsx": {
+      "palette": 3
+    },
+    "components/learn/FeedbackPanel.tsx": {
+      "palette": 2
+    },
+    "components/learn/HintLadder.tsx": {
+      "palette": 4
+    },
+    "components/learn/LearnReview.tsx": {
+      "palette": 1
+    },
+    "components/simulation/AnalysisInterface.tsx": {
+      "hex": 19,
+      "palette": 40
+    },
+    "components/simulation/CareerMapPanel.tsx": {
+      "palette": 86
+    },
+    "components/simulation/CommunicationInterface.tsx": {
+      "palette": 62
+    },
+    "components/simulation/ConsequenceReveal.tsx": {
+      "palette": 25
+    },
+    "components/simulation/DashboardInterface.tsx": {
+      "hex": 8,
+      "palette": 45
+    },
+    "components/simulation/HintButton.tsx": {
+      "palette": 40
+    },
+    "components/simulation/NarrativeInterface.tsx": {
+      "palette": 74
+    },
+    "components/simulation/PrioritizationInterface.tsx": {
+      "palette": 43
+    },
+    "components/simulation/ResultScreen.tsx": {
+      "palette": 71
+    },
+    "components/simulation/SimA11y.tsx": {
+      "palette": 3
+    },
+    "components/simulation/SimulationHUD.tsx": {
+      "palette": 33
+    },
+    "components/simulation/WorkspaceInterface.tsx": {
+      "palette": 51
+    },
+    "components/ui/alert-dialog.tsx": {
+      "palette": 1
+    },
+    "components/ui/chart.tsx": {
+      "hex": 5
+    },
+    "components/ui/dialog.tsx": {
+      "palette": 1
+    },
+    "components/ui/drawer.tsx": {
+      "palette": 1
+    },
+    "components/ui/sheet.tsx": {
+      "palette": 1
+    },
+    "components/ui/toast.tsx": {
+      "palette": 3
+    },
+    "features/h5p/H5PPlayer.tsx": {
+      "palette": 1
+    },
+    "features/journey/ExploreMap.tsx": {
+      "palette": 5
+    },
+    "features/journey/LessonFlow.tsx": {
+      "palette": 4
+    },
+    "features/journey/ReturnToPath.tsx": {
+      "palette": 3
+    },
+    "features/journey/ReviewGrid.tsx": {
+      "palette": 3
+    },
+    "features/simplay/CommandDashboard.tsx": {
+      "hex": 1
+    },
+    "features/simplay/KpiChart.tsx": {
+      "hex": 1
+    },
+    "features/simplay/ReportCharts.tsx": {
+      "hex": 3
+    },
+    "lib/animations.ts": {
+      "rgb": 4
+    },
+    "lib/contrastText.ts": {
+      "hex": 4
+    },
+    "lib/onboarding/engine.ts": {
+      "hex": 7,
+      "rgb": 5
+    },
+    "pages/AICoach.tsx": {
+      "palette": 25
+    },
+    "pages/About.tsx": {
+      "palette": 2
+    },
+    "pages/AdminAIControl.tsx": {
+      "palette": 67
+    },
+    "pages/AdminAIInsights.tsx": {
+      "palette": 12
+    },
+    "pages/AdminApprovals.tsx": {
+      "palette": 46
+    },
+    "pages/AdminAuditLog.tsx": {
+      "palette": 49
+    },
+    "pages/AdminBackup.tsx": {
+      "palette": 40
+    },
+    "pages/AdminBundles.tsx": {
+      "palette": 146
+    },
+    "pages/AdminCampaigns.tsx": {
+      "palette": 15
+    },
+    "pages/AdminCertificateOverview.tsx": {
+      "palette": 4
+    },
+    "pages/AdminCertificates.tsx": {
+      "palette": 115
+    },
+    "pages/AdminChallenges.tsx": {
+      "hex": 1,
+      "palette": 69
+    },
+    "pages/AdminCohort.tsx": {
+      "palette": 2
+    },
+    "pages/AdminCohortActions.tsx": {
+      "palette": 1
+    },
+    "pages/AdminCohortDashboard.tsx": {
+      "palette": 3
+    },
+    "pages/AdminContentStandards.tsx": {
+      "palette": 120
+    },
+    "pages/AdminCourses.tsx": {
+      "palette": 145
+    },
+    "pages/AdminDashboard.tsx": {
+      "hex": 24,
+      "palette": 147
+    },
+    "pages/AdminDecks.tsx": {
+      "palette": 15
+    },
+    "pages/AdminDirectory.tsx": {
+      "palette": 14
+    },
+    "pages/AdminDiscussions.tsx": {
+      "palette": 14
+    },
+    "pages/AdminExport.tsx": {
+      "palette": 5
+    },
+    "pages/AdminFeatureFlags.tsx": {
+      "palette": 74
+    },
+    "pages/AdminFunnels.tsx": {
+      "rgb": 1,
+      "palette": 7
+    },
+    "pages/AdminGradingQueue.tsx": {
+      "palette": 18
+    },
+    "pages/AdminInbox.tsx": {
+      "palette": 44
+    },
+    "pages/AdminIntegrations.tsx": {
+      "palette": 53
+    },
+    "pages/AdminKnowledge.tsx": {
+      "palette": 71
+    },
+    "pages/AdminLeaderboardAnalytics.tsx": {
+      "palette": 57
+    },
+    "pages/AdminLearningPaths.tsx": {
+      "palette": 90
+    },
+    "pages/AdminMailboxes.tsx": {
+      "palette": 17
+    },
+    "pages/AdminMasarSettings.tsx": {
+      "palette": 6
+    },
+    "pages/AdminNotifications.tsx": {
+      "palette": 155
+    },
+    "pages/AdminPackages.tsx": {
+      "palette": 32
+    },
+    "pages/AdminPeopleImport.tsx": {
+      "palette": 2
+    },
+    "pages/AdminPracticeTemplates.tsx": {
+      "palette": 8
+    },
+    "pages/AdminProgramCertificates.tsx": {
+      "palette": 22
+    },
+    "pages/AdminProgramDeckSettings.tsx": {
+      "palette": 12
+    },
+    "pages/AdminPrograms.tsx": {
+      "palette": 10
+    },
+    "pages/AdminRoadmaps.tsx": {
+      "palette": 94
+    },
+    "pages/AdminRoles.tsx": {
+      "palette": 32
+    },
+    "pages/AdminScenarios.tsx": {
+      "palette": 3
+    },
+    "pages/AdminSegments.tsx": {
+      "rgb": 1
+    },
+    "pages/AdminSessions.tsx": {
+      "palette": 23
+    },
+    "pages/AdminSimulationDaily.tsx": {
+      "palette": 4
+    },
+    "pages/AdminSimulationGenerator.tsx": {
+      "palette": 226
+    },
+    "pages/AdminStaffMFA.tsx": {
+      "palette": 16
+    },
+    "pages/AdminSystemHealth.tsx": {
+      "palette": 84
+    },
+    "pages/AdminUsers.tsx": {
+      "palette": 216
+    },
+    "pages/AdminXpRules.tsx": {
+      "palette": 42
+    },
+    "pages/Badges.tsx": {
+      "palette": 74
+    },
+    "pages/BundleDetail.tsx": {
+      "hex": 6,
+      "palette": 95
+    },
+    "pages/Bundles.tsx": {
+      "palette": 109
+    },
+    "pages/CareerJourney.tsx": {
+      "palette": 70
+    },
+    "pages/CareerPaths.tsx": {
+      "palette": 65
+    },
+    "pages/Categories.tsx": {
+      "palette": 3
+    },
+    "pages/CertificateVerify.tsx": {
+      "palette": 12
+    },
+    "pages/Challenges.tsx": {
+      "palette": 126
+    },
+    "pages/Checkout.tsx": {
+      "palette": 6
+    },
+    "pages/Contact.tsx": {
+      "palette": 2
+    },
+    "pages/CourseAssessment.tsx": {
+      "palette": 23
+    },
+    "pages/CourseCatalog.tsx": {
+      "palette": 39
+    },
+    "pages/CourseDetail.tsx": {
+      "hex": 6,
+      "palette": 26
+    },
+    "pages/CoursePlayer.tsx": {
+      "hex": 4,
+      "palette": 166
+    },
+    "pages/Dashboard.tsx": {
+      "palette": 80
+    },
+    "pages/DeckPresenter.tsx": {
+      "palette": 3
+    },
+    "pages/DynamicSimulationPlayer.tsx": {
+      "palette": 53
+    },
+    "pages/KnowledgeLibrary.tsx": {
+      "palette": 142
+    },
+    "pages/Landing.tsx": {
+      "hex": 16,
+      "rgb": 2,
+      "palette": 153
+    },
+    "pages/Leaderboard.tsx": {
+      "hex": 1,
+      "palette": 221
+    },
+    "pages/LearnPlayer.tsx": {
+      "palette": 13
+    },
+    "pages/LearningAnalytics.tsx": {
+      "palette": 186
+    },
+    "pages/LearningPaths.tsx": {
+      "palette": 284
+    },
+    "pages/Login.tsx": {
+      "palette": 6
+    },
+    "pages/MasarShowcase.tsx": {
+      "palette": 48
+    },
+    "pages/MasteryCheck.tsx": {
+      "palette": 12
+    },
+    "pages/MyCareerPath.tsx": {
+      "palette": 1
+    },
+    "pages/MyLearning.tsx": {
+      "palette": 134
+    },
+    "pages/NotFound.tsx": {
+      "palette": 21
+    },
+    "pages/Notifications.tsx": {
+      "palette": 71
+    },
+    "pages/Onboarding.tsx": {
+      "palette": 125
+    },
+    "pages/PaymentResult.tsx": {
+      "palette": 2
+    },
+    "pages/Practice.tsx": {
+      "palette": 1
+    },
+    "pages/Pricing.tsx": {
+      "palette": 16
+    },
+    "pages/Profile.tsx": {
+      "palette": 126
+    },
+    "pages/ProgramDetail.tsx": {
+      "palette": 9
+    },
+    "pages/Programs.tsx": {
+      "palette": 2
+    },
+    "pages/RoadmapDetail.tsx": {
+      "palette": 88
+    },
+    "pages/SimulationPlayer.tsx": {
+      "palette": 7
+    },
+    "pages/SimulationResultPage.tsx": {
+      "palette": 2
+    },
+    "pages/Simulations.tsx": {
+      "palette": 4
+    },
+    "pages/SkillTree.tsx": {
+      "hex": 7
+    },
+    "pages/VerifyEmail.tsx": {
+      "palette": 3
+    },
+    "styles/mobile.css": {
+      "hex": 4,
+      "rgb": 12,
+      "palette": 2
+    }
+  }
+}

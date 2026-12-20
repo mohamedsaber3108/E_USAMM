@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from 'react-i18next';
+import SEO from '@/components/SEO';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -278,7 +279,18 @@ function EmptyState({ filter, t }: { filter: string | null; t: (key: string) => 
   );
 }
 
+// SEO sits in a wrapper because the page returns early for loading and error.
 export default function Notifications() {
+  const { t } = useTranslation();
+  return (
+    <>
+      <SEO title={t('seo5.notificationsTitle')} />
+      <NotificationsList />
+    </>
+  );
+}
+
+function NotificationsList() {
   const { t } = useTranslation();
   const [selectedFilter, setSelectedFilter] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);

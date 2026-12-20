@@ -11,6 +11,9 @@ import { listData } from '@/lib/listData';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { DirIcon } from '@/components/ui/DirIcon';
+import { Bdi } from '@/components/ui/Bdi';
+import { fmtNumber } from '@/lib/formatAdmin';
 import {
   Shield,
   Languages,
@@ -19,8 +22,6 @@ import {
   Loader2,
   ShieldOff,
   Search,
-  BookOpen,
-  Pencil,
   Trash2,
 } from 'lucide-react';
 
@@ -101,7 +102,7 @@ function StatCard({
   color,
 }: {
   title: string;
-  value: number;
+  value: string;
   icon: React.ElementType;
   color: string;
 }) {
@@ -112,7 +113,7 @@ function StatCard({
           <div className="flex items-start justify-between">
             <div>
               <p className="text-sm font-medium text-gray-500 dark:text-gray-400">{title}</p>
-              <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">{value}</p>
+              <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1"><Bdi>{value}</Bdi></p>
             </div>
             <div className={`p-3 rounded-lg ${color}`}><Icon className="w-5 h-5" /></div>
           </div>
@@ -146,13 +147,37 @@ function EmptyState({ message, icon: Icon }: { message: string; icon: React.Elem
   );
 }
 
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div>
+      {label} <span className="font-bold text-gray-900 dark:text-white"><Bdi>{children}</Bdi></span>
+    </div>
+  );
+}
+
 export default function AdminContentStandards() {
   const navigate = useNavigate();
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user, isLoading: authLoading } = useAuth();
   const queryClient = useQueryClient();
-  const isAr = i18n.language === 'ar';
+  const lang = i18n.language;
   const isAdmin = user?.is_staff === true;
+
+  // Static t() calls on purpose, so the key test and the gate can see every key.
+  // A value the server adds later shows as it is.
+  const tierLabel = (value: string) => {
+    if (value === 'primary') return t('adminContentStandards.tiers.primary');
+    if (value === 'secondary') return t('adminContentStandards.tiers.secondary');
+    if (value === 'tertiary') return t('adminContentStandards.tiers.tertiary');
+    if (value === 'supplementary') return t('adminContentStandards.tiers.supplementary');
+    return value;
+  };
+  const relationLabel = (value: string) => {
+    if (value === 'prerequisite') return t('adminContentStandards.relations.prerequisite');
+    if (value === 'related') return t('adminContentStandards.relations.related');
+    if (value === 'part_of') return t('adminContentStandards.relations.part_of');
+    return value;
+  };
 
   const [glossarySearch, setGlossarySearch] = useState('');
   const [conceptSearch, setConceptSearch] = useState('');
@@ -200,9 +225,9 @@ export default function AdminContentStandards() {
     mutationFn: async (id: number) => { await client.delete(`/translation/glossary/${id}/`); },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-glossary'] });
-      toast.success(isAr ? 'تم حذف المصطلح' : 'Term deleted');
+      toast.success(t('adminContentStandards.toast.termDeleted'));
     },
-    onError: () => { toast.error(isAr ? 'فشل الحذف' : 'Delete failed'); },
+    onError: () => { toast.error(t('adminContentStandards.toast.deleteFailed')); },
   });
 
   // Delete concept
@@ -211,9 +236,9 @@ export default function AdminContentStandards() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-concepts'] });
       queryClient.invalidateQueries({ queryKey: ['admin-concept-relations'] });
-      toast.success(isAr ? 'تم حذف المفهوم' : 'Concept deleted');
+      toast.success(t('adminContentStandards.toast.conceptDeleted'));
     },
-    onError: () => { toast.error(isAr ? 'فشل الحذف' : 'Delete failed'); },
+    onError: () => { toast.error(t('adminContentStandards.toast.deleteFailed')); },
   });
 
   if (authLoading) return <LoadingSkeleton />;
@@ -222,50 +247,53 @@ export default function AdminContentStandards() {
       <div className="container mx-auto px-4 py-16 text-center">
         <ShieldOff className="w-16 h-16 text-red-400 mx-auto mb-4" />
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-          {isAr ? 'غير مصرح' : 'Unauthorized'}
+          {t('adminContentStandards.unauthorized')}
         </h1>
-        <p className="text-gray-500">{isAr ? 'هذه الصفحة للمشرفين فقط' : 'This page is for administrators only'}</p>
+        <p className="text-gray-500">{t('adminContentStandards.unauthorizedBody')}</p>
       </div>
     );
   }
 
+  const th = 'text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400';
+
   return (
     <>
-      <SEO title={isAr ? 'معايير المحتوى' : 'Content Standards'} />
+      <SEO title={t('adminContentStandards.title')} />
       <div className="container mx-auto px-4 py-8">
         <div className="flex items-center gap-4 mb-6">
           <button
             onClick={() => navigate('/admin')}
+            aria-label={t('adminContentStandards.back')}
             className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
           >
-            <ArrowLeft className="w-5 h-5" />
+            <DirIcon><ArrowLeft className="w-5 h-5" /></DirIcon>
           </button>
           <div>
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-              {isAr ? 'معايير المحتوى' : 'Content Standards'}
+              {t('adminContentStandards.title')}
             </h1>
             <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-              {isAr ? 'معايير الجودة، مسرد المصطلحات، ورسم المفاهيم' : 'Quality standards, terminology glossary, and concept graph'}
+              {t('adminContentStandards.subtitle')}
             </p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
           <StatCard
-            title={isAr ? 'معايير الجودة' : 'Quality Standards'}
-            value={standards.length}
+            title={t('adminContentStandards.stats.standards')}
+            value={fmtNumber(standards.length, lang)}
             icon={Shield}
             color="bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400"
           />
           <StatCard
-            title={isAr ? 'مصطلحات' : 'Glossary Terms'}
-            value={glossary.length}
+            title={t('adminContentStandards.stats.terms')}
+            value={fmtNumber(glossary.length, lang)}
             icon={Languages}
             color="bg-green-50 text-green-600 dark:bg-green-900/30 dark:text-green-400"
           />
           <StatCard
-            title={isAr ? 'مفاهيم' : 'Concepts'}
-            value={concepts.length}
+            title={t('adminContentStandards.stats.concepts')}
+            value={fmtNumber(concepts.length, lang)}
             icon={Network}
             color="bg-purple-50 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400"
           />
@@ -275,15 +303,15 @@ export default function AdminContentStandards() {
           <TabsList>
             <TabsTrigger value="standards">
               <Shield className="w-4 h-4 me-2" />
-              {isAr ? 'معايير الجودة' : 'Quality Standards'}
+              {t('adminContentStandards.tabs.standards')}
             </TabsTrigger>
             <TabsTrigger value="glossary">
               <Languages className="w-4 h-4 me-2" />
-              {isAr ? 'المصطلحات' : 'Glossary'}
+              {t('adminContentStandards.tabs.glossary')}
             </TabsTrigger>
             <TabsTrigger value="concepts">
               <Network className="w-4 h-4 me-2" />
-              {isAr ? 'رسم المفاهيم' : 'Concept Graph'}
+              {t('adminContentStandards.tabs.concepts')}
             </TabsTrigger>
           </TabsList>
 
@@ -291,13 +319,13 @@ export default function AdminContentStandards() {
           <TabsContent value="standards">
             <Card>
               <CardHeader>
-                <CardTitle className="text-lg">{isAr ? 'معايير الجودة حسب المجال' : 'Quality Standards by Domain'}</CardTitle>
+                <CardTitle className="text-lg">{t('adminContentStandards.standards.title')}</CardTitle>
               </CardHeader>
               <CardContent>
                 {stdLoading ? (
                   <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-gray-400" /></div>
                 ) : standards.length === 0 ? (
-                  <EmptyState message={isAr ? 'لا توجد معايير' : 'No quality standards defined'} icon={Shield} />
+                  <EmptyState message={t('adminContentStandards.standards.empty')} icon={Shield} />
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {standards.map(std => (
@@ -305,25 +333,25 @@ export default function AdminContentStandards() {
                         <Card className="border">
                           <CardContent className="pt-4 pb-4 space-y-3">
                             <div className="flex items-center justify-between">
-                              <h3 className="font-semibold text-gray-900 dark:text-white">{std.domain_name}</h3>
+                              <h3 className="font-semibold text-gray-900 dark:text-white"><Bdi>{std.domain_name}</Bdi></h3>
                               {std.require_peer_review && (
                                 <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200 text-[10px]">
-                                  {isAr ? 'مراجعة أقران' : 'Peer Review'}
+                                  {t('adminContentStandards.standards.peerReview')}
                                 </Badge>
                               )}
                             </div>
                             <div className="grid grid-cols-2 gap-2 text-xs text-gray-500">
-                              <div>{isAr ? 'مصادر/دورة:' : 'Sources/Course:'} <span className="font-bold text-gray-900 dark:text-white">{std.min_sources_per_course}</span></div>
-                              <div>{isAr ? 'بطاقات/دورة:' : 'Cards/Course:'} <span className="font-bold text-gray-900 dark:text-white">{std.min_cards_per_course}</span></div>
-                              <div>{isAr ? 'جودة دنيا:' : 'Min Quality:'} <span className="font-bold text-gray-900 dark:text-white">{std.min_quality_score}%</span></div>
-                              <div>{isAr ? 'نتائج تعلم:' : 'Outcomes:'} <span className="font-bold text-gray-900 dark:text-white">{std.min_learning_outcomes}</span></div>
-                              <div>{isAr ? 'حرارة AI:' : 'AI Temp:'} <span className="font-bold text-gray-900 dark:text-white">{std.max_ai_temperature}</span></div>
+                              <Field label={t('adminContentStandards.standards.sources')}>{fmtNumber(std.min_sources_per_course, lang)}</Field>
+                              <Field label={t('adminContentStandards.standards.cards')}>{fmtNumber(std.min_cards_per_course, lang)}</Field>
+                              <Field label={t('adminContentStandards.standards.minQuality')}>{`${fmtNumber(std.min_quality_score, lang)}%`}</Field>
+                              <Field label={t('adminContentStandards.standards.outcomes')}>{fmtNumber(std.min_learning_outcomes, lang)}</Field>
+                              <Field label={t('adminContentStandards.standards.aiTemp')}>{fmtNumber(std.max_ai_temperature, lang)}</Field>
                               {std.required_minimum_tier && (
-                                <div>{isAr ? 'طبقة دنيا:' : 'Min Tier:'} <span className="font-bold text-gray-900 dark:text-white">{std.required_minimum_tier}</span></div>
+                                <Field label={t('adminContentStandards.standards.minTier')}>{tierLabel(std.required_minimum_tier)}</Field>
                               )}
                             </div>
                             {std.notes && (
-                              <p className="text-xs text-gray-400 italic line-clamp-2">{std.notes}</p>
+                              <p className="text-xs text-gray-400 italic line-clamp-2" dir="auto">{std.notes}</p>
                             )}
                           </CardContent>
                         </Card>
@@ -340,12 +368,14 @@ export default function AdminContentStandards() {
             <Card>
               <CardHeader>
                 <div className="flex flex-col sm:flex-row justify-between gap-4">
-                  <CardTitle className="text-lg">{isAr ? 'مسرد المصطلحات' : 'Translation Glossary (Terminology Engine)'}</CardTitle>
+                  <CardTitle className="text-lg">{t('adminContentStandards.glossary.title')}</CardTitle>
                   <div className="relative">
                     <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                     <input
                       type="text"
-                      placeholder={isAr ? 'بحث عن مصطلح...' : 'Search terms...'}
+                      dir="auto"
+                      placeholder={t('adminContentStandards.glossary.search')}
+                      aria-label={t('adminContentStandards.glossary.search')}
                       value={glossarySearch}
                       onChange={e => setGlossarySearch(e.target.value)}
                       className="ps-9 pe-3 py-2 border rounded-lg text-sm bg-white dark:bg-gray-800 dark:border-gray-600 w-56"
@@ -357,18 +387,18 @@ export default function AdminContentStandards() {
                 {glossaryLoading ? (
                   <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-gray-400" /></div>
                 ) : glossary.length === 0 ? (
-                  <EmptyState message={isAr ? 'لا توجد مصطلحات' : 'No glossary terms found'} icon={Languages} />
+                  <EmptyState message={t('adminContentStandards.glossary.empty')} icon={Languages} />
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b dark:border-gray-700">
-                          <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">{isAr ? 'الإنجليزية' : 'English'}</th>
-                          <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">{isAr ? 'العربية' : 'Arabic'}</th>
-                          <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">{isAr ? 'السياق' : 'Context'}</th>
-                          <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">{isAr ? 'الطبقة' : 'Tier'}</th>
-                          <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">{isAr ? 'الثقة' : 'Confidence'}</th>
-                          <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">{isAr ? 'الإجراءات' : 'Actions'}</th>
+                          <th className={th}>{t('adminContentStandards.cols.english')}</th>
+                          <th className={th}>{t('adminContentStandards.cols.arabic')}</th>
+                          <th className={th}>{t('adminContentStandards.cols.context')}</th>
+                          <th className={th}>{t('adminContentStandards.cols.tier')}</th>
+                          <th className={th}>{t('adminContentStandards.cols.confidence')}</th>
+                          <th className={th}>{t('adminContentStandards.cols.actions')}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -380,31 +410,32 @@ export default function AdminContentStandards() {
                             className="border-b dark:border-gray-700/50 hover:bg-gray-50 dark:hover:bg-gray-800/50"
                           >
                             <td className="py-3 px-2 font-medium text-gray-900 dark:text-white">
-                              {term.term_en}
+                              <Bdi dir="ltr">{term.term_en}</Bdi>
                               {term.abbreviation_en && (
-                                <span className="text-[10px] text-gray-400 ms-1">({term.abbreviation_en})</span>
+                                <span className="text-[10px] text-gray-400 ms-1"><Bdi dir="ltr">({term.abbreviation_en})</Bdi></span>
                               )}
                             </td>
-                            <td className="py-3 px-2 text-gray-700 dark:text-gray-300" dir="rtl">{term.term_ar}</td>
-                            <td className="py-3 px-2 text-xs text-gray-500">{term.context || '—'}</td>
+                            <td className="py-3 px-2 text-gray-700 dark:text-gray-300"><Bdi dir="rtl">{term.term_ar}</Bdi></td>
+                            <td className="py-3 px-2 text-xs text-gray-500"><Bdi>{term.context || '—'}</Bdi></td>
                             <td className="py-3 px-2">
                               {term.authority_tier && (
                                 <Badge variant="outline" className={TIER_COLORS[term.authority_tier] || 'bg-gray-100 text-gray-700'}>
-                                  {term.authority_tier}
+                                  <Bdi>{tierLabel(term.authority_tier)}</Bdi>
                                 </Badge>
                               )}
                             </td>
                             <td className="py-3 px-2 text-xs text-gray-500">
-                              {term.confidence != null ? `${Math.round(term.confidence * 100)}%` : '—'}
+                              <Bdi dir="ltr">{term.confidence != null ? `${fmtNumber(Math.round(term.confidence * 100), lang)}%` : '—'}</Bdi>
                             </td>
                             <td className="py-3 px-2">
                               <button
                                 onClick={() => {
-                                  if (confirm(isAr ? 'حذف هذا المصطلح؟' : 'Delete this term?')) {
+                                  if (confirm(t('adminContentStandards.glossary.confirmDelete'))) {
                                     deleteTermMutation.mutate(term.id);
                                   }
                                 }}
                                 disabled={deleteTermMutation.isPending}
+                                aria-label={t('adminContentStandards.glossary.deleteNamed', { name: term.term_en })}
                                 className="text-red-600 hover:text-red-700 disabled:opacity-50"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -426,12 +457,14 @@ export default function AdminContentStandards() {
               <Card>
                 <CardHeader>
                   <div className="flex flex-col sm:flex-row justify-between gap-4">
-                    <CardTitle className="text-lg">{isAr ? 'المفاهيم' : 'Concepts'}</CardTitle>
+                    <CardTitle className="text-lg">{t('adminContentStandards.concepts.title')}</CardTitle>
                     <div className="relative">
                       <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                       <input
                         type="text"
-                        placeholder={isAr ? 'بحث...' : 'Search concepts...'}
+                        dir="auto"
+                        placeholder={t('adminContentStandards.concepts.search')}
+                        aria-label={t('adminContentStandards.concepts.search')}
                         value={conceptSearch}
                         onChange={e => setConceptSearch(e.target.value)}
                         className="ps-9 pe-3 py-2 border rounded-lg text-sm bg-white dark:bg-gray-800 dark:border-gray-600 w-56"
@@ -443,17 +476,17 @@ export default function AdminContentStandards() {
                   {conceptsLoading ? (
                     <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-gray-400" /></div>
                   ) : concepts.length === 0 ? (
-                    <EmptyState message={isAr ? 'لا توجد مفاهيم' : 'No concepts found'} icon={Network} />
+                    <EmptyState message={t('adminContentStandards.concepts.empty')} icon={Network} />
                   ) : (
                     <div className="overflow-x-auto">
                       <table className="w-full text-sm">
                         <thead>
                           <tr className="border-b dark:border-gray-700">
-                            <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">{isAr ? 'الإنجليزية' : 'Name (EN)'}</th>
-                            <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">{isAr ? 'العربية' : 'Name (AR)'}</th>
-                            <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">{isAr ? 'المجال' : 'Domain'}</th>
-                            <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">{isAr ? 'الوصف' : 'Description'}</th>
-                            <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">{isAr ? 'الإجراءات' : 'Actions'}</th>
+                            <th className={th}>{t('adminContentStandards.cols.nameEn')}</th>
+                            <th className={th}>{t('adminContentStandards.cols.nameAr')}</th>
+                            <th className={th}>{t('adminContentStandards.cols.domain')}</th>
+                            <th className={th}>{t('adminContentStandards.cols.description')}</th>
+                            <th className={th}>{t('adminContentStandards.cols.actions')}</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -464,18 +497,19 @@ export default function AdminContentStandards() {
                               animate={{ opacity: 1 }}
                               className="border-b dark:border-gray-700/50 hover:bg-gray-50 dark:hover:bg-gray-800/50"
                             >
-                              <td className="py-3 px-2 font-medium text-gray-900 dark:text-white">{concept.name_en}</td>
-                              <td className="py-3 px-2 text-gray-700 dark:text-gray-300" dir="rtl">{concept.name_ar || '—'}</td>
-                              <td className="py-3 px-2 text-xs text-gray-500">{concept.domain_name || '—'}</td>
-                              <td className="py-3 px-2 text-xs text-gray-500 max-w-[200px] truncate">{concept.description || '—'}</td>
+                              <td className="py-3 px-2 font-medium text-gray-900 dark:text-white"><Bdi dir="ltr">{concept.name_en}</Bdi></td>
+                              <td className="py-3 px-2 text-gray-700 dark:text-gray-300"><Bdi dir="rtl">{concept.name_ar || '—'}</Bdi></td>
+                              <td className="py-3 px-2 text-xs text-gray-500"><Bdi>{concept.domain_name || '—'}</Bdi></td>
+                              <td className="py-3 px-2 text-xs text-gray-500 max-w-[200px] truncate"><Bdi>{concept.description || '—'}</Bdi></td>
                               <td className="py-3 px-2">
                                 <button
                                   onClick={() => {
-                                    if (confirm(isAr ? 'حذف هذا المفهوم؟' : 'Delete this concept?')) {
+                                    if (confirm(t('adminContentStandards.concepts.confirmDelete'))) {
                                       deleteConceptMutation.mutate(concept.id);
                                     }
                                   }}
                                   disabled={deleteConceptMutation.isPending}
+                                  aria-label={t('adminContentStandards.concepts.deleteNamed', { name: concept.name_en })}
                                   className="text-red-600 hover:text-red-700 disabled:opacity-50"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
@@ -494,17 +528,17 @@ export default function AdminContentStandards() {
               {relations.length > 0 && (
                 <Card>
                   <CardHeader>
-                    <CardTitle className="text-lg">{isAr ? 'العلاقات بين المفاهيم' : 'Concept Relationships'}</CardTitle>
+                    <CardTitle className="text-lg">{t('adminContentStandards.relations.title')}</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <div className="overflow-x-auto">
                       <table className="w-full text-sm">
                         <thead>
                           <tr className="border-b dark:border-gray-700">
-                            <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">{isAr ? 'المصدر' : 'Source'}</th>
-                            <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">{isAr ? 'العلاقة' : 'Relation'}</th>
-                            <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">{isAr ? 'الهدف' : 'Target'}</th>
-                            <th className="text-start py-3 px-2 font-medium text-gray-500 dark:text-gray-400">{isAr ? 'القوة' : 'Strength'}</th>
+                            <th className={th}>{t('adminContentStandards.cols.source')}</th>
+                            <th className={th}>{t('adminContentStandards.cols.relation')}</th>
+                            <th className={th}>{t('adminContentStandards.cols.target')}</th>
+                            <th className={th}>{t('adminContentStandards.cols.strength')}</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -515,19 +549,19 @@ export default function AdminContentStandards() {
                               animate={{ opacity: 1 }}
                               className="border-b dark:border-gray-700/50"
                             >
-                              <td className="py-3 px-2 font-medium text-gray-900 dark:text-white">{rel.source_name}</td>
+                              <td className="py-3 px-2 font-medium text-gray-900 dark:text-white"><Bdi>{rel.source_name}</Bdi></td>
                               <td className="py-3 px-2">
                                 <Badge variant="outline" className={REL_COLORS[rel.relationship_type] || 'bg-gray-100 text-gray-700'}>
-                                  {rel.relationship_type}
+                                  <Bdi>{relationLabel(rel.relationship_type)}</Bdi>
                                 </Badge>
                               </td>
-                              <td className="py-3 px-2 font-medium text-gray-900 dark:text-white">{rel.target_name}</td>
+                              <td className="py-3 px-2 font-medium text-gray-900 dark:text-white"><Bdi>{rel.target_name}</Bdi></td>
                               <td className="py-3 px-2">
                                 <div className="flex items-center gap-2">
                                   <div className="w-12 h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
                                     <div className="h-full bg-teal-600 rounded-full" style={{ width: `${rel.strength * 100}%` }} />
                                   </div>
-                                  <span className="text-xs text-gray-500">{rel.strength}</span>
+                                  <span className="text-xs text-gray-500"><Bdi dir="ltr">{fmtNumber(rel.strength, lang)}</Bdi></span>
                                 </div>
                               </td>
                             </motion.tr>

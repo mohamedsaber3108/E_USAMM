@@ -1,0 +1,76 @@
+{
+  "b2": {
+    "title": "Program builder",
+    "subtitle": "Make a program in five steps. Everything the AI writes is a draft. Nothing is published and no price is set here.",
+    "loading": "Loading...",
+    "off": "The program builder is switched off.",
+    "forbidden": "You may not use the program builder.",
+    "error": "Something went wrong. Please try again.",
+    "stepsLabel": "Steps",
+    "stepOf": "Step {{n}} of {{total}}",
+    "steps": {
+      "brief": "Brief",
+      "outline": "Outline",
+      "sessions": "Session jobs",
+      "price": "Price band",
+      "cost": "Cost"
+    },
+    "back": "Back",
+    "next": "Next",
+    "brief": {
+      "title": "Program title",
+      "audience": "Who is it for",
+      "goal": "What should learners reach",
+      "level": "Level",
+      "language": "Language",
+      "sessionCount": "Number of sessions",
+      "levels": {
+        "beginner": "Beginner",
+        "intermediate": "Intermediate",
+        "advanced": "Advanced"
+      },
+      "languages": {
+        "en": "English",
+        "ar": "Arabic"
+      },
+      "save": "Save brief",
+      "saved": "Brief saved as job {{id}}.",
+      "needTitle": "Enter a title."
+    },
+    "outline": {
+      "make": "Ask the AI for an outline draft",
+      "again": "Make another draft",
+      "draft": "Draft. Not published.",
+      "empty": "No outline yet.",
+      "keep": "Keep this draft and continue",
+      "kept": "Draft kept. You can continue.",
+      "session": "Session {{n}}"
+    },
+    "sessions": {
+      "start": "Start the session jobs",
+      "refresh": "Refresh",
+      "queued": "{{count}} session jobs queued.",
+      "empty": "No session jobs yet.",
+      "status": "Status",
+      "fixNeeded": "Needs a fix before use.",
+      "note": "Each job writes a draft deck. Decks that fail the quality check wait for a fix."
+    },
+    "price": {
+      "ask": "Ask the AI to explain a price band",
+      "none": "No price band yet.",
+      "range": "Suggested band: {{low}} to {{high}} {{currency}}",
+      "note": "A suggestion only. The price is set by an admin outside this page. Nothing is applied here.",
+      "notApplied": "Not applied"
+    },
+    "cost": {
+      "tokensIn": "Tokens in",
+      "tokensOut": "Tokens out",
+      "total": "Total cost (USD, estimate)",
+      "unknown": "Unknown",
+      "knownPart": "Known part: {{usd}}",
+      "step": "Step",
+      "empty": "No AI calls logged yet.",
+      "refresh": "Refresh"
+    }
+  }
+}
