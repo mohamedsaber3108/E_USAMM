@@ -5,11 +5,13 @@ import { aiCoachApi, CourseSuggestion } from '@/api';
 import { useTranslation } from 'react-i18next';
 import { Sparkles, ArrowRight } from 'lucide-react';
 import { MasarCharacterFull } from '@/components/MasarCharacterFull';
+import { useSaveData } from '@/lib/dataSaver';
 
 export default function MasarSuggestions() {
   const { t, i18n } = useTranslation();
   const { isAuthenticated } = useAuth();
   const isArabic = i18n.language === 'ar';
+  const saveData = useSaveData();
 
   const { data: suggestions, isLoading, error } = useQuery({
     queryKey: ['masar-suggestions'],
@@ -48,14 +50,17 @@ export default function MasarSuggestions() {
         </div>
 
         <div className="flex items-center gap-6 relative z-10">
-          <div className="flex-shrink-0">
-            <MasarCharacterFull
-              size={100}
-              expression="encouraging"
-              pose="pointing"
-              animated={true}
-            />
-          </div>
+          {/* WT-22: Save data skips the heavy character art and its wrapper; the text and link stay. */}
+          {!saveData && (
+            <div className="flex-shrink-0">
+              <MasarCharacterFull
+                size={100}
+                expression="encouraging"
+                pose="pointing"
+                animated={true}
+              />
+            </div>
+          )}
           <div className="flex-1">
             <h2 className="text-xl font-bold mb-2 text-gray-900 dark:text-white">
               {isArabic ? 'اختيارات مسار لك ✨' : 'Masar Suggestions ✨'}
@@ -91,8 +96,11 @@ export default function MasarSuggestions() {
             className="group block bg-gray-50 dark:bg-gray-700 rounded-lg overflow-hidden hover:shadow-md transition"
           >
             <div className="aspect-video bg-gradient-to-br from-teal-600 to-teal-800 flex items-center justify-center text-white/60 text-2xl font-bold">
-              {course.thumbnail ? (
+              {course.thumbnail && !saveData ? (
                 <img src={course.thumbnail} alt="" className="w-full h-full object-cover" />
+              ) : course.thumbnail ? (
+                // WT-22: save data swapped the picture for the letter; hide it so the link name is unchanged.
+                <span aria-hidden="true">{course.title.charAt(0)}</span>
               ) : (
                 course.title.charAt(0)
               )}

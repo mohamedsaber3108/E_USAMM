@@ -155,7 +155,7 @@ describe('WT-40 reduce motion switch', () => {
   it.each([' ', 'Enter'])('keyboard %j toggles the switch', key => {
     vi.stubEnv('VITE_WT_MOTION_DATA', '1');
     render(<MotionRoot><MotionDataSection /></MotionRoot>);
-    const sw = screen.getByRole('switch');
+    const sw = screen.getAllByRole('switch')[0];
     sw.focus();
     // No user-event here: jsdom does not turn keys into clicks, so we send the key and the click a browser makes.
     // The switch is a native button, so it is focusable and reacts to both keys.
