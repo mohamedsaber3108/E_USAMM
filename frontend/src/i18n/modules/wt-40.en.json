@@ -1,0 +1,9 @@
+{
+  "wt40": {
+    "title": "Motion and data",
+    "reduceMotion": {
+      "label": "Reduce motion",
+      "help": "Turns off moving backgrounds, loops, confetti, zoom and slide effects. Short fades stay. Your device setting for less motion always applies too."
+    }
+  }
+}
