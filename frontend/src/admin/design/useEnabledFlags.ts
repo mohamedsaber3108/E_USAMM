@@ -25,7 +25,12 @@ export function resetCertRulesProbe() {
   certProbe = null;
   decksProbe = null;
   assignmentsProbe = null;
+  builderProbe = null;
 }
+
+// B2: PROGRAM_BUILDER_ENABLED is also a server setting. Its staff API answers 404 while off.
+const BUILDER_FLAG = 'PROGRAM_BUILDER_ENABLED';
+let builderProbe: Promise<string[]> | null = null;
 
 /** Flag keys the server reports as on (admin feature-flags list). On any error: every flag is off. */
 export function useEnabledFlags(enabled = true): EnabledFlags {
@@ -42,6 +47,10 @@ export function useEnabledFlags(enabled = true): EnabledFlags {
       .then(() => adminApi.decksProbe())
       .then(() => [DECKS_FLAG], () => [] as string[]);
     const certRules = certProbe;
+    builderProbe ??= Promise.resolve()
+      .then(() => adminApi.builderProbe())
+      .then(() => [BUILDER_FLAG], () => [] as string[]);
+    const builder = builderProbe;
     assignmentsProbe ??= Promise.resolve()
       .then(() => adminApi.assignmentsProbe())
       .then(() => [ASSIGNMENTS_FLAG], () => [] as string[]);
@@ -50,7 +59,7 @@ export function useEnabledFlags(enabled = true): EnabledFlags {
     Promise.resolve()
       .then(() => adminApi.featureFlags.list())
       .then(async (res) => {
-        const extra = [...(await certRules), ...(await decks), ...(await assignments)];
+        const extra = [...(await certRules), ...(await decks), ...(await assignments), ...(await builder)];
         if (alive) setOn([...res.data.modules.filter((m) => m.enabled).map((m) => m.key.toUpperCase()), ...extra]);
       })
       .catch(() => {
