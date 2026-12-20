@@ -60,6 +60,7 @@ export const NAV_ITEM_KEYS: Record<string, string> = {
   opsPeopleImport: 'adminNav.items.opsPeopleImport',
   opsCampaigns: 'adminNav.items.opsCampaigns',
   opsFunnels: 'adminNav.items.opsFunnels',
+  gradingQueue: 'adminNav.items.gradingQueue',
   certApproval: 'adminNav.items.certApproval',
   certOverview: 'adminNav.items.certOverview',
   decks: 'adminNav.items.decks',

@@ -725,7 +725,8 @@
       "opsFunnels": "Funnels and activity",
       "accessRoles": "Roles",
       "accessDirectory": "People directory",
-      "accessExport": "Learner export"
+      "accessExport": "Learner export",
+      "gradingQueue": "Grading queue"
     }
   },
   "discussions": {

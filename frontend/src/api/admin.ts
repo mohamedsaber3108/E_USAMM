@@ -533,6 +533,13 @@ export const adminApi = {
 
   // E6: answers 404 while DECKS_ENABLED is off (a setting, not a module switch).
   decksProbe: () => client.get('/decks/admin/decks/', { params: { status: 'draft', q: '-' } }),
+  // WG-1: PROGRAMS_ASSIGNMENTS_ENABLED is a setting too. Its queue is per cohort, so read the caller's first
+  // cohort, then its queue: 404 (flag off), 403 (no grading role) or no cohort all reject, so the entry stays hidden.
+  assignmentsProbe: async () => {
+    const { data } = await client.get<{ results: { id: number }[] }>('/programs/admin/instructor/cohorts/');
+    if (!data.results.length) throw new Error('no cohort');
+    return client.get(`/programs/admin/cohorts/${data.results[0].id}/grading-queue/`);
+  },
 
   featureFlags: {
     list: () => client.get<FeatureFlagsResponse>('/admin/feature-flags/'),

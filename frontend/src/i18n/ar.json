@@ -756,7 +756,8 @@
       "opsFunnels": "المسارات والنشاط",
       "accessRoles": "الأدوار",
       "accessDirectory": "دليل الأشخاص",
-      "accessExport": "تصدير المتعلمين"
+      "accessExport": "تصدير المتعلمين",
+      "gradingQueue": "طابور التصحيح"
     }
   },
   "discussions": {
