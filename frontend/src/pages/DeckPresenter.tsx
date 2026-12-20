@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import SEO from '@/components/SEO';
 import { decksApi, type DeckPresent } from '@/api/decks';
+import DeckOfflineControl from '@/components/decks/DeckOfflineControl';
 import DeckCardStage, { cardTitle, type DeckLang } from '@/components/decks/DeckCardStage';
 import { formatClock, useDeckPosition, useElapsed } from '@/components/decks/useDeckPosition';
 
@@ -110,6 +111,7 @@ function ScreenView({ id, deck }: { id: number; deck: DeckPresent }) {
       <header className="flex items-center justify-between gap-2 text-sm">
         <span role="status" aria-live="polite" data-testid="card-status">{t('decks.cardOf', { n: index + 1, total })}</span>
         {showTimer && <span data-testid="screen-timer">{formatClock(seconds)}</span>}
+        <DeckOfflineControl deck={deck} />
         <Link className="underline min-h-11 inline-flex items-center" to={`/present/${id}/console`}>{t('decks.openConsole')}</Link>
       </header>
       <section aria-labelledby="deck-card-title" className="space-y-4 max-w-4xl mx-auto text-lg">
@@ -153,6 +155,7 @@ function ConsoleView({ id, deck }: { id: number; deck: DeckPresent }) {
       <header className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-xl font-semibold">{title}</h1>
         <span role="status" aria-live="polite" data-testid="card-status">{t('decks.cardOf', { n: index + 1, total })}</span>
+        <DeckOfflineControl deck={deck} />
         <Link className="underline min-h-11 inline-flex items-center" to={`/present/${id}`}>{t('decks.openPresenter')}</Link>
       </header>
 

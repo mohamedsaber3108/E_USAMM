@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Loader2, ToggleRight, AlertTriangle, TriangleAlert } from 'lucide-react';
 import LaunchStateCard from '@/components/admin/LaunchStateCard';
 import { useAdminGuard, AdminPageHeader, AdminLoadingSkeleton } from '@/components/admin/AdminShared';
+import { Bdi } from '@/components/ui/Bdi';
 
 // Known groups, in page order. A module in any other group is shown under "other".
 const GROUPS = ['learn', 'practice', 'guidance', 'progress', 'discover'] as const;
@@ -89,6 +90,14 @@ export default function AdminFeatureFlags() {
   const rows: FeatureFlagModule[] = data?.modules ?? [];
   const offCount = rows.filter((r) => !r.enabled).length;
   const fmt = (iso: string) => new Date(iso).toLocaleString(i18n.language?.startsWith('ar') ? 'ar-EG' : 'en-US');
+  const groupLabels: Record<(typeof SHOWN_GROUPS)[number], string> = {
+    learn: t('adminFeatureFlags.groups.learn'),
+    practice: t('adminFeatureFlags.groups.practice'),
+    guidance: t('adminFeatureFlags.groups.guidance'),
+    progress: t('adminFeatureFlags.groups.progress'),
+    discover: t('adminFeatureFlags.groups.discover'),
+    other: t('adminFeatureFlags.groups.other'),
+  };
   const inputClass =
     'w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-sm text-start';
 
@@ -190,7 +199,7 @@ export default function AdminFeatureFlags() {
             return (
               <section key={group} aria-labelledby={`ff-group-${group}`}>
                 <h2 id={`ff-group-${group}`} className="mb-3 text-xl font-semibold text-gray-900 dark:text-white text-start">
-                  {t(`adminFeatureFlags.groups.${group}`)}
+                  {groupLabels[group]}
                 </h2>
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   {items.map((row) => {
@@ -220,7 +229,7 @@ export default function AdminFeatureFlags() {
                           {row.updated_at && (
                             <p className="text-xs text-gray-500 dark:text-gray-400">
                               {t('adminFeatureFlags.lastChange')}: <bdi>{fmt(row.updated_at)}</bdi>
-                              {row.reason && <> — <span className="break-words">{row.reason}</span></>}
+                              {row.reason && <> — <Bdi className="break-words">{row.reason}</Bdi></>}
                             </p>
                           )}
                           {!row.wired && (
@@ -247,7 +256,7 @@ export default function AdminFeatureFlags() {
                               type="button"
                               id={`ff-toggle-${row.key}`}
                               data-testid={`toggle-${row.key}`}
-                              aria-label={t(row.enabled ? 'adminFeatureFlags.turnOffKey' : 'adminFeatureFlags.turnOnKey', { key: row.key })}
+                              aria-label={row.enabled ? t('adminFeatureFlags.turnOffKey', { key: row.key }) : t('adminFeatureFlags.turnOnKey', { key: row.key })}
                               disabled={!canEdit || save.isPending || editing !== null}
                               onClick={() => startEdit(row.key)}
                               className="px-3 py-1.5 text-sm rounded-md bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 disabled:opacity-50"
@@ -257,7 +266,7 @@ export default function AdminFeatureFlags() {
                             <button
                               type="button"
                               data-testid={`kill-${row.key}`}
-                              aria-label={t(row.kill_switch ? 'adminFeatureFlags.killReleaseKey' : 'adminFeatureFlags.killOnKey', { key: row.key })}
+                              aria-label={row.kill_switch ? t('adminFeatureFlags.killReleaseKey', { key: row.key }) : t('adminFeatureFlags.killOnKey', { key: row.key })}
                               disabled={!canEdit || save.isPending || editing !== null}
                               onClick={() => startEdit(row.key, true)}
                               className="px-3 py-1.5 text-sm rounded-md bg-red-50 text-red-800 dark:bg-red-900/30 dark:text-red-200 hover:bg-red-100 dark:hover:bg-red-900/50 disabled:opacity-50"

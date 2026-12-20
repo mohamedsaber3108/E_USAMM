@@ -11,7 +11,7 @@ Full list with rejected options: `THIRD_PARTY_LICENSES.md`.
 
 | Package | Version | Published | Licence | Why | Alternative |
 |---|---|---|---|---|---|
-| fsrs (py-fsrs), no `[optimizer]` extra, P27-02 | TODO | not checked | MIT (TODO verify) | FSRS scheduler, server owns due dates | own SM-2 |
+| fsrs (py-fsrs), no `[optimizer]` extra, P27-02 (J02) | 6.3.4 (pinned `==` in `backend/pyproject.toml`) | approved by chat-3; 7-day check by the Lead (no network here) | MIT (read from wheel metadata); requires only typing-extensions | FSRS scheduler, server owns due dates | own SM-2 |
 | h5p-standalone, P27-08b | TODO | not checked | MIT player (content has own licences) | play H5P in a sandboxed iframe | full H5P server |
 | inkjs (runtime only), P27-09 | TODO | not checked | MIT (TODO verify) | run ink stories | none |
 | vitest-axe (dev), P27-07a | not used | n/a | MIT (TODO verify) | rejected by chat-3 12-15: use axe-core directly | axe-core 4.14.1 |

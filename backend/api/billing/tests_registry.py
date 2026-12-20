@@ -6,7 +6,7 @@ from django.core.management import call_command
 from django.test import TestCase
 
 from .models import FeatureDefinition, Package, PackageFeature
-from .seed_registry import ALIASES, FREE_PACKAGE_CODE, P27_KEYS, REGISTRY, W1_KEYS
+from .seed_registry import ALIASES, FREE_PACKAGE_CODE, P27_KEYS, REGISTRY, W1_KEYS, W2_KEYS
 
 PACK = Path(__file__).resolve().parents[3] / "docs" / "kiro-pack" / "P13B_ENTITLEMENT_ENGINE.md"
 KEY = re.compile(r"`([a-z_]+(?:\.[a-z_]+)+)`")
@@ -47,7 +47,7 @@ class RegistrySeedTests(TestCase):
         # ops.mailboxes_max comes from the P20 pack (02_P20 A2/A7), not the P13B tables.
         # P27 keys come from plan P27-PLAN section 4, not the P13B tables.
         # W1 keys (REG-1) come from the P19, P20 and P21 packs, not the P13B tables.
-        self.assertEqual({r[0] for r in REGISTRY} - {"ops.mailboxes_max"} - set(P27_KEYS) - set(W1_KEYS), pack_keys())
+        self.assertEqual({r[0] for r in REGISTRY} - {"ops.mailboxes_max"} - set(P27_KEYS) - set(W1_KEYS) - set(W2_KEYS), pack_keys())
 
     def test_p27_keys_seeded_with_safe_defaults(self):
         seed()
@@ -70,6 +70,18 @@ class RegistrySeedTests(TestCase):
             self.assertTrue(all(v is False for v in values), key)
         seed()  # idempotent
         self.assertEqual(FeatureDefinition.objects.filter(key__in=W1_KEYS).count(), len(W1_KEYS))
+
+    def test_w2_keys_seeded_off_for_every_package(self):
+        seed()
+        for key in W2_KEYS:
+            row = FeatureDefinition.objects.get(key=key)
+            self.assertEqual(row.value_type, "bool", key)
+            self.assertIs(row.default_value, False, key)
+            values = [pf.value for pf in PackageFeature.objects.filter(feature=row)]
+            self.assertTrue(values, key)
+            self.assertTrue(all(v is False for v in values), key)
+        seed()  # idempotent
+        self.assertEqual(FeatureDefinition.objects.filter(key__in=W2_KEYS).count(), len(W2_KEYS))
 
     def test_mailboxes_max_is_seeded_int(self):
         seed()

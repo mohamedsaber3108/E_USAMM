@@ -473,6 +473,11 @@ export const adminApi = {
       client.post<UserGrant>(`/admin/users/${userId}/grants/`, data),
     revokeGrant: (userId: number, grantId: number) =>
       client.post<UserGrant>(`/admin/users/${userId}/grants/${grantId}/revoke/`, {}),
+    // P24-A2 T5: tags and bulk actions (server flag USERS_BULK_ENABLED). 202 = a second person must approve.
+    tags: () => client.get<{ results: { id: number; name: string; users: number }[] }>('/admin/users/tags/'),
+    bulk: (data: { action: string; user_ids: number[]; params?: Record<string, unknown>; reason?: string }) =>
+      client.post<{ affected?: number; requested?: number; approval_required?: boolean; approval_id?: number }>(
+        '/admin/users/bulk/', data),
   },
 
   // ── People import (api/people). Staff only; the server also needs PEOPLE_IMPORT_ENABLED. ──
@@ -486,6 +491,9 @@ export const adminApi = {
       }
       return client.post<PeopleImportBatch>('/admin/import/batches/', { text: src.text ?? '' });
     },
+    /** My finished batches that can still be undone (24 hours). Counts only, no rows. */
+    undoable: () =>
+      client.get<{ results: (PeopleImportBatch & { committed_at: string | null })[] }>('/admin/import/batches/'),
     batch: (id: number) =>
       client.get<PeopleImportBatch>(`/admin/import/batches/${id}/`, { params: { rows: 1 } }),
     fixRow: (id: number, rowNo: number, fields: Record<string, string>) =>

@@ -918,8 +918,11 @@ class AdminUsersView(APIView):
         from django.db.models import Q
 
         User = get_user_model()
-        page = int(request.query_params.get('page', 1))
-        page_size = min(int(request.query_params.get('page_size', 20)), 100)
+        # Bad or huge page values fall back to the defaults (page 1, 20 rows); page size is capped at 100.
+        from api.users import bulk as users_bulk
+        page = users_bulk.ascii_number(request.query_params.get('page', '1'), 1, 1000000) or 1
+        page_size = users_bulk.ascii_number(request.query_params.get('page_size', '20'), 1, 10**9) or 20
+        page_size = min(page_size, 100)
         search = request.query_params.get('search', '').strip()
 
         qs = User.objects.select_related('profile').all().order_by('-date_joined')
@@ -938,13 +941,18 @@ class AdminUsersView(APIView):
                 qs = qs.filter(email__iexact=search)
 
         # P24-A2: tag filter and tag names, only while USERS_BULK_ENABLED is on (default off).
-        from api.users import bulk as users_bulk
         with_tags = users_bulk.enabled()
         tag = request.query_params.get('tag', '').strip()
         if with_tags and tag:
-            if not tag.isdigit():
-                return Response(staff_codes.with_code({'error': 'tag must be a tag id'}, "error", "admin_ai.invalid_request"), status=status.HTTP_400_BAD_REQUEST)
-            qs = qs.filter(tag_links__tag_id=int(tag))
+            tag_id = users_bulk.ascii_number(tag, 1, users_bulk.MAX_ID)
+            if tag_id is None:
+                return Response(staff_codes.with_code({'error': 'tag must be a tag id (a whole number, 1 to 2147483647)'}, "error", "admin_ai.invalid_request"), status=status.HTTP_400_BAD_REQUEST)
+            qs = qs.filter(tag_links__tag_id=tag_id)
+        if with_tags:
+            try:
+                qs = users_bulk.filter_users(qs, request.query_params)
+            except users_bulk.BulkRefused as exc:
+                return Response(staff_codes.with_code({'error': str(exc)}, "error", "admin_ai.invalid_request"), status=status.HTTP_400_BAD_REQUEST)
 
         total = qs.count()
         start = (page - 1) * page_size

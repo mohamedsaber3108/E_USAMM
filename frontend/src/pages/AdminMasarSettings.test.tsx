@@ -10,10 +10,23 @@ import ar from '@/i18n/ar.json';
 
 let lang = 'en';
 
-vi.mock('react-i18next', () => ({
-  initReactI18next: { type: '3rdParty', init: () => {} },
-  useTranslation: () => ({ t: (k: string) => k, i18n: { language: lang } }),
-}));
+// t() reads the real side files (ar7c), so the test sees the text the admin sees.
+vi.mock('react-i18next', async () => {
+  const sideEn = (await import('@/i18n/modules/ar7c.en.json')).default as Record<string, unknown>;
+  const sideAr = (await import('@/i18n/modules/ar7c.ar.json')).default as Record<string, unknown>;
+  const look = (tree: Record<string, unknown>, key: string) =>
+    key.split('.').reduce<unknown>((n, p) => (n && typeof n === 'object' ? (n as Record<string, unknown>)[p] : undefined), tree);
+  return {
+    initReactI18next: { type: '3rdParty', init: () => {} },
+    useTranslation: () => ({
+      t: (k: string) => {
+        const v = look(lang === 'ar' ? sideAr : sideEn, k);
+        return typeof v === 'string' ? v : k;
+      },
+      i18n: { language: lang },
+    }),
+  };
+});
 vi.mock('@/components/SEO', () => ({ default: () => null }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/contexts/AuthContext', () => ({
@@ -76,6 +89,11 @@ describe('AdminMasarSettings', () => {
     const { container } = show();
     expect(await screen.findByText(/دبلوم التسويق \/ Spring/)).toBeTruthy();
     expect(container.firstElementChild?.getAttribute('dir')).toBe('rtl');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('مسار في البرامج');
+    expect(screen.getByText('الحد اليومي')).toBeTruthy();
+    fireEvent.click(screen.getByText(/دبلوم التسويق/));
+    expect(screen.getByLabelText('دور المدرّس')).toBeTruthy();
+    expect(screen.getByText('حفظ')).toBeTruthy();
   });
 
   it('says so when cohorts are off (404)', async () => {

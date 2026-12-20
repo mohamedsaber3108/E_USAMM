@@ -16,10 +16,29 @@ W1_FLAGS = (
     "ADMIN_LANGUAGE_ENABLED",
 )
 
+# REG-2 (wave W2).
+W2_FLAGS = (
+    "ADMIN_COPILOT_WRITE_ENABLED",
+    "WT_SW_ENABLED",
+    "WT_ERROR_BOUNDARY_ENABLED",
+    "WT_QUERY_RETRY_ENABLED",
+    "WT_LAZY_WIDGETS_ENABLED",
+    "WT_FAST_TRANSITIONS_ENABLED",
+)
+
+# REG-1b (wave W1 website-transformation items, PACK-BUILD-ADR section 12).
+W1_WT_FLAGS = (
+    "WT_SEO_SHELL_ENABLED",  # WT-02a, WT-02b
+    "WT_TYPE_SCALE_ENABLED",  # WT-05a
+    "WT_FONT_PRELOAD_ENABLED",  # WT-05b (real switch is build variable VITE_WT_FONT_PRELOAD)
+    "WT_SHARE_ASSETS_ENABLED",  # WT-08
+    "WT_BUTTON_CURSOR_ENABLED",  # WT-17
+)
+
 
 def flag_on(name):
     """True only when settings.<name> is exactly True. Unknown names are off."""
-    return name in W1_FLAGS and getattr(settings, name, False) is True
+    return name in W1_FLAGS + W1_WT_FLAGS + W2_FLAGS and getattr(settings, name, False) is True
 
 
 def campaign_send_effective():

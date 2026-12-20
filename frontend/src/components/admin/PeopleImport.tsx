@@ -26,6 +26,8 @@ const KNOWN_CODES = [
   'batch_frozen', 'bad_fix', 'bad_input', 'undo_not_committed', 'undo_window', 'invite_limit',
 ];
 
+const MAX_FILE_BYTES = 5 * 1024 * 1024;
+
 type T = (key: string, options?: Record<string, unknown>) => string;
 
 /** A message in the staff member's language. The server's English sentence is never shown. */
@@ -45,9 +47,11 @@ interface Props {
   /** Only a super admin may grant a module (same rule as the grants screen). */
   canGrant: boolean;
   onClose: () => void;
+  /** Called when a run finishes or is undone (the import page refreshes its undo list). */
+  onChanged?: () => void;
 }
 
-export default function PeopleImport({ canGrant, onClose }: Props) {
+export default function PeopleImport({ canGrant, onClose, onChanged }: Props) {
   const { t } = useTranslation();
   const tt = t as unknown as T;
   const [text, setText] = useState('');
@@ -85,6 +89,7 @@ export default function PeopleImport({ canGrant, onClose }: Props) {
   const refresh = async (id: number) => {
     const res = await adminApi.peopleImport.batch(id);
     setBatch(res.data);
+    if (res.data.status === 'committed' || res.data.status === 'undone') onChanged?.();
     return res.data;
   };
 
@@ -125,6 +130,21 @@ export default function PeopleImport({ canGrant, onClose }: Props) {
     } finally {
       setBusy(false);
     }
+  };
+
+  // Same limits as the server (5 MB; csv, tsv, txt, xlsx). The server checks again.
+  const pickFile = (input: HTMLInputElement) => {
+    const f = input.files?.[0] ?? null;
+    let bad = '';
+    if (f && !/\.(csv|tsv|txt|xlsx)$/i.test(f.name)) bad = t('peopleImport.error.fileType');
+    else if (f && f.size > MAX_FILE_BYTES) bad = t('peopleImport.error.fileSize');
+    if (bad) {
+      toast.error(bad);
+      input.value = '';
+      setFile(null);
+      return;
+    }
+    setFile(f);
   };
 
   const addSingle = () => {
@@ -250,7 +270,7 @@ export default function PeopleImport({ canGrant, onClose }: Props) {
           </label>
           <label className="block text-sm">
             {t('peopleImport.file')}
-            <input type="file" accept=".csv,.tsv,.txt,.xlsx" className={FIELD} onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+            <input type="file" accept=".csv,.tsv,.txt,.xlsx" className={FIELD} onChange={(e) => pickFile(e.target)} />
           </label>
           <button type="button" className={PRIMARY} onClick={check} disabled={busy || (!file && !text.trim())}>
             {t('peopleImport.check')}

@@ -1,7 +1,11 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import api from '../api/client';
+import { Bdi } from '@/components/ui/Bdi';
+import { DirIcon } from '@/components/ui/DirIcon';
+import { fmtNumber } from '@/lib/formatAdmin';
 import { useAdminGuard, AdminLoadingSkeleton } from '@/components/admin/AdminShared';
 import {
   Loader2,
@@ -83,6 +87,8 @@ type Step = 'form' | 'preview' | 'confirmed';
 
 export default function AdminSimulationGenerator() {
   const navigate = useNavigate();
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language;
   const { isLoading: authLoading, isAdmin } = useAdminGuard();
 
   const [config, setConfig] = useState<GenerationConfig>({
@@ -114,7 +120,7 @@ export default function AdminSimulationGenerator() {
       setPreview(response.data);
       setStep('preview');
     } catch (err: any) {
-      setError(err.response?.data?.error || 'Generation failed');
+      setError(err.response?.data?.error || t('adminSimGenerator.errors.generate'));
     } finally {
       setGenerating(false);
     }
@@ -132,7 +138,7 @@ export default function AdminSimulationGenerator() {
       setResult(response.data);
       setStep('confirmed');
     } catch (err: any) {
-      setError(err.response?.data?.error || 'Confirmation failed');
+      setError(err.response?.data?.error || t('adminSimGenerator.errors.confirm'));
     } finally {
       setConfirming(false);
     }
@@ -159,6 +165,21 @@ export default function AdminSimulationGenerator() {
     });
   };
 
+  const levelLabel = (v: string) => {
+    if (v === 'beginner') return t('adminSimGenerator.levels.beginner');
+    if (v === 'intermediate') return t('adminSimGenerator.levels.intermediate');
+    if (v === 'advanced') return t('adminSimGenerator.levels.advanced');
+    return v;
+  };
+
+  const inputModeLabel = (v: string) => {
+    if (v === 'choice') return t('adminSimGenerator.inputModes.choice');
+    if (v === 'text') return t('adminSimGenerator.inputModes.text');
+    if (v === 'ai_chat') return t('adminSimGenerator.inputModes.ai_chat');
+    if (v === 'mixed') return t('adminSimGenerator.inputModes.mixed');
+    return v;
+  };
+
   const scoreColor = (score: number, max: number) => {
     const pct = score / max;
     if (pct >= 0.7) return 'text-green-600 dark:text-green-400';
@@ -177,13 +198,13 @@ export default function AdminSimulationGenerator() {
           <div className="flex items-center gap-3 mb-8">
             <Sparkles className="w-8 h-8 text-purple-600" />
             <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
-              AI Simulation Generator
+              {t('adminSimGenerator.title')}
             </h1>
           </div>
 
           {/* Step indicator */}
           <div className="flex items-center gap-2 mb-8">
-            {(['Configure', 'Review', 'Done'] as const).map((label, i) => {
+            {([t('adminSimGenerator.steps.configure'), t('adminSimGenerator.steps.review'), t('adminSimGenerator.steps.done')] as const).map((label, i) => {
               const stepIdx = i;
               const currentIdx = step === 'form' ? 0 : step === 'preview' ? 1 : 2;
               const isActive = stepIdx === currentIdx;
@@ -218,44 +239,46 @@ export default function AdminSimulationGenerator() {
           {step === 'form' && (
             <div className="space-y-6">
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Domain *
+                <label htmlFor="sg-domain" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  {t('adminSimGenerator.form.domain')}
                 </label>
                 <select
+                  id="sg-domain"
                   value={config.domain}
                   onChange={(e) => setConfig({ ...config, domain: e.target.value })}
                   className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                 >
-                  <option value="">Select Domain</option>
-                  <option value="marketing">Marketing</option>
-                  <option value="ai-ml">AI & Machine Learning</option>
-                  <option value="programming">Programming</option>
-                  <option value="product">Product Management</option>
-                  <option value="design">UI/UX Design</option>
-                  <option value="business">Business</option>
-                  <option value="data">Data & Analytics</option>
-                  <option value="cybersecurity">Cybersecurity</option>
-                  <option value="soft-skills">Soft Skills</option>
+                  <option value="">{t('adminSimGenerator.form.selectDomain')}</option>
+                  <option value="marketing">{t('adminSimGenerator.domains.marketing')}</option>
+                  <option value="ai-ml">{t('adminSimGenerator.domains.aiMl')}</option>
+                  <option value="programming">{t('adminSimGenerator.domains.programming')}</option>
+                  <option value="product">{t('adminSimGenerator.domains.product')}</option>
+                  <option value="design">{t('adminSimGenerator.domains.design')}</option>
+                  <option value="business">{t('adminSimGenerator.domains.business')}</option>
+                  <option value="data">{t('adminSimGenerator.domains.data')}</option>
+                  <option value="cybersecurity">{t('adminSimGenerator.domains.cybersecurity')}</option>
+                  <option value="soft-skills">{t('adminSimGenerator.domains.softSkills')}</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Specialization *
+                <label htmlFor="sg-spec" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  {t('adminSimGenerator.form.specialization')}
                 </label>
                 <input
+                  id="sg-spec"
                   type="text"
                   value={config.specialization}
                   onChange={(e) => setConfig({ ...config, specialization: e.target.value })}
-                  placeholder="e.g., Performance Marketing, Prompt Engineering"
+                  placeholder={t('adminSimGenerator.form.specializationPlaceholder')}
                   className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Difficulty *
-                </label>
+                <span className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  {t('adminSimGenerator.form.difficulty')}
+                </span>
                 <div className="flex gap-4">
                   {(['beginner', 'intermediate', 'advanced'] as const).map((level) => (
                     <button
@@ -267,36 +290,37 @@ export default function AdminSimulationGenerator() {
                           : 'bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-white hover:bg-gray-300 dark:hover:bg-gray-600'
                       }`}
                     >
-                      {level.charAt(0).toUpperCase() + level.slice(1)}
+                      {levelLabel(level)}
                     </button>
                   ))}
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Simulation Type *
+                <label htmlFor="sg-type" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  {t('adminSimGenerator.form.simulationType')}
                 </label>
                 <select
+                  id="sg-type"
                   value={config.simulation_type}
                   onChange={(e) => setConfig({ ...config, simulation_type: e.target.value })}
                   className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                 >
-                  <option value="scenario">Decision Scenario</option>
-                  <option value="debug">Debug Challenge</option>
-                  <option value="incident">Incident Response</option>
-                  <option value="conversation">Negotiation/Conversation</option>
-                  <option value="campaign">Campaign Builder</option>
-                  <option value="case_study">Case Study</option>
-                  <option value="audit">Audit/Review</option>
-                  <option value="build">Build/Create</option>
+                  <option value="scenario">{t('adminSimGenerator.types.scenario')}</option>
+                  <option value="debug">{t('adminSimGenerator.types.debug')}</option>
+                  <option value="incident">{t('adminSimGenerator.types.incident')}</option>
+                  <option value="conversation">{t('adminSimGenerator.types.conversation')}</option>
+                  <option value="campaign">{t('adminSimGenerator.types.campaign')}</option>
+                  <option value="case_study">{t('adminSimGenerator.types.caseStudy')}</option>
+                  <option value="audit">{t('adminSimGenerator.types.audit')}</option>
+                  <option value="build">{t('adminSimGenerator.types.build')}</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Learning Objectives *
-                </label>
+                <span className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  {t('adminSimGenerator.form.objectives')}
+                </span>
                 {config.learning_objectives.map((obj, idx) => (
                   <div key={idx} className="flex gap-2 mb-2">
                     <input
@@ -307,7 +331,8 @@ export default function AdminSimulationGenerator() {
                         newObjs[idx] = e.target.value;
                         setConfig({ ...config, learning_objectives: newObjs });
                       }}
-                      placeholder="e.g., Evaluate marketing metrics and optimize campaigns"
+                      placeholder={t('adminSimGenerator.form.objectivePlaceholder')}
+                      aria-label={t('adminSimGenerator.form.objectiveN', { n: fmtNumber(idx + 1, lang) })}
                       className="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                     />
                     {idx === config.learning_objectives.length - 1 && (
@@ -318,6 +343,7 @@ export default function AdminSimulationGenerator() {
                             learning_objectives: [...config.learning_objectives, ''],
                           })
                         }
+                        aria-label={t('adminSimGenerator.form.addObjective')}
                         className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium"
                       >
                         +
@@ -328,14 +354,15 @@ export default function AdminSimulationGenerator() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Scenario Context (optional)
+                <label htmlFor="sg-context" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  {t('adminSimGenerator.form.context')}
                 </label>
                 <textarea
+                  id="sg-context"
                   value={config.scenario_context}
                   onChange={(e) => setConfig({ ...config, scenario_context: e.target.value })}
                   rows={4}
-                  placeholder="Provide additional context for the scenario (company type, industry, constraints, etc.)"
+                  placeholder={t('adminSimGenerator.form.contextPlaceholder')}
                   className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                 />
               </div>
@@ -354,12 +381,12 @@ export default function AdminSimulationGenerator() {
                 {generating ? (
                   <>
                     <Loader2 className="w-6 h-6 animate-spin" />
-                    Generating & Scoring...
+                    {t('adminSimGenerator.form.generating')}
                   </>
                 ) : (
                   <>
                     <Sparkles className="w-6 h-6" />
-                    Generate Preview
+                    {t('adminSimGenerator.form.generate')}
                   </>
                 )}
               </motion.button>
@@ -373,7 +400,7 @@ export default function AdminSimulationGenerator() {
                   <AlertTriangle className="w-5 h-5 text-red-600 mt-0.5" />
                   <div className="flex-1">
                     <h3 className="font-semibold text-red-900 dark:text-red-200 mb-1">
-                      Generation Failed
+                      {t('adminSimGenerator.errors.failedTitle')}
                     </h3>
                     <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
                   </div>
@@ -393,14 +420,14 @@ export default function AdminSimulationGenerator() {
                 onClick={handleBack}
                 className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
               >
-                <ArrowLeft className="w-4 h-4" />
-                Back to form
+                <DirIcon><ArrowLeft className="w-4 h-4" /></DirIcon>
+                {t('adminSimGenerator.preview.backToForm')}
               </button>
 
               {/* Title & description */}
               <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-5">
                 <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-1">
-                  {preview.title}
+                  <Bdi>{preview.title}</Bdi>
                 </h2>
                 {preview.title_ar && (
                   <p className="text-lg text-gray-600 dark:text-gray-400 mb-3" dir="rtl">
@@ -408,18 +435,18 @@ export default function AdminSimulationGenerator() {
                   </p>
                 )}
                 <p className="text-gray-700 dark:text-gray-300 text-sm">
-                  {preview.description}
+                  <Bdi>{preview.description}</Bdi>
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2 text-xs">
                   <span className="px-2 py-1 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded">
-                    {preview.phases_count} phases
+                    {t('adminSimGenerator.preview.phasesCount', { n: fmtNumber(preview.phases_count, lang) })}
                   </span>
                   <span className="px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded">
-                    {preview.endings_count} endings
+                    {t('adminSimGenerator.preview.endingsCount', { n: fmtNumber(preview.endings_count, lang) })}
                   </span>
                   {preview.learner_role && (
                     <span className="px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded">
-                      Role: {preview.learner_role}
+                      {t('adminSimGenerator.preview.role')}: <Bdi>{preview.learner_role}</Bdi>
                     </span>
                   )}
                 </div>
@@ -441,12 +468,12 @@ export default function AdminSimulationGenerator() {
                   )}
                   <div>
                     <h3 className="font-bold text-gray-900 dark:text-white">
-                      Quality Score: {preview.quality.total_score}/115
+                      {t('adminSimGenerator.quality.score')}: <Bdi dir="ltr">{fmtNumber(preview.quality.total_score, lang)}/{fmtNumber(115, lang)}</Bdi>
                     </h3>
                     <p className="text-sm text-gray-600 dark:text-gray-400">
                       {preview.quality.passed
-                        ? 'Passes minimum threshold'
-                        : `Below minimum (${preview.quality.min_score} required)`}
+                        ? t('adminSimGenerator.quality.passes')
+                        : t('adminSimGenerator.quality.below', { n: fmtNumber(preview.quality.min_score, lang) })}
                     </p>
                   </div>
                 </div>
@@ -454,11 +481,11 @@ export default function AdminSimulationGenerator() {
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4">
                   {(
                     [
-                      ['Phase Variety', preview.quality.breakdown.phase_variety, 25],
-                      ['Choice Diversity', preview.quality.breakdown.choice_diversity, 25],
-                      ['Consequence Depth', preview.quality.breakdown.consequence_depth, 25],
-                      ['AI Prompt Quality', preview.quality.breakdown.ai_prompt_quality, 25],
-                      ['Objective Alignment', preview.quality.breakdown.objective_alignment, 15],
+                      [t('adminSimGenerator.quality.phaseVariety'), preview.quality.breakdown.phase_variety, 25],
+                      [t('adminSimGenerator.quality.choiceDiversity'), preview.quality.breakdown.choice_diversity, 25],
+                      [t('adminSimGenerator.quality.consequenceDepth'), preview.quality.breakdown.consequence_depth, 25],
+                      [t('adminSimGenerator.quality.aiPromptQuality'), preview.quality.breakdown.ai_prompt_quality, 25],
+                      [t('adminSimGenerator.quality.objectiveAlignment'), preview.quality.breakdown.objective_alignment, 15],
                     ] as const
                   ).map(([label, score, max]) => (
                     <div
@@ -466,7 +493,7 @@ export default function AdminSimulationGenerator() {
                       className="bg-white dark:bg-gray-800 rounded-lg p-3 text-center"
                     >
                       <div className={`text-lg font-bold ${scoreColor(score, max)}`}>
-                        {score}/{max}
+                        <Bdi dir="ltr">{fmtNumber(score, lang)}/{fmtNumber(max, lang)}</Bdi>
                       </div>
                       <div className="text-xs text-gray-500 dark:text-gray-400">{label}</div>
                     </div>
@@ -484,15 +511,16 @@ export default function AdminSimulationGenerator() {
                       ) : (
                         <ChevronDown className="w-4 h-4" />
                       )}
-                      {preview.quality.recommendations.length} recommendation
-                      {preview.quality.recommendations.length > 1 ? 's' : ''}
+                      {preview.quality.recommendations.length > 1
+                        ? t('adminSimGenerator.quality.recommendationsMany', { n: fmtNumber(preview.quality.recommendations.length, lang) })
+                        : t('adminSimGenerator.quality.recommendationsOne')}
                     </button>
                     {showRecommendations && (
                       <ul className="mt-2 space-y-1 text-sm text-gray-600 dark:text-gray-400">
                         {preview.quality.recommendations.map((rec, i) => (
                           <li key={i} className="flex items-start gap-2">
                             <span className="text-yellow-500 mt-0.5">*</span>
-                            {rec}
+                            <Bdi>{rec}</Bdi>
                           </li>
                         ))}
                       </ul>
@@ -517,7 +545,7 @@ export default function AdminSimulationGenerator() {
                       <AlertTriangle className="w-4 h-4 text-red-600" />
                     )}
                     <span className="font-medium text-gray-900 dark:text-white">
-                      Arabic Quality: {preview.arabic_quality.summary}
+                      {t('adminSimGenerator.quality.arabic')}: <Bdi>{preview.arabic_quality.summary}</Bdi>
                     </span>
                   </div>
                   {preview.arabic_quality.issues.length > 0 && (
@@ -532,7 +560,7 @@ export default function AdminSimulationGenerator() {
                             {issue.severity === 'block' ? 'x' : '!'}
                           </span>
                           <span>
-                            <strong>{issue.location}</strong>: {issue.detail}
+                            <strong><Bdi>{issue.location}</Bdi></strong>: <Bdi>{issue.detail}</Bdi>
                           </span>
                         </li>
                       ))}
@@ -544,7 +572,7 @@ export default function AdminSimulationGenerator() {
               {/* Phases list */}
               <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-5">
                 <h3 className="font-bold text-gray-900 dark:text-white mb-3">
-                  Phases ({preview.phases.length})
+                  {t('adminSimGenerator.preview.phases', { n: fmtNumber(preview.phases.length, lang) })}
                 </h3>
                 <div className="space-y-2">
                   {preview.phases.map((phase, i) => (
@@ -553,10 +581,10 @@ export default function AdminSimulationGenerator() {
                       className="flex items-center justify-between px-3 py-2 bg-gray-50 dark:bg-gray-700/50 rounded-lg"
                     >
                       <div className="flex items-center gap-3">
-                        <span className="text-xs font-mono text-gray-400 w-6">{phase.id}</span>
+                        <span className="text-xs font-mono text-gray-400 w-6"><Bdi>{fmtNumber(phase.id, lang)}</Bdi></span>
                         <div>
                           <div className="text-sm font-medium text-gray-900 dark:text-white">
-                            {phase.title}
+                            <Bdi>{phase.title}</Bdi>
                           </div>
                           {phase.title_ar && (
                             <div
@@ -570,11 +598,11 @@ export default function AdminSimulationGenerator() {
                       </div>
                       <div className="flex items-center gap-2 text-xs">
                         <span className="px-2 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded">
-                          {phase.input_mode}
+                          {inputModeLabel(phase.input_mode)}
                         </span>
                         {phase.is_terminal && (
                           <span className="px-2 py-0.5 bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 rounded">
-                            terminal
+                            {t('adminSimGenerator.preview.terminal')}
                           </span>
                         )}
                       </div>
@@ -589,7 +617,7 @@ export default function AdminSimulationGenerator() {
                   onClick={handleBack}
                   className="flex-1 py-3 rounded-lg font-semibold border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
                 >
-                  Regenerate
+                  {t('adminSimGenerator.preview.regenerate')}
                 </button>
                 <motion.button
                   onClick={handleConfirm}
@@ -607,17 +635,17 @@ export default function AdminSimulationGenerator() {
                   {confirming ? (
                     <>
                       <Loader2 className="w-5 h-5 animate-spin" />
-                      Saving...
+                      {t('adminSimGenerator.preview.saving')}
                     </>
                   ) : preview.quality.passed ? (
                     <>
                       <Check className="w-5 h-5" />
-                      Confirm & Save
+                      {t('adminSimGenerator.preview.confirm')}
                     </>
                   ) : (
                     <>
                       <AlertTriangle className="w-5 h-5" />
-                      Save Anyway (Below Threshold)
+                      {t('adminSimGenerator.preview.saveAnyway')}
                     </>
                   )}
                 </motion.button>
@@ -646,30 +674,30 @@ export default function AdminSimulationGenerator() {
               <div className="flex items-center gap-3 mb-4">
                 <Check className="w-6 h-6 text-green-600" />
                 <h3 className="font-bold text-green-900 dark:text-green-200 text-lg">
-                  Simulation Created Successfully!
+                  {t('adminSimGenerator.done.created')}
                 </h3>
               </div>
               <div className="space-y-3">
                 <div>
                   <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                    Title:
+                    {t('adminSimGenerator.done.titleLabel')}
                   </span>
-                  <p className="text-gray-900 dark:text-white font-semibold">{result.title}</p>
+                  <p className="text-gray-900 dark:text-white font-semibold"><Bdi>{result.title}</Bdi></p>
                 </div>
                 <div>
                   <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                    Slug:
+                    {t('adminSimGenerator.done.slug')}
                   </span>
-                  <p className="text-gray-900 dark:text-white font-mono">{result.slug}</p>
+                  <p className="text-gray-900 dark:text-white font-mono"><Bdi dir="ltr">{result.slug}</Bdi></p>
                 </div>
                 <div>
                   <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                    Phases:
+                    {t('adminSimGenerator.done.phases')}
                   </span>
-                  <p className="text-gray-900 dark:text-white">{result.phases_count}</p>
+                  <p className="text-gray-900 dark:text-white"><Bdi>{fmtNumber(result.phases_count, lang)}</Bdi></p>
                 </div>
                 <p className="text-sm text-gray-600 dark:text-gray-400">
-                  {result.message}
+                  <Bdi>{result.message}</Bdi>
                 </p>
                 <div className="flex gap-3 mt-4">
                   <a
@@ -678,13 +706,13 @@ export default function AdminSimulationGenerator() {
                     rel="noopener noreferrer"
                     className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium"
                   >
-                    Review in Admin
+                    {t('adminSimGenerator.done.review')}
                   </a>
                   <button
                     onClick={handleReset}
                     className="px-6 py-2 border border-gray-300 dark:border-gray-600 rounded-lg font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
                   >
-                    Generate Another
+                    {t('adminSimGenerator.done.another')}
                   </button>
                 </div>
               </div>

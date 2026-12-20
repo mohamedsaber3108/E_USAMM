@@ -29,7 +29,7 @@ interface CohortRow {
 export default function AdminCohort() {
   const { t, i18n } = useTranslation();
   const { lang, pick } = useLocalized();
-  const { cid } = useParams();
+  const { cid, id: pid } = useParams();
   const cohortId = Number(cid);
   const [tab, setTab] = useState<Tab>('overview');
 
@@ -77,7 +77,7 @@ export default function AdminCohort() {
     communications: <CommunicationsTab />,
     tracking: <TrackingTab cohortId={cohortId} />,
     certificates: <CertificatesTab />,
-    settings: <SettingsTab cohortId={cohortId} />,
+    settings: <SettingsTab cohortId={cohortId} programId={Number(pid)} />,
   };
 
   return (

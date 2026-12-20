@@ -141,6 +141,11 @@ def join(user, raw_code):
                 raise LiveError("full", 409, "This session is full.")
             last = s.participants.order_by("-number").values_list("number", flat=True).first() or 0
             p = LiveParticipant.objects.create(session=s, user=user, number=last + 1, last_seen=timezone.now())
+    from api.gamification import room_points
+
+    # attendance row: no-op while ROOM_POINTS_ENABLED is off. The host gets none (they run the room).
+    if s.presenter_id != user.pk:
+        room_points.track_join(user, s.pk)
     return s, p
 
 
@@ -247,6 +252,7 @@ def respond(participant, kind, card_pk, choice=None, text=None):
                 with transaction.atomic():
                     obj, _ = LiveResponse.objects.update_or_create(
                         participant=participant, card_pk=card.pk, kind="choice", defaults=defaults)
+                _room_credit(participant.user, s.pk, card.pk, "choice", points=True)
                 return obj
             except IntegrityError:  # a double tap raced on the one-choice constraint: the second try updates the row
                 if attempt == 2:
@@ -260,10 +266,23 @@ def respond(participant, kind, card_pk, choice=None, text=None):
             used = LiveResponse.objects.filter(participant=participant, card_pk=card.pk, kind="text").count()
             if used >= MAX_TEXT_PER_CARD:
                 raise LiveError("too_many", 429, "Answer limit reached for this card.")
-            return LiveResponse.objects.create(
+            obj = LiveResponse.objects.create(
                 session=s, participant=participant, card_pk=card.pk, kind="text", text=clean, status="pending"
             )
+        _room_credit(participant.user, s.pk, card.pk, "text", points=False)  # text pays only once approved
+        return obj
     raise LiveError("bad_kind")
+
+
+def _room_credit(user, session_pk, card_pk, kind, points):
+    """E4: one tracking row for a real answer, and room points when this kind pays at once. Both no-ops while off."""
+    from api.gamification import room_points
+
+    if room_points.is_host(user, session_pk):
+        return  # a host earns nothing in a room they host
+    room_points.track_answer(user, session_pk, card_pk, kind)
+    if points:
+        room_points.award(user, session_pk, card_pk, kind)
 
 
 def moderate(session_id, response_id, action, user):
@@ -280,6 +299,15 @@ def moderate(session_id, response_id, action, user):
         r.save(update_fields=["status", "moderated_by", "moderated_at"])
         if s.status != LiveSession.STATUS_ENDED:  # an ended room has no audience to refresh
             _bump(s)
+    if r.status == "approved":
+        try:  # a points problem must never break the live room, so the user lookup is inside the guard too
+            from api.gamification import room_points
+
+            winner = r.participant.user
+            if not room_points.is_host(winner, s.pk):
+                room_points.award(winner, s.pk, r.card_pk, "text")
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("room points not given on approval: reason=%s", type(exc).__name__)
     return r
 
 

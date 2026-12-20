@@ -1,4 +1,5 @@
 import { Lightbulb, X, TrendingUp } from 'lucide-react';
+import { withSimA11y } from './SimA11y';
 import { useTranslation } from 'react-i18next';
 
 interface SimulationHUDProps {
@@ -162,4 +163,4 @@ const SimulationHUD = ({
   );
 };
 
-export default SimulationHUD;
+export default withSimA11y(SimulationHUD, { toggle: false, closable: false });

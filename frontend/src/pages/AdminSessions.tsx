@@ -7,6 +7,7 @@ import { adminApi, type StaffSessionRow } from '@/api/admin';
 import { MonitorSmartphone } from 'lucide-react';
 import { useAdminGuard, AdminPageHeader, AdminLoadingSkeleton } from '@/components/admin/AdminShared';
 import StaffStepUp from '@/components/admin/StaffStepUp';
+import { Bdi } from '@/components/ui/Bdi';
 
 const btn = 'px-3 py-1.5 text-sm rounded-md bg-teal-700 text-white hover:bg-teal-800 disabled:opacity-50';
 
@@ -31,8 +32,6 @@ export function listErrorKey(err: unknown): 'featureOff' | 'noPermission' | 'loa
   const status = (err as ErrShape)?.response?.status;
   return status === 404 ? 'featureOff' : status === 403 ? 'noPermission' : 'loadFailed';
 }
-
-const when = (iso: string, lang: string) => new Date(iso).toLocaleString(lang);
 
 export default function AdminSessions() {
   const { t, i18n } = useTranslation();
@@ -68,6 +67,19 @@ export default function AdminSessions() {
   const lang = i18n.language ?? 'en';
   const dir = lang.startsWith('ar') ? 'rtl' : 'ltr';
   const rows = list.data ?? [];
+  const when = (iso: string) => new Date(iso).toLocaleString(lang);
+  // Static labels, so no key is built at run time. An unknown code falls back to the generic failure text.
+  const errLabels: Record<string, string> = {
+    stepUpNeeded: t('adminSessions.stepUpNeeded'),
+    superuserOnly: t('adminSessions.superuserOnly'),
+    noPermission: t('adminSessions.noPermission'),
+    featureOff: t('adminSessions.featureOff'),
+    notFound: t('adminSessions.notFound'),
+    ownSession: t('adminSessions.ownSession'),
+    endFailed: t('adminSessions.endFailed'),
+    loadFailed: t('adminSessions.loadFailed'),
+  };
+  const errText = (k: string) => errLabels[k] ?? errLabels.endFailed;
   const submit = (e: FormEvent) => { e.preventDefault(); setDoneNote(false); end.mutate(); };
 
   return (
@@ -77,7 +89,7 @@ export default function AdminSessions() {
 
       <StaffStepUp />
 
-      {list.isError && <p role="alert" className="mb-3 text-sm text-red-600 text-start">{t(`adminSessions.${listErrorKey(list.error)}`)}</p>}
+      {list.isError && <p role="alert" className="mb-3 text-sm text-red-600 text-start">{errText(listErrorKey(list.error))}</p>}
       {doneNote && <p role="status" className="mb-3 text-sm text-green-700 dark:text-green-300 text-start" data-testid="sessions-ended">{t('adminSessions.ended')}</p>}
 
       {target && (
@@ -92,7 +104,7 @@ export default function AdminSessions() {
             onChange={(e) => setReason(e.target.value)}
             className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-sm"
           />
-          {errKey && <p role="alert" className="text-sm text-red-600 text-start">{t(`adminSessions.${errKey}`)}</p>}
+          {errKey && <p role="alert" className="text-sm text-red-600 text-start">{errText(errKey)}</p>}
           <div className="flex gap-3">
             <button type="submit" className={btn} disabled={!reason.trim() || end.isPending}>{t('adminSessions.confirm')}</button>
             <button type="button" className="text-sm underline" onClick={() => { setTarget(null); setReason(''); setErrKey(null); }}>
@@ -123,15 +135,15 @@ export default function AdminSessions() {
               {rows.map((r) => (
                 <tr key={r.id} className="border-b border-gray-100 dark:border-gray-800" data-testid="session-row">
                   <td className="py-2"><bdi dir="ltr">{r.email}</bdi></td>
-                  <td className="py-2">{when(r.created_at, lang)}</td>
-                  <td className="py-2">{when(r.last_seen_at, lang)}</td>
+                  <td className="py-2"><Bdi>{when(r.created_at)}</Bdi></td>
+                  <td className="py-2"><Bdi>{when(r.last_seen_at)}</Bdi></td>
                   <td className="py-2"><bdi dir="ltr">{r.ip_address ?? '-'}</bdi></td>
                   <td className="py-2 max-w-[16rem] truncate" title={r.user_agent}><bdi dir="ltr">{r.user_agent || '-'}</bdi></td>
                   <td className="py-2 text-end">
                     {r.current ? (
                       <span className="text-xs text-gray-500">{t('adminSessions.yours')}</span>
                     ) : (
-                      <button type="button" className="text-teal-700 underline dark:text-teal-300" onClick={() => { setTarget(r); setErrKey(null); setDoneNote(false); }}>
+                      <button type="button" aria-label={t('ar9b.sessions.endFor', { email: r.email })} className="text-teal-700 underline dark:text-teal-300" onClick={() => { setTarget(r); setErrKey(null); setDoneNote(false); }}>
                         {t('adminSessions.end')}
                       </button>
                     )}

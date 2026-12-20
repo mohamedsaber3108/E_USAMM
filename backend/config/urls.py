@@ -65,6 +65,7 @@ urlpatterns = [
      path("api/v1/practice/", include("api.practice.urls")),
      path("api/v1/legal/", include("api.legal.urls")),
      # Knowledge & Sources
+    path("api/v1/learning/", include("api.learning.urls")),
     path("api/v1/knowledge/", include("api.knowledge.urls")),
     path("api/v1/admin/approvals/", include("api.ops.urls")),
     path("api/v1/admin/import/", include("api.people.urls")),

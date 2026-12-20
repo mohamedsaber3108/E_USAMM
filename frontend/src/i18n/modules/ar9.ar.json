@@ -1,0 +1,18 @@
+{
+  "ar9Finance": {
+    "draft_ai": "مسودة عربية كتبها الذكاء الاصطناعي، تنتظر مراجعة المالك",
+    "status": {
+      "paid": "مدفوع",
+      "completed": "مكتمل",
+      "failed": "فشل",
+      "rejected": "مرفوض",
+      "refunded": "تم الاسترداد",
+      "partially_refunded": "استرداد جزئي",
+      "requested": "مطلوب",
+      "pending": "قيد الانتظار",
+      "approved": "تمت الموافقة",
+      "cancelled": "ملغى",
+      "created": "تم الإنشاء"
+    }
+  }
+}
