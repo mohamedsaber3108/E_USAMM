@@ -77,9 +77,12 @@ def _bucket(score):
 def dashboard(run):
     members = list(run.members.all())
     by_session = {m.session_id: i + 1 for i, m in enumerate(members)}
+    joined = {m.session_id: m.joined_at for m in members}
     rounds = SimulationRound.objects.filter(session_id__in=list(by_session))
     best, closed, strategies = {}, {}, {}
     for r in rounds:
+        if r.created_at < joined[r.session_id]:
+            continue  # H5b: played before the learner joined this run, so it does not count
         if r.status == 'closed':
             closed[r.session_id] = closed.get(r.session_id, 0) + 1
         if r.kind == 'scored' and r.status == 'closed' and r.score is not None:
@@ -96,7 +99,8 @@ def dashboard(run):
         'members': len(members), 'with_scored_result': len(best),
         'score_distribution': dist,
         'strategy_counts': {a: strategies.get(a, 0) for a in APPROACHES},
-        'learners': [{'label': f'Learner {n}', 'closed_rounds': closed.get(sid, 0),
+        # member_id is the row id of the membership (not the user id); used only to remove a member.
+        'learners': [{'label': f'Learner {n}', 'member_id': mid, 'closed_rounds': closed.get(sid, 0),
                       'best_score': round(best[sid], 1) if sid in best else None}
-                     for sid, n in by_session.items()],
+                     for (sid, n), mid in zip(by_session.items(), [m.pk for m in members])],
     }
