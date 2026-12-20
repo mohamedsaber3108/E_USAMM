@@ -2,8 +2,8 @@ FROM node:20-alpine AS build
 
 WORKDIR /app
 
-COPY package.json ./
-RUN npm install && \
+COPY package.json .npmrc ./
+RUN npm install --ignore-scripts && \
     mkdir -p node_modules/lovable-tagger/node_modules && \
     cp -r node_modules/esbuild node_modules/lovable-tagger/node_modules/
 

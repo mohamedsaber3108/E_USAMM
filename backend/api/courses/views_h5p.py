@@ -189,6 +189,9 @@ def h5p_content(request, sha256, token, rel_path):
     response["X-Content-Type-Options"] = "nosniff"
     response["X-Frame-Options"] = "SAMEORIGIN"
     response["Cache-Control"] = "no-store"
+    # P27-08b: the sealed player frame has an opaque origin, so its fetch of h5p.json needs CORS. The signed token in the
+    # path is the permission, no cookie is read, so "*" is safe here. nginx must not add this header again.
+    response["Access-Control-Allow-Origin"] = "*"
     response.headers.pop("Content-Disposition", None)  # FileResponse adds "inline; filename=..."
     if ext not in h5p_package.INLINE_EXT:
         response["Content-Disposition"] = "attachment"

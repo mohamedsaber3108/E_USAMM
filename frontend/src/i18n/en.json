@@ -1,9 +1,131 @@
 {
-  "decks": { "offline": { "save": "Save for offline use", "saving": "Saving...", "saved": "Saved on this device. It is removed when you sign out.", "remove": "Remove the offline copy", "failed": "The deck could not be saved for offline use." }, "loading": "Loading the deck...", "failed": "The deck could not be loaded.", "forbidden": "You cannot open this deck in presenter mode. Only the deck owner or staff can.", "empty": "This deck has no cards yet.", "cardOf": "Card {{n}} of {{total}}", "prev": "Back", "next": "Next", "black": "Black screen", "blackOn": "Screen is black. Press B or click to show it again.", "fullscreen": "Full screen", "navigation": "Deck navigation", "openConsole": "Open presenter console", "openPresenter": "Open presenter view", "keysHelp": "Keys: Right arrow or Space next, Left arrow back, B black screen, T timer, F full screen.", "consoleKeysHelp": "Keys: Right arrow or Space next card, Left arrow back, T pause or resume the timer.", "console": { "title": "Presenter console", "timer": "Timer", "elapsed": "{{elapsed}} of {{plan}} planned", "over": "Over the planned time", "pause": "Pause", "resume": "Resume", "reset": "Reset", "current": "Current card", "notes": "Speaker notes", "noNotes": "No notes for this card.", "next": "Next card", "lastCard": "This is the last card." }, "study": { "title": "Self-study", "selfCheck": "Check yourself. This answer is not graded here.", "done": "You reached the end of this deck." } },
-  "liveJoin": { "link": "Join a live class", "title": "Join a live class", "codeLabel": "Class code", "codeHint": "Type the 8-character code shown on the screen.", "join": "Join", "joining": "Joining...", "notFound": "That code did not work. Check it, or ask for the new code.", "gone": "This class is no longer available. It may have ended, or it is not open to you.", "full": "This class is full.", "tooMany": "Too many tries. Wait a minute and try again.", "unavailable": "Live classes are not open right now.", "failed": "Something went wrong. Please try again.", "you": "You are participant {{n}}", "waiting": "Waiting for the presenter...", "paused": "The presenter paused the class. Answers are closed.", "ended": "This class has ended. Thank you for joining.", "lost": "Connection lost. Trying again...", "stale": "The presenter moved on. Your answer was not saved.", "closed": "Answers are closed right now.", "choiceTitle": "Choose an answer", "option": "Option {{n}}", "choiceSaved": "Your answer is saved. You can change it.", "textLabel": "Share a thought", "textSend": "Send", "textSent": "Sent. The presenter reviews it before others see it.", "textLimit": "You reached the limit for this card.", "shared": "Shared by the class", "leave": "Leave" },
-  "programPath": { "title": "Your learning path", "loading": "Loading your path...", "unavailable": "This page is not open for you.", "failed": "The path could not be loaded.", "empty": "Nothing has been released yet. Check back soon.", "materials": "Materials", "sessions": "Sessions", "noSessions": "No sessions yet.", "open": "Open", "openDeck": "Open the deck", "kind": { "slides": "Slides", "reading": "Reading", "video": "Video", "link": "Link", "file": "File", "deck": "Deck" }, "teach": { "title": "Teach this cohort", "loading": "Loading...", "unavailable": "Only the instructors of this cohort and staff can open this page.", "failed": "The page could not be loaded.", "materials": "Materials", "sessions": "Sessions", "empty": "No materials yet.", "released": "Visible to learners", "notReleased": "Hidden from learners", "deckMissing": "The deck was removed.", "deckStatus": "Deck status: {{status}}", "needsApproval": "AI deck waiting for approval", "decksOff": "Decks are switched off.", "present": "Present", "console": "Presenter console", "draft": "draft", "published": "published", "cancelled": "Cancelled", "unpublished": "Not published" } },
-  "dashboard": { "continue": { "title": "Continue where you stopped", "progress": "{{pct}} percent done", "button": "Continue", "empty": "You have no course in progress.", "browse": "Browse courses" } },
-  "knowledgeLibrary": { "unavailableTitle": "The knowledge library is not open yet", "unavailableBody": "Please check back soon." },
+  "decks": {
+    "offline": {
+      "save": "Save for offline use",
+      "saving": "Saving...",
+      "saved": "Saved on this device. It is removed when you sign out.",
+      "remove": "Remove the offline copy",
+      "failed": "The deck could not be saved for offline use."
+    },
+    "loading": "Loading the deck...",
+    "failed": "The deck could not be loaded.",
+    "forbidden": "You cannot open this deck in presenter mode. Only the deck owner or staff can.",
+    "empty": "This deck has no cards yet.",
+    "cardOf": "Card {{n}} of {{total}}",
+    "prev": "Back",
+    "next": "Next",
+    "black": "Black screen",
+    "blackOn": "Screen is black. Press B or click to show it again.",
+    "fullscreen": "Full screen",
+    "navigation": "Deck navigation",
+    "openConsole": "Open presenter console",
+    "openPresenter": "Open presenter view",
+    "keysHelp": "Keys: Right arrow or Space next, Left arrow back, B black screen, T timer, F full screen.",
+    "consoleKeysHelp": "Keys: Right arrow or Space next card, Left arrow back, T pause or resume the timer.",
+    "console": {
+      "title": "Presenter console",
+      "timer": "Timer",
+      "elapsed": "{{elapsed}} of {{plan}} planned",
+      "over": "Over the planned time",
+      "pause": "Pause",
+      "resume": "Resume",
+      "reset": "Reset",
+      "current": "Current card",
+      "notes": "Speaker notes",
+      "noNotes": "No notes for this card.",
+      "next": "Next card",
+      "lastCard": "This is the last card."
+    },
+    "study": {
+      "title": "Self-study",
+      "selfCheck": "Check yourself. This answer is not graded here.",
+      "done": "You reached the end of this deck."
+    }
+  },
+  "liveJoin": {
+    "link": "Join a live class",
+    "title": "Join a live class",
+    "codeLabel": "Class code",
+    "codeHint": "Type the 8-character code shown on the screen.",
+    "join": "Join",
+    "joining": "Joining...",
+    "notFound": "That code did not work. Check it, or ask for the new code.",
+    "gone": "This class is no longer available. It may have ended, or it is not open to you.",
+    "full": "This class is full.",
+    "tooMany": "Too many tries. Wait a minute and try again.",
+    "unavailable": "Live classes are not open right now.",
+    "failed": "Something went wrong. Please try again.",
+    "you": "You are participant {{n}}",
+    "waiting": "Waiting for the presenter...",
+    "paused": "The presenter paused the class. Answers are closed.",
+    "ended": "This class has ended. Thank you for joining.",
+    "lost": "Connection lost. Trying again...",
+    "stale": "The presenter moved on. Your answer was not saved.",
+    "closed": "Answers are closed right now.",
+    "choiceTitle": "Choose an answer",
+    "option": "Option {{n}}",
+    "choiceSaved": "Your answer is saved. You can change it.",
+    "textLabel": "Share a thought",
+    "textSend": "Send",
+    "textSent": "Sent. The presenter reviews it before others see it.",
+    "textLimit": "You reached the limit for this card.",
+    "shared": "Shared by the class",
+    "leave": "Leave"
+  },
+  "programPath": {
+    "title": "Your learning path",
+    "loading": "Loading your path...",
+    "unavailable": "This page is not open for you.",
+    "failed": "The path could not be loaded.",
+    "empty": "Nothing has been released yet. Check back soon.",
+    "materials": "Materials",
+    "sessions": "Sessions",
+    "noSessions": "No sessions yet.",
+    "open": "Open",
+    "openDeck": "Open the deck",
+    "kind": {
+      "slides": "Slides",
+      "reading": "Reading",
+      "video": "Video",
+      "link": "Link",
+      "file": "File",
+      "deck": "Deck"
+    },
+    "teach": {
+      "title": "Teach this cohort",
+      "loading": "Loading...",
+      "unavailable": "Only the instructors of this cohort and staff can open this page.",
+      "failed": "The page could not be loaded.",
+      "materials": "Materials",
+      "sessions": "Sessions",
+      "empty": "No materials yet.",
+      "released": "Visible to learners",
+      "notReleased": "Hidden from learners",
+      "deckMissing": "The deck was removed.",
+      "deckStatus": "Deck status: {{status}}",
+      "needsApproval": "AI deck waiting for approval",
+      "decksOff": "Decks are switched off.",
+      "present": "Present",
+      "console": "Presenter console",
+      "draft": "draft",
+      "published": "published",
+      "cancelled": "Cancelled",
+      "unpublished": "Not published"
+    }
+  },
+  "dashboard": {
+    "continue": {
+      "title": "Continue where you stopped",
+      "progress": "{{pct}} percent done",
+      "button": "Continue",
+      "empty": "You have no course in progress.",
+      "browse": "Browse courses"
+    }
+  },
+  "knowledgeLibrary": {
+    "unavailableTitle": "The knowledge library is not open yet",
+    "unavailableBody": "Please check back soon."
+  },
   "learnerInsights": {
     "title": "Your progress at a glance",
     "mastered": "{{done}} of {{total}} concepts mastered",
@@ -169,8 +291,49 @@
     "certificateEarned": "Certificate earned",
     "certificateView": "View and verify your certificate"
   },
-  "adminPalette": { "button": "Search admin", "label": "Search admin pages", "placeholder": "Go to an admin page...", "empty": "No admin page found." },
-  "adminAudit": { "title": "Audit log", "subtitle": "Every admin action on the platform. Entries cannot be edited or deleted.", "seoDescription": "Admin activity audit log", "filters": "Filters", "actor": "Person", "actorHint": "Email or user number", "action": "Action", "model": "Model", "from": "From date", "to": "To date", "search": "Search description", "clear": "Clear filters", "tableTitle": "Activity", "total": "{{total}} entries", "empty": "No audit entries found.", "error": "Could not load the audit log.", "badFilter": "The filters are not valid. Check the dates.", "retry": "Try again", "pageOf": "Page {{page}} of {{pages}}", "prev": "Previous page", "next": "Next page", "actions": { "create": "Create", "update": "Update", "delete": "Delete", "bulk_action": "Bulk action" }, "columns": { "time": "Time", "user": "User", "action": "Action", "model": "Model", "object": "Object", "ip": "IP" } },
+  "adminPalette": {
+    "button": "Search admin",
+    "label": "Search admin pages",
+    "placeholder": "Go to an admin page...",
+    "empty": "No admin page found."
+  },
+  "adminAudit": {
+    "title": "Audit log",
+    "subtitle": "Every admin action on the platform. Entries cannot be edited or deleted.",
+    "seoDescription": "Admin activity audit log",
+    "filters": "Filters",
+    "actor": "Person",
+    "actorHint": "Email or user number",
+    "action": "Action",
+    "model": "Model",
+    "from": "From date",
+    "to": "To date",
+    "search": "Search description",
+    "clear": "Clear filters",
+    "tableTitle": "Activity",
+    "total": "{{total}} entries",
+    "empty": "No audit entries found.",
+    "error": "Could not load the audit log.",
+    "badFilter": "The filters are not valid. Check the dates.",
+    "retry": "Try again",
+    "pageOf": "Page {{page}} of {{pages}}",
+    "prev": "Previous page",
+    "next": "Next page",
+    "actions": {
+      "create": "Create",
+      "update": "Update",
+      "delete": "Delete",
+      "bulk_action": "Bulk action"
+    },
+    "columns": {
+      "time": "Time",
+      "user": "User",
+      "action": "Action",
+      "model": "Model",
+      "object": "Object",
+      "ip": "IP"
+    }
+  },
   "promoBatch": {
     "title": "Promo codes",
     "intro": "Make many one-use codes at once and see what a discount would have cost.",
@@ -603,7 +766,12 @@
       "empty": "No reports here.",
       "thread": "Thread",
       "post": "Reply",
-      "reason": { "spam": "Spam", "abuse": "Abuse", "off_topic": "Off topic", "other": "Other" },
+      "reason": {
+        "spam": "Spam",
+        "abuse": "Abuse",
+        "off_topic": "Off topic",
+        "other": "Other"
+      },
       "error": "Could not load or update reports."
     }
   },
@@ -960,7 +1128,12 @@
     "exploreSolutions": "Explore all solutions"
   },
   "landing": {
-    "intro": { "label": "USAM intro", "headline": "Learn by doing, one card at a time", "line": "Courses, simulations and a coach, in English and Arabic.", "skip": "Skip intro" },
+    "intro": {
+      "label": "USAM intro",
+      "headline": "Learn by doing, one card at a time",
+      "line": "Courses, simulations and a coach, in English and Arabic.",
+      "skip": "Skip intro"
+    },
     "hero": {
       "badge": "Card-Based Learning Platform",
       "title": "Learn by Doing,",
@@ -1265,10 +1438,22 @@
       "title": "Learn skills that move your career forward",
       "subtitle": "Study at your own pace with bite-sized cards, real practice, and Masar — your AI guide — beside you the whole way.",
       "features": [
-        { "title": "Learn by doing", "desc": "Card-based lessons with hands-on practice, not passive video." },
-        { "title": "AI guidance", "desc": "Masar answers questions and suggests what to learn next." },
-        { "title": "Track your growth", "desc": "Streaks, achievements, and certificates that reflect real progress." },
-        { "title": "Arabic-first", "desc": "Full learning experience in Arabic or English, your choice." }
+        {
+          "title": "Learn by doing",
+          "desc": "Card-based lessons with hands-on practice, not passive video."
+        },
+        {
+          "title": "AI guidance",
+          "desc": "Masar answers questions and suggests what to learn next."
+        },
+        {
+          "title": "Track your growth",
+          "desc": "Streaks, achievements, and certificates that reflect real progress."
+        },
+        {
+          "title": "Arabic-first",
+          "desc": "Full learning experience in Arabic or English, your choice."
+        }
       ]
     },
     "business": {
@@ -1278,10 +1463,22 @@
       "title": "Build the skills your teams need",
       "subtitle": "Give your people focused, practical learning paths and see progress clearly — all in Arabic and English.",
       "features": [
-        { "title": "Tailored paths", "desc": "Curated learning aligned to the roles and skills your business needs." },
-        { "title": "Team progress", "desc": "Clear insights into how your teams are advancing." },
-        { "title": "Practical outcomes", "desc": "Hands-on practice and simulations that transfer to real work." },
-        { "title": "Bilingual delivery", "desc": "Serve Arabic- and English-speaking teams on one platform." }
+        {
+          "title": "Tailored paths",
+          "desc": "Curated learning aligned to the roles and skills your business needs."
+        },
+        {
+          "title": "Team progress",
+          "desc": "Clear insights into how your teams are advancing."
+        },
+        {
+          "title": "Practical outcomes",
+          "desc": "Hands-on practice and simulations that transfer to real work."
+        },
+        {
+          "title": "Bilingual delivery",
+          "desc": "Serve Arabic- and English-speaking teams on one platform."
+        }
       ]
     },
     "government": {
@@ -1291,10 +1488,22 @@
       "title": "Build national capacity at scale",
       "subtitle": "Deliver consistent, high-quality learning across programs — Arabic-first, standards-aligned, and measurable.",
       "features": [
-        { "title": "Scale with confidence", "desc": "Consistent learning quality across large populations." },
-        { "title": "Arabic-first content", "desc": "Professional Arabic learning experience, not machine translation." },
-        { "title": "Standards alignment", "desc": "Content mapped to recognized learning standards." },
-        { "title": "Reporting", "desc": "Aggregate insights to measure program impact." }
+        {
+          "title": "Scale with confidence",
+          "desc": "Consistent learning quality across large populations."
+        },
+        {
+          "title": "Arabic-first content",
+          "desc": "Professional Arabic learning experience, not machine translation."
+        },
+        {
+          "title": "Standards alignment",
+          "desc": "Content mapped to recognized learning standards."
+        },
+        {
+          "title": "Reporting",
+          "desc": "Aggregate insights to measure program impact."
+        }
       ]
     }
   },
@@ -1913,7 +2122,12 @@
     "kpiPaid": "Paid (valid)",
     "kpiFree": "Free",
     "kpiInvalid": "Need attention",
-    "tab": { "courses": "Courses", "summary": "Summary", "rates": "Exchange rates", "history": "Price history" },
+    "tab": {
+      "courses": "Courses",
+      "summary": "Summary",
+      "rates": "Exchange rates",
+      "history": "Price history"
+    },
     "free": "Free",
     "search": "Search title or slug…",
     "category": "Category",
@@ -2022,8 +2236,20 @@
     "webhooksUnprocessed": "Webhooks unprocessed",
     "providers": "Providers",
     "empty": "Nothing to show.",
-    "tabs": { "overview": "Overview", "transactions": "Transactions", "refunds": "Refunds" },
-    "col": { "ref": "Reference", "item": "Item", "amount": "Amount", "provider": "Provider", "status": "Status", "order": "Order", "actions": "Actions" }
+    "tabs": {
+      "overview": "Overview",
+      "transactions": "Transactions",
+      "refunds": "Refunds"
+    },
+    "col": {
+      "ref": "Reference",
+      "item": "Item",
+      "amount": "Amount",
+      "provider": "Provider",
+      "status": "Status",
+      "order": "Order",
+      "actions": "Actions"
+    }
   },
   "masar": {
     "tagline": "Your AI Learning Companion",
@@ -2101,7 +2327,12 @@
     "all": "All",
     "startLearning": "Start learning to appear on the leaderboard!",
     "hiddenFromBoard": "You are hidden from the leaderboard",
-    "optOut": { "label": "Show me on the leaderboard", "hint": "When off, other learners cannot see you. You can still see your own rank.", "saved": "Leaderboard setting saved", "failed": "Could not save the setting. Try again." },
+    "optOut": {
+      "label": "Show me on the leaderboard",
+      "hint": "When off, other learners cannot see you. You can still see your own rank.",
+      "saved": "Leaderboard setting saved",
+      "failed": "Could not save the setting. Try again."
+    },
     "viewLabel": "Leaderboard view",
     "viewEveryone": "Everyone",
     "viewNearby": "Around you",
@@ -2246,17 +2477,32 @@
     "sourcesTitle": "Sources and references",
     "sourcesOpen": "Open source",
     "sidebar": "Lessons",
-    "lessonStatus": { "locked": "Locked", "in_progress": "In progress", "completed": "Completed", "mastered": "Mastered", "available": "Open" },
+    "lessonStatus": {
+      "locked": "Locked",
+      "in_progress": "In progress",
+      "completed": "Completed",
+      "mastered": "Mastered",
+      "available": "Open"
+    },
     "lockedReason": {
       "previous_lesson_incomplete": "Finish the previous lesson to open this one.",
       "previous_lesson_not_mastered": "Reach the mastery score in the previous lesson to open this one.",
       "default": "This lesson is locked."
     },
     "lockedTitle": "Lesson locked",
-    "entry": { "start": "Start guided path", "continue": "Continue guided path" },
+    "entry": {
+      "start": "Start guided path",
+      "continue": "Continue guided path"
+    },
     "explore": {
       "title": "Explore",
-      "state": { "done": "Done", "current": "You are here", "next": "Next on your path", "open": "Open", "locked": "Locked" },
+      "state": {
+        "done": "Done",
+        "current": "You are here",
+        "next": "Next on your path",
+        "open": "Open",
+        "locked": "Locked"
+      },
       "offPath": "You are off your guided path.",
       "offPathNext": "You are off your guided path. Next: {{title}}",
       "returnToPath": "Return to path",
@@ -2268,7 +2514,14 @@
       "startTitle": "In this lesson",
       "minutes": "About {{count}} min",
       "objectives": "You will be able to:",
-      "bloom": { "remember": "Remember", "understand": "Understand", "apply": "Apply", "analyze": "Analyze", "evaluate": "Evaluate", "create": "Create" },
+      "bloom": {
+        "remember": "Remember",
+        "understand": "Understand",
+        "apply": "Apply",
+        "analyze": "Analyze",
+        "evaluate": "Evaluate",
+        "create": "Create"
+      },
       "endTitle": "Lesson done",
       "takeaways": "Key takeaways",
       "mastery": "Mastery: {{percent}}%",
@@ -2300,7 +2553,13 @@
     "allDone": "You finished every card in this course.",
     "submitFailed": "Could not send your answer. Please try again.",
     "badAnswer": "Check your answer and try again.",
-    "cardType": { "knowledge": "Knowledge", "quiz": "Quiz", "action": "Action", "discussion": "Discussion", "power": "Power" },
+    "cardType": {
+      "knowledge": "Knowledge",
+      "quiz": "Quiz",
+      "action": "Action",
+      "discussion": "Discussion",
+      "power": "Power"
+    },
     "mcq": {
       "explanation": "Why",
       "correct": "Correct.",
@@ -2361,16 +2620,45 @@
       "lang_en": "English",
       "lang_ar": "العربية",
       "saveFailed": "We could not save your progress on this scene.",
-      "code": { "label": "Code" },
-      "plot": { "label": "Plot" },
-      "story": { "label": "Data story" },
-      "whatIf": { "bars": "Results", "label": "What if? Move the slider", "value": "{{value}} percent" },
-      "timeline": { "label": "Timeline" },
-      "hotspot": { "label": "Pick a spot to learn more", "hint": "Pick a spot to read about it." },
-      "analogy": { "everyday": "Everyday idea", "concept": "The concept", "links": "Matches", "matches": "matches" },
-      "character": { "label": "A friendly character is talking" },
-      "sketchnote": { "label": "Your sketchnote so far" },
-      "compare": { "a": "Before", "b": "After", "divider": "Move the divider between before and after", "value": "Before takes {{value}} percent" },
+      "code": {
+        "label": "Code"
+      },
+      "plot": {
+        "label": "Plot"
+      },
+      "story": {
+        "label": "Data story"
+      },
+      "whatIf": {
+        "bars": "Results",
+        "label": "What if? Move the slider",
+        "value": "{{value}} percent"
+      },
+      "timeline": {
+        "label": "Timeline"
+      },
+      "hotspot": {
+        "label": "Pick a spot to learn more",
+        "hint": "Pick a spot to read about it."
+      },
+      "analogy": {
+        "everyday": "Everyday idea",
+        "concept": "The concept",
+        "links": "Matches",
+        "matches": "matches"
+      },
+      "character": {
+        "label": "A friendly character is talking"
+      },
+      "sketchnote": {
+        "label": "Your sketchnote so far"
+      },
+      "compare": {
+        "a": "Before",
+        "b": "After",
+        "divider": "Move the divider between before and after",
+        "value": "Before takes {{value}} percent"
+      },
       "el": {
         "tip": "Expert tip",
         "mistake": "Common mistake",
@@ -2408,13 +2696,24 @@
         "explainedNote": "Saved in this card only. Compare it with the lesson text.",
         "lockIn": "Lock my answer",
         "locked": "Your confidence: {{level}}",
-        "conf": { "guess": "Just a guess", "unsure": "Not sure", "fairly": "Fairly sure", "sure": "Sure", "certain": "Certain" },
+        "conf": {
+          "guess": "Just a guess",
+          "unsure": "Not sure",
+          "fairly": "Fairly sure",
+          "sure": "Sure",
+          "certain": "Certain"
+        },
         "code": "Code steps",
         "prev": "Previous step",
         "nextStep": "Next step"
       },
       "live": {
-        "status": { "idle": "Not live yet", "open": "Open now", "closed": "Closed", "revealed": "Answer shown" },
+        "status": {
+          "idle": "Not live yet",
+          "open": "Open now",
+          "closed": "Closed",
+          "revealed": "Answer shown"
+        },
         "polling": "Updating every 2 seconds",
         "socket": "Live",
         "join": "Join code",
@@ -2434,10 +2733,24 @@
   },
   "player": {
     "playingCourse": "Playing course: {{title}}",
-    "guided": { "badge": "Guided", "next": "Next card", "open": "Open next card", "locked": "Finish the earlier cards first", "lockedLabel": "Locked card: {{title}}. Finish the earlier cards first.", "allDone": "All cards done", "nowGuided": "This course now opens cards in order. Cards you finished stay open.", "nowBrowse": "This course now lets you open any card.", "dismiss": "Dismiss" },
+    "guided": {
+      "badge": "Guided",
+      "next": "Next card",
+      "open": "Open next card",
+      "locked": "Finish the earlier cards first",
+      "lockedLabel": "Locked card: {{title}}. Finish the earlier cards first.",
+      "allDone": "All cards done",
+      "nowGuided": "This course now opens cards in order. Cards you finished stay open.",
+      "nowBrowse": "This course now lets you open any card.",
+      "dismiss": "Dismiss"
+    },
     "cardNotRevealed": "Open the card first, then answer it.",
     "needEnroll": "You need to enroll first.",
-    "accessLocked": { "title": "You can't open this course right now", "body": "Your access to this course is not active.", "seePlans": "See plans" },
+    "accessLocked": {
+      "title": "You can't open this course right now",
+      "body": "Your access to this course is not active.",
+      "seePlans": "See plans"
+    },
     "failed": "Failed to load course content.",
     "goToCourse": "Go to Course Page",
     "cards": "cards",
@@ -2514,7 +2827,16 @@
     "tagline": "Built for learners who do, not just watch."
   },
   "profile": {
-    "signOutEverywhere": { "title": "Sign out on every device", "hint": "Ends every session of this account, here and on other phones or computers. You will need to sign in again.", "button": "Sign out everywhere", "confirmTitle": "Sign out on every device?", "confirmBody": "Every device signed in to this account will be signed out now, this one too.", "confirm": "Sign out everywhere", "cancel": "Cancel", "failed": "Could not sign out everywhere. Try again." },
+    "signOutEverywhere": {
+      "title": "Sign out on every device",
+      "hint": "Ends every session of this account, here and on other phones or computers. You will need to sign in again.",
+      "button": "Sign out everywhere",
+      "confirmTitle": "Sign out on every device?",
+      "confirmBody": "Every device signed in to this account will be signed out now, this one too.",
+      "confirm": "Sign out everywhere",
+      "cancel": "Cancel",
+      "failed": "Could not sign out everywhere. Try again."
+    },
     "privacy": "Privacy",
     "subtitle": "Manage your account and preferences",
     "editProfile": "Edit Profile",
@@ -3364,7 +3686,11 @@
       "error": "That did not work. Press the same button again. It is safe to retry.",
       "over": "The simulation has reached its last step.",
       "finish": "Finish and continue",
-      "tab": { "charts": "Charts", "levers": "Levers", "inbox": "Inbox" },
+      "tab": {
+        "charts": "Charts",
+        "levers": "Levers",
+        "inbox": "Inbox"
+      },
       "dash": {
         "title": "Command dashboard",
         "target": "Target",
@@ -3374,7 +3700,11 @@
         "trend": "Trend of {{name}}",
         "alerts": "Alerts",
         "noAlerts": "No alerts now.",
-        "level": { "info": "Info", "warning": "Warning", "critical": "Critical" },
+        "level": {
+          "info": "Info",
+          "warning": "Warning",
+          "critical": "Critical"
+        },
         "reports": "Reports",
         "bandLabel": "Range chart: {{title}}",
         "barLabel": "Bar chart: {{title}}",
@@ -3543,7 +3873,11 @@
     "versionsCount": "{{count}} versions",
     "activeVersion": "Active:",
     "open": "Open",
-    "status": { "draft": "Draft", "active": "Active", "archived": "Archived" },
+    "status": {
+      "draft": "Draft",
+      "active": "Active",
+      "archived": "Archived"
+    },
     "editorTitle": "Version editor",
     "cloneHint": "This version is {{status}} and cannot be edited. Clone it to make a new draft.",
     "clone": "Clone to a new draft",
@@ -3554,7 +3888,12 @@
     "enumHint": "text",
     "prices": "Prices",
     "interval": "Billing period",
-    "intervals": { "monthly": "Monthly", "quarterly": "Quarterly", "annual": "Annual", "one_time": "One time" },
+    "intervals": {
+      "monthly": "Monthly",
+      "quarterly": "Quarterly",
+      "annual": "Annual",
+      "one_time": "One time"
+    },
     "priceEgp": "Price (EGP)",
     "studentPriceEgp": "Student price (EGP, optional)",
     "badInt": "{{key}} must be a whole number.",
@@ -3596,7 +3935,11 @@
     "healthEmpty": "No course needs attention in the newest report.",
     "course": "Course",
     "issues": "Issues",
-    "issue": { "stale": "Not edited for a long time", "weak_completion": "Few learners finish", "bad_questions": "Broken quiz questions" },
+    "issue": {
+      "stale": "Not edited for a long time",
+      "weak_completion": "Few learners finish",
+      "bad_questions": "Broken quiz questions"
+    },
     "enrolledCompleted": "{{completed}} of {{enrolled}} finished",
     "staleDays": "{{days}} days since last edit",
     "badCards": "Card ids: {{ids}}",
@@ -3721,20 +4064,37 @@
       "program": "Program id"
     },
     "metric": "Metric",
-    "metrics": { "cost_usd": "USD", "tokens": "tokens", "messages": "messages" },
+    "metrics": {
+      "cost_usd": "USD",
+      "tokens": "tokens",
+      "messages": "messages"
+    },
     "amount": "Amount",
     "period": "Period",
-    "periods": { "day": "Day", "month": "Month", "custom": "Custom dates" },
+    "periods": {
+      "day": "Day",
+      "month": "Month",
+      "custom": "Custom dates"
+    },
     "periodStart": "Period start",
     "periodEnd": "Period end",
     "thresholds": "Alert levels (%)",
     "thresholdsHelp": "Example: 50, 80. Leave empty for the 100% alert only.",
     "actionAt100": "At 100%",
-    "actions": { "hard_stop": "Hard stop", "fallback_cheaper": "Use a cheaper model", "alert_only": "Alert only" },
+    "actions": {
+      "hard_stop": "Hard stop",
+      "fallback_cheaper": "Use a cheaper model",
+      "alert_only": "Alert only"
+    },
     "activeFrom": "Active from (schedule)",
     "activeTo": "Active until (schedule)",
     "enabled": "Limit is ON",
-    "overrides": { "raise": "Raise", "lower": "Lower", "block": "Block", "unlimited": "Unlimited" },
+    "overrides": {
+      "raise": "Raise",
+      "lower": "Lower",
+      "block": "Block",
+      "unlimited": "Unlimited"
+    },
     "firstCapTitle": "Set the global safety cap first",
     "firstCapBody": "No global cap exists yet. Choose the amount, the metric, the period, the alert levels and the action at 100%. Nothing is filled in for you. Other changes stay locked until this is saved.",
     "firstCapSave": "Save global cap",
@@ -3777,7 +4137,13 @@
     "breakdownTitle": "Spend breakdown (this month)",
     "csvBy": "Export by",
     "csvExport": "Export CSV",
-    "dims": { "feature": "Feature", "package": "Package", "cohort": "Cohort", "program": "Program", "user": "User" },
+    "dims": {
+      "feature": "Feature",
+      "package": "Package",
+      "cohort": "Cohort",
+      "program": "Program",
+      "user": "User"
+    },
     "topSpenders": "Top spenders (users)",
     "noSpend": "No spend yet.",
     "truncated": "Only the top rows are shown.",
@@ -3801,7 +4167,14 @@
     "title": "AI control",
     "subtitle": "AI provider keys and model routes",
     "launchStateLink": "Launch state (super admin)",
-    "tabs": { "credentials": "Credentials", "routes": "Routes", "switches": "Switches", "budgets": "Budgets & usage", "limits": "Budgets & Limits", "status": "Status" },
+    "tabs": {
+      "credentials": "Credentials",
+      "routes": "Routes",
+      "switches": "Switches",
+      "budgets": "Budgets & usage",
+      "limits": "Budgets & Limits",
+      "status": "Status"
+    },
     "budgetsNote": "No budget means no limit. Setting a budget spends nothing. When a budget is used up, AI answers show a short limit message in English and Arabic. Spend is counted from the usage log. USD is tokens times the model price. A model with no known price counts as 0 USD.",
     "budgetsLoadFailed": "Could not load the budgets.",
     "budgetsEmpty": "No budgets yet. AI use is not limited.",
@@ -3902,7 +4275,11 @@
     "ackFailed": "Could not acknowledge the alert.",
     "repeated": "Seen {{count}} times",
     "lastSeen": "Last seen",
-    "severity": { "info": "Info", "warning": "Warning", "critical": "Critical" }
+    "severity": {
+      "info": "Info",
+      "warning": "Warning",
+      "critical": "Critical"
+    }
   },
   "adminRoles": {
     "title": "Roles",
@@ -3920,7 +4297,12 @@
     "name": "Name",
     "nameAr": "Name in Arabic",
     "cannotGive": "Greyed codes are rights you do not hold, so you cannot give them.",
-    "sensitivity": { "low": "low", "medium": "medium", "high": "high", "critical": "critical" },
+    "sensitivity": {
+      "low": "low",
+      "medium": "medium",
+      "high": "high",
+      "critical": "critical"
+    },
     "save": "Save",
     "saved": "Role saved.",
     "cancel": "Cancel",
@@ -3950,26 +4332,67 @@
       "money": "touches payments, prices or legal text",
       "ai": "controls the AI and what it costs"
     },
-    "riskTag": { "export": "exports data", "pii": "personal data", "access": "manages access", "money": "money", "ai": "AI spend" },
+    "riskTag": {
+      "export": "exports data",
+      "pii": "personal data",
+      "access": "manages access",
+      "money": "money",
+      "ai": "AI spend"
+    },
     "area": {
-      "users": "People and access", "audit": "Audit log", "ops": "Operations", "analytics": "Analytics",
-      "courses": "Courses", "careers": "Careers", "gamification": "Gamification", "notifications": "Notifications",
-      "simulations": "Simulations", "programs": "Programs", "cards": "Cards", "finance": "Finance",
-      "pricing": "Pricing", "legal": "Legal", "ai_agent": "Admin AI agent"
+      "users": "People and access",
+      "audit": "Audit log",
+      "ops": "Operations",
+      "analytics": "Analytics",
+      "courses": "Courses",
+      "careers": "Careers",
+      "gamification": "Gamification",
+      "notifications": "Notifications",
+      "simulations": "Simulations",
+      "programs": "Programs",
+      "cards": "Cards",
+      "finance": "Finance",
+      "pricing": "Pricing",
+      "legal": "Legal",
+      "ai_agent": "Admin AI agent"
     },
     "perm": {
       "compose": "{{action}}: {{object}}",
       "action": {
-        "view": "See one", "list": "See the list of", "create": "Create", "edit": "Change", "unpublish": "Unpublish",
-        "archive": "Archive", "restore": "Restore", "assign": "Assign", "import": "Import", "run": "Run",
-        "publish": "Publish", "delete": "Delete", "approve": "Approve", "export": "Export", "refund": "Refund",
+        "view": "See one",
+        "list": "See the list of",
+        "create": "Create",
+        "edit": "Change",
+        "unpublish": "Unpublish",
+        "archive": "Archive",
+        "restore": "Restore",
+        "assign": "Assign",
+        "import": "Import",
+        "run": "Run",
+        "publish": "Publish",
+        "delete": "Delete",
+        "approve": "Approve",
+        "export": "Export",
+        "refund": "Refund",
         "configure": "Change the settings of"
       },
       "object": {
-        "user": "people", "grant": "roles and direct rights", "session": "sign-in sessions", "log": "audit log entries",
-        "flag": "feature switches", "backup": "backups", "report": "reports", "course": "courses", "bundle": "bundles",
-        "certificate": "certificates", "roadmap": "roadmaps", "challenge": "challenges", "message": "notifications",
-        "simulation": "simulations", "program": "programs", "card": "cards"
+        "user": "people",
+        "grant": "roles and direct rights",
+        "session": "sign-in sessions",
+        "log": "audit log entries",
+        "flag": "feature switches",
+        "backup": "backups",
+        "report": "reports",
+        "course": "courses",
+        "bundle": "bundles",
+        "certificate": "certificates",
+        "roadmap": "roadmaps",
+        "challenge": "challenges",
+        "message": "notifications",
+        "simulation": "simulations",
+        "program": "programs",
+        "card": "cards"
       },
       "explicit": {
         "finance_payment_view": "See payments and money reports",
@@ -4009,7 +4432,11 @@
     "next": "Next",
     "pick": "Pick a person to see the details.",
     "tabs": "Details",
-    "tab": { "overview": "Overview", "access": "Access", "learning": "Learning" },
+    "tab": {
+      "overview": "Overview",
+      "access": "Access",
+      "learning": "Learning"
+    },
     "joined": "Joined",
     "lastLogin": "Last sign-in",
     "reveal": "Show email and name",
@@ -4245,5 +4672,21 @@
     "simGenericLabel": "Interactive simulation. Use Tab to reach the controls, arrow keys to move between buttons, Enter to choose, Escape to leave.",
     "reduceMotion": "Reduce motion",
     "closePanel": "Close panel"
+  },
+  "h5p": {
+    "loading": "Loading the interactive activity...",
+    "frameTitle": "Interactive activity",
+    "frameTitleNamed": "Interactive activity: {{title}}",
+    "failed": "The activity could not be loaded. Please try again later.",
+    "notEnrolled": "Enrol in this course to use this activity.",
+    "entitlementRequired": "This activity is part of a paid package.",
+    "by": "by {{author}}",
+    "source": "Source",
+    "timeout": "The activity is taking too long to load.",
+    "retry": "Try again",
+    "continue": "Continue the lesson",
+    "skipped": "Activity skipped. You can continue the lesson.",
+    "upgrade": "See plans",
+    "draft_ai": "Arabic is an AI draft, waiting for owner review"
   }
 }
