@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import SocialLoginButtons from '@/components/auth/SocialLoginButtons';
 import { safeRedirect } from '@/lib/safeRedirect';
 import { legalApi } from '@/api';
+import SEO from '@/components/SEO';
 
 export default function Register() {
   const { t } = useTranslation();
@@ -56,6 +57,7 @@ export default function Register() {
 
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4">
+      <SEO title={t('seo5.registerTitle')} />
       <div className="w-full max-w-md">
         <div className="bg-card rounded-2xl shadow-lg border border-border p-8">
           <h1 className="text-2xl font-bold text-foreground mb-1">{t('auth.createAccount')}</h1>
