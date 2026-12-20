@@ -18,9 +18,9 @@ import { Footer } from "@/components/Footer";
 import { ProtectedRoute, AdminRoute } from "@/components/ProtectedRoute";
 import AdminLayout from "@/components/admin/AdminLayout";
 import LoadingSpinner from "@/components/LoadingSpinner";
-import WelcomeOverlay from "@/components/WelcomeOverlay";
-import MasarCompanion from "@/components/MasarCompanion";
-import PWAPrompt from "@/components/PWAPrompt";
+import WelcomeOverlayEager from "@/components/WelcomeOverlay";
+import MasarCompanionEager from "@/components/MasarCompanion";
+import PWAPromptEager from "@/components/PWAPrompt";
 import { CookieConsentProvider } from "@/contexts/CookieConsentContext";
 import { CurrencyProvider } from "@/contexts/CurrencyContext";
 import CookieConsentBanner from "@/components/CookieConsentBanner";
@@ -147,6 +147,19 @@ const AdminFinance = lazy(() => import("./pages/AdminFinance"));
 const AdminPromoCodes = lazy(() => import("./pages/AdminPromoCodes"));
 const AdminPricing = lazy(() => import("./pages/AdminPricing"));
 const AdminPackages = lazy(() => import("./pages/AdminPackages"));
+
+// WT-18a: build variable VITE_WT_LAZY_WIDGETS unset = the eager components above, as before.
+// Set = lazy chunks; the off branch is dropped at build time so the eager imports leave the entry chunk.
+// The test is written inline (not through a helper) so the bundler can fold it to a constant.
+// fix1: each dynamic import has its own catch, so a failed chunk renders nothing and never blanks the app,
+// whatever VITE_WT_ERROR_BOUNDARY says. shortcut: a rejected import stays rejected until reload (React.lazy caches it).
+const widgetLoadFailed = (name: string) => (error: unknown): { default: () => null } => {
+  console.error(`[WT-18a] widget chunk failed to load: ${name}`, error);
+  return { default: () => null };
+};
+const WelcomeOverlay = import.meta.env.VITE_WT_LAZY_WIDGETS === 'true' ? lazy(() => import("@/components/WelcomeOverlay").catch(widgetLoadFailed("WelcomeOverlay"))) : WelcomeOverlayEager;
+const MasarCompanion = import.meta.env.VITE_WT_LAZY_WIDGETS === 'true' ? lazy(() => import("@/components/MasarCompanion").catch(widgetLoadFailed("MasarCompanion"))) : MasarCompanionEager;
+const PWAPrompt = import.meta.env.VITE_WT_LAZY_WIDGETS === 'true' ? lazy(() => import("@/components/PWAPrompt").catch(widgetLoadFailed("PWAPrompt"))) : PWAPromptEager;
 
 const queryClient = new QueryClient(createQueryClientConfig()); // WT-16: unset build variable = old options
 
@@ -396,14 +409,18 @@ function AppContent() {
 
       {/* First Login Welcome Overlay */}
       {showWelcome && isFirstLogin && user && (
-        <WelcomeOverlay
-          userName={user.first_name || user.email.split('@')[0]}
-          onClose={handleCloseWelcome}
-        />
+        <Suspense fallback={null}>
+          <Guard scope="widget">
+            <WelcomeOverlay
+              userName={user.first_name || user.email.split('@')[0]}
+              onClose={handleCloseWelcome}
+            />
+          </Guard>
+        </Suspense>
       )}
       
-      {/* Masar — Unified Learning Companion */}
-      <Guard scope="widget"><MasarCompanion /></Guard>
+      {/* Masar — Unified Learning Companion (WT-18a: Suspense is a no-op while the widget is eager) */}
+      <Suspense fallback={null}><Guard scope="widget"><MasarCompanion /></Guard></Suspense>
 
       {/* Interactive Tour System - Lazy loaded */}
       <Suspense fallback={null}>
@@ -411,7 +428,7 @@ function AppContent() {
       </Suspense>
 
       {/* PWA Install Prompt */}
-      <Guard scope="widget"><PWAPrompt /></Guard>
+      <Suspense fallback={null}><Guard scope="widget"><PWAPrompt /></Guard></Suspense>
 
       {/* Cookie consent banner + reopenable preferences (gates optional trackers) */}
       <CookieConsentBanner />
