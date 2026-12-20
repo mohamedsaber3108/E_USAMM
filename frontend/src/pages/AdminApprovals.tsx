@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Loader2, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { Bdi } from '@/components/ui/Bdi';
+import { useEnabledFlags } from '@/admin/design/useEnabledFlags';
 import { useAdminGuard, AdminPageHeader, AdminLoadingSkeleton } from '@/components/admin/AdminShared';
 
 type View = 'pending' | 'decided';
@@ -27,10 +28,15 @@ export default function AdminApprovals() {
   const [errorText, setErrorText] = useState('');
   const [doneText, setDoneText] = useState('');
 
-  const { data, isLoading, isError, refetch, isFetching } = useQuery({
+  // The page works only while the ops_approvals_enabled module flag is on (the same flag as the menu item).
+  const { loaded: flagsLoaded, isOn } = useEnabledFlags(!!isAdmin);
+  const flagOn = isOn('OPS_APPROVALS_ENABLED');
+
+  const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
     queryKey: ['admin-approvals', view],
     queryFn: async () => (await adminApi.approvals.list(view)).data.results,
-    enabled: !!isAdmin,
+    enabled: !!isAdmin && flagOn,
+    retry: false,
   });
 
   const decide = useMutation({
@@ -53,6 +59,35 @@ export default function AdminApprovals() {
 
   if (authLoading) return <AdminLoadingSkeleton statCards={3} />;
   if (!isAdmin) return <Navigate to="/" replace />;
+  if (!flagsLoaded) return <AdminLoadingSkeleton statCards={3} />;
+  if (!flagOn) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <SEO title={t('adminApprovals.title')} description={t('adminApprovals.subtitle')} url="/admin/approvals" />
+        <Card>
+          <CardContent className="py-16 text-center" role="status" data-testid="approvals-flag-off">
+            <AlertTriangle className="w-12 h-12 text-gray-300 dark:text-gray-600 mx-auto mb-4" aria-hidden="true" />
+            <h1 className="text-lg font-semibold mb-2">{t('c7Approvals.flagOffTitle')}</h1>
+            <p className="text-gray-500 dark:text-gray-400">{t('c7Approvals.flagOffBody')}</p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+  if ((error as { response?: { status?: number } } | null)?.response?.status === 403) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <SEO title={t('adminApprovals.title')} description={t('adminApprovals.subtitle')} url="/admin/approvals" />
+        <Card>
+          <CardContent className="py-16 text-center" role="alert" data-testid="approvals-403">
+            <AlertTriangle className="w-12 h-12 text-gray-300 dark:text-gray-600 mx-auto mb-4" aria-hidden="true" />
+            <h1 className="text-lg font-semibold mb-2">{t('c7Approvals.forbiddenTitle')}</h1>
+            <p className="text-gray-500 dark:text-gray-400">{t('c7Approvals.forbiddenBody')}</p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   const rows: ApprovalRow[] = data ?? [];
   const fmt = (iso: string) => new Date(iso).toLocaleString(i18n.language?.startsWith('ar') ? 'ar-EG' : 'en-US');
@@ -61,6 +96,7 @@ export default function AdminApprovals() {
     refund: t('adminApprovals.kinds.refund'),
     role_escalation: t('adminApprovals.kinds.role_escalation'),
     other: t('adminApprovals.kinds.other'),
+    pricing: t('c7Approvals.pricingKind'),
   };
   const statusLabels: Record<string, string> = {
     pending: t('adminApprovals.statuses.pending'),
