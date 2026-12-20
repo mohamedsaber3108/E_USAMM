@@ -7,6 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import SEO from '@/components/SEO';
 import { useToast } from '@/hooks/use-toast';
 import api from '../api/client';
+import { StatusRegion, liveRegionsEnabled } from '@/components/ui/status-region';
 
 export default function Contact() {
   const { t } = useTranslation();
@@ -19,26 +20,36 @@ export default function Contact() {
     message: '',
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const liveOn = liveRegionsEnabled();
+  const [status, setStatus] = useState<{ text: string; kind: 'polite' | 'assertive' }>({ text: '', kind: 'polite' });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+    if (liveOn) setStatus({ text: '', kind: 'polite' });
 
     try {
       await api.post('/contact/', formData);
+      if (liveOn) setStatus({ text: t('wt14.contactSuccess'), kind: 'polite' });
 
-      toast({
-        title: t('contact.successTitle'),
-        description: t('contact.successDesc'),
-      });
+      // Flag on: the visible live region carries the result, so no second (toast) announcement.
+      if (!liveOn) {
+        toast({
+          title: t('contact.successTitle'),
+          description: t('contact.successDesc'),
+        });
+      }
 
       setFormData({ name: '', email: '', subject: '', message: '' });
     } catch (error) {
-      toast({
-        title: t('contact.errorTitle'),
-        description: t('contact.errorDesc'),
-        variant: 'destructive',
-      });
+      if (liveOn) setStatus({ text: t('wt14.contactError'), kind: 'assertive' });
+      if (!liveOn) {
+        toast({
+          title: t('contact.errorTitle'),
+          description: t('contact.errorDesc'),
+          variant: 'destructive',
+        });
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -257,6 +268,7 @@ export default function Contact() {
                   >
                     {isSubmitting ? t('contact.sending') : t('contact.sendButton')}
                   </Button>
+                  {liveOn && <StatusRegion message={status.text} politeness={status.kind} />}
                 </form>
               </div>
             </motion.div>
