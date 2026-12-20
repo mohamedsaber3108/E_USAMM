@@ -104,6 +104,7 @@ const AdminPracticeTemplates = lazy(() => import("./pages/AdminPracticeTemplates
 const AdminPrograms = lazy(() => import("./pages/AdminPrograms"));
 const AdminProgramCertificates = lazy(() => import("./pages/AdminProgramCertificates"));
 const AdminCertificateOverview = lazy(() => import("./pages/AdminCertificateOverview"));
+const AdminDecks = lazy(() => import("./pages/AdminDecks"));
 const AdminProgramDeckSettings = lazy(() => import("./pages/AdminProgramDeckSettings"));
 const AdminMasarSettings = lazy(() => import("./pages/AdminMasarSettings"));
 const AdminCohortDashboard = lazy(() => import("./pages/AdminCohortDashboard"));
@@ -285,6 +286,7 @@ function AnimatedRoutes() {
             <Route path="/admin/programs" element={<AdminRoute><AdminPrograms /></AdminRoute>} />
             <Route path="/admin/programs/certificates" element={<AdminRoute><AdminProgramCertificates /></AdminRoute>} />
             <Route path="/admin/programs/certificates/overview" element={<AdminRoute><AdminCertificateOverview /></AdminRoute>} />
+            <Route path="/admin/decks" element={<AdminRoute><AdminDecks /></AdminRoute>} />
             <Route path="/admin/programs/:id/deck-settings" element={<AdminRoute><AdminProgramDeckSettings /></AdminRoute>} />
             <Route path="/admin/programs/masar" element={<AdminRoute><AdminMasarSettings /></AdminRoute>} />
             {/* Instructors are not staff, so this one is ProtectedRoute; the API answers 403 to everyone else. */}

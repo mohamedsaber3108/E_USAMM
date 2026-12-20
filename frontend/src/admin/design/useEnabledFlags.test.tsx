@@ -36,4 +36,22 @@ describe('useEnabledFlags: certificate rules switch (RQ-082)', () => {
     await waitFor(() => expect(off.result.current.loaded).toBe(true));
     expect(off.result.current.isOn('PROGRAMS_CERT_RULES_ENABLED')).toBe(false);
   });
+
+  it('DECKS_ENABLED is on only when the staff deck list answers (E6)', async () => {
+    const decks = vi.fn();
+    (adminApi as unknown as { decksProbe: unknown }).decksProbe = decks;
+    list.mockResolvedValue({ data: { modules: [] } });
+    probe.mockRejectedValue({ response: { status: 404 } });
+    resetCertRulesProbe();
+    decks.mockResolvedValue({ data: [] });
+    const on = renderHook(() => useEnabledFlags(true));
+    await waitFor(() => expect(on.result.current.loaded).toBe(true));
+    expect(on.result.current.isOn('DECKS_ENABLED')).toBe(true);
+
+    resetCertRulesProbe();
+    decks.mockRejectedValue({ response: { status: 404 } });
+    const off = renderHook(() => useEnabledFlags(true));
+    await waitFor(() => expect(off.result.current.loaded).toBe(true));
+    expect(off.result.current.isOn('DECKS_ENABLED')).toBe(false);
+  });
 });
