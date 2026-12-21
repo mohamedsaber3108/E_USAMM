@@ -9,7 +9,7 @@ import api.core.models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("payments", "0024_alter_order_ref_v2"),
+        ("payments", "0018_partner_attribution"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 
