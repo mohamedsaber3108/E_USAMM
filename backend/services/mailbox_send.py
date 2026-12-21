@@ -29,7 +29,12 @@ def pick_mailbox(category, now=None):
     from api.core.models import GmailAccount
 
     now = now or timezone.now()
-    boxes = {b.pk: b for b in GmailAccount.objects.filter(is_active=True).exclude(pool="")}
+    from api.notifications import mail_pause
+
+    boxes = {  # C8: a mailbox under a mail pause is not picked
+        b.pk: b
+        for b in GmailAccount.objects.filter(is_active=True).exclude(pool="").exclude(pk__in=mail_pause.paused_mailbox_ids())
+    }
     if not boxes:
         return None
     last = max((b for b in boxes.values() if b.last_used), key=lambda b: b.last_used, default=None)
