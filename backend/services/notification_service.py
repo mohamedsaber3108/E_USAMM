@@ -23,7 +23,8 @@ GMAIL_PATH_TAG = "gmail_path"
 # Streak, digest, re-engagement, new-course, reminder and promotion mail need
 # unsubscribe and consent first (P20-A3).
 ALLOWED_CATEGORIES = frozenset(
-    {"course_completion", "certificate", "enrollment", "achievement", "transactional"}
+    {"course_completion", "certificate", "enrollment", "achievement", "transactional",
+     "ops_digest"}  # ops_digest (C8): internal staff operations mail, not marketing
 )
 # Notification.notif_type -> category. Any type not listed here is blocked.
 NOTIF_TYPE_CATEGORIES = {"achievement": "achievement", "enrollment": "enrollment"}
@@ -130,9 +131,24 @@ class NotificationService:
         if marketing_blocked(category):
             logger.info("Email blocked (category=%r): not on the allowlist", category or "")
             return False
-
         headers = None
-        from api.notifications import unsubscribe
+        from api.notifications import mail_pause, unsubscribe
+
+        if mail_pause.direct_held(category):  # C8: a global pause holds all but security mail
+            if from_outbox:
+                # A pause landed after outbox.release claimed the row. PAUSED is falsy, and
+                # release puts the row back to held (not failed, no attempt burned).
+                return mail_pause.PAUSED
+            if not unsubscribe.is_engagement(category):  # engagement mail is stored in the outbox below
+                try:
+                    mail_pause.hold_direct([to_email], subject, html_content, text_content, category, user)
+                except mail_pause.PausedError as exc:
+                    # Keep the bool contract: this mail cannot be held, so it is not sent.
+                    logger.warning("Email not sent and not held (category=%r, user=%s): %s",
+                                   category or "", getattr(user, "pk", None), exc)
+                    return False
+                logger.info("Email held (category=%r): mail is paused", category or "")
+                return True  # accepted: it is a held outbox row and goes out once on resume
 
         if unsubscribe.is_engagement(category):
             # Engagement mail needs a known user (for the unsubscribe link) who has not opted out.

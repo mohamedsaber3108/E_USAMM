@@ -50,6 +50,8 @@ dependencies = [
     "python-jose[cryptography]>=3.5.0",
     "cryptography>=50.0,<51",
     "fsrs==6.3.4",
+    "imapclient==4.3.0",
+    "email-reply-parser==0.5.12",
 ]
 [project.optional-dependencies]
 dev = [
