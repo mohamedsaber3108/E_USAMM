@@ -4294,6 +4294,53 @@
       "info": "Info",
       "warning": "Warning",
       "critical": "Critical"
+    },
+    "mail": {
+      "tab": "Mail",
+      "arabicNote": "Arabic text on this tab is an AI draft. A person must review it before launch.",
+      "loadFailed": "Could not load the mail.",
+      "empty": "No mail here.",
+      "onlyMine": "Only mine",
+      "urgent": "Urgent",
+      "state": {
+        "new": "New",
+        "drafted": "Drafted",
+        "approved": "Approved",
+        "rejected": "Rejected",
+        "sent": "Sent"
+      },
+      "slaLeft": "Reply due in {{hours}} h {{minutes}} min",
+      "slaOver": "Overdue by {{hours}} h {{minutes}} min",
+      "assignedTo": "Assigned to {{who}}",
+      "unassigned": "Not assigned",
+      "draftLabel": "AI draft reply",
+      "aiDraft": "AI draft",
+      "confidence": "Confidence {{percent}}%",
+      "edited": "Edited by staff",
+      "sources": "Sources:",
+      "humanOnly": "Human reply only. No AI draft for this mail.",
+      "noDraft": "No draft yet.",
+      "editLabel": "Reply text",
+      "reasonLabel": "Reason for rejecting",
+      "rejectedBecause": "Rejected because:",
+      "makeDraft": "Write AI draft",
+      "approve": "Approve",
+      "edit": "Edit",
+      "save": "Save text",
+      "cancel": "Cancel",
+      "reject": "Reject",
+      "confirmReject": "Reject draft",
+      "assignMe": "Assign to me",
+      "unassign": "Unassign",
+      "actionFailed": "That did not work. Check the mail and try again.",
+      "done": {
+        "draft": "Draft written.",
+        "edit": "Text saved.",
+        "approve": "Approved. Nothing is sent unless the send mode allows it.",
+        "reject": "Draft rejected.",
+        "assign": "Assigned to you.",
+        "unassign": "Unassigned."
+      }
     }
   },
   "adminRoles": {

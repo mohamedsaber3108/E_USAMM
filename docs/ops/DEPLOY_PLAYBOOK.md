@@ -3,12 +3,19 @@
 Written by Claude from the deploy of 2026-12-19 (r16 flags + main `87766c7`), which worked end to end.
 Host `ip-172-31-34-239`, repo `/home/ubuntu/.openclaw/workspace-architect/E-USAM`, web root `/var/www/eusam`.
 
-## Two traps found on 2026-12-19
+## Traps found on 2026-12-19/20
 1. `http://127.0.0.1:8002/api/v1/health/` answers **301** to https, so the default `HEALTH_URL` of
    `deploy.sh` and `flag_enable_progressive.sh` reads as "not healthy". Always pass
    `HEALTH_URL=https://edu.usamif.com/api/v1/health/`.
 2. The backup page (`/admin/backup`) only stores a typed date. It does not prove a file exists.
    Take the real dump first (step 1), then record it. The date field rejects any time in the future (server is UTC).
+3. A deploy run by someone else can leave HEAD detached. `deploy.sh` then refuses ("not on branch main").
+   Fix: `git checkout -B main <live full SHA>` (changes no file).
+4. Never pipe `--apply` into `tail`: it prints nothing until the end, so it looks stuck. An interrupted run
+   leaves new code on disk with migrations pending while the old process keeps serving; re-run the same
+   `--apply` at once. After such a re-run the log shows `previous=<target>`, so take the real rollback SHA
+   from the earlier log line `STEP c: rollback SHA`.
+5. Flag runs take about 2 minutes and print nothing while waiting. Don't press Ctrl+C.
 
 ## Steps (run in the repo folder)
 0. State, read only: `git rev-parse HEAD; git branch --show-current; curl -s https://edu.usamif.com/api/v1/health/`
@@ -35,3 +42,6 @@ Restore the dump only for data damage, and only with the owner.
 | 2026-12-15/18 | `925afb8` | r16 (tag release-20261215-16) |
 | 2026-12-19 22:44–23:00 | `925afb8` | flags ON: ADMIN_ACCESS_ENABLED, OPS_AT_RISK_ENABLED, SIM_PUBLISH_GATE_ENABLED, EMAIL_AI_TEMPLATE_DRAFTS_ENABLED |
 | 2026-12-19 23:09 | `87766c7` | main: RG1 part 1 (16 PRs) + RG0 (sitemap, dark 404); migrations decks.0005, users.0019 |
+| 2026-12-20 00:06 | `e3d306a` | RG1b (deployed from a Kiro session; HEAD left detached) |
+| 2026-12-20 22:02 | `e6f8a56` | RG2 + RG3 (~70 PRs); migrations admin_ai 0018/0019, analytics 0006, courses 0130, gamification 0012, knowledge 0015, learning 0003, simulations 0021; rollback target `e3d306a8` |
+| 2026-12-20 22:05 | `e6f8a56` | flags ON: ADMIN_LANGUAGE_ENABLED, PARTNER_ATTRIBUTION_ENABLED |
