@@ -1805,6 +1805,10 @@
       "user": "User",
       "userDetails": "User Details",
       "usersList": "Users",
+      "email": "Email",
+      "name": "Name",
+      "viewDetails": "View details",
+      "editUser": "Edit user",
       "xp": "XP"
     },
     "bundles": {
@@ -1818,25 +1822,6 @@
       "totalCourses": "Total Courses",
       "revenue": "Revenue",
       "pendingOrders": "Pending Orders"
-    },
-    "copilot": {
-      "title": "AI Copilot",
-      "placeholder": "Ask me anything about the platform...",
-      "executing": "Executing...",
-      "confirmAction": "Confirm Action",
-      "cancel": "Cancel",
-      "execute": "Execute"
-    },
-    "nav": {
-      "dashboard": "Dashboard",
-      "users": "Users",
-      "courses": "Courses",
-      "orders": "Orders",
-      "analytics": "Analytics",
-      "aiTools": "AI Tools",
-      "content": "Content",
-      "simulations": "Simulations",
-      "settings": "Settings"
     }
   },
   "usersBulk": {

@@ -9,22 +9,21 @@ import { useTranslation } from 'react-i18next';
 import { Users, BookOpen, DollarSign, Clock } from 'lucide-react';
 
 interface StatCardProps {
-  titleKey: string;
+  label: string;
+  id: string;
   value: string | number;
   icon: React.ElementType;
 }
 
-function StatCard({ titleKey, value, icon: Icon }: StatCardProps): React.ReactElement {
-  const { t } = useTranslation();
-  
+function StatCard({ label, id, value, icon: Icon }: StatCardProps): React.ReactElement {
   return (
-    <div className="rounded-lg border bg-card p-6 shadow-sm" data-testid={`stat-${titleKey.split('.').pop()}`}>
+    <div className="rounded-lg border bg-card p-6 shadow-sm" data-testid={`stat-${id}`}>
       <div className="flex items-center gap-4">
         <div className="rounded-full bg-primary/10 p-3">
           <Icon className="h-6 w-6 text-primary" />
         </div>
         <div>
-          <p className="text-sm text-muted-foreground">{t(titleKey)}</p>
+          <p className="text-sm text-muted-foreground">{label}</p>
           <p className="text-2xl font-bold">{value}</p>
         </div>
       </div>
@@ -70,22 +69,26 @@ export function AdminDashboard({ data, userName }: AdminDashboardProps): React.R
         <h2 className="text-lg font-semibold mb-4">{t('admin.dashboard.overview')}</h2>
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           <StatCard
-            titleKey="admin.dashboard.activeUsers"
+            id="activeUsers"
+            label={t("admin.dashboard.activeUsers")}
             value={stats.activeUsers.toLocaleString()}
             icon={Users}
           />
           <StatCard
-            titleKey="admin.dashboard.totalCourses"
+            id="totalCourses"
+            label={t("admin.dashboard.totalCourses")}
             value={stats.totalCourses}
             icon={BookOpen}
           />
           <StatCard
-            titleKey="admin.dashboard.revenue"
+            id="revenue"
+            label={t("admin.dashboard.revenue")}
             value={stats.revenue}
             icon={DollarSign}
           />
           <StatCard
-            titleKey="admin.dashboard.pendingOrders"
+            id="pendingOrders"
+            label={t("admin.dashboard.pendingOrders")}
             value={stats.pendingOrders}
             icon={Clock}
           />

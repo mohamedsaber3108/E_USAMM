@@ -2431,6 +2431,10 @@
       "user": "المستخدم",
       "userDetails": "تفاصيل المستخدم",
       "usersList": "المستخدمون",
+      "email": "البريد الإلكتروني",
+      "name": "الاسم",
+      "viewDetails": "عرض التفاصيل",
+      "editUser": "تعديل المستخدم",
       "xp": "نقاط الخبرة"
     },
     "bundles": {
@@ -2444,25 +2448,6 @@
       "totalCourses": "إجمالي الدورات",
       "revenue": "الإيرادات",
       "pendingOrders": "الطلبات المعلقة"
-    },
-    "copilot": {
-      "title": "المساعد الذكي",
-      "placeholder": "اسألني أي شيء عن المنصة...",
-      "executing": "جاري التنفيذ...",
-      "confirmAction": "تأكيد الإجراء",
-      "cancel": "إلغاء",
-      "execute": "تنفيذ"
-    },
-    "nav": {
-      "dashboard": "لوحة التحكم",
-      "users": "المستخدمين",
-      "courses": "الدورات",
-      "orders": "الطلبات",
-      "analytics": "التحليلات",
-      "aiTools": "أدوات الذكاء الاصطناعي",
-      "content": "المحتوى",
-      "simulations": "المحاكاة",
-      "settings": "الإعدادات"
     }
   },
   "usersBulk": {

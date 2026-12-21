@@ -50,7 +50,7 @@ describe('AdminUserList', () => {
     render(<AdminUserList users={users} />, { wrapper });
     
     expect(screen.getByTestId('user-status-1')).toBeInTheDocument();
-    expect(screen.getByTestId('user-status-1')).toHaveTextContent('active');
+    expect(screen.getByTestId('user-status-1')).toHaveTextContent('admin.users.active');
   });
 
   it('renders user action menu', () => {

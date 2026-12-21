@@ -62,13 +62,13 @@ export function AdminUserList({
       </header>
 
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           type="search"
-          placeholder={t('admin.users.search')}
+          placeholder={t('admin.users.searchPlaceholder')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="pl-10"
+          className="ps-10"
           data-testid="user-search-input"
         />
       </div>
@@ -77,11 +77,11 @@ export function AdminUserList({
         <table className="w-full">
           <thead className="border-b bg-muted/50">
             <tr>
-              <th className="px-4 py-3 text-left text-sm font-medium">{t('admin.users.email')}</th>
-              <th className="px-4 py-3 text-left text-sm font-medium">{t('admin.users.name')}</th>
-              <th className="px-4 py-3 text-left text-sm font-medium">{t('admin.users.status')}</th>
-              <th className="px-4 py-3 text-left text-sm font-medium">{t('admin.users.joined')}</th>
-              <th className="px-4 py-3 text-right text-sm font-medium">{t('admin.users.actions')}</th>
+              <th className="px-4 py-3 text-start text-sm font-medium">{t('admin.users.email')}</th>
+              <th className="px-4 py-3 text-start text-sm font-medium">{t('admin.users.name')}</th>
+              <th className="px-4 py-3 text-start text-sm font-medium">{t('admin.users.status')}</th>
+              <th className="px-4 py-3 text-start text-sm font-medium">{t('admin.users.joined')}</th>
+              <th className="px-4 py-3 text-end text-sm font-medium">{t('admin.users.actions')}</th>
             </tr>
           </thead>
           <tbody>
@@ -93,16 +93,16 @@ export function AdminUserList({
                   <span
                     className={`inline-flex items-center rounded-full px-2 py-1 text-xs font-medium ${
                       user.status === 'active'
-                        ? 'bg-green-100 text-green-700'
-                        : 'bg-red-100 text-red-700'
+                        ? 'bg-state-success-bg text-state-success'
+                        : 'bg-destructive/10 text-destructive'
                     }`}
                     data-testid={`user-status-${user.id}`}
                   >
-                    {user.status}
+                    {t(user.status === 'active' ? 'admin.users.active' : 'admin.users.inactive')}
                   </span>
                 </td>
                 <td className="px-4 py-3 text-sm text-muted-foreground">{user.joined}</td>
-                <td className="px-4 py-3 text-right">
+                <td className="px-4 py-3 text-end">
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="ghost" size="sm" data-testid={`user-menu-${user.id}`}>
@@ -111,11 +111,11 @@ export function AdminUserList({
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       <DropdownMenuItem onClick={() => onViewUser?.(user.id)}>
-                        <Eye className="mr-2 h-4 w-4" />
+                        <Eye className="me-2 h-4 w-4" />
                         {t('admin.users.viewDetails')}
                       </DropdownMenuItem>
                       <DropdownMenuItem onClick={() => onEditUser?.(user.id)}>
-                        <Edit className="mr-2 h-4 w-4" />
+                        <Edit className="me-2 h-4 w-4" />
                         {t('admin.users.editUser')}
                       </DropdownMenuItem>
                       {user.status === 'active' ? (
@@ -123,13 +123,13 @@ export function AdminUserList({
                           onClick={() => onSuspendUser?.(user.id)}
                           className="text-destructive"
                         >
-                          <UserX className="mr-2 h-4 w-4" />
-                          {t('admin.users.suspendUser')}
+                          <UserX className="me-2 h-4 w-4" />
+                          {t('admin.users.deactivate')}
                         </DropdownMenuItem>
                       ) : (
                         <DropdownMenuItem onClick={() => onActivateUser?.(user.id)}>
-                          <UserCheck className="mr-2 h-4 w-4" />
-                          {t('admin.users.activateUser')}
+                          <UserCheck className="me-2 h-4 w-4" />
+                          {t('admin.users.activate')}
                         </DropdownMenuItem>
                       )}
                     </DropdownMenuContent>
