@@ -859,6 +859,70 @@ class AdminAIChatView(APIView):
         return {"response": response, "success": True, "action": "help"}
 
 
+class CopilotExecuteToolView(APIView):
+    """
+    POST /api/v1/admin/copilot/execute/
+    
+    Execute a write tool with confirmation and audit.
+    Item: E (P26 copilot: execute tools endpoint)
+    Flag: ADMIN_COPILOT_WRITE_ENABLED (default OFF)
+    """
+    authentication_classes = [SafeJWTCookieAuthentication, SessionAuthentication]
+    permission_classes = [HasPermission("ai_agent.use")]
+    
+    def post(self, request):
+        from . import copilot_execute
+        
+        if not copilot_execute.enabled():
+            return Response(
+                {"success": False, "error": "Write tools are disabled", "code": "copilot_write_disabled"},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+        
+        tool_name = request.data.get("tool")
+        args = request.data.get("args", {})
+        confirmation_token = request.data.get("confirmation_token")
+        expected_token = request.data.get("expected_token")
+        
+        if not tool_name:
+            return Response(
+                {"success": False, "error": "Tool name is required", "code": "copilot_missing_tool"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        
+        result = copilot_execute.execute_tool(
+            tool_name=tool_name,
+            args=args,
+            user=request.user,
+            request=request,
+            confirmation_token=confirmation_token,
+            expected_token=expected_token,
+        )
+        
+        if result["success"]:
+            return Response(result, status=status.HTTP_200_OK)
+        else:
+            return Response(result, status=status.HTTP_400_BAD_REQUEST)
+
+
+class CopilotAllowedToolsView(APIView):
+    """
+    GET /api/v1/admin/copilot/tools/
+    
+    List allowed write tools for the copilot.
+    """
+    authentication_classes = [SafeJWTCookieAuthentication, SessionAuthentication]
+    permission_classes = [HasPermission("ai_agent.use")]
+    
+    def get(self, request):
+        from . import copilot_execute
+        
+        return Response({
+            "allowed_tools": list(copilot_execute.ALLOWED_WRITE_TOOLS.keys()),
+            "descriptions": copilot_execute.ALLOWED_WRITE_TOOLS,
+        })
+
+
 @method_decorator(staff_member_required, name='dispatch')
 @method_decorator(ensure_csrf_cookie, name='dispatch')
 class AdminDashboardView(View):

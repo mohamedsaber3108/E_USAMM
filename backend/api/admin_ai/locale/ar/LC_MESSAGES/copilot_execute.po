@@ -1,0 +1,29 @@
+# Arabic translations for Copilot Execute Tools
+# Item: E (P26 copilot: execute tools endpoint)
+
+msgid "Write tools are disabled"
+msgstr "أدوات الكتابة معطلة"
+
+msgid "Tool name is required"
+msgstr "اسم الأداة مطلوب"
+
+msgid "Tool '%s' is not allowed for security reasons"
+msgstr "الأداة '%s' غير مسموح بها لأسباب أمنية"
+
+msgid "Tool '%s' is not in the allowed list"
+msgstr "الأداة '%s' ليست في قائمة المسموح"
+
+msgid "Confirmation token required for write operations"
+msgstr "رمز التأكيد مطلوب لعمليات الكتابة"
+
+msgid "publish_course"
+msgstr "نشر الدورة"
+
+msgid "unpublish_course"
+msgstr "إلغاء نشر الدورة"
+
+msgid "send_user_notification"
+msgstr "إرسال إشعار للمستخدم"
+
+msgid "add_course_to_bundle"
+msgstr "إضافة دورة للحزمة"

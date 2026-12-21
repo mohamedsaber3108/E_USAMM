@@ -10,6 +10,8 @@ from .views import (
     AdminUserDetailView,
     AdminUserStatsView,
     AdminUsersView,
+    CopilotAllowedToolsView,
+    CopilotExecuteToolView,
 )
 from .views_ai_control import (
     CredentialDeactivateView,
@@ -58,6 +60,8 @@ app_name = 'admin_ai'
 
 urlpatterns = [
     path('chat/', AdminAIChatView.as_view(), name='chat'),
+    path('copilot/execute/', CopilotExecuteToolView.as_view(), name='copilot-execute'),
+    path('copilot/tools/', CopilotAllowedToolsView.as_view(), name='copilot-tools'),
     path('dashboard/', AdminDashboardView.as_view(), name='dashboard'),
     path('analytics/', AdminAnalyticsView.as_view(), name='analytics'),
     path('users/', AdminUsersView.as_view(), name='admin-users-list'),
