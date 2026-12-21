@@ -41,13 +41,20 @@ class StaffView(APIView):
 
 
 class SponsorSerializer(serializers.ModelSerializer):
+    # Staff API (IsAdminUser only): the stored logo_url is always returned, so a read-then-write
+    # round trip keeps it. The public path (Sponsor.public_data) hides it until signed.
+    logo_visible = serializers.SerializerMethodField()
+
     class Meta:
         model = Sponsor
         fields = [
-            "id", "name", "name_ar", "logo_url", "contact_name", "contact_email", "contact_phone",
-            "agreement_status", "created_at", "updated_at",
+            "id", "name", "name_ar", "logo_url", "logo_visible", "contact_name", "contact_email",
+            "contact_phone", "agreement_status", "created_at", "updated_at",
         ]
-        read_only_fields = ["id", "created_at", "updated_at"]
+        read_only_fields = ["id", "created_at", "updated_at", "logo_visible"]
+
+    def get_logo_visible(self, instance):
+        return instance.agreement_status == Sponsor.AGREEMENT_SIGNED
 
 
 def pool_data(pool):
