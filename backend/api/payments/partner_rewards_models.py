@@ -3,28 +3,23 @@ Partner Rewards models — Cilantro voucher integration.
 
 Item: D (Partner Rewards / Cilantro voucher)
 Flag: PARTNER_REWARDS_ENABLED (default OFF)
-
-This module provides the data model for partner reward vouchers.
-Business logic (claim flow, abuse limits) will be added in a later phase.
 """
 from django.db import models
 from django.conf import settings
-from api.core.models import TimeStampedModel
 
 
-class PartnerReward(TimeStampedModel):
+class PartnerReward(models.Model):
     """
     A reward voucher from a partner (e.g., Cilantro).
-    
-    When a user qualifies for a partner reward, a row is created here.
-    The claim flow and validation logic will be added later.
     """
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
     
     STATUS_CHOICES = [
-        ("pending", "Pending"),      # Created, not yet claimed
-        ("claimed", "Claimed"),      # User has claimed the voucher
-        ("expired", "Expired"),      # Voucher period ended
-        ("cancelled", "Cancelled"),  # Admin cancelled
+        ("pending", "Pending"),
+        ("claimed", "Claimed"),
+        ("expired", "Expired"),
+        ("cancelled", "Cancelled"),
     ]
     
     PARTNER_CHOICES = [
@@ -55,7 +50,6 @@ class PartnerReward(TimeStampedModel):
         default="pending",
     )
     
-    # Metadata for audit and abuse prevention
     qualifier_type = models.CharField(
         max_length=50,
         blank=True,
@@ -103,11 +97,12 @@ class PartnerReward(TimeStampedModel):
         return f"{self.partner} reward for {self.user_id} ({self.status})"
 
 
-class PartnerRewardAudit(TimeStampedModel):
+class PartnerRewardAudit(models.Model):
     """
     Audit log for partner reward actions.
-    Records all claims, cancellations, and admin actions.
     """
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
     
     ACTION_CHOICES = [
         ("created", "Created"),

@@ -3,7 +3,6 @@
 from django.conf import settings
 from django.db import migrations, models
 import django.db.models.deletion
-import api.core.models
 
 
 class Migration(migrations.Migration):
@@ -34,7 +33,6 @@ class Migration(migrations.Migration):
             options={
                 "ordering": ["-created_at"],
             },
-            bases=(models.Model, api.core.models.TimeStampedModel),
         ),
         migrations.CreateModel(
             name="PartnerRewardAudit",
@@ -50,18 +48,17 @@ class Migration(migrations.Migration):
             options={
                 "ordering": ["-created_at"],
             },
-            bases=(models.Model, api.core.models.TimeStampedModel),
         ),
         migrations.AddIndex(
             model_name="partnerreward",
-            index=models.Index(fields=["user", "partner"], name="payments_par_user_partner_idx"),
+            index=models.Index(fields=["user", "partner"], name="payments_pr_user_partner_idx"),
         ),
         migrations.AddIndex(
             model_name="partnerreward",
-            index=models.Index(fields=["status"], name="payments_par_status_idx"),
+            index=models.Index(fields=["status"], name="payments_pr_status_idx"),
         ),
         migrations.AddIndex(
             model_name="partnerreward",
-            index=models.Index(fields=["expires_at"], name="payments_par_expires_idx"),
+            index=models.Index(fields=["expires_at"], name="payments_pr_expires_idx"),
         ),
     ]
