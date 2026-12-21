@@ -8,6 +8,8 @@ from django.test import TestCase, override_settings
 from django.contrib.auth import get_user_model
 from rest_framework.test import APIClient
 
+from api.access.models import Grant
+
 from . import copilot_execute
 
 User = get_user_model()
@@ -67,6 +69,7 @@ class CopilotExecuteViewTest(TestCase):
             password="pwd",
             is_staff=True,
         )
+        Grant.objects.create(user=self.user, code="ai_agent.use")
         self.client.force_authenticate(user=self.user)
     
     @override_settings(ADMIN_COPILOT_WRITE_ENABLED=False)
@@ -77,14 +80,15 @@ class CopilotExecuteViewTest(TestCase):
             "args": {},
             "confirmation_token": "abc",
             "expected_token": "abc",
-        })
+        }, format="json")
         self.assertEqual(response.status_code, 503)
     
+    @override_settings(ADMIN_COPILOT_WRITE_ENABLED=True)
     def test_execute_endpoint_missing_tool(self):
         """Execute endpoint requires tool name."""
         response = self.client.post("/api/v1/admin/copilot/execute/", {
             "args": {},
-        })
+        }, format="json")
         self.assertEqual(response.status_code, 400)
     
     def test_allowed_tools_endpoint(self):
