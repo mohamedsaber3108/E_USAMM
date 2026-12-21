@@ -102,6 +102,7 @@ INSTALLED_APPS = [
      "api.practice",
      "api.legal",
      "api.learning",
+     "api.strategy_studio",
      "api.billing",
  ]
 
@@ -373,10 +374,48 @@ DECK_GRAMMAR_ENABLED = practice_v2_flag(os.getenv("DECK_GRAMMAR_ENABLED"))  # E2
 DECK_HANDOUT_ENABLED = practice_v2_flag(os.getenv("DECK_HANDOUT_ENABLED"))  # E5 PDF handout of a deck; needs DECKS_ENABLED too. Arabic needs a DejaVu font on the server (DECK_HANDOUT_FONT_DIR)
 CAMPAIGNS_ENABLED = practice_v2_flag(os.getenv("CAMPAIGNS_ENABLED"))  # C4a to C4c campaign models, engine and views
 CAMPAIGN_SEND_ENABLED = practice_v2_flag(os.getenv("CAMPAIGN_SEND_ENABLED"))  # C4c real sending; ignored unless CAMPAIGNS_ENABLED is on too
+INBOX_AI_DRAFT_ENABLED = practice_v2_flag(os.getenv("INBOX_AI_DRAFT_ENABLED"))  # C5b: AI reply drafts for inbox mail. Off by default; drafts only, never sent
+INBOX_FETCH_ENABLED = practice_v2_flag(os.getenv("INBOX_FETCH_ENABLED"))  # C5a staff inbox: IMAP fetch, link, strip quotes. Off: 404 for staff
+INBOX_GMAIL_READ_ENABLED = practice_v2_flag(os.getenv("INBOX_GMAIL_READ_ENABLED"))  # C5a Gmail read path. Off until owner approval OA-14
+# C5a IMAP fallback when a mailbox has no imap_* keys in its secret: IMAP_HOST, IMAP_PORT, IMAP_USER, IMAP_PASSWORD (env names only)
+def _inbox_retention_days(raw):
+    """Days to keep stored inbox mail. A bad value must not stop the server from booting."""
+    try:
+        days = int(raw)
+        if days >= 1:
+            return days
+    except (TypeError, ValueError):
+        pass
+    if raw not in (None, ""):
+        print("WARNING: INBOX_RETENTION_DAYS is not a whole number of 1 or more; using 180", file=sys.stderr)
+    return 180
+
+
+INBOX_RETENTION_DAYS = _inbox_retention_days(os.getenv("INBOX_RETENTION_DAYS"))  # C5a: manage.py purge_inbox deletes stored inbox mail older than this; the sync skips older mail
+TIMELINE_ENABLED = practice_v2_flag(os.getenv("TIMELINE_ENABLED"))  # C3 communication timeline: entries are written and the staff read API answers. Off: nothing written, 404 for staff
+
+
+def _timeline_retention_days(raw):
+    """Days to keep outbox timeline entries. A bad value must not stop the server from booting."""
+    try:
+        days = int(raw)
+        if days >= 1:
+            return days
+    except (TypeError, ValueError):
+        pass
+    if raw not in (None, ""):
+        print("WARNING: TIMELINE_RETENTION_DAYS is not a whole number of 1 or more; using 365", file=sys.stderr)
+    return 365
+
+
+TIMELINE_RETENTION_DAYS = _timeline_retention_days(os.getenv("TIMELINE_RETENTION_DAYS"))  # C3: purge_inbox also deletes outbox timeline entries older than this
+# C5a: the authserv-id of YOUR mail server's Authentication-Results header (env name INBOX_AUTHSERV_ID). Unset: every mail is "unverified", nothing is linked to a learner.
+INBOX_AUTHSERV_ID = os.getenv("INBOX_AUTHSERV_ID", "").strip().lower()
 PARTNER_ATTRIBUTION_ENABLED = practice_v2_flag(os.getenv("PARTNER_ATTRIBUTION_ENABLED"))  # D5 partner attribution on promo codes and orders
 PARTNER_REWARDS_ENABLED = practice_v2_flag(os.getenv("PARTNER_REWARDS_ENABLED"))  # D Partner Rewards / Cilantro voucher
 ADMIN_LANGUAGE_ENABLED = practice_v2_flag(os.getenv("ADMIN_LANGUAGE_ENABLED"))  # AR3 staff language setting and toggle
 CARD_AI_JUDGE_ENABLED = practice_v2_flag(os.getenv("CARD_AI_JUDGE_ENABLED"))  # G2 card AI judge (P23-A4-T2): advisory, AI spend, default off
+STRATEGY_STUDIO_ENABLED = practice_v2_flag(os.getenv("STRATEGY_STUDIO_ENABLED"))  # P28-14 Strategy Studio (SWOT/TOWS, JTBD, five forces, board memo); AI feedback, default off
 # C4b engine limits. Hours are Africa/Cairo local hours (0 to 23). A bad value falls back to the default.
 CAMPAIGN_MAILBOX_PER_HOUR = _p27_int("CAMPAIGN_MAILBOX_PER_HOUR", 30)  # per-mailbox send throttle
 CAMPAIGN_QUIET_START_HOUR = _p27_int("CAMPAIGN_QUIET_START_HOUR", 21, minimum=0)
@@ -538,6 +577,7 @@ REST_FRAMEWORK = {
         "anon": os.getenv("DRF_THROTTLE_ANON", "300/min"),
         "user": os.getenv("DRF_THROTTLE_USER", "1200/min"),
         "workspace_hint": os.getenv("DRF_THROTTLE_WORKSPACE_HINT", "20/hour"),
+        "strategy_studio": os.getenv("DRF_THROTTLE_STRATEGY_STUDIO", "15/hour"),
         "leaderboard_nearby": os.getenv("DRF_THROTTLE_LEADERBOARD_NEARBY", "30/min"),
         "practice_v2": os.getenv("DRF_THROTTLE_PRACTICE_V2", "60/min"),  # ADR-P14-005
         "discussion_write": os.getenv("DRF_THROTTLE_DISCUSSION_WRITE", "20/min"),

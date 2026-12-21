@@ -106,6 +106,7 @@ REGISTRY = [
     Feature("partner_rewards", "PARTNER_REWARDS_ENABLED", None, None, None, None),  # D - Cilantro voucher
     Feature("admin_language", "ADMIN_LANGUAGE_ENABLED"),  # AR3
     Feature("card_ai_judge", "CARD_AI_JUDGE_ENABLED"),  # G2, P23-A4-T2 (advisory, no API path yet)
+    Feature("strategy_studio", "STRATEGY_STUDIO_ENABLED", "/api/v1/strategy-studio/studios/"),  # P28-14
     # REG-2 (pack wave W2). Same pattern. The WT flags are frontend switches with no API or package key, so they have no row.
     Feature("admin_copilot_write", "ADMIN_COPILOT_WRITE_ENABLED"),  # I1a to I1c
     Feature("program_deck_ai_builder", "PROGRAMS_BUILDER_ENABLED", None, None, None, "programs.deck_ai_builder"),  # B1b (shares the B1a flag)
