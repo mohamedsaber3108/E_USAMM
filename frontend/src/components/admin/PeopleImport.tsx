@@ -51,8 +51,28 @@ interface Props {
   onChanged?: () => void;
 }
 
+
+// A ready file to fill in Excel or Google Sheets. The headers are names the importer already
+// recognises (EN or AR), so the columns map by themselves. UTF-8 BOM so Excel shows Arabic correctly.
+export function importTemplateCsv(lang: string): string {
+  const ar = lang === 'ar';
+  const head = ar ? ['الاسم الأول', 'اسم العائلة', 'البريد الإلكتروني', 'رقم الهاتف'] : ['first_name', 'last_name', 'email', 'phone'];
+  const sample = ar ? ['سارة', 'أحمد', 'sara@example.com', '+201000000000'] : ['Sara', 'Ahmed', 'sara@example.com', '+201000000000'];
+  return '\uFEFF' + [head, sample].map((r) => r.join(',')).join('\r\n') + '\r\n';
+}
+
+function downloadTemplate(lang: string) {
+  const blob = new Blob([importTemplateCsv(lang)], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = lang === 'ar' ? 'usam-users-template-ar.csv' : 'usam-users-template.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 export default function PeopleImport({ canGrant, onClose, onChanged }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const tt = t as unknown as T;
   const [text, setText] = useState('');
   const [file, setFile] = useState<File | null>(null);
@@ -247,6 +267,12 @@ export default function PeopleImport({ canGrant, onClose, onChanged }: Props) {
         <button type="button" className={SECONDARY} onClick={onClose}>{t('peopleImport.close')}</button>
       </div>
       <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">{t('peopleImport.intro')}</p>
+      <p className="text-sm mb-2">
+        <button type="button" className={SECONDARY} data-testid="people-import-template" onClick={() => downloadTemplate(i18n.language)}>
+          {t('peopleImportTemplate.download')}
+        </button>{' '}
+        <span className="text-muted-foreground">{t('peopleImportTemplate.hint')}</span>
+      </p>
       <p role="note" className="text-sm font-medium mb-4" data-testid="people-import-mail-notice">{t('peopleImport.mailNotice')}</p>
 
       {!batch && (
