@@ -868,7 +868,7 @@ class CopilotExecuteToolView(APIView):
     Flag: ADMIN_COPILOT_WRITE_ENABLED (default OFF)
     """
     authentication_classes = [SafeJWTCookieAuthentication, SessionAuthentication]
-    permission_classes = [HasPermission("ai_agent.use")]
+    permission_classes = [HasPermission.for_code("ai_agent.use")]
     
     def post(self, request):
         from . import copilot_execute
@@ -912,7 +912,7 @@ class CopilotAllowedToolsView(APIView):
     List allowed write tools for the copilot.
     """
     authentication_classes = [SafeJWTCookieAuthentication, SessionAuthentication]
-    permission_classes = [HasPermission("ai_agent.use")]
+    permission_classes = [HasPermission.for_code("ai_agent.use")]
     
     def get(self, request):
         from . import copilot_execute
