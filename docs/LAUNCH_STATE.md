@@ -48,9 +48,9 @@ Order to turn flags on. Do one row at a time. Money and AI flags stay OFF until 
 
 ## All *_ENABLED flags
 
-**Total: 111 unique *_ENABLED flags** (84 assigned in `backend/config/settings/base.py`, 27 more read only from the environment or by `getattr(settings, ...)` in other files). A test (`api/tests_launch_state_flags.py`) fails if this table and the code disagree, or a flag is listed twice.
+**Total: 116 unique *_ENABLED flags** (89 assigned in `backend/config/settings/base.py`, 27 more read only from the environment or by `getattr(settings, ...)` in other files). A test (`api/tests_launch_state_flags.py`) fails if this table and the code disagree, or a flag is listed twice.
 
-How to read it. Evidence paths: `B:N` is `backend/config/settings/base.py` line N. Other code paths are under `backend/api/` unless they start with `services/`. Test files are under `backend/api/` unless they start with `services/`. READY means code, a named test file, a reachable route or page and all dependencies are proven. Anything else is NOT READY and the last column says what is missing. "Not audited" means the flag was not in the earlier readiness audit, so route and test pairing is not yet proven.
+How to read it. Evidence paths: `B:N` is `backend/config/settings/base.py` line N. Line numbers drift when `base.py` changes, so find the flag by name if a line is off. Other code paths are under `backend/api/` unless they start with `services/`. Test files are under `backend/api/` unless they start with `services/`. READY means code, a named test file, a reachable route or page and all dependencies are proven. Anything else is NOT READY and the last column says what is missing. "Not audited" means the flag was not in the earlier readiness audit, so route and test pairing is not yet proven.
 
 | Flag | Default | Depends on | AI cost | Evidence (code; test) | Status | Missing |
 |---|---|---|---|---|---|---|
@@ -81,6 +81,9 @@ How to read it. Evidence paths: `B:N` is `backend/config/settings/base.py` line 
 | `H5P_EMBED_ENABLED` | off | none | No | B:319; courses/tests_h5p.py | NOT READY | Not audited: route and page not proven |
 | `HINT_LADDERS_ENABLED` | off | none | No | B:316; learning/tests_hints.py | NOT READY | P27 hints implementation |
 | `HOST_HEALTH_ENABLED` | on (env only) | none | No | admin_ai/host_health.py:28; admin_ai/tests_host_health.py | NOT READY | Not audited: route and page not proven |
+| `INBOX_AI_DRAFT_ENABLED` | off | none | Yes (drafts only) | B:377; notifications/inbox_draft.py:267; notifications/tests_inbox_draft.py | NOT READY | Not audited: route and page not proven |
+| `INBOX_FETCH_ENABLED` | off | none | No | B:378; notifications/views_inbox.py:36; notifications/tests_inbox.py | NOT READY | Not audited: route and page not proven |
+| `INBOX_GMAIL_READ_ENABLED` | off | INBOX_FETCH_ENABLED | No | B:379; notifications/inbox_fetch.py:256; notifications/tests_inbox.py | NOT READY | Owner approval OA-14 |
 | `INK_STORY_ENABLED` | off | inkjs runtime loaded | No | B:320; core/tests_p27_flags.py | NOT READY | inkjs runtime not proven loaded |
 | `JOURNEY_V2_ENABLED` | off | none | No | B:141; courses/tests_journey_api.py | READY | None |
 | `KB_ASSETS_ENABLED` | off | none | No | B:479; knowledge/tests_p16_assets.py | READY | None |
@@ -147,6 +150,8 @@ How to read it. Evidence paths: `B:N` is `backend/config/settings/base.py` line 
 | `SIM_V2_ADVISOR_AI_ENABLED` | off (env only) | none | Yes | simulations/experience/advisors.py:65; simulations/tests_advisors_v2.py | NOT READY | Not audited: route and page not proven |
 | `SIM_V3_KINDS_ENABLED` | off | none | No | B:135; simulations/tests_engine_kinds_v3.py | NOT READY | Not audited: route and page not proven |
 | `SKILL_TREE_ENABLED` | off (env only) | none | No | knowledge/skill_tree.py:24; knowledge/tests_skill_tree.py | NOT READY | Not audited: route and page not proven |
+| `STRATEGY_STUDIO_ENABLED` | off | none | Yes | B:417; strategy_studio/views.py:45; strategy_studio/tests.py | NOT READY | Not audited: route and page not proven |
+| `TIMELINE_ENABLED` | off | none | No | B:395; notifications/timeline.py:56; notifications/tests_timeline.py | NOT READY | Not audited: route and page not proven |
 | `USERS_BULK_ENABLED` | off | none | No | B:255; users/tests_bulk.py | READY | None |
 | `WT_AUTH_FLOW_ENABLED` | off | none | No | B:411; core/tests_pack_w3_registry.py | READY | None |
 | `WT_BUTTON_CURSOR_ENABLED` | off | none | No | B:402; core/tests_pack_w3_registry.py | READY | None |
