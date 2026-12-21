@@ -1826,6 +1826,17 @@
       "confirmAction": "Confirm Action",
       "cancel": "Cancel",
       "execute": "Execute"
+    },
+    "nav": {
+      "dashboard": "Dashboard",
+      "users": "Users",
+      "courses": "Courses",
+      "orders": "Orders",
+      "analytics": "Analytics",
+      "aiTools": "AI Tools",
+      "content": "Content",
+      "simulations": "Simulations",
+      "settings": "Settings"
     }
   },
   "usersBulk": {

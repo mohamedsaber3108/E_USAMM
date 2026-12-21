@@ -2452,6 +2452,17 @@
       "confirmAction": "تأكيد الإجراء",
       "cancel": "إلغاء",
       "execute": "تنفيذ"
+    },
+    "nav": {
+      "dashboard": "لوحة التحكم",
+      "users": "المستخدمين",
+      "courses": "الدورات",
+      "orders": "الطلبات",
+      "analytics": "التحليلات",
+      "aiTools": "أدوات الذكاء الاصطناعي",
+      "content": "المحتوى",
+      "simulations": "المحاكاة",
+      "settings": "الإعدادات"
     }
   },
   "usersBulk": {
