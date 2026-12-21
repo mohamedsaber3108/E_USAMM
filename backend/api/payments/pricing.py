@@ -119,13 +119,15 @@ def enforce_price_points() -> bool:
     whole EGP and the ladder is guidance only. ON: the old strict ladder.
     shortcut: one tiny DB read per call, no cache, so a toggle is instant;
     add a cache keyed in invalidate_price_caches if bulk loops get slow.
+    
+    FAIL-CLOSED: on DB error, returns True (enforce ladder) for security.
     """
     try:
         from .models import PricingSettings
         return bool(PricingSettings.load().enforce_price_points)
     except Exception as exc:  # e.g. migration not applied yet
-        logger.warning("PricingSettings unavailable (%s); free-form (fail open).", exc)
-        return False
+        logger.warning("PricingSettings unavailable (%s); fail-closed to ON.", exc)
+        return True
 
 
 def promo_field_visible_for(item_type=None, item_id=None) -> bool:

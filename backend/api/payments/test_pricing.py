@@ -13,6 +13,7 @@ Guarantees under test:
 """
 from datetime import timedelta
 from decimal import Decimal
+from unittest import mock
 from unittest.mock import patch
 
 from django.core.cache import cache
@@ -379,18 +380,17 @@ class FreeFormPricingTests(SimpleTestCase):
             self.assertEqual(ctx.exception.code, 'fractional_price')
 
     @override_settings(PAYMENTS_ENABLED=True)
-    def test_validate_course_base_price_free_form_rejects_zero(self):
-        """Free-form rejects price of 0 (must be at least 1)."""
-        from .pricing import validate_course_base_price, PricingError
+    def test_validate_course_base_price_free_form_accepts_zero(self):
+        """Free-form accepts price of 0 (free course)."""
+        from .pricing import validate_course_base_price
 
         with mock.patch('api.payments.pricing.PricingSettings.load') as mock_load:
             mock_settings = mock.Mock()
             mock_settings.enforce_price_points = False
             mock_load.return_value = mock_settings
 
-            with self.assertRaises(PricingError) as ctx:
-                validate_course_base_price(0)
-            self.assertEqual(ctx.exception.code, 'negative_price')
+            # 0 is valid (free course)
+            self.assertEqual(validate_course_base_price(0), 0)
 
     @override_settings(PAYMENTS_ENABLED=True)
     def test_price_point_warnings_free_form_off(self):
