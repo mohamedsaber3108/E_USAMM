@@ -25,18 +25,24 @@ Spec schema:
 import random
 from typing import Any
 
-from ..core.world import World
+from ..core.rng import RngStreams
 
 
-class ResourceAllocationWorld(World):
+class ResourceAllocationWorld:
     """
     Resource allocation simulation where learners distribute a budget.
+    Does not use World base class - has its own state management.
     """
     
     KIND = "resource_allocation"
     
     def __init__(self, spec: dict, seed: int, session_id: str = None):
-        super().__init__(spec, seed, session_id)
+        self.spec = spec
+        self.seed = seed
+        self.session_id = session_id
+        self.rng = RngStreams(seed, session_id=session_id)
+        self.tick = 0
+        
         self.budget = spec.get("budget", 1000)
         self.categories = spec.get("categories", [])
         self.constraints = spec.get("constraints", [])
@@ -45,31 +51,29 @@ class ResourceAllocationWorld(World):
         self._score = 0.0
         
     @classmethod
-    def from_spec(cls, spec: dict, seed: int, session_id: str = None) -> "ResourceAllocationWorld":
+    def from_spec(cls, spec: dict, seed: int, session_id: str = None):
         return cls(spec, seed, session_id)
     
     def _validate_constraints(self) -> list:
-        """Check if allocations satisfy constraints."""
         violations = []
         for c in self.constraints:
             if c["type"] == "ratio":
                 cat1 = self.allocations.get(c["cat1"], 0)
                 cat2 = self.allocations.get(c["cat2"], 1)
                 if cat2 > 0 and cat1 / cat2 > c["max_ratio"]:
-                    violations.append(f"{c['cat1']}/{c['cat2']} ratio exceeds {c['max_ratio']}")
+                    cat1_name = c["cat1"]
+                    cat2_name = c["cat2"]
+                    max_ratio = c["max_ratio"]
+                    violations.append(f"{cat1_name}/{cat2_name} ratio exceeds {max_ratio}")
         return violations
     
     def _calculate_score(self) -> float:
-        """Calculate score based on allocation efficiency."""
         total_allocated = sum(self.allocations.values())
         if total_allocated == 0:
             return 0.0
-        
-        # Check budget constraint
         if total_allocated > self.budget:
-            return 0.0  # Over budget = 0 score
+            return 0.0
         
-        # Calculate weighted efficiency
         score = 0.0
         for cat in self.categories:
             cat_id = cat["id"]
@@ -78,57 +82,38 @@ class ResourceAllocationWorld(World):
             max_val = cat.get("max", self.budget)
             weight = cat.get("weight", 1.0 / len(self.categories))
             
-            # Score is highest when allocation is near max (efficient use)
             if max_val > min_val:
                 efficiency = (allocated - min_val) / (max_val - min_val)
                 efficiency = max(0, min(1, efficiency))
                 score += weight * efficiency * 100
         
-        # Bonus for full budget utilization
         utilization = total_allocated / self.budget
-        score *= (0.8 + 0.2 * utilization)  # Up to 20% bonus
+        score *= (0.8 + 0.2 * utilization)
         
         return round(score, 2)
     
     def step(self, actions: dict) -> dict:
-        """Process allocation action."""
         if self._done:
             return {"done": True, "score": self._score}
         
-        # Update allocations
         new_allocations = actions.get("allocations", {})
         for cat_id, amount in new_allocations.items():
             if cat_id in self.allocations:
                 self.allocations[cat_id] = max(0, int(amount))
         
-        # Check if done
+        self.tick += 1
+        
         if actions.get("submit", False):
             self._done = True
             violations = self._validate_constraints()
             self._score = self._calculate_score() if not violations else 0.0
-            return {
-                "done": True,
-                "score": self._score,
-                "allocations": self.allocations,
-                "violations": violations,
-            }
+            return {"done": True, "score": self._score, "allocations": self.allocations, "violations": violations}
         
-        # Return current state
         total = sum(self.allocations.values())
-        return {
-            "allocations": self.allocations,
-            "total_allocated": total,
-            "remaining_budget": self.budget - total,
-            "done": False,
-        }
+        return {"allocations": self.allocations, "total_allocated": total, "remaining_budget": self.budget - total, "done": False}
     
     def score(self) -> float:
         return self._score
     
     def state(self) -> dict:
-        return {
-            "allocations": self.allocations,
-            "budget": self.budget,
-            "done": self._done,
-            "score": self._score,
-        }
+        return {"allocations": self.allocations, "budget": self.budget, "done": self._done, "score": self._score}

@@ -17,24 +17,30 @@ Spec schema:
     "initial_offer": {"salary": 50000, "benefits": "standard"},
     "targets": {"min_salary": 45000, "target_salary": 60000},
     "max_rounds": 10,
-    "batna": {"salary": 40000}  # Best alternative to negotiated agreement
+    "batna": {"salary": 40000}
 }
 """
 import random
 from typing import Any
 
-from ..core.world import World
+from ..core.rng import RngStreams
 
 
-class NegotiationWorld(World):
+class NegotiationWorld:
     """
     Negotiation simulation with offers, counteroffers, and agreement.
+    Does not use World base class - has its own state management.
     """
     
     KIND = "negotiation"
     
     def __init__(self, spec: dict, seed: int, session_id: str = None):
-        super().__init__(spec, seed, session_id)
+        self.spec = spec
+        self.seed = seed
+        self.session_id = session_id
+        self.rng = RngStreams(seed, session_id=session_id)
+        self.tick = 0
+        
         self.scenario = spec.get("scenario", "generic_negotiation")
         self.role = spec.get("role", "party_a")
         self.counterparty_role = spec.get("counterparty_role", "party_b")
@@ -50,84 +56,54 @@ class NegotiationWorld(World):
         self._agreement = None
         
     @classmethod
-    def from_spec(cls, spec: dict, seed: int, session_id: str = None) -> "NegotiationWorld":
+    def from_spec(cls, spec: dict, seed: int, session_id: str = None):
         return cls(spec, seed, session_id)
     
     def _evaluate_offer(self, offer: dict) -> float:
-        """Evaluate how good an offer is for the learner."""
         if not offer:
             return 0.0
-        
-        # Simple evaluation based on targets
-        score = 50.0  # Base score for reaching agreement
-        
+        score = 50.0
         for key, target_val in self.targets.items():
             offer_val = offer.get(key, 0)
             if isinstance(target_val, (int, float)) and isinstance(offer_val, (int, float)):
                 if key == "min_salary":
-                    # Higher is better
                     if offer_val >= target_val:
                         score += min(20, (offer_val - target_val) / target_val * 100)
                 elif key == "target_salary":
-                    # Closer to target is better
                     diff = abs(offer_val - target_val)
                     score += max(0, 10 - diff / target_val * 10)
-        
         return round(min(100, max(0, score)), 2)
     
     def step(self, actions: dict) -> dict:
-        """Process negotiation action."""
         if self._done:
             return {"done": True, "score": self._score, "agreement": self._agreement}
         
         action_type = actions.get("action")
+        self.tick += 1
         
         if action_type == "accept":
             self._done = True
             self._agreement = self.current_offer
             self._score = self._evaluate_offer(self.current_offer)
-            return {
-                "done": True,
-                "agreement": self._agreement,
-                "score": self._score,
-            }
+            return {"done": True, "agreement": self._agreement, "score": self._score}
         
         elif action_type == "reject":
             self._done = True
             self._agreement = None
-            # BATNA score
             self._score = self._evaluate_offer(self.batna) * 0.5
-            return {
-                "done": True,
-                "agreement": None,
-                "score": self._score,
-                "message": "Negotiation failed. BATNA applies.",
-            }
+            return {"done": True, "agreement": None, "score": self._score, "message": "Negotiation failed. BATNA applies."}
         
         elif action_type == "counteroffer":
             self.current_round += 1
             new_offer = actions.get("offer", {})
-            self.history.append({
-                "round": self.current_round,
-                "party": self.role,
-                "offer": new_offer,
-            })
+            self.history.append({"round": self.current_round, "party": self.role, "offer": new_offer})
             self.current_offer = new_offer
             
             if self.current_round >= self.max_rounds:
                 self._done = True
-                return {
-                    "done": True,
-                    "message": "Max rounds reached",
-                    "score": 0,
-                }
+                return {"done": True, "message": "Max rounds reached", "score": 0}
             
-            # Simulated counterparty response (stub)
-            return {
-                "round": self.current_round,
-                "counterparty_offer": self.current_offer,  # In real impl, counterparty generates
-                "done": False,
-            }
+            return {"round": self.current_round, "counterparty_offer": self.current_offer, "done": False}
         
         return {"done": False, "round": self.current_round}
     

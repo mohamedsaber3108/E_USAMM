@@ -22,18 +22,24 @@ Spec schema:
 import random
 from typing import Any
 
-from ..core.world import World
+from ..core.rng import RngStreams
 
 
-class DecisionTreeWorld(World):
+class DecisionTreeWorld:
     """
     Decision tree simulation where choices branch to different outcomes.
+    Does not use World base class - has its own state management.
     """
     
     KIND = "decision_tree"
     
     def __init__(self, spec: dict, seed: int, session_id: str = None):
-        super().__init__(spec, seed, session_id)
+        self.spec = spec
+        self.seed = seed
+        self.session_id = session_id
+        self.rng = RngStreams(seed, session_id=session_id)
+        self.tick = 0
+        
         self.nodes = {n["id"]: n for n in spec.get("nodes", [])}
         self.current_node_id = spec.get("start_node", "start")
         self.visited_nodes = []
@@ -41,11 +47,10 @@ class DecisionTreeWorld(World):
         self._done = False
         
     @classmethod
-    def from_spec(cls, spec: dict, seed: int, session_id: str = None) -> "DecisionTreeWorld":
+    def from_spec(cls, spec: dict, seed: int, session_id: str = None):
         return cls(spec, seed, session_id)
     
     def step(self, actions: dict) -> dict:
-        """Process a choice action."""
         if self._done:
             return {"done": True, "score": self._total_score}
         
@@ -60,19 +65,18 @@ class DecisionTreeWorld(World):
         choice_idx = max(0, min(choice_idx, len(choices) - 1))
         choice = choices[choice_idx]
         
-        # Record visit
         self.visited_nodes.append(self.current_node_id)
         
-        # Add score if present
         if "score" in current:
             self._total_score += current["score"]
         
-        # Move to next node
         next_id = choice.get("next")
         if next_id and next_id in self.nodes:
             self.current_node_id = next_id
         else:
             self._done = True
+        
+        self.tick += 1
         
         return {
             "node": self.current_node_id,
