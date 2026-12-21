@@ -374,6 +374,7 @@ DECK_HANDOUT_ENABLED = practice_v2_flag(os.getenv("DECK_HANDOUT_ENABLED"))  # E5
 CAMPAIGNS_ENABLED = practice_v2_flag(os.getenv("CAMPAIGNS_ENABLED"))  # C4a to C4c campaign models, engine and views
 CAMPAIGN_SEND_ENABLED = practice_v2_flag(os.getenv("CAMPAIGN_SEND_ENABLED"))  # C4c real sending; ignored unless CAMPAIGNS_ENABLED is on too
 PARTNER_ATTRIBUTION_ENABLED = practice_v2_flag(os.getenv("PARTNER_ATTRIBUTION_ENABLED"))  # D5 partner attribution on promo codes and orders
+PARTNER_REWARDS_ENABLED = practice_v2_flag(os.getenv("PARTNER_REWARDS_ENABLED"))  # D Partner Rewards / Cilantro voucher
 ADMIN_LANGUAGE_ENABLED = practice_v2_flag(os.getenv("ADMIN_LANGUAGE_ENABLED"))  # AR3 staff language setting and toggle
 CARD_AI_JUDGE_ENABLED = practice_v2_flag(os.getenv("CARD_AI_JUDGE_ENABLED"))  # G2 card AI judge (P23-A4-T2): advisory, AI spend, default off
 # C4b engine limits. Hours are Africa/Cairo local hours (0 to 23). A bad value falls back to the default.
