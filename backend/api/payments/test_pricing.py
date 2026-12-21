@@ -353,7 +353,7 @@ class FreeFormPricingTests(SimpleTestCase):
         from .pricing import validate_course_base_price
 
         # Mock PricingSettings to return enforce_price_points=False
-        with mock.patch('api.payments.pricing.PricingSettings.load') as mock_load:
+        with mock.patch('api.payments.models.PricingSettings.load') as mock_load:
             mock_settings = mock.Mock()
             mock_settings.enforce_price_points = False
             mock_load.return_value = mock_settings
@@ -370,7 +370,7 @@ class FreeFormPricingTests(SimpleTestCase):
         """Free-form still rejects fractional prices."""
         from .pricing import validate_course_base_price, PricingError
 
-        with mock.patch('api.payments.pricing.PricingSettings.load') as mock_load:
+        with mock.patch('api.payments.models.PricingSettings.load') as mock_load:
             mock_settings = mock.Mock()
             mock_settings.enforce_price_points = False
             mock_load.return_value = mock_settings
@@ -384,7 +384,7 @@ class FreeFormPricingTests(SimpleTestCase):
         """Free-form accepts price of 0 (free course)."""
         from .pricing import validate_course_base_price
 
-        with mock.patch('api.payments.pricing.PricingSettings.load') as mock_load:
+        with mock.patch('api.payments.models.PricingSettings.load') as mock_load:
             mock_settings = mock.Mock()
             mock_settings.enforce_price_points = False
             mock_load.return_value = mock_settings
@@ -397,7 +397,7 @@ class FreeFormPricingTests(SimpleTestCase):
         """With enforce_price_points OFF, price_point_warnings returns suggestions only."""
         from .pricing import price_point_warnings
 
-        with mock.patch('api.payments.pricing.PricingSettings.load') as mock_load:
+        with mock.patch('api.payments.models.PricingSettings.load') as mock_load:
             mock_settings = mock.Mock()
             mock_settings.enforce_price_points = False
             mock_load.return_value = mock_settings
