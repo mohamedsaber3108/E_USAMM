@@ -89,3 +89,15 @@ describe('AdminPeopleImport', () => {
     expect(container.querySelector('[dir]')?.getAttribute('dir')).toBe('rtl');
   });
 });
+
+describe('people import template (owner request 2026-12-21)', () => {
+  it('has headers the importer maps by itself, in EN and AR, with a BOM for Excel', async () => {
+    const { importTemplateCsv } = await import('@/components/admin/PeopleImport');
+    const en = importTemplateCsv('en');
+    const ar = importTemplateCsv('ar');
+    expect(en.charCodeAt(0)).toBe(0xfeff);
+    expect(en).toContain('first_name,last_name,email,phone');
+    expect(ar).toContain('البريد الإلكتروني');
+    expect(ar).toContain('رقم الهاتف');
+  });
+});
