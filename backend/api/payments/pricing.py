@@ -124,8 +124,8 @@ def enforce_price_points() -> bool:
         from .models import PricingSettings
         return bool(PricingSettings.load().enforce_price_points)
     except Exception as exc:  # e.g. migration not applied yet
-        logger.warning("PricingSettings unavailable (%s); price points enforced (fail closed).", exc)
-        return True
+        logger.warning("PricingSettings unavailable (%s); free-form (fail open).", exc)
+        return False
 
 
 def promo_field_visible_for(item_type=None, item_id=None) -> bool:
