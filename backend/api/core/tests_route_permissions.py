@@ -266,6 +266,7 @@ OTHER_TIERS = [
     (r"^silk/", "ADMIN_SITE"),  # only mounted when the profiler is on (see OPTIONAL_RULES)
     (r"^api/v1/courses/[^/]+/h5p/\d+/url/", "AUTH"),  # P27-08a signed URL: IsAuthenticated, then enrolment (403) and entitlement (402)
     (r"^api/v1/learning/review/", "AUTH"),  # P27-02 / J02: IsAuthenticated on every route, then flag (404) and own rows only
+    (r"^api/v1/strategy-studio/", "AUTH"),  # P28-14: IsAuthenticated, then flag (404); attempts are own rows only
     (r"^h5p-content/", "PUBLIC"),  # P27-08a: no login by design (opaque-origin iframe); a signed token is the permission, tests_h5p
     (r"^api/v1/ops/csp-report/", "PUBLIC"),  # browsers post CSP reports without sign-in (tests_csp_report)
     (r"^api/v1/ops/landing-sections/", "PUBLIC"),  # public landing page reads its section order (tests_landing_sections)
