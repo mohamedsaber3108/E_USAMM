@@ -17,7 +17,7 @@ from django.conf import settings
 from django.utils import timezone
 
 from api.core.audit import record as audit_record
-from services.agent_tools.base import CLASS_WRITE, ToolSpec, UnknownToolError
+from services.agent_tools.base import CLASS_SENSITIVE_WRITE, ToolSpec, UnknownToolError
 from services.agent_tools.registry import ToolRegistry, schema_from_rules
 
 logger = logging.getLogger(__name__)
@@ -153,7 +153,7 @@ for _name, _desc in ALLOWED_WRITE_TOOLS.items():
     WRITE_TOOLS_REGISTRY.register(ToolSpec(
         name=_name,
         args_schema={},  # Will be defined when tools are implemented
-        tool_class=CLASS_WRITE,
+        tool_class=CLASS_SENSITIVE_WRITE,
         permission=PERMISSION,
         executor=lambda args, name=_name: _execute_stub(name, args, None),
         description=_desc,
