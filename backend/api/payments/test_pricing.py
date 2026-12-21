@@ -341,3 +341,78 @@ class CacheInvalidationTest(TestCase):
             fetched_at=timezone.now(), is_active=True,
         )
         self.assertGreater(pricing.get_catalog_cache_version(), v0)
+
+
+class FreeFormPricingTests(SimpleTestCase):
+    """P24-A5: Free-form pricing tests when enforce_price_points is OFF."""
+
+    @override_settings(PAYMENTS_ENABLED=True)
+    def test_validate_course_base_price_free_form_accepts_any_whole_price(self):
+        """With enforce_price_points OFF, any whole price >= 1 should be accepted."""
+        from .pricing import validate_course_base_price
+
+        # Mock PricingSettings to return enforce_price_points=False
+        with mock.patch('api.payments.pricing.PricingSettings.load') as mock_load:
+            mock_settings = mock.Mock()
+            mock_settings.enforce_price_points = False
+            mock_load.return_value = mock_settings
+
+            # Test various prices
+            self.assertEqual(validate_course_base_price(1), 1)
+            self.assertEqual(validate_course_base_price(137), 137)
+            self.assertEqual(validate_course_base_price(999), 999)
+            self.assertEqual(validate_course_base_price(2000), 2000)
+            self.assertEqual(validate_course_base_price(10000), 10000)
+
+    @override_settings(PAYMENTS_ENABLED=True)
+    def test_validate_course_base_price_free_form_rejects_fractional(self):
+        """Free-form still rejects fractional prices."""
+        from .pricing import validate_course_base_price, PricingError
+
+        with mock.patch('api.payments.pricing.PricingSettings.load') as mock_load:
+            mock_settings = mock.Mock()
+            mock_settings.enforce_price_points = False
+            mock_load.return_value = mock_settings
+
+            with self.assertRaises(PricingError) as ctx:
+                validate_course_base_price(137.50)
+            self.assertEqual(ctx.exception.code, 'fractional_price')
+
+    @override_settings(PAYMENTS_ENABLED=True)
+    def test_validate_course_base_price_free_form_rejects_zero(self):
+        """Free-form rejects price of 0 (must be at least 1)."""
+        from .pricing import validate_course_base_price, PricingError
+
+        with mock.patch('api.payments.pricing.PricingSettings.load') as mock_load:
+            mock_settings = mock.Mock()
+            mock_settings.enforce_price_points = False
+            mock_load.return_value = mock_settings
+
+            with self.assertRaises(PricingError) as ctx:
+                validate_course_base_price(0)
+            self.assertEqual(ctx.exception.code, 'negative_price')
+
+    @override_settings(PAYMENTS_ENABLED=True)
+    def test_price_point_warnings_free_form_off(self):
+        """With enforce_price_points OFF, price_point_warnings returns suggestions only."""
+        from .pricing import price_point_warnings
+
+        with mock.patch('api.payments.pricing.PricingSettings.load') as mock_load:
+            mock_settings = mock.Mock()
+            mock_settings.enforce_price_points = False
+            mock_load.return_value = mock_settings
+
+            # For 275 (not on ladder but free-form), should get warnings
+            warnings = price_point_warnings(275)
+            self.assertTrue(len(warnings) > 0)  # Suggestions exist
+            self.assertEqual(warnings[0]['code'], 'not_approved_price')
+
+            # For 137 (below minimum)
+            warnings = price_point_warnings(137)
+            self.assertTrue(len(warnings) > 0)
+            self.assertEqual(warnings[0]['code'], 'below_minimum')
+
+            # For 500 (above maximum)
+            warnings = price_point_warnings(500)
+            self.assertTrue(len(warnings) > 0)
+            self.assertEqual(warnings[0]['code'], 'above_maximum')
