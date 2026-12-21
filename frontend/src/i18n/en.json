@@ -1761,54 +1761,70 @@
     }
   },
   "admin": {
-    "accessDenied": "Access Denied",
-    "accessDeniedDesc": "You need administrator privileges to view this page.",
-    "users": {
-      "superuserOnly": "Only a super admin can change this.",
-      "changeFailed": "Could not update the user.",
-      "actions": "Actions",
-      "activate": "Activate",
-      "activateDesc": "This will allow {{email}} to log in again.",
-      "active": "Active",
-      "activeToday": "Active Today",
-      "confirmActivate": "Activate User?",
-      "confirmDeactivate": "Deactivate User?",
-      "confirmMakeStaff": "Grant Staff Role?",
-      "confirmRemoveStaff": "Remove Staff Role?",
-      "courses": "Courses",
-      "deactivate": "Deactivate",
-      "deactivateDesc": "This will prevent {{email}} from logging in.",
-      "inactive": "Inactive",
-      "joined": "Joined",
-      "lastLogin": "Last Login",
-      "level": "Level",
-      "makeStaff": "Make staff",
-      "makeStaffDesc": "This will grant admin privileges to {{email}}.",
-      "member": "Member",
-      "never": "Never",
-      "newThisWeek": "New This Week",
-      "noResults": "No users match your search",
-      "noUsers": "No users found",
-      "of": "of",
-      "removeStaff": "Remove staff",
-      "removeStaffDesc": "This will remove admin privileges from {{email}}.",
-      "role": "Role",
-      "searchPlaceholder": "Search by email or name...",
-      "showing": "Showing",
-      "staff": "Staff",
-      "staffMembers": "Staff Members",
-      "status": "Status",
-      "subtitle": "Manage platform users, roles, and permissions",
-      "title": "User Management",
-      "total": "total",
-      "totalUsers": "Total Users",
-      "user": "User",
-      "userDetails": "User Details",
-      "usersList": "Users",
-      "xp": "XP"
+    "dashboard": {
+      "title": "Admin Dashboard",
+      "welcome": "Welcome, {{name}}",
+      "overview": "Platform Overview",
+      "activeUsers": "Active Users",
+      "totalCourses": "Total Courses",
+      "revenue": "Revenue",
+      "pendingOrders": "Pending Orders"
     },
-    "bundles": {
-      "pricingPermissionNeeded": "You need the pricing permission to change prices."
+    "nav": {
+      "dashboard": "Dashboard",
+      "users": "Users",
+      "courses": "Courses",
+      "orders": "Orders",
+      "analytics": "Analytics",
+      "settings": "Settings",
+      "aiTools": "AI Tools",
+      "content": "Content",
+      "simulations": "Simulations"
+    },
+    "users": {
+      "title": "User Management",
+      "search": "Search users...",
+      "email": "Email",
+      "name": "Name",
+      "status": "Status",
+      "joined": "Joined",
+      "actions": "Actions",
+      "viewDetails": "View Details",
+      "editUser": "Edit User",
+      "suspendUser": "Suspend User",
+      "activateUser": "Activate User"
+    },
+    "courses": {
+      "title": "Course Management",
+      "search": "Search courses...",
+      "createCourse": "Create Course",
+      "editCourse": "Edit Course",
+      "publish": "Publish",
+      "unpublish": "Unpublish",
+      "deleteCourse": "Delete Course",
+      "status": {
+        "draft": "Draft",
+        "published": "Published",
+        "archived": "Archived"
+      }
+    },
+    "orders": {
+      "title": "Order Management",
+      "search": "Search orders...",
+      "orderId": "Order ID",
+      "user": "User",
+      "amount": "Amount",
+      "status": "Status",
+      "date": "Date",
+      "refund": "Refund"
+    },
+    "copilot": {
+      "title": "AI Copilot",
+      "placeholder": "Ask me anything about the platform...",
+      "executing": "Executing...",
+      "confirmAction": "Confirm Action",
+      "cancel": "Cancel",
+      "execute": "Execute"
     }
   },
   "usersBulk": {
