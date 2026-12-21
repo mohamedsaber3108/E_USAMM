@@ -19,7 +19,7 @@ class Migration(migrations.Migration):
                 ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
                 ("created_at", models.DateTimeField(auto_now_add=True)),
                 ("updated_at", models.DateTimeField(auto_now=True)),
-                ("partner", models.CharField(help_text="Partner providing the reward", max_length=50)),
+                ("partner", models.CharField(choices=[("cilantro", "Cilantro")], help_text="Partner providing the reward", max_length=50)),
                 ("voucher_code", models.CharField(blank=True, help_text="Partner voucher code (filled on claim)", max_length=100)),
                 ("status", models.CharField(choices=[("pending", "Pending"), ("claimed", "Claimed"), ("expired", "Expired"), ("cancelled", "Cancelled")], default="pending", max_length=20)),
                 ("qualifier_type", models.CharField(blank=True, help_text="How the user qualified (e.g., 'first_purchase')", max_length=50)),

@@ -28,7 +28,7 @@ class PartnerRewardModelTest(TestCase):
         )
         self.assertEqual(reward.status, "pending")
         self.assertEqual(reward.partner, "cilantro")
-        self.assertIsNone(reward.voucher_code)
+        self.assertEqual(reward.voucher_code, "")
     
     def test_reward_str(self):
         """String representation includes key fields."""

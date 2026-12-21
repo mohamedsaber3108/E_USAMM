@@ -88,9 +88,9 @@ class PartnerReward(models.Model):
     class Meta:
         ordering = ["-created_at"]
         indexes = [
-            models.Index(fields=["user", "partner"]),
-            models.Index(fields=["status"]),
-            models.Index(fields=["expires_at"]),
+            models.Index(fields=["user", "partner"], name="payments_pr_user_partner_idx"),
+            models.Index(fields=["status"], name="payments_pr_status_idx"),
+            models.Index(fields=["expires_at"], name="payments_pr_expires_idx"),
         ]
     
     def __str__(self):
