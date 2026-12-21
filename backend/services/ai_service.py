@@ -55,6 +55,11 @@ class TaskType(Enum):
     ASSESSMENT_GENERATION = "assessment_generation"
     # P20-A3-T7: staff "AI draft this email template". Its own feature name, so it has its own budget and switch.
     EMAIL_TEMPLATE_DRAFT = "email_template_draft"
+    # P28-14: Strategy Studio feedback. Own feature name, so it has its own budget and switch.
+    STRATEGY_STUDIO = "strategy_studio"
+    # C5b: staff inbox reply draft. The value starts with "email_template_draft" on purpose: it falls in the
+    # existing "email_drafts" cost group (pattern email_template_draft*), so no new group row or migration is needed.
+    INBOX_REPLY_DRAFT = "email_template_draft_inbox_reply"
 
 
 @dataclass
@@ -308,6 +313,14 @@ class ModelRouter:
             CHEAP_MODELS["nova_micro"],
         ],
         TaskType.EMAIL_TEMPLATE_DRAFT: [
+            STANDARD_MODELS["nova_lite"],
+            CHEAP_MODELS["nova_micro"],
+        ],
+        TaskType.STRATEGY_STUDIO: [
+            STANDARD_MODELS["nova_lite"],
+            CHEAP_MODELS["nova_micro"],
+        ],
+        TaskType.INBOX_REPLY_DRAFT: [
             STANDARD_MODELS["nova_lite"],
             CHEAP_MODELS["nova_micro"],
         ],
@@ -2305,6 +2318,28 @@ Return your analysis as JSON."""
             task_type=TaskType.EMAIL_TEMPLATE_DRAFT,
             max_tokens=1200,
             temperature=0.5,
+            system_prompt=system_prompt,
+        )
+
+    def generate_inbox_reply_draft(self, prompt: str, system_prompt: Optional[str] = None) -> str:
+        """C5b: raw model text for a staff inbox reply draft. Same gate as every call (staff switch, budget,
+        daily cap). A refusal comes back as the EN/AR refusal text or ''."""
+        return self._call_api(
+            prompt=prompt,
+            task_type=TaskType.INBOX_REPLY_DRAFT,
+            max_tokens=900,
+            temperature=0.3,
+            system_prompt=system_prompt,
+        )
+
+    def evaluate_strategy_studio(self, prompt: str, system_prompt: Optional[str] = None) -> str:
+        """P28-14: rubric feedback for a Strategy Studio attempt (JSON text). Same gate as every call
+        (staff switch, budget, daily cap). A refusal comes back as the EN/AR refusal text."""
+        return self._call_api(
+            prompt=prompt,
+            task_type=TaskType.STRATEGY_STUDIO,
+            max_tokens=1500,
+            temperature=0.2,
             system_prompt=system_prompt,
         )
 
