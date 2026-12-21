@@ -1,0 +1,34 @@
+{
+  "inkStory": {
+    "unavailableTitle": "Stories are not open yet",
+    "unavailableBody": "They will appear here when they open.",
+    "notFound": "This story is not published.",
+    "loadError": "The story could not be loaded.",
+    "loading": "Loading the story"
+  },
+  "adminInkStory": {
+    "title": "Ink stories",
+    "subtitle": "Import a compiled ink story as a draft. A person publishes it.",
+    "titleLabel": "Story title",
+    "jsonLabel": "Compiled ink JSON",
+    "jsonHelp": "Paste the JSON, or choose a .json file. It must contain inkVersion.",
+    "chooseFile": "Choose a .json file",
+    "import": "Import as draft",
+    "publish": "Publish",
+    "open": "Open",
+    "draft": "Draft",
+    "published": "Published",
+    "empty": "No stories yet.",
+    "imported": "Imported as a draft.",
+    "publishedOk": "Published.",
+    "error": "The story could not be saved.",
+    "errors": {
+      "title_required": "Write a title.",
+      "bad_json": "This is not valid JSON.",
+      "not_ink": "This is not a compiled ink story. It needs inkVersion.",
+      "too_large": "The story is too large."
+    },
+    "unavailableTitle": "Ink stories are not open yet",
+    "unavailableBody": "Ask an owner to switch the feature on."
+  }
+}
