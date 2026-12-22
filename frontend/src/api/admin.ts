@@ -630,6 +630,8 @@ export const adminApi = {
   },
   // B2: answers 404 while PROGRAM_BUILDER_ENABLED is off (a setting, not a module switch).
   builderProbe: () => client.get('/programs/admin/program-builder/jobs/'),
+  // Partner rewards: the claims list answers 404 while PARTNER_REWARDS_ENABLED is off (a setting, not a module switch).
+  partnerRewardsProbe: () => client.get('/payments/admin/partner-rewards/claims/'),
 
   // B2: program builder wizard. Only the existing B1a/B1b/B1c staff routes. Nothing here sets a price.
   programBuilder: {

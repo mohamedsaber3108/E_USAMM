@@ -4,6 +4,7 @@ import { MemoryRouter, useLocation } from 'react-router-dom';
 import AdminCommandPalette from './AdminCommandPalette';
 import { ADMIN_NAV_GROUPS } from './adminConfig';
 import { isNavItemVisible } from '@/admin/design/navConfig';
+import { NAV_ITEM_KEYS } from '@/admin/design/navKeys';
 
 vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ user: { is_staff: true, is_superuser: true }, isLoading: false }),
@@ -139,7 +140,7 @@ describe('AdminCommandPalette', () => {
     expect(screen.getByText('adminNav.items.opsFunnels')).toBeTruthy(); // flag on and the page exists (WG-6)
     for (const g of ADMIN_NAV_GROUPS) {
       for (const i of g.items.filter((x) => isNavItemVisible(x, () => true))) {
-        expect(screen.getByText(`adminNav.items.${i.labelKey}`)).toBeTruthy();
+        expect(screen.getByText(NAV_ITEM_KEYS[i.labelKey])).toBeTruthy();
       }
     }
   });

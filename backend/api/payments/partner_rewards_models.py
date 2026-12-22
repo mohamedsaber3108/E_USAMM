@@ -97,6 +97,33 @@ class PartnerReward(models.Model):
         return f"{self.partner} reward for {self.user_id} ({self.status})"
 
 
+class PartnerVoucherCode(models.Model):
+    """
+    One code from the partner's pool. Staff load codes; a claim attaches one to a
+    reward. The OneToOne link means a code can never reach two rewards.
+    """
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    partner = models.CharField(max_length=50, choices=PartnerReward.PARTNER_CHOICES)
+    code = models.CharField(max_length=100)
+    reward = models.OneToOneField(
+        PartnerReward,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="pool_code",
+    )
+
+    class Meta:
+        ordering = ["id"]
+        constraints = [
+            models.UniqueConstraint(fields=["partner", "code"], name="payments_pvc_partner_code_uniq"),
+        ]
+
+    def __str__(self):
+        return f"{self.partner} code #{self.pk}"
+
+
 class PartnerRewardAudit(models.Model):
     """
     Audit log for partner reward actions.

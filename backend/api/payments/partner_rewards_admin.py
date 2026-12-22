@@ -5,7 +5,16 @@ Item: D (Partner Rewards / Cilantro voucher)
 Flag: PARTNER_REWARDS_ENABLED (default OFF)
 """
 from django.contrib import admin
-from .partner_rewards_models import PartnerReward, PartnerRewardAudit
+from .partner_rewards_models import PartnerReward, PartnerRewardAudit, PartnerVoucherCode
+
+
+@admin.register(PartnerVoucherCode)
+class PartnerVoucherCodeAdmin(admin.ModelAdmin):
+    """Pool of partner codes. Staff add codes here; a claim attaches one to a reward."""
+
+    list_display = ["id", "partner", "reward", "created_at"]
+    list_filter = ["partner"]
+    readonly_fields = ["reward", "created_at"]
 
 
 @admin.register(PartnerReward)

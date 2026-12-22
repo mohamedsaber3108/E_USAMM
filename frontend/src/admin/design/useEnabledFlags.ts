@@ -26,7 +26,12 @@ export function resetCertRulesProbe() {
   decksProbe = null;
   assignmentsProbe = null;
   builderProbe = null;
+  rewardsProbe = null;
 }
+
+// Partner rewards: PARTNER_REWARDS_ENABLED is a setting too. The staff claims list answers 404 while it is off.
+const REWARDS_FLAG = 'PARTNER_REWARDS_ENABLED';
+let rewardsProbe: Promise<string[]> | null = null;
 
 // B2: PROGRAM_BUILDER_ENABLED is also a server setting. Its staff API answers 404 while off.
 const BUILDER_FLAG = 'PROGRAM_BUILDER_ENABLED';
@@ -55,11 +60,15 @@ export function useEnabledFlags(enabled = true): EnabledFlags {
       .then(() => adminApi.assignmentsProbe())
       .then(() => [ASSIGNMENTS_FLAG], () => [] as string[]);
     const assignments = assignmentsProbe;
+    rewardsProbe ??= Promise.resolve()
+      .then(() => adminApi.partnerRewardsProbe())
+      .then(() => [REWARDS_FLAG], () => [] as string[]);
+    const rewards = rewardsProbe;
     const decks = decksProbe;
     Promise.resolve()
       .then(() => adminApi.featureFlags.list())
       .then(async (res) => {
-        const extra = [...(await certRules), ...(await decks), ...(await assignments), ...(await builder)];
+        const extra = [...(await certRules), ...(await decks), ...(await assignments), ...(await builder), ...(await rewards)];
         if (alive) setOn([...res.data.modules.filter((m) => m.enabled).map((m) => m.key.toUpperCase()), ...extra]);
       })
       .catch(() => {

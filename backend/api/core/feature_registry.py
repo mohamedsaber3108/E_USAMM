@@ -103,7 +103,8 @@ REGISTRY = [
     Feature("campaigns", "CAMPAIGNS_ENABLED", None, None, None, "ops.campaigns"),  # C4a, C4b, C4c
     Feature("campaign_send", "CAMPAIGN_SEND_ENABLED"),  # C4c
     Feature("partner_attribution", "PARTNER_ATTRIBUTION_ENABLED"),  # D5
-    Feature("partner_rewards", "PARTNER_REWARDS_ENABLED", None, None, None, None),  # D - Cilantro voucher
+    # D - Cilantro voucher. Learner page /rewards is linked from /badges (not a Navbar entry), so nav stays None.
+    Feature("partner_rewards", "PARTNER_REWARDS_ENABLED", "/api/v1/payments/partner-rewards/", None, "/admin/partner-rewards", None),
     Feature("admin_language", "ADMIN_LANGUAGE_ENABLED"),  # AR3
     Feature("card_ai_judge", "CARD_AI_JUDGE_ENABLED"),  # G2, P23-A4-T2 (advisory, no API path yet)
     Feature("strategy_studio", "STRATEGY_STUDIO_ENABLED", "/api/v1/strategy-studio/studios/"),  # P28-14

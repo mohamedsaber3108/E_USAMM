@@ -61,6 +61,10 @@ def _tier(path, method):
         return "ADMIN"  # order action (view says IsAdminUser)
     if re.match(r"^payments/refunds/[^/]+/[^/]+/$", path):
         return "FINANCE"  # refund approve / reject
+    if path.startswith("payments/admin/partner-rewards/"):
+        return "FINANCE"  # CanViewPayments (payment_view); 404 while PARTNER_REWARDS_ENABLED is off
+    if re.match(r"^payments/partner-rewards/(\d+/claim/)?$", path):
+        return "AUTH"  # IsAuthenticated, then flag (404), then own rows only
     if re.match(r"^payments/(checkout|orders|refunds)/", path):
         return "AUTH"
     if path.startswith("payments/admin/promo/"):
