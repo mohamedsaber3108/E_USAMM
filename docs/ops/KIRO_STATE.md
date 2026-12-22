@@ -1,15 +1,15 @@
 # KIRO State
 
-Updated: 2026-12-22 13:45 UTC
+Updated: 2026-12-22 14:15 UTC
 
 Main sha: a9577a2d
 
 | item | branch | PR URL | CI | next step |
 |---|---|---|---|---|
 | 1 Copilot execute (redo #527) | eusam/feat-p26-copilot-execute-v2 | (none yet) | - | building |
-| 2 Arabic admin AR10+ batch 1 (redo #529) | eusam/feat-ar10-admin-arabic-1 | (none yet) | - | building |
+| 2 Arabic admin | eusam/feat-ar10-admin-arabic-1 | https://github.com/mohamedsaber3108/E_USAMM/pull/547 | pending | only AdminDashboard had hard-coded English (gate 39->0); #529 closed as replaced |
 | 3 Partner Rewards learner flow | - | - | - | waits for #545 (models) |
-| 4 Dead flags | - | - | - | after item 2 (ADMIN_LANGUAGE overlaps admin i18n) |
+| 4 Dead flags | eusam/feat-admin-language-flag | (none yet) | - | 4a: wiring ADMIN_LANGUAGE_ENABLED first; removals after #545 (they touch LAUNCH_STATE.md + flag test in #545) |
 | 5 Mailbox pools | eusam/feat-mailbox-pools | (none yet) | - | building |
 | 6 P25 sims playable | - | - | - | waits for #545 (kinds) |
 | 7 C6 fix1 inbox review | - | - | - | after item 5 (same inbox app) |
