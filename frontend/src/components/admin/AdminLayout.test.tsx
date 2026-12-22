@@ -3,7 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import AdminLayout from './AdminLayout';
 
-let mockAuth: { user: { is_staff: boolean; is_superuser: boolean } | null; isAuthenticated: boolean; isLoading: boolean };
+let mockAuth: { user: { is_staff: boolean; is_superuser: boolean; admin_language_enabled?: boolean } | null; isAuthenticated: boolean; isLoading: boolean };
 
 vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => mockAuth,
@@ -59,9 +59,15 @@ describe('AdminLayout', () => {
     expect(screen.getByText('dashboard page')).toBeTruthy();
   });
 
-  it('shows the language switch in the admin frame', () => {
+  it('shows the language switch in the admin frame when the server flag is on', () => {
+    mockAuth = { user: { is_staff: true, is_superuser: false, admin_language_enabled: true }, isAuthenticated: true, isLoading: false };
     renderAt('/admin');
     expect(screen.getByRole('button', { name: 'ar3.switchToAr' })).toBeTruthy();
+  });
+
+  it('hides the language switch when the server flag is off', () => {
+    renderAt('/admin');
+    expect(screen.queryByRole('button', { name: 'ar3.switchToAr' })).toBeNull();
   });
 
   it('menu button toggles aria-expanded and Escape closes it', () => {
