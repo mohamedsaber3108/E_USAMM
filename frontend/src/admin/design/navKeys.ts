@@ -49,6 +49,7 @@ export const NAV_ITEM_KEYS: Record<string, string> = {
   approvals: 'adminNav.items.approvals',
   xpRules: 'adminNav.items.xpRules',
   backup: 'adminNav.items.backup',
+  inkStories: 'adminNav.items.inkStories',
   inbox: 'adminNav.items.inbox',
   discussionsModeration: 'adminNav.items.discussionsModeration',
   opsLive: 'adminNav.items.opsLive',

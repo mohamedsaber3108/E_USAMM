@@ -1,0 +1,34 @@
+{
+  "inkStory": {
+    "unavailableTitle": "القصص التفاعلية لم تُفتح بعد",
+    "unavailableBody": "ستظهر هنا عندما تُفتح.",
+    "notFound": "هذه القصة غير منشورة.",
+    "loadError": "تعذّر تحميل القصة.",
+    "loading": "جارٍ تحميل القصة"
+  },
+  "adminInkStory": {
+    "title": "قصص إنك التفاعلية",
+    "subtitle": "استورد قصة إنك المترجمة كمسودة. ينشرها شخص مسؤول.",
+    "titleLabel": "عنوان القصة",
+    "jsonLabel": "ملف إنك المترجم بصيغة JSON",
+    "jsonHelp": "الصق النص، أو اختر ملف json. يجب أن يحتوي على inkVersion.",
+    "chooseFile": "اختر ملف json",
+    "import": "استيراد كمسودة",
+    "publish": "نشر",
+    "open": "فتح",
+    "draft": "مسودة",
+    "published": "منشورة",
+    "empty": "لا توجد قصص بعد.",
+    "imported": "تم الاستيراد كمسودة.",
+    "publishedOk": "تم النشر.",
+    "error": "تعذّر حفظ القصة.",
+    "errors": {
+      "title_required": "اكتب عنوانًا.",
+      "bad_json": "هذا ليس JSON صالحًا.",
+      "not_ink": "هذه ليست قصة إنك مترجمة. تحتاج إلى inkVersion.",
+      "too_large": "القصة كبيرة جدًا."
+    },
+    "unavailableTitle": "قصص إنك لم تُفتح بعد",
+    "unavailableBody": "اطلب من المالك تشغيل الميزة."
+  }
+}
