@@ -59,6 +59,7 @@ class FeatureFlagTests(TestCase):
                 "wt_share_assets_enabled", "wt_button_cursor_enabled")  # REG-1b (W1 WT), off and not read by code yet
         off += ("wt_page_titles_enabled", "wt_nesting_fix_enabled", "wt_live_regions_enabled", "wt_motion_data_enabled",
                 "wt_search_v2_enabled", "wt_target_size_enabled", "wt_auth_flow_enabled")  # REG-3 (W3 WT), off and not read by code yet
+        off += ("ink_story_enabled",)  # P27-09 (C2): the sidebar switch for ink stories, off
         self.assertTrue(all(m["enabled"] for m in mods if m["key"] not in off))
         self.assertFalse(next(m for m in mods if m["key"] == "learning_events")["enabled"])
         self.assertFalse(next(m for m in mods if m["key"] == "entitlements.enforce")["enabled"])

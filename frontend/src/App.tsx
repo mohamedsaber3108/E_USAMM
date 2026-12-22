@@ -142,6 +142,8 @@ const AdminLeaderboardAnalytics = lazy(() => import("./pages/AdminLeaderboardAna
 const KnowledgeLibrary = lazy(() => import("./pages/KnowledgeLibrary"));
 const Programs = lazy(() => import("./pages/Programs"));
 const StrategyStudio = lazy(() => import("./pages/StrategyStudio"));
+const InkStoryPage = lazy(() => import("./pages/InkStoryPage"));
+const AdminInkStories = lazy(() => import("./pages/AdminInkStories"));
 const SkillTree = lazy(() => import("./pages/SkillTree"));
 const ProgramDetail = lazy(() => import("./pages/ProgramDetail"));
 const LearningAnalytics = lazy(() => import("./pages/LearningAnalytics"));
@@ -259,6 +261,7 @@ function AnimatedRoutes() {
             <Route path="/bundles/:id" element={<BundleDetail />} />
             <Route path="/knowledge" element={<KnowledgeLibrary />} />
             <Route path="/programs" element={<Programs />} />
+            <Route path="/stories/:id" element={<ProtectedRoute><InkStoryPage /></ProtectedRoute>} />
             <Route path="/strategy-studio" element={<ProtectedRoute><StrategyStudio /></ProtectedRoute>} />
             <Route path="/strategy-studio/:kind" element={<ProtectedRoute><StrategyStudio /></ProtectedRoute>} />
             <Route path="/programs/:slug" element={<ProgramDetail />} />
@@ -308,6 +311,7 @@ function AnimatedRoutes() {
             <Route path="/admin/system-health" element={<AdminRoute><AdminSystemHealth /></AdminRoute>} />
             <Route path="/admin/backup" element={<AdminRoute><AdminBackup /></AdminRoute>} />
             <Route path="/admin/integrations" element={<AdminRoute><AdminIntegrations /></AdminRoute>} />
+            <Route path="/admin/ink-stories" element={<AdminRoute><AdminInkStories /></AdminRoute>} />
             <Route path="/admin/feature-flags" element={<AdminRoute><AdminFeatureFlags /></AdminRoute>} />
             <Route path="/admin/ai-control" element={<AdminRoute><AdminAIControl /></AdminRoute>} />
             <Route path="/admin/staff-mfa" element={<AdminRoute><AdminStaffMFA /></AdminRoute>} />

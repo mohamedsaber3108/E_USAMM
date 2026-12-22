@@ -120,6 +120,8 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       // P06-S2-T13: shown only while the admin_session_list switch is on (it is off by default).
       { labelKey: 'adminSessions', path: '/admin/security/sessions', icon: 'users', flag: 'ADMIN_SESSION_LIST', routeReady: true },
       { labelKey: 'backup', path: '/admin/backup', icon: 'backup' },
+      // P27-09: shown only while the ink_story_enabled switch is on (off by default).
+      { labelKey: 'inkStories', path: '/admin/ink-stories', icon: 'generator', flag: 'INK_STORY_ENABLED', routeReady: true },
     ],
   },
 ];

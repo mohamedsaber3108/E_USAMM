@@ -94,6 +94,8 @@ MODULES = (
     ("wt_search_v2_enabled", "ui", False),  # WT-27b
     ("wt_target_size_enabled", "ui", False),  # WT-33
     ("wt_auth_flow_enabled", "ui", False),  # WT-51
+    # P27-09 (C2): the admin sidebar entry for ink stories. Off. The server routes read the env flag INK_STORY_ENABLED.
+    ("ink_story_enabled", "ui", False),
 )
 
 DEFAULTS = {key: default for key, _group, default in MODULES}
