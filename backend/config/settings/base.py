@@ -411,6 +411,7 @@ TIMELINE_RETENTION_DAYS = _timeline_retention_days(os.getenv("TIMELINE_RETENTION
 # C5a: the authserv-id of YOUR mail server's Authentication-Results header (env name INBOX_AUTHSERV_ID). Unset: every mail is "unverified", nothing is linked to a learner.
 INBOX_AUTHSERV_ID = os.getenv("INBOX_AUTHSERV_ID", "").strip().lower()
 PARTNER_ATTRIBUTION_ENABLED = practice_v2_flag(os.getenv("PARTNER_ATTRIBUTION_ENABLED"))  # D5 partner attribution on promo codes and orders
+PARTNER_REWARDS_ENABLED = practice_v2_flag(os.getenv("PARTNER_REWARDS_ENABLED"))  # D Partner Rewards / Cilantro voucher
 ADMIN_LANGUAGE_ENABLED = practice_v2_flag(os.getenv("ADMIN_LANGUAGE_ENABLED"))  # AR3 staff language setting and toggle
 CARD_AI_JUDGE_ENABLED = practice_v2_flag(os.getenv("CARD_AI_JUDGE_ENABLED"))  # G2 card AI judge (P23-A4-T2): advisory, AI spend, default off
 STRATEGY_STUDIO_ENABLED = practice_v2_flag(os.getenv("STRATEGY_STUDIO_ENABLED"))  # P28-14 Strategy Studio (SWOT/TOWS, JTBD, five forces, board memo); AI feedback, default off
