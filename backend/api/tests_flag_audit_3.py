@@ -30,7 +30,6 @@ below is expectedFailure; it passes the day production code reads the flag (then
 import os
 import re
 from pathlib import Path
-from unittest import expectedFailure
 
 from django.conf import settings
 from django.test import SimpleTestCase
@@ -89,8 +88,7 @@ class LiveFlagsHaveReadersTests(SimpleTestCase):
 
 
 class DeadFlagsTests(SimpleTestCase):
-    """FINDING: INK_STORY_ENABLED gates nothing. ON and OFF behave the same."""
+    """INK_STORY_ENABLED was dead in this audit; #536 wired it (staff import + learner reader)."""
 
-    @expectedFailure
     def test_ink_story_flag_is_read_by_production_code(self):
         self.assertTrue(production_readers("INK_STORY_ENABLED"))
