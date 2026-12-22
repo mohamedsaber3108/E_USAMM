@@ -48,7 +48,7 @@ Order to turn flags on. Do one row at a time. Money and AI flags stay OFF until 
 
 ## All *_ENABLED flags
 
-**Total: 116 unique *_ENABLED flags** (89 assigned in `backend/config/settings/base.py`, 27 more read only from the environment or by `getattr(settings, ...)` in other files). A test (`api/tests_launch_state_flags.py`) fails if this table and the code disagree, or a flag is listed twice.
+**Total: 117 unique *_ENABLED flags** (90 assigned in `backend/config/settings/base.py`, 27 more read only from the environment or by `getattr(settings, ...)` in other files). A test (`api/tests_launch_state_flags.py`) fails if this table and the code disagree, or a flag is listed twice.
 
 How to read it. Evidence paths: `B:N` is `backend/config/settings/base.py` line N. Line numbers drift when `base.py` changes, so find the flag by name if a line is off. Other code paths are under `backend/api/` unless they start with `services/`. Test files are under `backend/api/` unless they start with `services/`. READY means code, a named test file, a reachable route or page and all dependencies are proven. Anything else is NOT READY and the last column says what is missing. "Not audited" means the flag was not in the earlier readiness audit, so route and test pairing is not yet proven.
 
@@ -109,10 +109,11 @@ How to read it. Evidence paths: `B:N` is `backend/config/settings/base.py` line 
 | `OPS_SEGMENTS_ENABLED` | off | none | No | B:158; analytics/tests_segments_api.py | NOT READY | C2 funnels merged |
 | `ORDER_BUNDLE_V2_ENABLED` | off | none | No | B:272; payments/test_order_bundle_v2.py | NOT READY | Money flag: owner decides |
 | `ORDER_EXPIRY_ENABLED` | off | none | No | B:268; payments/test_order_expiry.py | READY | None |
-| `PARTNER_ATTRIBUTION_ENABLED` | off | none | No | B:376 (also B:154, last wins); payments/test_promo_attribution.py | READY | None |
+| `PARTNER_ATTRIBUTION_ENABLED` | off | none | No | base.py (one definition, #522); payments/test_promo_attribution.py | READY | None |
+| `PARTNER_REWARDS_ENABLED` | off | payments 0025 | No | base.py; payments/test_partner_rewards.py | NOT READY | learner claim flow and API not built (models + Django admin only) |
 | `PAYMENTS_ENABLED` | off | OA-15 sandbox E2E and Mastercard inputs | No (money risk) | B:243; payments/test_payments_guard.py | NOT READY | OA-15 sandbox E2E and Mastercard inputs |
 | `PAYMENT_FUNNEL_ENABLED` | off | none | No | B:264; payments/test_funnel.py | READY | None |
-| `PEOPLE_IMPORT_ENABLED` | off | none | No | B:258; people/tests_commit.py | NOT READY | PR #518 CI green |
+| `PEOPLE_IMPORT_ENABLED` | off | SES production access for invite emails (OA-02); use "create" until then | No | base.py; people/tests_commit.py; upload fixed in #544 | READY | None |
 | `PRACTICE_V2_ENABLED` | off | none | No | B:298; practice/tests_views_v2.py | NOT READY | Not audited: route and page not proven |
 | `PROGRAMS_AI_GRADING_ENABLED` | off (env only) | PROGRAMS_ASSIGNMENTS_ENABLED | Yes | programs/flags.py:104; programs/tests_assessment.py | NOT READY | Not audited: route and page not proven |
 | `PROGRAMS_ASSESSMENT_GATE_ENABLED` | off (env only) | PROGRAMS_ASSIGNMENTS_ENABLED | No | programs/flags.py:109; programs/tests_assessment.py | NOT READY | Not audited: route and page not proven |
