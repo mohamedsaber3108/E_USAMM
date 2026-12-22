@@ -572,7 +572,10 @@ export const adminApi = {
       if (src.file) {
         const form = new FormData();
         form.append('file', src.file);
-        return client.post<PeopleImportBatch>('/admin/import/batches/', form);
+        // The client default is JSON; axios would turn the FormData into JSON and drop the file.
+        return client.post<PeopleImportBatch>('/admin/import/batches/', form, {
+          headers: { 'Content-Type': 'multipart/form-data' },
+        });
       }
       return client.post<PeopleImportBatch>('/admin/import/batches/', { text: src.text ?? '' });
     },
