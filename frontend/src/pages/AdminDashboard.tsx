@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import { fmtDate, fmtNumber } from '@/lib/formatAdmin';
 import { useAuth } from '@/contexts/AuthContext';
 import SEO from '@/components/SEO';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -121,7 +123,7 @@ function StatCard({
 }
 
 // Gauge Chart Component (Completion Rate)
-function GaugeChart({ value, label }: { value: number; label: string }) {
+function GaugeChart({ value, label, lang }: { value: number; label: string; lang?: string }) {
   // Calculate the angle for the gauge (0-180 degrees)
   const angle = (value / 100) * 180;
   const radius = 80;
@@ -189,7 +191,7 @@ function GaugeChart({ value, label }: { value: number; label: string }) {
           className="text-3xl font-bold"
           fill="currentColor"
         >
-          {value.toFixed(1)}%
+          {fmtNumber(value, lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%
         </text>
       </svg>
       <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">{label}</p>
@@ -220,15 +222,16 @@ function LoadingSkeleton() {
 
 // Access Denied Component
 function AccessDenied() {
+  const { t } = useTranslation();
   return (
     <div className="container mx-auto px-4 py-16 text-center">
       <div className="max-w-md mx-auto">
         <div className="w-20 h-20 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
           <BarChart3 className="w-10 h-10 text-red-500" />
         </div>
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Access Denied</h1>
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">{t('ar10Dashboard.denied.title')}</h1>
         <p className="text-gray-600 dark:text-gray-400 mb-6">
-          You need administrator privileges to view this page.
+          {t('ar10Dashboard.denied.body')}
         </p>
       </div>
     </div>
@@ -236,6 +239,9 @@ function AccessDenied() {
 }
 
 export default function AdminDashboard() {
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language;
+  const num = (v: number | null | undefined) => fmtNumber(v ?? 0, lang);
   const navigate = useNavigate();
   const { user, isAuthenticated, isLoading: authLoading } = useAuth();
 
@@ -304,19 +310,16 @@ export default function AdminDashboard() {
   const courses = courseData || [];
 
   // Format date for chart
-  const formatDate = (dateStr: string) => {
-    const date = new Date(dateStr);
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  };
+  const formatDate = (dateStr: string) => fmtDate(dateStr, lang);
 
   // Colors for charts
   const COLORS = ['#14b8a6', '#3b82f6', '#f59e0b', '#10b981', '#8b5cf6', '#ef4444'];
 
   return (
-    <div className="container mx-auto px-4 py-8">
+    <div className="container mx-auto px-4 py-8" dir={lang.startsWith('ar') ? 'rtl' : 'ltr'} data-testid="admin-dashboard">
       <SEO
-        title="Admin Dashboard"
-        description="Platform analytics and administration dashboard"
+        title={t('ar10Dashboard.seoTitle')}
+        description={t('ar10Dashboard.seoDescription')}
         url="/admin"
       />
 
@@ -324,81 +327,81 @@ export default function AdminDashboard() {
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
           <BarChart3 className="w-8 h-8 text-teal-600" />
-          Admin Dashboard
+          {t('ar10Dashboard.title')}
         </h1>
         <p className="text-gray-600 dark:text-gray-400 mt-1">
-          Platform analytics and performance metrics
+          {t('ar10Dashboard.subtitle')}
         </p>
       </div>
 
       {/* Quick Actions */}
       <div className="flex flex-wrap gap-3 mb-6">
         <a href="/admin/courses" className="inline-flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 text-sm font-medium">
-          <BookOpen className="w-4 h-4" /> Manage Courses
+          <BookOpen className="w-4 h-4" /> {t('ar10Dashboard.actions.courses')}
         </a>
         <a href="/admin/users" className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 text-sm font-medium">
-          <Users className="w-4 h-4" /> Manage Users
+          <Users className="w-4 h-4" /> {t('ar10Dashboard.actions.users')}
         </a>
         <a href="/admin/challenges" className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 text-sm font-medium">
-          <Award className="w-4 h-4" /> Manage Challenges
+          <Award className="w-4 h-4" /> {t('ar10Dashboard.actions.challenges')}
         </a>
         <a href="/admin/simulations/generate" className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 text-sm font-medium">
-          <Activity className="w-4 h-4" /> Generate Simulations
+          <Activity className="w-4 h-4" /> {t('ar10Dashboard.actions.simulations')}
         </a>
         <a href="/admin/knowledge" className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 text-sm font-medium">
-          <BookOpen className="w-4 h-4" /> Knowledge Library
+          <BookOpen className="w-4 h-4" /> {t('ar10Dashboard.actions.knowledge')}
         </a>
         <a href="/admin/pricing" className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 text-sm font-medium">
-          <Activity className="w-4 h-4" /> Course Pricing
+          <Activity className="w-4 h-4" /> {t('ar10Dashboard.actions.pricing')}
         </a>
         <a href="/admin/bundles" className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 text-sm font-medium">
-          <Activity className="w-4 h-4" /> Manage Bundles
+          <Activity className="w-4 h-4" /> {t('ar10Dashboard.actions.bundles')}
         </a>
         <a href="/admin/certificates" className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 text-sm font-medium">
-          <Award className="w-4 h-4" /> Manage Certificates
+          <Award className="w-4 h-4" /> {t('ar10Dashboard.actions.certificates')}
         </a>
         <a href="/admin/notifications" className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 text-sm font-medium">
-          <Activity className="w-4 h-4" /> Manage Notifications
+          <Activity className="w-4 h-4" /> {t('ar10Dashboard.actions.notifications')}
         </a>
         <a href="/admin/learning-paths" className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 text-sm font-medium">
-          <TrendingUp className="w-4 h-4" /> Learning Paths
+          <TrendingUp className="w-4 h-4" /> {t('ar10Dashboard.actions.learningPaths')}
         </a>
         <a href="/admin/roadmaps" className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 text-sm font-medium">
-          <TrendingUp className="w-4 h-4" /> Career Roadmaps
+          <TrendingUp className="w-4 h-4" /> {t('ar10Dashboard.actions.roadmaps')}
         </a>
         <a href="/admin/content-standards" className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 text-sm font-medium">
-          <BookOpen className="w-4 h-4" /> Content Standards
+          <BookOpen className="w-4 h-4" /> {t('ar10Dashboard.actions.contentStandards')}
         </a>
       </div>
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         <StatCard
-          title="Total Users"
-          value={overview?.total_users?.toLocaleString() || 0}
-          subtitle={`${overview?.new_users_monthly || 0} new this month`}
+          title={t('ar10Dashboard.stats.totalUsers')}
+          value={num(overview?.total_users)}
+          subtitle={t('ar10Dashboard.stats.newThisMonth', { count: num(overview?.new_users_monthly) })}
           icon={Users}
           color="teal"
-          trend={overview?.new_users_weekly ? { value: overview.new_users_weekly, label: 'this week' } : undefined}
+          trend={overview?.new_users_weekly ? { value: overview.new_users_weekly, label: t('ar10Dashboard.stats.thisWeek') } : undefined}
         />
         <StatCard
-          title="Active Users"
-          value={overview?.active_users_monthly?.toLocaleString() || 0}
-          subtitle={`${overview?.active_users_today || 0} active today`}
+          title={t('ar10Dashboard.stats.activeUsers')}
+          value={num(overview?.active_users_monthly)}
+          subtitle={t('ar10Dashboard.stats.activeToday', { count: num(overview?.active_users_today) })}
           icon={Activity}
           color="blue"
         />
         <StatCard
-          title="Total Courses"
-          value={overview?.total_courses?.toLocaleString() || 0}
-          subtitle={`${overview?.total_enrollments?.toLocaleString() || 0} enrollments`}
+          title={t('ar10Dashboard.stats.totalCourses')}
+          value={num(overview?.total_courses)}
+          subtitle={t('ar10Dashboard.stats.enrollments', { count: num(overview?.total_enrollments) })}
           icon={BookOpen}
           color="amber"
         />
         <StatCard
-          title="Completions"
-          value={overview?.total_completions?.toLocaleString() || 0}
-          subtitle={`${overview?.active_enrollments?.toLocaleString() || 0} in progress`}
+          title={t('ar10Dashboard.stats.completions')}
+          value={num(overview?.total_completions)}
+          subtitle={t('ar10Dashboard.stats.inProgress', { count: num(overview?.active_enrollments) })}
           icon={GraduationCap}
           color="green"
         />
@@ -411,9 +414,9 @@ export default function AdminDashboard() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <UserPlus className="w-5 h-5 text-teal-600" />
-              User Growth
+              {t('ar10Dashboard.growth.title')}
             </CardTitle>
-            <CardDescription>New user registrations over the last 30 days</CardDescription>
+            <CardDescription>{t('ar10Dashboard.growth.description')}</CardDescription>
           </CardHeader>
           <CardContent>
             {userGrowth.length > 0 ? (
@@ -440,7 +443,7 @@ export default function AdminDashboard() {
                     dataKey="new_users"
                     stroke="#14b8a6"
                     strokeWidth={2}
-                    name="New Users"
+                    name={t('ar10Dashboard.growth.newUsers')}
                     dot={{ fill: '#14b8a6', strokeWidth: 2 }}
                   />
                   <Line
@@ -448,14 +451,14 @@ export default function AdminDashboard() {
                     dataKey="total_users"
                     stroke="#3b82f6"
                     strokeWidth={2}
-                    name="Total Users"
+                    name={t('ar10Dashboard.growth.totalUsers')}
                     dot={{ fill: '#3b82f6', strokeWidth: 2 }}
                   />
                 </LineChart>
               </ResponsiveContainer>
             ) : (
               <div className="h-[300px] flex items-center justify-center text-gray-500">
-                No user growth data available
+                {t('ar10Dashboard.growth.empty')}
               </div>
             )}
           </CardContent>
@@ -466,14 +469,15 @@ export default function AdminDashboard() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Award className="w-5 h-5 text-amber-600" />
-              Platform Completion Rate
+              {t('ar10Dashboard.completion.title')}
             </CardTitle>
-            <CardDescription>Overall course completion rate across all enrollments</CardDescription>
+            <CardDescription>{t('ar10Dashboard.completion.description')}</CardDescription>
           </CardHeader>
           <CardContent className="flex justify-center py-4">
             <GaugeChart
               value={overview?.overall_completion_rate || 0}
-              label="Courses Completed"
+              label={t('ar10Dashboard.completion.label')}
+              lang={lang}
             />
           </CardContent>
         </Card>
@@ -484,15 +488,15 @@ export default function AdminDashboard() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <BookOpen className="w-5 h-5 text-blue-600" />
-            Course Performance
+            {t('ar10Dashboard.performance.title')}
           </CardTitle>
-          <CardDescription>Top courses by enrollment count</CardDescription>
+          <CardDescription>{t('ar10Dashboard.performance.description')}</CardDescription>
         </CardHeader>
         <CardContent>
           <Tabs defaultValue="chart">
             <TabsList className="mb-4">
-              <TabsTrigger value="chart">Bar Chart</TabsTrigger>
-              <TabsTrigger value="table">Table</TabsTrigger>
+              <TabsTrigger value="chart">{t('ar10Dashboard.performance.tabChart')}</TabsTrigger>
+              <TabsTrigger value="table">{t('ar10Dashboard.performance.tabTable')}</TabsTrigger>
             </TabsList>
 
             <TabsContent value="chart">
@@ -516,13 +520,13 @@ export default function AdminDashboard() {
                       }}
                     />
                     <Legend />
-                    <Bar dataKey="total_enrollments" fill="#14b8a6" name="Total Enrollments" />
-                    <Bar dataKey="active_enrollments" fill="#3b82f6" name="Active" />
+                    <Bar dataKey="total_enrollments" fill="#14b8a6" name={t('ar10Dashboard.performance.totalEnrollments')} />
+                    <Bar dataKey="active_enrollments" fill="#3b82f6" name={t('ar10Dashboard.performance.active')} />
                   </BarChart>
                 </ResponsiveContainer>
               ) : (
                 <div className="h-[400px] flex items-center justify-center text-gray-500">
-                  No course data available
+                  {t('ar10Dashboard.performance.empty')}
                 </div>
               )}
             </TabsContent>
@@ -532,11 +536,11 @@ export default function AdminDashboard() {
                 <table className="w-full">
                   <thead>
                     <tr className="border-b border-gray-200 dark:border-gray-700">
-                      <th className="text-start py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Course</th>
-                      <th className="text-end py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Enrollments</th>
-                      <th className="text-end py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Active</th>
-                      <th className="text-end py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Completion</th>
-                      <th className="text-end py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Rating</th>
+                      <th className="text-start py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">{t('ar10Dashboard.performance.colCourse')}</th>
+                      <th className="text-end py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">{t('ar10Dashboard.performance.colEnrollments')}</th>
+                      <th className="text-end py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">{t('ar10Dashboard.performance.colActive')}</th>
+                      <th className="text-end py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">{t('ar10Dashboard.performance.colCompletion')}</th>
+                      <th className="text-end py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">{t('ar10Dashboard.performance.colRating')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -557,10 +561,10 @@ export default function AdminDashboard() {
                           </div>
                         </td>
                         <td className="py-3 px-4 text-end font-semibold text-gray-900 dark:text-white">
-                          {course.total_enrollments.toLocaleString()}
+                          {num(course.total_enrollments)}
                         </td>
                         <td className="py-3 px-4 text-end text-gray-600 dark:text-gray-400">
-                          {course.active_enrollments.toLocaleString()}
+                          {num(course.active_enrollments)}
                         </td>
                         <td className="py-3 px-4 text-end">
                           <Badge
@@ -573,14 +577,14 @@ export default function AdminDashboard() {
                                 : 'bg-red-50 text-red-700 border-red-200'
                             }
                           >
-                            {course.completion_rate.toFixed(1)}%
+                            {fmtNumber(course.completion_rate, lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%
                           </Badge>
                         </td>
                         <td className="py-3 px-4 text-end">
                           <div className="flex items-center justify-end gap-1">
                             <span className="text-amber-500">★</span>
                             <span className="text-gray-700 dark:text-gray-300">
-                              {course.avg_rating.toFixed(1)}
+                              {fmtNumber(course.avg_rating, lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
                             </span>
                             <span className="text-gray-400 text-sm">
                               ({course.total_reviews})
@@ -606,9 +610,9 @@ export default function AdminDashboard() {
                 <Award className="w-6 h-6 text-amber-600" />
               </div>
               <div>
-                <p className="text-sm text-gray-500 dark:text-gray-400">Total XP Awarded</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400">{t('ar10Dashboard.footer.xp')}</p>
                 <p className="text-xl font-bold text-gray-900 dark:text-white">
-                  {overview?.total_xp_awarded?.toLocaleString() || 0}
+                  {num(overview?.total_xp_awarded)}
                 </p>
               </div>
             </div>
@@ -621,9 +625,9 @@ export default function AdminDashboard() {
                 <Award className="w-6 h-6 text-purple-600" />
               </div>
               <div>
-                <p className="text-sm text-gray-500 dark:text-gray-400">Badges Earned</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400">{t('ar10Dashboard.footer.badges')}</p>
                 <p className="text-xl font-bold text-gray-900 dark:text-white">
-                  {overview?.total_badges_earned?.toLocaleString() || 0}
+                  {num(overview?.total_badges_earned)}
                 </p>
               </div>
             </div>
@@ -636,9 +640,9 @@ export default function AdminDashboard() {
                 <TrendingUp className="w-6 h-6 text-green-600" />
               </div>
               <div>
-                <p className="text-sm text-gray-500 dark:text-gray-400">New Users (Weekly)</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400">{t('ar10Dashboard.footer.weeklyUsers')}</p>
                 <p className="text-xl font-bold text-gray-900 dark:text-white">
-                  +{overview?.new_users_weekly?.toLocaleString() || 0}
+                  <bdi dir="ltr">+{num(overview?.new_users_weekly)}</bdi>
                 </p>
               </div>
             </div>

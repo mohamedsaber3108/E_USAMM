@@ -1,0 +1,68 @@
+{
+  "ar10Dashboard": {
+    "seoTitle": "Admin Dashboard",
+    "seoDescription": "Platform analytics and administration dashboard",
+    "title": "Admin Dashboard",
+    "subtitle": "Platform analytics and performance metrics",
+    "denied": {
+      "title": "Access Denied",
+      "body": "You need administrator privileges to view this page."
+    },
+    "actions": {
+      "courses": "Manage Courses",
+      "users": "Manage Users",
+      "challenges": "Manage Challenges",
+      "simulations": "Generate Simulations",
+      "knowledge": "Knowledge Library",
+      "pricing": "Course Pricing",
+      "bundles": "Manage Bundles",
+      "certificates": "Manage Certificates",
+      "notifications": "Manage Notifications",
+      "learningPaths": "Learning Paths",
+      "roadmaps": "Career Roadmaps",
+      "contentStandards": "Content Standards"
+    },
+    "stats": {
+      "totalUsers": "Total Users",
+      "newThisMonth": "{{count}} new this month",
+      "thisWeek": "this week",
+      "activeUsers": "Active Users",
+      "activeToday": "{{count}} active today",
+      "totalCourses": "Total Courses",
+      "enrollments": "{{count}} enrollments",
+      "completions": "Completions",
+      "inProgress": "{{count}} in progress"
+    },
+    "growth": {
+      "title": "User Growth",
+      "description": "New user registrations over the last 30 days",
+      "newUsers": "New Users",
+      "totalUsers": "Total Users",
+      "empty": "No user growth data available"
+    },
+    "completion": {
+      "title": "Platform Completion Rate",
+      "description": "Overall course completion rate across all enrollments",
+      "label": "Courses Completed"
+    },
+    "performance": {
+      "title": "Course Performance",
+      "description": "Top courses by enrollment count",
+      "tabChart": "Bar Chart",
+      "tabTable": "Table",
+      "totalEnrollments": "Total Enrollments",
+      "active": "Active",
+      "empty": "No course data available",
+      "colCourse": "Course",
+      "colEnrollments": "Enrollments",
+      "colActive": "Active",
+      "colCompletion": "Completion",
+      "colRating": "Rating"
+    },
+    "footer": {
+      "xp": "Total XP Awarded",
+      "badges": "Badges Earned",
+      "weeklyUsers": "New Users (Weekly)"
+    }
+  }
+}
