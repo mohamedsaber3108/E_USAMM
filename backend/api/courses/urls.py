@@ -59,6 +59,7 @@ from .views_journey import (
 )
 from .views_hints import JourneyHintView
 from .views_h5p import AdminH5PListUploadView, AdminH5PReviewView, H5PSignedUrlView
+from .views_ink import AdminInkStoryListImportView, AdminInkStoryPublishView, InkStoryReadView
 from .views_mastery_check import MasteryCheckView, MasteryCheckStartView, MasteryCheckSubmitView
 from .views_learning_mode import AdminCourseLearningModeView, AdminCourseListView, AdminCourseStatusView
 
@@ -161,6 +162,10 @@ urlpatterns += [
     path("admin/h5p/<int:pk>/approve/", AdminH5PReviewView.as_view(action="approve"), name="admin-h5p-approve"),
     path("admin/h5p/<int:pk>/reject/", AdminH5PReviewView.as_view(action="reject"), name="admin-h5p-reject"),
     path("courses/<slug:slug>/h5p/<int:pk>/url/", H5PSignedUrlView.as_view(), name="h5p-signed-url"),
+    # P27-09: ink stories. Return 404 unless INK_STORY_ENABLED (checked after auth).
+    path("admin/ink-stories/", AdminInkStoryListImportView.as_view(), name="admin-ink-list"),
+    path("admin/ink-stories/<int:pk>/publish/", AdminInkStoryPublishView.as_view(), name="admin-ink-publish"),
+    path("ink-stories/<int:pk>/", InkStoryReadView.as_view(), name="ink-story-read"),
     path(
         "courses/<slug:slug>/journey/card/<int:card_id>/beats/<int:beat_index>/complete/",
         JourneyBeatCompleteView.as_view(),

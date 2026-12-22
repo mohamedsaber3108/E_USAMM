@@ -63,7 +63,7 @@ export function isFreeCourse(c: Pick<CoursePriceSource, 'price' | 'pricing_type'
 
 /** Parse a user-entered price strictly (whole number only). Returns null if not a whole number. */
 export function parseWholePrice(value: unknown): number | null {
-  if (typeof value === 'number') return Number.isInteger(value) ? value : null;
+  if (typeof value === 'number') return Number.isInteger(value) && value >= 0 ? value : null;
   if (typeof value !== 'string') return null;
   const s = value.trim();
   if (!/^\d+(\.0+)?$/.test(s)) return null;
