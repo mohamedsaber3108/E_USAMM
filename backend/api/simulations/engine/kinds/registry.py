@@ -25,6 +25,10 @@ _KINDS = {
     'portfolio_project': ('.portfolio_project', 'PortfolioWorld', True),
     # workspace uses its own fixed rubric checks; a P14/P20 grader check can be added later.
     'workspace': ('.workspace', 'WorkspaceWorld', True),
+    # P25-F: Additional kinds
+    'decision_tree': ('.decision_tree', 'DecisionTreeWorld', True),
+    'resource_allocation': ('.resource_allocation', 'ResourceAllocationWorld', True),
+    'negotiation': ('.negotiation', 'NegotiationWorld', True),
 }
 
 
