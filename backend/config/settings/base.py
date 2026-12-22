@@ -152,7 +152,6 @@ MASTERY_CHECK_ENABLED = os.getenv("MASTERY_CHECK_ENABLED", "false").strip().lowe
 # P20-A1 live presence: heartbeat and staff online-now answer 404 unless on.
 OPS_LIVE_TRACKING_ENABLED = os.getenv("OPS_LIVE_TRACKING_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # D5 / P24-A4-T5: partner attribution of orders and its staff API. Off: nothing is attributed, API is 404.
-PARTNER_ATTRIBUTION_ENABLED = os.getenv("PARTNER_ATTRIBUTION_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # P20-A1 T5: staff Learner 360 read API (admin/users/<id>/360/). 404 for staff unless on.
 LEARNER_360_ENABLED = os.getenv("LEARNER_360_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # P20-A1 T7/T8: staff funnel and heatmap endpoints and the extra segment kinds. 404 for staff unless on.
@@ -412,6 +411,7 @@ TIMELINE_RETENTION_DAYS = _timeline_retention_days(os.getenv("TIMELINE_RETENTION
 # C5a: the authserv-id of YOUR mail server's Authentication-Results header (env name INBOX_AUTHSERV_ID). Unset: every mail is "unverified", nothing is linked to a learner.
 INBOX_AUTHSERV_ID = os.getenv("INBOX_AUTHSERV_ID", "").strip().lower()
 PARTNER_ATTRIBUTION_ENABLED = practice_v2_flag(os.getenv("PARTNER_ATTRIBUTION_ENABLED"))  # D5 partner attribution on promo codes and orders
+PARTNER_REWARDS_ENABLED = practice_v2_flag(os.getenv("PARTNER_REWARDS_ENABLED"))  # D Partner Rewards / Cilantro voucher
 ADMIN_LANGUAGE_ENABLED = practice_v2_flag(os.getenv("ADMIN_LANGUAGE_ENABLED"))  # AR3 staff language setting and toggle
 CARD_AI_JUDGE_ENABLED = practice_v2_flag(os.getenv("CARD_AI_JUDGE_ENABLED"))  # G2 card AI judge (P23-A4-T2): advisory, AI spend, default off
 STRATEGY_STUDIO_ENABLED = practice_v2_flag(os.getenv("STRATEGY_STUDIO_ENABLED"))  # P28-14 Strategy Studio (SWOT/TOWS, JTBD, five forces, board memo); AI feedback, default off

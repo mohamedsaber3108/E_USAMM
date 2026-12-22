@@ -2243,6 +2243,30 @@ def _remove_h5p_files(sender, instance, **kwargs):
     transaction.on_commit(lambda: shutil.rmtree(h5p_package.package_dir(pid), ignore_errors=True))
 
 
+class InkStory(models.Model):
+    """P27-09: a compiled ink story (inkjs JSON). Staff import it as a draft, a person publishes it.
+
+    Served only while INK_STORY_ENABLED is on. Nothing here is AI-published.
+    """
+
+    STATUS_DRAFT = "draft"
+    STATUS_PUBLISHED = "published"
+    STATUS_CHOICES = [(STATUS_DRAFT, "Draft"), (STATUS_PUBLISHED, "Published")]
+
+    title = models.CharField(max_length=200)
+    compiled_json = models.JSONField()
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=STATUS_DRAFT, db_index=True)
+    created_by = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-id"]
+
+    def __str__(self):
+        return f"Ink story {self.pk} ({self.status})"
+
+
 class H5PXapiEvent(models.Model):
     """P27-08a: one xAPI statement a learner's player sent (written by P27-08c). Private learner data.
 
