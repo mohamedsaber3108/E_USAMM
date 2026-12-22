@@ -1,0 +1,35 @@
+# Arabic translations for Partner Rewards
+# Item: D (Partner Rewards / Cilantro voucher)
+
+msgid "Pending"
+msgstr "قيد الانتظار"
+
+msgid "Claimed"
+msgstr "تم المطالبة"
+
+msgid "Expired"
+msgstr "منتهي"
+
+msgid "Cancelled"
+msgstr "ملغي"
+
+msgid "Partner providing the reward"
+msgstr "الشريك الذي يقدم المكافأة"
+
+msgid "Partner voucher code (filled on claim)"
+msgstr "رمز قسيمة الشريك (يُملأ عند المطالبة)"
+
+msgid "How the user qualified (e.g., 'first_purchase')"
+msgstr "كيف تأهل المستخدم (مثال: 'أول شراء')"
+
+msgid "When the voucher expires"
+msgstr "متى تنتهي صلاحية القسيمة"
+
+msgid "When the user claimed the voucher"
+msgstr "متى طالب المستخدم بالقسيمة"
+
+msgid "IP address at claim time (abuse prevention)"
+msgstr "عنوان IP وقت المطالبة (منع الاستغلال)"
+
+msgid "Admin notes"
+msgstr "ملاحظات المشرف"
