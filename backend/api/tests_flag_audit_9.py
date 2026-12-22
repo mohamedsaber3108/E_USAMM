@@ -111,16 +111,13 @@ def _callers_of(func, exclude_names=()):
 # ---------------------------------------------------------------- A. WT flags in base.py
 
 WT_FLAGS = (
-    "WT_NESTING_FIX_ENABLED",
     "WT_PAGE_TITLES_ENABLED",
     "WT_QUERY_RETRY_ENABLED",
     "WT_SEARCH_V2_ENABLED",
     "WT_SEO_SHELL_ENABLED",
     "WT_SHARE_ASSETS_ENABLED",
-    "WT_SW_ENABLED",
-    "WT_TARGET_SIZE_ENABLED",
     "WT_TYPE_SCALE_ENABLED",
-)
+)  # WT_NESTING_FIX, WT_SW, WT_TARGET_SIZE were removed (item 4): see api/tests_dead_flags_removed.py
 
 # Build-time flags: flag name -> (file that reads the Vite variable, variable)
 BUILD_TIME = {
@@ -157,25 +154,6 @@ class WtFlagsInBase(SimpleTestCase):
     def test_seo_shell_gate_reads_the_setting(self):
         self.assertIn('getattr(settings, "WT_SEO_SHELL_ENABLED", False)', _text(BACKEND / "api/core/seo_shell.py"))
 
-    def _dead(self, flag):
-        vite = "VITE_" + flag.replace("_ENABLED", "")
-        self.assertTrue(
-            _readers_of_names([flag, vite]),
-            f"{flag} is read by no production code (only declared in base.py, pack_flags.py or feature_registry.py)",
-        )
-
-    @unittest.expectedFailure
-    def test_dead_wt_nesting_fix(self):
-        self._dead("WT_NESTING_FIX_ENABLED")
-
-    @unittest.expectedFailure
-    def test_dead_wt_sw(self):
-        # main.tsx registers /sw.js with no condition, so ON and OFF behave the same.
-        self._dead("WT_SW_ENABLED")
-
-    @unittest.expectedFailure
-    def test_dead_wt_target_size(self):
-        self._dead("WT_TARGET_SIZE_ENABLED")
 
 
 # ---------------------------------------------------------------- B. programs flags

@@ -7,15 +7,12 @@ from django.conf import settings
 
 P27_FLAGS = (
     "REVIEW_QUEUE_ENABLED",
-    "BKT_SHADOW_ENABLED",
-    "BKT_GATING_ENABLED",
     "HINT_LADDERS_ENABLED",
     "DOER_KPI_ENABLED",
     "MASAR_TUTOR_PEDAGOGY_ENABLED",
     "H5P_EMBED_ENABLED",
     "INK_STORY_ENABLED",
     "LIA_IMPORT_ENABLED",
-    "LEARNING_GAIN_ENABLED",
     "EXPERIMENTS_ENABLED",
 )
 
@@ -31,11 +28,6 @@ def hint_weights_mode():
     """"off", "shadow" or "live". Anything else (typo, None, wrong case, wrong type) is "off"."""
     mode = getattr(settings, "HINT_WEIGHTS_MODE", "off")
     return mode if isinstance(mode, str) and mode in HINT_WEIGHT_MODES else "off"
-
-
-def bkt_gating_effective():
-    """Gating reads p_known only when BOTH the shadow and the gating flags are on."""
-    return flag_on("BKT_SHADOW_ENABLED") and flag_on("BKT_GATING_ENABLED")
 
 
 def review_queue_allowed(user, course):

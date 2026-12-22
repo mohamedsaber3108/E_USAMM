@@ -42,11 +42,7 @@ FLAGS = (
     "ADMIN_LANGUAGE_ENABLED",
     "AI_VAULT_ENABLED",
     "ASSESS_V2_ENABLED",
-    "BKT_GATING_ENABLED",
-    "BKT_SHADOW_ENABLED",
-    "CAMPAIGNS_ENABLED",
-    "CAMPAIGN_SEND_ENABLED",
-)
+)  # BKT_GATING, BKT_SHADOW, CAMPAIGNS, CAMPAIGN_SEND were removed (item 4): see api/tests_dead_flags_removed.py
 
 BACKEND = Path(__file__).resolve().parents[1]
 # Files that only define or list flags. A flag named here alone is not "read".
@@ -95,18 +91,3 @@ class DeadFlagsTests(SimpleTestCase):
     def test_admin_language_is_read(self):
         self.assertTrue(production_readers("ADMIN_LANGUAGE_ENABLED"))
 
-    @expectedFailure
-    def test_bkt_gating_is_read(self):
-        self.assertTrue(production_readers("BKT_GATING_ENABLED"))
-
-    @expectedFailure
-    def test_bkt_shadow_is_read(self):
-        self.assertTrue(production_readers("BKT_SHADOW_ENABLED"))
-
-    @expectedFailure
-    def test_campaigns_is_read(self):
-        self.assertTrue(production_readers("CAMPAIGNS_ENABLED"))
-
-    @expectedFailure
-    def test_campaign_send_is_read(self):
-        self.assertTrue(production_readers("CAMPAIGN_SEND_ENABLED"))

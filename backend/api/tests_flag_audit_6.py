@@ -20,7 +20,6 @@ and an expectedFailure detector for each dead flag.
 Finding: the plural PROGRAMS_BUILDER_ENABLED and the singular PROGRAM_BUILDER_ENABLED are two different flags.
 Only the singular one gates the builder API.
 """
-import unittest
 from pathlib import Path
 
 from django.conf import settings
@@ -39,7 +38,7 @@ READERS = {
     "RECEIPTS_ENABLED": "api/payments/receipts.py",
     "REVIEW_QUEUE_ENABLED": "api/learning/views_review.py",
 }
-DEAD = ("PROGRAMS_BUILDER_ENABLED", "RECEIPT_PDF_ENABLED")
+DEAD = ()  # PROGRAMS_BUILDER and RECEIPT_PDF were removed (item 4): see api/tests_dead_flags_removed.py
 
 # files that only list or declare a flag, so they do not count as a reader
 NOT_READERS = {"base.py", "feature_registry.py", "pack_flags.py"}
@@ -67,11 +66,3 @@ class FlagAudit6Tests(SimpleTestCase):
         for name, rel in READERS.items():
             text = (BACKEND / rel).read_text(encoding="utf-8")
             self.assertIn(name, text, f"{rel} does not read {name}")
-
-    @unittest.expectedFailure
-    def test_dead_programs_builder_flag_has_a_reader(self):
-        self.assertTrue(production_readers("PROGRAMS_BUILDER_ENABLED"))
-
-    @unittest.expectedFailure
-    def test_dead_receipt_pdf_flag_has_a_reader(self):
-        self.assertTrue(production_readers("RECEIPT_PDF_ENABLED"))

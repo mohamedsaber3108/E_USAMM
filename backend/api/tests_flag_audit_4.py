@@ -30,7 +30,6 @@ the flag (then remove the decorator).
 import os
 import re
 from pathlib import Path
-from unittest import expectedFailure
 
 from django.conf import settings
 from django.test import SimpleTestCase
@@ -41,13 +40,11 @@ FLAGS = (
     "KB_SOURCES_PANEL_ENABLED",
     "LEADERBOARD_NEARBY_ENABLED",
     "LEARNER_360_ENABLED",
-    "LEARNING_GAIN_ENABLED",
     "LEARN_MASTERY_UX_ENABLED",
     "LIA_IMPORT_ENABLED",
-    "LIVE_DECKS_ENABLED",
     "MAILBOX_ADMIN_API_ENABLED",
 )
-DEAD = ("LEARNING_GAIN_ENABLED", "LIVE_DECKS_ENABLED")
+DEAD = ()  # LEARNING_GAIN and LIVE_DECKS were removed (item 4): see api/tests_dead_flags_removed.py
 
 BACKEND = Path(__file__).resolve().parents[1]
 # Files that only define or list flags. A flag named here alone is not "read".
@@ -89,13 +86,3 @@ class LiveFlagsHaveReadersTests(SimpleTestCase):
             self.assertTrue(production_readers(flag), flag)
 
 
-class DeadFlagsTests(SimpleTestCase):
-    """FINDING: these two flags gate nothing. ON and OFF behave the same."""
-
-    @expectedFailure
-    def test_learning_gain_flag_is_read_by_production_code(self):
-        self.assertTrue(production_readers("LEARNING_GAIN_ENABLED"))
-
-    @expectedFailure
-    def test_live_decks_flag_is_read_by_production_code(self):
-        self.assertTrue(production_readers("LIVE_DECKS_ENABLED"))

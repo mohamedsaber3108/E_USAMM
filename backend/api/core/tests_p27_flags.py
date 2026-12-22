@@ -12,7 +12,6 @@ from api.practice.flags import practice_v2_flag
 from services import learner_data_registry, learning_events
 from services.p27_flags import (
     P27_FLAGS,
-    bkt_gating_effective,
     flag_on,
     hint_weights_mode,
     review_queue_allowed,
@@ -67,13 +66,6 @@ class FlagDefaultTests(SimpleTestCase):
 
     def test_settings_value_of_hint_mode_is_normalised(self):
         self.assertIn(settings.HINT_WEIGHTS_MODE, ("off", "shadow", "live"))
-
-    def test_bkt_gating_needs_shadow_too(self):
-        for shadow, gating, expected in ((False, False, False), (True, False, False), (False, True, False), (True, True, True)):
-            with override_settings(BKT_SHADOW_ENABLED=shadow, BKT_GATING_ENABLED=gating):
-                self.assertIs(bkt_gating_effective(), expected, (shadow, gating))
-        with override_settings(BKT_SHADOW_ENABLED="true", BKT_GATING_ENABLED=True):
-            self.assertIs(bkt_gating_effective(), False)
 
     def test_limits_are_positive_ints_and_allowlists_default_empty(self):
         for name in (

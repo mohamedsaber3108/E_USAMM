@@ -8,7 +8,7 @@ from api.access.models import Grant
 from api.admin_ai.flags import DEFAULTS, MODULES, WIRED
 from api.core.feature_registry import REGISTRY as FEATURES
 from api.core.permission_catalogue import CATALOGUE, has_catalogue_permission
-from services.pack_flags import W1_FLAGS, campaign_send_effective, flag_on
+from services.pack_flags import W1_FLAGS, flag_on
 
 NOT_TRUE = (False, None, "", "true", "True", "1", 1, 1.0, "yes", [], {}, "on")
 W1_CODES = (
@@ -43,13 +43,6 @@ class W1FlagTests(SimpleTestCase):
         self.assertIs(flag_on("NOT_A_FLAG"), False)
         with override_settings(REVIEW_QUEUE_ENABLED=True):
             self.assertIs(flag_on("REVIEW_QUEUE_ENABLED"), False)  # P27 flags are read by services/p27_flags.py
-
-    def test_campaign_send_needs_both_flags(self):
-        for campaigns, send, expected in ((False, False, False), (True, False, False), (False, True, False), (True, True, True)):
-            with override_settings(CAMPAIGNS_ENABLED=campaigns, CAMPAIGN_SEND_ENABLED=send):
-                self.assertIs(campaign_send_effective(), expected, (campaigns, send))
-        with override_settings(CAMPAIGNS_ENABLED="true", CAMPAIGN_SEND_ENABLED=True):
-            self.assertIs(campaign_send_effective(), False)
 
     def test_limits_are_ints_and_quiet_hours_are_clock_hours(self):
         for name in W1_INTS:
