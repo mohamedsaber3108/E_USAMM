@@ -167,6 +167,7 @@ class ReviewApiTests(TestCase):
         a.assigned_to = self.staff
         a.save()
         cl = self.api(self.staff)
+        self.assertEqual(cl.post("/api/v1/notifications/admin/inbox/classify/", {}, format="json").json()["classified"], 3)
         rows = cl.get(BASE).json()["results"]
         self.assertEqual({rows[0]["id"], rows[1]["id"]}, {b.pk, c.pk})
         self.assertTrue(rows[0]["urgent"] and rows[1]["urgent"])

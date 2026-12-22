@@ -562,7 +562,7 @@ class ViewTests(TestCase):
         resp = self.as_user(self.staff).get(self.LIST)
         self.assertEqual(resp.status_code, 200)
         row = resp.json()["results"][0]
-        self.assertEqual((row["sender_email"], row["user_id"], row["link_state"]), ("ann@t.local", self.learner.pk, "address"))
+        self.assertEqual((row["sender_email"], row["user_id"], row["link_state"]), ("a***@t.local", self.learner.pk, "address"))  # C6 fix1: staff see the masked sender
 
     def test_sync_runs_and_audits(self):
         with mock.patch("api.notifications.views_inbox.sync_mailbox", return_value={"new": 1, "linked": 1, "skipped": 0}) as sm:

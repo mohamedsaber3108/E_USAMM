@@ -1,8 +1,8 @@
 """C6: staff review of inbox AI drafts. Rules only, no view code.
 
 Review state (InboxMessage.review_state): new, drafted, approved, rejected, sent.
-  new -> drafted (draft written or staff text saved) -> approved | rejected.  An edit of an approved
-  draft puts it back to drafted. "sent" is reserved: approving never sends by itself. It hands the text to
+  new -> drafted (draft written or staff text saved) -> approved | rejected.  An approved or sent
+  draft cannot be edited (409). "sent" is reserved: approving never sends by itself. It hands the text to
   the outbox, which applies its own send mode, never-auto, pause and opt-out rules.
 Never-auto categories (and crisis, deletion, legal: the urgent ones) have no draft, cannot be edited into a
 draft, and cannot be approved. They are human reply only.
@@ -48,12 +48,24 @@ def effective_sla(m):
 
 
 def classify_pending():
-    """Give unclassified rows a category (rules only, no model, no draft) so urgent mail can be pinned."""
+    """Give unclassified rows a category (rules only, no model, no draft) so urgent mail can be pinned.
+    Writes rows: call it only from a POST action, never from a GET. Returns the number of rows changed."""
     if not ai_enabled():
-        return
+        return 0
+    done = 0
     for m in InboxMessage.objects.filter(category="").order_by("-received_at")[:CLASSIFY_BATCH]:
         m.category = classify(m.subject, m.body_text) or "other"
         m.save(update_fields=["category"])
+        done += 1
+    return done
+
+
+def mask_email(address):
+    """a***@domain.com. Staff who are not superusers never see the full sender address."""
+    local, sep, domain = str(address or "").partition("@")
+    if not sep:
+        return "***"
+    return f"{local[:1]}***@{domain}"
 
 
 def is_urgent(m):
@@ -83,12 +95,16 @@ def _reclassify(m):
 
 def edit(m, text, user):
     _need_ai()
+    if m.review_state == "sent":
+        raise ReviewError("already_final", "This reply is already sent and cannot be edited.",
+                          "تم إرسال هذا الرد ولا يمكن تعديله.")
+    if m.review_state == "approved":
+        raise ReviewError("already_final", "This reply is approved and cannot be edited.",
+                          "تمت الموافقة على هذا الرد ولا يمكن تعديله.")
     text = str(text or "").strip()
     if not text or len(text) > DRAFT_LIMIT:
         raise ReviewError("bad_text", "Write a reply of 1 to %d characters." % DRAFT_LIMIT,
                           "اكتب رداً من 1 إلى %d حرفاً." % DRAFT_LIMIT, 400)
-    if m.review_state == "sent":
-        raise ReviewError("already_final", "This reply is already sent.", "تم إرسال هذا الرد.")
     _reclassify(m)
     if is_human_only(m):
         raise ReviewError("human_only", "Human reply only: no draft for this mail.", "رد بشري فقط: لا مسودة لهذه الرسالة.")
@@ -129,6 +145,10 @@ def _hand_to_outbox(m, user):
 
 def reject(m, reason, user):
     _need_ai()
+    _reclassify(m)
+    if is_urgent(m):
+        raise ReviewError("urgent_use_handled", "Urgent mail cannot be rejected. Use Mark handled.",
+                          "لا يمكن رفض البريد العاجل. استخدم «تم التعامل».")
     reason = " ".join(str(reason or "").split())
     if not reason or len(reason) > REASON_LIMIT:
         raise ReviewError("bad_reason", "Give a reason of 1 to %d characters." % REASON_LIMIT,
@@ -139,6 +159,13 @@ def reject(m, reason, user):
     m.review_state, m.rejected_by, m.rejected_at, m.reject_reason = "rejected", user, timezone.now(), reason
     m.save(update_fields=["review_state", "rejected_by", "rejected_at", "reject_reason"])
     return {"op": "inbox_reject", "reason_chars": len(reason)}
+
+
+def mark_handled(m):
+    """Staff dealt with the mail themselves (urgent mail is human reply only). Sets the read state, not the review state."""
+    m.status = "handled"
+    m.save(update_fields=["status"])
+    return {"op": "inbox_handled"}
 
 
 def assign(m, assignee):
