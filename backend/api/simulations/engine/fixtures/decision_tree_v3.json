@@ -1,0 +1,99 @@
+{
+  "spec": {
+    "kind": "decision_tree",
+    "params": {},
+    "start": "start",
+    "nodes": {
+      "start": {"choices": {
+        "hide": {"points": 10, "next": "hide"},
+        "investigate": {"points": 0, "next": "inv"},
+        "report": {"points": 5, "next": "report"}
+      }},
+      "hide": {"choices": {
+        "deny": {"points": 10, "next": null},
+        "cover": {"points": 5, "next": "exposed"}
+      }},
+      "exposed": {"choices": {
+        "blame": {"points": -30, "next": null},
+        "admit": {"points": 0, "next": null}
+      }},
+      "inv": {"choices": {
+        "confirm": {"points": 10, "next": "report"},
+        "drop": {"points": -5, "next": null}
+      }},
+      "report": {"choices": {
+        "notify": {"points": 10, "next": "fix"},
+        "quiet_fix": {"points": 30, "next": "fix2"},
+        "wait": {"points": -10, "next": null}
+      }},
+      "fix": {"choices": {
+        "patch": {"points": 25, "next": null},
+        "ignore": {"points": 0, "next": null}
+      }},
+      "fix2": {"choices": {
+        "patch": {"points": 25, "next": null},
+        "lawsuit": {"points": -40, "next": null}
+      }}
+    }
+  },
+  "presentation": {
+    "en": {
+      "title": "A customer data leak",
+      "intro": "You run a small online shop. You find that customer emails were exposed for two days. Each choice changes how the story ends.",
+      "nodes": {
+        "start": {"text": "You just found the leak. What do you do first?", "choices": {
+          "hide": "Say nothing for now",
+          "investigate": "Find out how big it is first",
+          "report": "Report it to the data authority today"}},
+        "hide": {"text": "Nobody has noticed yet. A reporter asks about your security.", "choices": {
+          "deny": "Deny that anything happened",
+          "cover": "Give a vague answer and hope it passes"}},
+        "exposed": {"text": "The reporter found the leak in your logs and wants a comment.", "choices": {
+          "blame": "Blame the hosting company",
+          "admit": "Admit the leak and apologise"}},
+        "inv": {"text": "Your check shows 4,000 customers are affected.", "choices": {
+          "confirm": "Confirm the numbers and go to the authority",
+          "drop": "Stop checking, the number is too scary"}},
+        "report": {"text": "The authority has your report and asks how you will handle your customers.", "choices": {
+          "notify": "Email every affected customer and explain",
+          "quiet_fix": "Fix it quietly and offer free credit monitoring to everyone",
+          "wait": "Wait for the authority to decide"}},
+        "fix": {"text": "Customers know. The hole in your site is still open.", "choices": {
+          "patch": "Patch the hole and publish what you changed",
+          "ignore": "Leave the code as it is for now"}},
+        "fix2": {"text": "You offered free monitoring. The hole is still open and a customer's lawyer calls.", "choices": {
+          "patch": "Patch the hole and show the lawyer the fix",
+          "lawsuit": "Refuse to talk to the lawyer"}}
+      }
+    },
+    "ar": {
+      "title": "تسرّب بيانات العملاء",
+      "intro": "تدير متجرًا صغيرًا على الإنترنت. اكتشفت أن بريد العملاء الإلكتروني كان مكشوفًا لمدة يومين. كل خيار يغيّر نهاية القصة.",
+      "nodes": {
+        "start": {"text": "اكتشفت التسرّب للتو. ماذا تفعل أولًا؟", "choices": {
+          "hide": "ألتزم الصمت الآن",
+          "investigate": "أعرف حجم المشكلة أولًا",
+          "report": "أبلّغ جهة حماية البيانات اليوم"}},
+        "hide": {"text": "لم ينتبه أحد بعد. صحفي يسألك عن أمان موقعك.", "choices": {
+          "deny": "أنكر حدوث أي شيء",
+          "cover": "أعطي إجابة غامضة وأتمنى أن تمر"}},
+        "exposed": {"text": "وجد الصحفي التسرّب في سجلاتك ويطلب تعليقك.", "choices": {
+          "blame": "ألوم شركة الاستضافة",
+          "admit": "أعترف بالتسرّب وأعتذر"}},
+        "inv": {"text": "أظهر فحصك أن 4000 عميل تأثروا.", "choices": {
+          "confirm": "أؤكد الأرقام وأتوجه إلى الجهة المختصة",
+          "drop": "أتوقف عن الفحص لأن الرقم مخيف"}},
+        "report": {"text": "استلمت الجهة بلاغك وتسأل كيف ستتعامل مع عملائك.", "choices": {
+          "notify": "أراسل كل عميل متأثر وأشرح له",
+          "quiet_fix": "أصلح الأمر بهدوء وأعرض مراقبة ائتمان مجانية للجميع",
+          "wait": "أنتظر قرار الجهة"}},
+        "fix": {"text": "علم العملاء بالأمر. وما زالت الثغرة في موقعك مفتوحة.", "choices": {
+          "patch": "أسدّ الثغرة وأنشر ما غيّرته",
+          "ignore": "أترك الكود كما هو الآن"}},
+        "fix2": {"text": "عرضت مراقبة مجانية. الثغرة ما زالت مفتوحة ويتصل بك محامي أحد العملاء.", "choices": {
+          "patch": "أسدّ الثغرة وأُري المحامي الإصلاح",
+          "lawsuit": "أرفض الحديث مع المحامي"}}
+      }
+    }
+  }
+}

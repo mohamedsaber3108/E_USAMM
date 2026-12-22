@@ -26,7 +26,7 @@ def clean_actions(actions):
 INT_PARAMS = frozenset({
     'agents', 'contacts', 'max_ticks', 'rounds', 'echelons', 'player', 'lead_time',
     'demand_step_tick', 'max_servers', 'start_servers', 'queue_cap', 'patience', 'sla_ticks',
-    'max_turns', 'max_submissions',
+    'max_turns', 'max_submissions', 'max_rounds', 'budget',
 })
 
 

@@ -44,6 +44,7 @@ REGISTRY = [
     Feature("sim_v2_debrief", "SIM_ENGINE_V2_ENABLED", f"{SIM}/sessions/1/debrief/", "/simulations", None, "sim.debrief_chat"),
     Feature("sim_v2_rewind", "SIM_ENGINE_V2_ENABLED", f"{SIM}/sessions/1/advance/", "/simulations", None, "sim.rewind"),
     Feature("sim_v2_daily", "SIM_ENGINE_V2_ENABLED", None, "/simulations", None, None, optional=True),  # PR open; API path not verified
+    Feature("sim_v3_kinds_play", "SIM_V3_KINDS_ENABLED", f"{SIM}/kinds/scenarios/", "/simulations", None, None),  # decision tree, negotiation, budget split; no package key yet
     # Practice v2
     Feature("practice_v2_drill", "PRACTICE_V2_ENABLED", f"{PRACTICE}/daily/", "/practice", None, "practice.items_per_day"),
     Feature("practice_v2_families", "PRACTICE_V2_ENABLED", f"{PRACTICE}/templates/", "/practice", None, "practice.families"),
