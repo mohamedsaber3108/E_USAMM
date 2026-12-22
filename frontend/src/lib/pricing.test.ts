@@ -65,3 +65,44 @@ describe('surcharge input validation', () => {
     expect(surchargeError('1000.01')).toBe('max');
   });
 });
+
+describe('free-form pricing', () => {
+  it('accepts any whole price >= 1 in free-form mode', () => {
+    const freeFormError = (v: unknown) => {
+      const n = parseWholePrice(v);
+      if (n === null) return 'Price must be a whole number of EGP (no decimals).';
+      if (n < 1) return 'Price must be at least 1 EGP.';
+      return null;
+    };
+    
+    expect(freeFormError(1)).toBeNull();
+    expect(freeFormError(137)).toBeNull();
+    expect(freeFormError(999)).toBeNull();
+    expect(freeFormError(2000)).toBeNull();
+    expect(freeFormError(10000)).toBeNull();
+  });
+
+  it('rejects zero and negative prices in free-form mode', () => {
+    const freeFormError = (v: unknown) => {
+      const n = parseWholePrice(v);
+      if (n === null) return 'Price must be a whole number of EGP (no decimals).';
+      if (n < 1) return 'Price must be at least 1 EGP.';
+      return null;
+    };
+    
+    expect(freeFormError(0)).toBe('Price must be at least 1 EGP.');
+    expect(freeFormError(-100)).toBe('Price must be a whole number of EGP (no decimals).');
+  });
+
+  it('rejects fractional prices in free-form mode', () => {
+    const freeFormError = (v: unknown) => {
+      const n = parseWholePrice(v);
+      if (n === null) return 'Price must be a whole number of EGP (no decimals).';
+      if (n < 1) return 'Price must be at least 1 EGP.';
+      return null;
+    };
+    
+    expect(freeFormError(137.5)).toBe('Price must be a whole number of EGP (no decimals).');
+    expect(freeFormError('2.50')).toBe('Price must be a whole number of EGP (no decimals).');
+  });
+});

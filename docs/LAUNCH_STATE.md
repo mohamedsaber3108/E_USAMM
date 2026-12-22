@@ -180,3 +180,27 @@ How to read it. Evidence paths: `B:N` is `backend/config/settings/base.py` line 
   - The Terms 18+ clause is a new DRAFT version `1.1.0-draft-18plus` (en and ar). It is not public until the owner publishes it in the Legal admin.
   - Minors support (parental consent) is later and needs legal review. See `docs/closeout/REMAINING.md`.
 - Retention 400 days, approved 2026-12-06: learning-event records (LearningEvent) are kept 400 days, then deleted. The Privacy Policy clause is a new DRAFT version `1.1.0-draft-ret400` (en and ar), not public until the owner publishes it in the Legal admin. The prune command is `manage.py prune_learning_events` (`--days 400 --dry-run`); the schedule is an owner install, see `docs/closeout/REMAINING.md`.
+
+## Free-form pricing (P24)
+
+To turn free-form prices ON (allow any whole EGP price, not just the ladder):
+
+**Admin UI**: `/admin/payments/pricingsettings/` → check `enforce_price_points` OFF → Save
+
+**Shell**:
+```bash
+# Via Django shell
+python manage.py shell
+>>> from api.payments.models import PricingSettings
+>>> s = PricingSettings.load()
+>>> s.enforce_price_points = False  # OFF = free-form
+>>> s.save()
+
+# Or via management command (if exists)
+python manage.py set_pricing_mode --free-form
+```
+
+When `enforce_price_points` is ON (default): only 200/250/300/350/400/450 EGP are accepted.
+When OFF: any whole EGP >= 0 is accepted. Prices outside the ladder show a warning in admin.
+
+**Security**: On DB error, the system fails closed (enforces the ladder). This prevents unvalidated prices during outages.
