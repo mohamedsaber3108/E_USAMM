@@ -3,6 +3,8 @@
 import os
 from unittest import mock
 
+from api.admin_ai.operator_test_util import _operator_on
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from rest_framework.test import APIClient
@@ -22,6 +24,7 @@ VIEW = "api.admin_ai.views.AdminAIChatView"
 
 class OperatorPolicyTests(TestCase):
     def setUp(self):
+        _operator_on(self)
         self.staff = User.objects.create_user(email="staff@t.com", password=PASSWORD, is_staff=True)
         Grant.objects.create(user=self.staff, code="ai_agent.use")  # P08 T3: the chat needs this code
         self.client = APIClient()
@@ -99,8 +102,8 @@ class OperatorPolicyTests(TestCase):
         with mock.patch.dict("os.environ", {}, clear=False):
 
             os.environ.pop("ADMIN_AI_OPERATOR_ENABLED", None)
-            self.assertTrue(operator_enabled())
-        for value, expected in (("1", True), ("true", True), (" ON ", True), ("0", False), ("", True), ("maybe", False)):
+            self.assertFalse(operator_enabled())
+        for value, expected in (("1", True), ("true", True), (" ON ", True), ("0", False), ("", False), ("maybe", False)):
             with mock.patch.dict("os.environ", {"ADMIN_AI_OPERATOR_ENABLED": value}):
                 self.assertEqual(operator_enabled(), expected, value)
 

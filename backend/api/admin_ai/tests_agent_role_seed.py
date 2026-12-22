@@ -2,6 +2,8 @@
 
 from unittest import mock
 
+from api.admin_ai.operator_test_util import _operator_on
+
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.test import TestCase
@@ -25,6 +27,7 @@ def codes(role_code):
 
 class AgentRoleSeedTests(TestCase):
     def setUp(self):
+        _operator_on(self)
         call_command("seed_access_roles")
 
     def chat(self, user):

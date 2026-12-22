@@ -2,6 +2,8 @@
 
 from unittest import mock
 
+from api.admin_ai.operator_test_util import _operator_on
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from rest_framework.test import APIClient
@@ -43,6 +45,7 @@ class ValidateParams(TestCase):
 
 class PromptInjection(TestCase):
     def setUp(self):
+        _operator_on(self)
         self.staff = User.objects.create_user(email="st@t.com", password=PASSWORD, is_staff=True)
         Grant.objects.create(user=self.staff, code="ai_agent.use")  # P08 T3: the chat needs this code
         self.client = APIClient()
@@ -97,6 +100,7 @@ class ReviewFindings(TestCase):
     """Security review of #66."""
 
     def setUp(self):
+        _operator_on(self)
         self.staff = User.objects.create_user(email="rv@t.com", password=PASSWORD, is_staff=True)
         Grant.objects.create(user=self.staff, code="ai_agent.use")
 

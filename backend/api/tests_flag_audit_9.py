@@ -32,8 +32,7 @@ B. Flags read only outside base.py (27):
    host health OFF only (admin_ai/tests_host_health.py). This file adds one helper-level OFF and ON check
    for every flag, the parent rules of the PROGRAMS chain, and a check that production code calls each helper.
 
-Finding (not a code bug): LAUNCH_STATE says ADMIN_AI_OPERATOR_ENABLED is "off (env only)", but
-operator_enabled() is ON when the variable is unset. A test below pins the real default.
+Owner decision: operator_enabled() fails closed. Unset, empty or unreadable = OFF. Tests below pin it.
 
 No app code is changed. The DEAD detectors scan source text, not runtime behaviour.
 """
@@ -372,12 +371,24 @@ class SimpleEnvOrSettingFlags(SimpleTestCase):
 
 
 class OperatorAndAgentFlags(SimpleTestCase):
-    def test_operator_default_is_on_when_unset(self):
-        # Finding: LAUNCH_STATE.md says "off (env only)". The code is ON when the variable is unset.
+    def test_operator_setting_missing_is_off(self):
+        # Owner rule: fails closed. Unset = OFF.
         from api.admin_ai.operator_policy import operator_enabled
         env = {k: v for k, v in os.environ.items() if k != "ADMIN_AI_OPERATOR_ENABLED"}
         with mock.patch.dict(os.environ, env, clear=True):
-            self.assertTrue(operator_enabled())
+            self.assertFalse(operator_enabled())
+
+    def test_operator_empty_is_off(self):
+        from api.admin_ai.operator_policy import operator_enabled
+        with mock.patch.dict(os.environ, {"ADMIN_AI_OPERATOR_ENABLED": ""}):
+            self.assertFalse(operator_enabled())
+
+    def test_operator_read_error_is_off(self):
+        from api.admin_ai import operator_policy
+        broken = mock.Mock()
+        broken.get.side_effect = RuntimeError("boom")
+        with mock.patch.object(operator_policy.os, "environ", broken):
+            self.assertFalse(operator_policy.operator_enabled())
 
     def test_operator_off_values(self):
         from api.admin_ai.operator_policy import operator_enabled

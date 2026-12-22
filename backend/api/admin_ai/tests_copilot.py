@@ -2,6 +2,8 @@
 
 from unittest import mock
 
+from api.admin_ai.operator_test_util import _operator_on
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
@@ -21,6 +23,7 @@ PW = "Str0ng-Test-Pass!42"
 
 class Base(TestCase):
     def setUp(self):
+        _operator_on(self)
         self.admin = User.objects.create_user(email="a@t.com", password=PW, is_staff=True)
         Grant.objects.create(user=self.admin, code="ai_agent.use")
         self.client = APIClient()
