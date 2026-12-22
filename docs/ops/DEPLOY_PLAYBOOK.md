@@ -45,3 +45,20 @@ Restore the dump only for data damage, and only with the owner.
 | 2026-12-20 00:06 | `e3d306a` | RG1b (deployed from a Kiro session; HEAD left detached) |
 | 2026-12-20 22:02 | `e6f8a56` | RG2 + RG3 (~70 PRs); migrations admin_ai 0018/0019, analytics 0006, courses 0130, gamification 0012, knowledge 0015, learning 0003, simulations 0021; rollback target `e3d306a8` |
 | 2026-12-20 22:05 | `e6f8a56` | flags ON: ADMIN_LANGUAGE_ENABLED, PARTNER_ATTRIBUTION_ENABLED |
+| 2026-12-22 12:02 | `6b467f5` | RG4 (inbox C3/C5a/C5b/C6/C8, B8a, Strategy Studio, people import), deployed by owner |
+
+## Next deploy: rg5
+Main `10921233b1c8fd0af01a72cbc982ce798f25f397` (RG5 #545, includes #544). Live now: `6b467f5` (full `6b467f50780515361cd47bfc3200ebea20519f6b`).
+
+1. Backup: `sudo mkdir -p /var/backups/eusam && F=/var/backups/eusam/eusam_db_$(date -u +%Y%m%dT%H%MZ)_pre-rg5.dump && sudo -u postgres pg_dump -Fc eusam_db | sudo tee "$F" >/dev/null && ls -lh "$F" && sudo pg_restore -l "$F" | head -3`
+2. Record it at `/admin/backup` (Backup, Worked, date empty).
+3. `sudo cp -a /var/www/eusam /var/backups/eusam/www-eusam-6b467f5`
+4. Dry run: `DEPLOY_EXPECTED_HOST=ip-172-31-34-239 HEALTH_URL=https://edu.usamif.com/api/v1/health/ FRONTEND_PUBLISH_DIR=/var/www/eusam bash deploy/deploy.sh 10921233b1c8fd0af01a72cbc982ce798f25f397`
+5. Apply: `DEPLOY_EXPECTED_HOST=ip-172-31-34-239 HEALTH_URL=https://edu.usamif.com/api/v1/health/ FRONTEND_PUBLISH_DIR=/var/www/eusam bash deploy/deploy.sh 10921233b1c8fd0af01a72cbc982ce798f25f397 --apply` (no `| tail`, no Ctrl+C)
+6. Rollback (run only if there is a problem): `DEPLOY_EXPECTED_HOST=ip-172-31-34-239 HEALTH_URL=https://edu.usamif.com/api/v1/health/ bash deploy/rollback.sh 6b467f50780515361cd47bfc3200ebea20519f6b --apply` then `sudo rsync -a /var/backups/eusam/www-eusam-6b467f5/ /var/www/eusam/`
+7. Flags: no flag turned on in this release. INK_STORY_ENABLED, PARTNER_REWARDS and SIM_V3_KINDS_ENABLED default OFF and have no READY smoke check in `docs/ops/SMOKE_TESTS.md`.
+8. New migrations in `6b467f50..10921233` (`git diff --name-only --diff-filter=A`, paths under `/migrations/`):
+   - courses `0131_inkstory` (`backend/api/courses/migrations/0131_inkstory.py`)
+   - payments `0025_partner_rewards` (`backend/api/payments/migrations/0025_partner_rewards.py`)
+
+   Total: 2, both additive (3 new tables, 3 indexes).
