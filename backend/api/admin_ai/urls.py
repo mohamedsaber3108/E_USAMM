@@ -20,6 +20,9 @@ from .views_ai_control import (
 )
 from .admin_notifications import AdminInboxAckView, AdminInboxView, AdminModulesView
 from .views_agent_caps import AgentCapsView
+from .views_copilot_execute import (
+    CopilotPlanApproveView, CopilotPlanView, CopilotStepApproveView, CopilotStepRunView,
+)
 from .views_ai_discovery import (
     CredentialDiscoverView, TaskRouteResetView, TaskRouteSaveView, TaskRouteSoftResetView,
 )
@@ -112,6 +115,11 @@ urlpatterns = [
     path('ai-control/reports/breakdown.csv', AICostBreakdownCsvView.as_view(), name='ai-cost-breakdown-csv'),
     path('ai-control/reports/projection/', AICostProjectionView.as_view(), name='ai-cost-projection'),
     path('ai-control/reports/alerts/', AICostAlertsView.as_view(), name='ai-cost-alerts'),
+    path('copilot/plans/', CopilotPlanView.as_view(), name='copilot-plan'),
+    path('copilot/plans/<str:plan_id>/approve/', CopilotPlanApproveView.as_view(), name='copilot-plan-approve'),
+    path('copilot/plans/<str:plan_id>/steps/<int:step>/approve/', CopilotStepApproveView.as_view(),
+         name='copilot-step-approve'),
+    path('copilot/plans/<str:plan_id>/steps/<int:step>/run/', CopilotStepRunView.as_view(), name='copilot-step-run'),
     path('mailboxes/', MailboxListView.as_view(), name='mailboxes'),
     path('mailboxes/<int:pk>/credential/', MailboxCredentialView.as_view(), name='mailbox-credential'),
     path('mailboxes/<int:pk>/send-test/', MailboxSendTestView.as_view(), name='mailbox-send-test'),
