@@ -14,6 +14,8 @@ import {
   type CopilotTool,
 } from '@/features/copilot/copilotApi';
 
+type Action = { (): Promise<unknown> };
+
 // Which argument fields each tool takes, and whether the value is a number.
 const FIELDS: Record<CopilotTool, { name: string; number: boolean }[]> = {
   publish_course: [{ name: 'course_id', number: true }],
@@ -54,7 +56,7 @@ export default function AdminCopilot() {
     },
   });
   const act = useMutation({
-    mutationFn: async (fn: () => Promise<unknown>) => fn(),
+    mutationFn: async (fn: Action) => fn(),
     onSettled: refresh,
   });
 
@@ -75,7 +77,29 @@ export default function AdminCopilot() {
 
   const fields = FIELDS[tool];
   const complete = fields.every((f) => (values[f.name] ?? '').trim() !== '' && (!f.number || Number(values[f.name]) > 0));
-  const toolName = (k: string) => t(`adminCopilot.tools.${k}`, { defaultValue: k });
+  const toolNames: Record<string, string> = {
+    publish_course: t('adminCopilot.tools.publish_course'),
+    unpublish_course: t('adminCopilot.tools.unpublish_course'),
+    send_notification: t('adminCopilot.tools.send_notification'),
+    add_course_to_bundle: t('adminCopilot.tools.add_course_to_bundle'),
+  };
+  const fieldLabels: Record<string, string> = {
+    course_id: t('adminCopilot.fields.course_id'),
+    user_id: t('adminCopilot.fields.user_id'),
+    subject: t('adminCopilot.fields.subject'),
+    body: t('adminCopilot.fields.body'),
+    bundle_id: t('adminCopilot.fields.bundle_id'),
+  };
+  const statusNames: Record<string, string> = {
+    proposed: t('adminCopilot.status.proposed'),
+    approved: t('adminCopilot.status.approved'),
+    running: t('adminCopilot.status.running'),
+    done: t('adminCopilot.status.done'),
+    failed: t('adminCopilot.status.failed'),
+    cancelled: t('adminCopilot.status.cancelled'),
+    expired: t('adminCopilot.status.expired'),
+  };
+  const toolName = (k: string) => toolNames[k] ?? k;
   const addStep = () => {
     const params: Record<string, string | number> = {};
     fields.forEach((f) => {
@@ -130,7 +154,7 @@ export default function AdminCopilot() {
         </select>
         {fields.map((f) => (
           <div key={f.name}>
-            <label htmlFor={`copilot-${f.name}`} className="text-sm font-medium block">{t(`adminCopilot.fields.${f.name}`)}</label>
+            <label htmlFor={`copilot-${f.name}`} className="text-sm font-medium block">{fieldLabels[f.name]}</label>
             <input id={`copilot-${f.name}`} type={f.number ? 'number' : 'text'} min={f.number ? 1 : undefined} className={input}
               value={values[f.name] ?? ''} onChange={(e) => setValues({ ...values, [f.name]: e.target.value })} />
           </div>
@@ -167,7 +191,7 @@ export default function AdminCopilot() {
             <article key={p.id} className="rounded-md border p-4 space-y-2" aria-label={`${t('adminCopilot.plan')} ${p.id.slice(0, 8)}`}>
               <header className="flex flex-wrap justify-between gap-2 text-sm">
                 <span dir="ltr">{p.admin_email}</span>
-                <span className="font-medium">{t(`adminCopilot.status.${p.status}`, { defaultValue: p.status })}</span>
+                <span className="font-medium">{statusNames[p.status] ?? p.status}</span>
               </header>
               <ol className="list-decimal ps-5 text-sm space-y-1">
                 {p.steps.map((s, i) => (
