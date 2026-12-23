@@ -1,0 +1,38 @@
+{
+  "sponsorProposals": {
+    "title": "Sponsor Proposals",
+    "subtitle": "Manage sponsorship proposals for this sponsor",
+    "refresh": "Refresh",
+    "newDraft": "New Draft",
+    "aiDraft": "AI Draft",
+    "titleLabel": "Title",
+    "titlePlaceholder": "Enter proposal title",
+    "bodyEnLabel": "Body (English)",
+    "bodyArLabel": "Body (Arabic)",
+    "saveDraft": "Save Draft",
+    "cancel": "Cancel",
+    "approve": "Approve",
+    "reject": "Reject",
+    "created": "Proposal created successfully",
+    "approved": "Proposal approved",
+    "rejected": "Proposal rejected",
+    "aiDraftStarted": "AI draft generation started",
+    "createError": "Failed to create proposal",
+    "updateError": "Failed to update proposal",
+    "aiDraftError": "Failed to generate AI draft",
+    "loadFailed": "Failed to load proposals",
+    "loading": "Loading proposals...",
+    "empty": "No proposals yet. Create a draft or request an AI-generated proposal.",
+    "created": "Created",
+    "invalidSponsor": "Invalid sponsor ID",
+    "flagOffTitle": "Feature Not Available",
+    "flagOffBody": "Sponsor proposals are not enabled. Contact your administrator.",
+    "forbiddenTitle": "Access Denied",
+    "forbiddenBody": "You do not have permission to view sponsor proposals.",
+    "statuses": {
+      "draft": "Draft",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    }
+  }
+}

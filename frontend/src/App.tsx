@@ -125,6 +125,7 @@ const AdminStaffMFA = lazy(() => import("./pages/AdminStaffMFA"));
 const AdminSessions = lazy(() => import("./pages/AdminSessions"));
 const AdminAIInsights = lazy(() => import("./pages/AdminAIInsights"));
 const AdminApprovals = lazy(() => import("./pages/AdminApprovals"));
+const AdminSponsorProposals = lazy(() => import("./pages/AdminSponsorProposals"));
 const AdminMailboxes = lazy(() => import("./pages/AdminMailboxes"));
 const AdminSegments = lazy(() => import("./pages/AdminSegments"));
 const AdminAutomations = lazy(() => import("./pages/AdminAutomations"));
@@ -326,6 +327,7 @@ function AnimatedRoutes() {
             <Route path="/admin/security/sessions" element={<AdminRoute><AdminSessions /></AdminRoute>} />
             <Route path="/admin/ai-control/insights" element={<AdminRoute><AdminAIInsights /></AdminRoute>} />
             <Route path="/admin/approvals" element={<AdminRoute><AdminApprovals /></AdminRoute>} />
+            <Route path="/admin/sponsors/:sponsorId/proposals" element={<AdminRoute><AdminSponsorProposals /></AdminRoute>} />
             <Route path="/admin/ops/mailboxes" element={<AdminRoute><AdminMailboxes /></AdminRoute>} />
             <Route path="/admin/ops/segments" element={<AdminRoute><AdminSegments /></AdminRoute>} />
             <Route path="/admin/ops/automations" element={<AdminRoute><AdminAutomations /></AdminRoute>} />

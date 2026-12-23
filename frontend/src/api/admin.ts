@@ -858,6 +858,38 @@ export const adminApi = {
     remove: (id: number) =>
       client.delete<PromoCodeRow>(`/payments/admin/promo/codes/${id}/`),
   },
+
+  // ── Sponsor proposals (B8a; 404 while PROGRAMS_SPONSORS_ENABLED is off) ──
+  sponsorProposals: {
+    /** List proposals for a sponsor. */
+    list: (sponsorId: number) =>
+      client.get<{ results: SponsorProposalRow[] }>(`/programs/admin/sponsors/${sponsorId}/proposals/`),
+    /** Create a manual draft proposal. */
+    create: (sponsorId: number, data: { title: string; body_en?: string; body_ar?: string; program_id?: number }) =>
+      client.post<SponsorProposalRow>(`/programs/admin/sponsors/${sponsorId}/proposals/`, data),
+    /** Request AI to generate a draft proposal. */
+    aiDraft: (sponsorId: number, data: { program_id?: number }) =>
+      client.post<SponsorProposalRow>(`/programs/admin/sponsors/${sponsorId}/proposals/ai-draft/`, data),
+    /** Get, update, approve or reject a proposal. */
+    get: (id: number) =>
+      client.get<SponsorProposalRow>(`/programs/admin/sponsor-proposals/${id}/`),
+    update: (id: number, data: { title?: string; body_en?: string; body_ar?: string; status?: 'draft' | 'approved' | 'rejected' }) =>
+      client.patch<SponsorProposalRow>(`/programs/admin/sponsor-proposals/${id}/`, data),
+  },
 };
 
 export default adminApi;
+
+// ── Sponsor proposal types ──────────────────────────────────────────────────
+export interface SponsorProposalRow {
+  id: number;
+  sponsor: number;
+  program: number | null;
+  title: string;
+  body_en: string;
+  body_ar: string;
+  status: 'generating' | 'draft' | 'approved' | 'rejected';
+  ai_generated: boolean;
+  created_at: string;
+  updated_at: string;
+}
