@@ -111,6 +111,7 @@ REGISTRY = [
     Feature("wt_type_scale", "WT_TYPE_SCALE_ENABLED"),  # WT-05a
     Feature("wt_share_assets", "WT_SHARE_ASSETS_ENABLED"),  # WT-08
     Feature("inbox_ai", None, None, None, None, "ops.inbox_ai"),  # C5a (flag: existing ops_inbox_enabled module; no env flag named in the plan)
+    Feature("mailbox_pools", "MAILBOX_POOLS_ENABLED", "/api/v1/notifications/admin/mailbox-pools/"),  # pools: send path and inbox assignment
     # REG-3 (pack wave W3 website-transformation flags). Frontend switches, so no API path, nav or package key.
     Feature("wt_page_titles", "WT_PAGE_TITLES_ENABLED"),  # WT-10
     Feature("wt_motion_data", "WT_MOTION_DATA_ENABLED"),  # WT-22, WT-40

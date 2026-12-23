@@ -6,6 +6,8 @@ from .views_inbox import (
     InboxMessageListView, InboxRejectView, InboxSyncView,
 )
 
+from .views_pools import MailboxPoolDetailView, MailboxPoolListView
+
 urlpatterns = [
     path("admin/inbox/messages/", InboxMessageListView.as_view(), name="admin-inbox-messages"),
     path("admin/inbox/sync/", InboxSyncView.as_view(), name="admin-inbox-sync"),
@@ -15,4 +17,6 @@ urlpatterns = [
     path("admin/inbox/messages/<int:pk>/approve/", InboxApproveView.as_view(), name="admin-inbox-approve"),
     path("admin/inbox/messages/<int:pk>/reject/", InboxRejectView.as_view(), name="admin-inbox-reject"),
     path("admin/inbox/messages/<int:pk>/assign/", InboxAssignView.as_view(), name="admin-inbox-assign"),
+    path("admin/mailbox-pools/", MailboxPoolListView.as_view(), name="admin-mailbox-pools"),
+    path("admin/mailbox-pools/<int:pk>/", MailboxPoolDetailView.as_view(), name="admin-mailbox-pool"),
 ]
