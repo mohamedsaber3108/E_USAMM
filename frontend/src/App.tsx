@@ -147,6 +147,7 @@ const InkStoryPage = lazy(() => import("./pages/InkStoryPage"));
 const AdminInkStories = lazy(() => import("./pages/AdminInkStories"));
 const PartnerRewards = lazy(() => import("./pages/PartnerRewards"));
 const AdminPartnerRewards = lazy(() => import("./pages/AdminPartnerRewards"));
+const AdminCopilot = lazy(() => import("./pages/AdminCopilot"));
 const SkillTree = lazy(() => import("./pages/SkillTree"));
 const ProgramDetail = lazy(() => import("./pages/ProgramDetail"));
 const LearningAnalytics = lazy(() => import("./pages/LearningAnalytics"));
@@ -318,6 +319,7 @@ function AnimatedRoutes() {
             <Route path="/admin/integrations" element={<AdminRoute><AdminIntegrations /></AdminRoute>} />
             <Route path="/admin/ink-stories" element={<AdminRoute><AdminInkStories /></AdminRoute>} />
             <Route path="/admin/partner-rewards" element={<AdminRoute><AdminPartnerRewards /></AdminRoute>} />
+            <Route path="/admin/copilot" element={<AdminRoute><AdminCopilot /></AdminRoute>} />
             <Route path="/admin/feature-flags" element={<AdminRoute><AdminFeatureFlags /></AdminRoute>} />
             <Route path="/admin/ai-control" element={<AdminRoute><AdminAIControl /></AdminRoute>} />
             <Route path="/admin/staff-mfa" element={<AdminRoute><AdminStaffMFA /></AdminRoute>} />
