@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.12"
 resolution-markers = [
     "python_full_version >= '3.13'",
@@ -431,12 +431,14 @@ dependencies = [
     { name = "djangorestframework" },
     { name = "djangorestframework-simplejwt" },
     { name = "drf-spectacular" },
+    { name = "email-reply-parser" },
     { name = "faker" },
     { name = "fsrs" },
     { name = "google-api-python-client" },
     { name = "google-auth" },
     { name = "google-auth-oauthlib" },
     { name = "gunicorn" },
+    { name = "imapclient" },
     { name = "pillow" },
     { name = "psycopg2-binary" },
     { name = "python-dotenv" },
@@ -494,6 +496,7 @@ requires-dist = [
     { name = "djangorestframework", specifier = "==3.16.0" },
     { name = "djangorestframework-simplejwt", specifier = "==5.5.0" },
     { name = "drf-spectacular", specifier = "==0.28.0" },
+    { name = "email-reply-parser", specifier = "==0.5.12" },
     { name = "faker", specifier = "==37.3.0" },
     { name = "fsrs", specifier = "==6.3.4" },
     { name = "google-api-python-client", specifier = ">=2.0.0" },
@@ -501,6 +504,7 @@ requires-dist = [
     { name = "google-auth-oauthlib", specifier = ">=1.0.0" },
     { name = "gunicorn", specifier = ">=23.0.0" },
     { name = "gunicorn", marker = "extra == 'prod'", specifier = "==23.0.0" },
+    { name = "imapclient", specifier = "==4.3.0" },
     { name = "pillow", specifier = "==11.1.0" },
     { name = "psycopg2-binary", specifier = ">=2.9.9" },
     { name = "pytest", marker = "extra == 'dev'", specifier = "==8.3.4" },
@@ -799,6 +803,15 @@ wheels = [
 ]
 
 [[package]]
+name = "email-reply-parser"
+version = "0.5.12"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/ed/f9/3fbd22530467a831a0506267477c5005d24661d07abf776678ab42d51b35/email_reply_parser-0.5.12.tar.gz", hash = "sha256:9dbf3eca69990932234f09e7f50aa73756574fc1f88e88c324fec1a741ee6a74", size = 4694, upload-time = "2020-10-07T17:26:34.734Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ab/8d/11696d31eafc68ceea8108f635d30aefc6df9cb27640949f45aec963d637/email_reply_parser-0.5.12-py3-none-any.whl", hash = "sha256:3499c02284679e020acf8aa30ef9e43c62f9ab5ccee0a35bfac85a0c1fa685fd", size = 4139, upload-time = "2020-10-07T17:26:46.835Z" },
+]
+
+[[package]]
 name = "faker"
 version = "37.3.0"
 source = { registry = "https://pypi.org/simple" }
@@ -982,6 +995,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/f1/70/7703c29685631f5a7590aa73f1f1d3fa9a380e654b86af429e0934a32f7d/idna-3.10.tar.gz", hash = "sha256:12f65c9b470abda6dc35cf8e63cc574b1c52b11df2c86030af0ac09b01b13ea9", size = 190490, upload-time = "2024-09-15T18:07:39.745Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/76/c6/c88e154df9c4e1a2a66ccf0005a88dfb2650c1dffb6f5ce603dfbd452ce3/idna-3.10-py3-none-any.whl", hash = "sha256:946d195a0d259cbba61165e88e65941f16e9b36ea6ddb97f00452bae8b1287d3", size = 70442, upload-time = "2024-09-15T18:07:37.964Z" },
+]
+
+[[package]]
+name = "imapclient"
+version = "4.3.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/ad/d1/32440f5e80d5b7bff1c56c5f6d37bd7d78d045a05cef64d6325ca88dd94b/imapclient-4.3.0.tar.gz", hash = "sha256:71c9cb3e8ee0835bcae79b49c9059ef26901a308c94261f7a7002bd76ada5ad8", size = 74087, upload-time = "2026-11-17T17:43:34.032Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a1/69/000aac3d3da7ec9cca0648c29fc4db2a139908ac4d427894936d7cefba91/imapclient-4.3.0-py3-none-any.whl", hash = "sha256:8341a0db668ab0aa5aad4b0526d059d0e21f03b0a943c4bb6d01083518eaaed2", size = 56787, upload-time = "2026-11-17T17:43:32.868Z" },
 ]
 
 [[package]]
