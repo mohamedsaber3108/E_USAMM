@@ -91,6 +91,8 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { labelKey: 'pricing', path: '/admin/pricing', icon: 'pricing' },
       { labelKey: 'packages', path: '/admin/packages', icon: 'pricing' },
       { labelKey: 'promoBatch', path: '/admin/promo-codes', icon: 'pricing' },
+      // Shown only while PARTNER_REWARDS_ENABLED is on (the claims list answers 404 while it is off; see useEnabledFlags).
+      { labelKey: 'partnerRewards', path: '/admin/partner-rewards', icon: 'pricing', flag: 'PARTNER_REWARDS_ENABLED', routeReady: true },
     ],
   },
   {

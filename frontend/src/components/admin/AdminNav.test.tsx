@@ -7,6 +7,11 @@ import AdminNav from './AdminNav';
 import { ADMIN_NAV_GROUPS, resolveAdminEnv } from './adminConfig';
 import appSource from '@/App.tsx?raw';
 import { isNavItemVisible } from '@/admin/design/navConfig';
+import { NAV_ITEM_KEYS } from '@/admin/design/navKeys';
+import { loadModules } from '@/i18n/modules';
+
+// Item labels may live in a side file (i18n/modules/*.json), as they do at run time.
+const merged = loadModules(en as Record<string, unknown>, ar as Record<string, unknown>);
 
 let mockUser: { is_staff: boolean; is_superuser: boolean } | null = null;
 
@@ -58,7 +63,7 @@ describe('AdminNav', () => {
     expect(screen.getByRole('link', { name: 'adminNav.items.opsCampaigns' }).getAttribute('href')).toBe('/admin/ops/campaigns'); // WG-5
     expect(screen.getByRole('link', { name: 'adminNav.items.opsFunnels' }).getAttribute('href')).toBe('/admin/ops/funnels'); // WG-6
     for (const i of allItems.filter((x) => isNavItemVisible(x, () => true))) {
-      expect(screen.getByRole('link', { name: `adminNav.items.${i.labelKey}` })).toBeTruthy();
+      expect(screen.getByRole('link', { name: NAV_ITEM_KEYS[i.labelKey] })).toBeTruthy();
     }
   });
 
@@ -92,11 +97,14 @@ describe('AdminNav', () => {
       'label', 'menu', 'product', 'environment', 'loading', 'error', 'retry',
       'env.production', 'env.staging', 'env.development',
       ...ADMIN_NAV_GROUPS.map((g) => `groups.${g.key}`),
-      ...allItems.map((i) => `items.${i.labelKey}`),
     ];
     for (const k of keys) {
       expect(typeof lookup(en, `adminNav.${k}`), `en ${k}`).toBe('string');
       expect(typeof lookup(ar, `adminNav.${k}`), `ar ${k}`).toBe('string');
+    }
+    for (const i of allItems) {
+      expect(typeof lookup(merged.en, NAV_ITEM_KEYS[i.labelKey]), `en item ${i.labelKey}`).toBe('string');
+      expect(typeof lookup(merged.ar, NAV_ITEM_KEYS[i.labelKey]), `ar item ${i.labelKey}`).toBe('string');
     }
   });
 });
