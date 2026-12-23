@@ -1,0 +1,48 @@
+{
+  "adminCopilot": {
+    "nav": { "admin": "Copilot" },
+    "title": "Copilot",
+    "subtitle": "Propose a change, let a second person approve it, then run it.",
+    "unavailableTitle": "Copilot is not open yet",
+    "unavailableBody": "Ask an owner to switch the feature on.",
+    "forbiddenTitle": "No access",
+    "forbiddenBody": "You need the copilot plan or approve right.",
+    "loadError": "The plans could not be loaded.",
+    "errorGeneric": "The action failed.",
+    "proposeTitle": "Propose a plan",
+    "tool": "Action",
+    "tools": {
+      "publish_course": "Publish a course",
+      "unpublish_course": "Unpublish a course",
+      "send_notification": "Send a notice to a learner",
+      "add_course_to_bundle": "Add a course to a bundle"
+    },
+    "fields": {
+      "course_id": "Course number",
+      "user_id": "Learner number",
+      "subject": "Subject",
+      "body": "Message",
+      "bundle_id": "Bundle number"
+    },
+    "addStep": "Add step",
+    "propose": "Propose plan",
+    "proposed": "The plan was proposed. A second person must approve it.",
+    "plansTitle": "Plans",
+    "plan": "Plan",
+    "empty": "No plans yet.",
+    "status": {
+      "proposed": "Waiting for approval",
+      "approved": "Approved",
+      "running": "Running",
+      "done": "Done",
+      "failed": "Failed",
+      "cancelled": "Cancelled",
+      "expired": "Expired"
+    },
+    "stepApproved": "approved",
+    "expires": "Expires",
+    "approvePlan": "Approve plan",
+    "approveStep": "Approve step",
+    "runStep": "Run step"
+  }
+}

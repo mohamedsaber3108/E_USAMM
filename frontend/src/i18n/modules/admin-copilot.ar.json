@@ -1,0 +1,48 @@
+{
+  "adminCopilot": {
+    "nav": { "admin": "المساعد التنفيذي" },
+    "title": "المساعد التنفيذي",
+    "subtitle": "اقترح تغييراً، ودع شخصاً ثانياً يوافق عليه، ثم نفّذه.",
+    "unavailableTitle": "المساعد التنفيذي لم يُفتح بعد",
+    "unavailableBody": "اطلب من المالك تشغيل الميزة.",
+    "forbiddenTitle": "لا توجد صلاحية",
+    "forbiddenBody": "تحتاج صلاحية اقتراح الخطط أو الموافقة عليها.",
+    "loadError": "تعذّر تحميل الخطط.",
+    "errorGeneric": "فشل الإجراء.",
+    "proposeTitle": "اقتراح خطة",
+    "tool": "الإجراء",
+    "tools": {
+      "publish_course": "نشر دورة",
+      "unpublish_course": "إلغاء نشر دورة",
+      "send_notification": "إرسال إشعار إلى متعلم",
+      "add_course_to_bundle": "إضافة دورة إلى حزمة"
+    },
+    "fields": {
+      "course_id": "رقم الدورة",
+      "user_id": "رقم المتعلم",
+      "subject": "الموضوع",
+      "body": "الرسالة",
+      "bundle_id": "رقم الحزمة"
+    },
+    "addStep": "إضافة خطوة",
+    "propose": "اقتراح الخطة",
+    "proposed": "تم اقتراح الخطة. يجب أن يوافق عليها شخص ثانٍ.",
+    "plansTitle": "الخطط",
+    "plan": "خطة",
+    "empty": "لا توجد خطط بعد.",
+    "status": {
+      "proposed": "في انتظار الموافقة",
+      "approved": "تمت الموافقة",
+      "running": "قيد التنفيذ",
+      "done": "تم التنفيذ",
+      "failed": "فشلت",
+      "cancelled": "ملغاة",
+      "expired": "منتهية"
+    },
+    "stepApproved": "تمت الموافقة",
+    "expires": "تنتهي",
+    "approvePlan": "الموافقة على الخطة",
+    "approveStep": "الموافقة على الخطوة",
+    "runStep": "تنفيذ الخطوة"
+  }
+}

@@ -118,6 +118,8 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { labelKey: 'featureFlags', path: '/admin/feature-flags', icon: 'flags' },
       { labelKey: 'aiControl', path: '/admin/ai-control', icon: 'integrations' },
       { labelKey: 'aiInsights', path: '/admin/ai-control/insights', icon: 'analytics' },
+      // The page shows a notice while ADMIN_COPILOT_WRITE_ENABLED is off (the plans API answers 404).
+      { labelKey: 'copilot', path: '/admin/copilot', icon: 'generator', routeReady: true },
       { labelKey: 'staffMfa', path: '/admin/staff-mfa', icon: 'flags' },
       // P06-S2-T13: shown only while the admin_session_list switch is on (it is off by default).
       { labelKey: 'adminSessions', path: '/admin/security/sessions', icon: 'users', flag: 'ADMIN_SESSION_LIST', routeReady: true },
