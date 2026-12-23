@@ -26,7 +26,7 @@ from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
-from . import timeline
+from . import inbox_pool, timeline
 from .inbox_link import link_user
 from .models_inbox import InboxMessage, InboxThread
 
@@ -328,6 +328,13 @@ def store(mailbox, mails, skipped=0):
                     sender_email=mail.sender, subject=mail.subject, body_text=strip_quotes(mail.body),
                     received_at=mail.received_at, user=user, link_state=state,
                 )
+                if inbox_pool.pools_enabled():  # MAILBOX_POOLS_ENABLED: hand the mail to a pool member
+                    try:
+                        with transaction.atomic():
+                            inbox_pool.assign(saved)
+                    except Exception as exc:  # a pool problem never loses the mail
+                        logger.warning("inbox mailbox=%s item=%s pool not applied: %s",
+                                       mailbox.pk, position, type(exc).__name__)
                 timeline.record_inbox(saved)  # C3: only a verified, linked learner; never raises
                 if not thread.last_message_at or mail.received_at > thread.last_message_at:
                     thread.last_message_at = mail.received_at

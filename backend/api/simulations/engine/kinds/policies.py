@@ -195,7 +195,116 @@ def _workspace(name, w, rnd):
     return {'artifact': {f: _field_text(w, f, rnd, name) for f in w.fields}}
 
 
+# --- decision_tree ---------------------------------------------------------------------------
+def _tree_depth(w, nid, memo):
+    if nid not in memo:
+        ch = w.nodes[nid]['choices']
+        memo[nid] = 1 + max((_tree_depth(w, c['next'], memo) for c in ch.values() if c['next']), default=0)
+    return memo[nid]
+
+
+def _tree(name, w, rnd):
+    choices = w.nodes[w.node]['choices']
+    ids = sorted(choices)
+    if name == 'random':
+        return {'choice': rnd.choice(ids)}
+    if name == 'greedy':  # the most points right now
+        return {'choice': max(ids, key=lambda c: (choices[c]['points'], c))}
+    if name == 'cautious':  # the choice whose worst outcome is the least bad
+        def floor(c):
+            nxt = choices[c]['next']
+            return choices[c]['points'] + (w.worst(nxt) if nxt else 0)
+        return {'choice': max(ids, key=lambda c: (floor(c), c))}
+    return {'choice': max(ids, key=lambda c: (w.choice_value(c), c))}
+
+
+# --- resource_allocation ---------------------------------------------------------------------
+def _spread(w, order, caps):
+    """Start every category at its min, then fill in `order` up to caps[cat]; returns the allocation."""
+    alloc = {k: c['min'] for k, c in w.cats.items()}
+    left = w.budget - sum(alloc.values())
+    for k in order:
+        put = max(0, min(left, caps[k] - alloc[k]))
+        alloc[k] += put
+        left -= put
+    return alloc
+
+
+def _resource(name, w, rnd):
+    cats = w.cats
+    if name == 'random':
+        order = sorted(cats)
+        rnd.shuffle(order)
+        alloc = {k: c['min'] for k, c in cats.items()}
+        left = w.budget - sum(alloc.values())
+        for k in order:
+            put = rnd.randint(0, min(left, cats[k]['max'] - alloc[k]))
+            alloc[k] += put
+            left -= put
+        return {'allocations': alloc}
+    if name == 'greedy':  # fill the heaviest category to its cap, then the next
+        order = sorted(cats, key=lambda k: (-cats[k]['weight'], k))
+        return {'allocations': _spread(w, order, {k: c['max'] for k, c in cats.items()})}
+    if name == 'cautious':  # an equal share each, one unit at a time
+        alloc = {k: c['min'] for k, c in cats.items()}
+        left = w.budget - sum(alloc.values())
+        open_ = sorted(cats)
+        while left > 0 and open_:
+            for k in list(open_):
+                if left <= 0:
+                    break
+                if alloc[k] >= cats[k]['max']:
+                    open_.remove(k)
+                    continue
+                alloc[k] += 1
+                left -= 1
+        return {'allocations': alloc}
+    return {'allocations': w.best_allocation()}
+
+
+# --- negotiation -----------------------------------------------------------------------------
+def _expert_round(w):
+    """The learner offer number at which waiting no longer pays, or None to walk away."""
+    p = w.p
+    best, pick = p['batna'] * 100, None
+    for r in range(p['max_rounds']):
+        target = max(p['reserve'], w.wish(r) + p['noise']) + 0.01
+        offer = w.best_offer(target)
+        if offer is None:
+            continue
+        value = 100 * w.my_utility(offer) * max(0.0, 1 - p['discount'] * r)
+        if value > best:
+            best, pick = value, r
+    return pick
+
+
+def _negotiation(name, w, rnd):
+    issues = w.issues
+
+    def at(share):
+        return {k: i['min'] + share * (i['max'] - i['min']) for k, i in issues.items()}
+
+    if name == 'random':
+        roll = rnd.random()
+        if roll < 0.08:
+            return {'action': 'walk'}
+        if roll < 0.16:
+            return {'action': 'accept'}
+        return {'action': 'offer', 'offer': {k: rnd.uniform(i['min'], i['max']) for k, i in issues.items()}}
+    if name == 'greedy':  # ask for everything, every round
+        return {'action': 'offer', 'offer': at(1.0)}
+    if name == 'cautious':  # propose the middle, every round
+        return {'action': 'offer', 'offer': at(0.5)}
+    r = _expert_round(w)
+    if r is None:
+        return {'action': 'walk'}
+    if w.round < r:
+        return {'action': 'offer', 'offer': at(1.0)}  # wait: the counterparty's wish level is still high
+    return {'action': 'offer', 'offer': w.best_offer(max(w.p['reserve'], w.wish(w.round) + w.p['noise']) + 0.01)}
+
+
 _BY_KIND = {
+    'decision_tree': _tree, 'resource_allocation': _resource, 'negotiation': _negotiation,
     'queue_ops': _queue, 'stakeholder_roleplay': _stakeholder, 'investigation': _investigation,
     'agent_market': _market, 'supply_chain': _supply, 'competitive_rounds': _competitive,
     'crisis_timeline': _crisis, 'portfolio_project': _portfolio, 'workspace': _workspace,

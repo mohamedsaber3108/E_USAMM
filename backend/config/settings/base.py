@@ -262,8 +262,6 @@ PEOPLE_IMPORT_APPROVAL_ROWS = int(os.getenv("PEOPLE_IMPORT_APPROVAL_ROWS", "200"
 PEOPLE_INVITES_PER_HOUR = int(os.getenv("PEOPLE_INVITES_PER_HOUR", "300"))
 # Payment funnel events (P07-S2-T14): off = nothing is recorded and the admin route answers 404.
 PAYMENT_FUNNEL_ENABLED = os.getenv("PAYMENT_FUNNEL_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
-# Receipt PDF download (P07-S2-T19): off = the download route answers 404. Needs RECEIPTS_ENABLED to have receipts.
-RECEIPT_PDF_ENABLED = os.getenv("RECEIPT_PDF_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # Order expiry (P07 T11): off = the expiry job does nothing and no price lock is set.
 ORDER_EXPIRY_ENABLED = os.getenv("ORDER_EXPIRY_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 # Minutes a pending order stays open (and its price stays locked).
@@ -311,15 +309,12 @@ PRACTICE_ELO_K_LATE = os.getenv("PRACTICE_ELO_K_LATE", "16")
 # explicit on value (practice_v2_flag), and code reads them with `is True`. Merging code never turns
 # one on. Defaults taken, owner may change. See services/p27_flags.py and docs/decisions/ADR-P27-001-*.md.
 REVIEW_QUEUE_ENABLED = practice_v2_flag(os.getenv("REVIEW_QUEUE_ENABLED"))  # FSRS review queue API and UI
-BKT_SHADOW_ENABLED = practice_v2_flag(os.getenv("BKT_SHADOW_ENABLED"))  # writes p_known, nothing reads it
-BKT_GATING_ENABLED = practice_v2_flag(os.getenv("BKT_GATING_ENABLED"))  # reads p_known; ignored unless BKT_SHADOW_ENABLED is on too
 HINT_LADDERS_ENABLED = practice_v2_flag(os.getenv("HINT_LADDERS_ENABLED"))  # hint endpoint and server hint count
 DOER_KPI_ENABLED = practice_v2_flag(os.getenv("DOER_KPI_ENABLED"))  # doer ratio in course health and quality gate 12
 MASAR_TUTOR_PEDAGOGY_ENABLED = practice_v2_flag(os.getenv("MASAR_TUTOR_PEDAGOGY_ENABLED"))  # scripted tutor prompt
 H5P_EMBED_ENABLED = practice_v2_flag(os.getenv("H5P_EMBED_ENABLED"))  # h5p_embed block and package serving
 INK_STORY_ENABLED = practice_v2_flag(os.getenv("INK_STORY_ENABLED"))  # ink_story block
 LIA_IMPORT_ENABLED = practice_v2_flag(os.getenv("LIA_IMPORT_ENABLED"))  # admin LiaScript import
-LEARNING_GAIN_ENABLED = practice_v2_flag(os.getenv("LEARNING_GAIN_ENABLED"))  # learning gain panel (proxy)
 EXPERIMENTS_ENABLED = practice_v2_flag(os.getenv("EXPERIMENTS_ENABLED"))  # A/B framework
 
 
@@ -367,12 +362,8 @@ BKT_FIT_MAX_OBS = _p27_int("BKT_FIT_MAX_OBS", 5000)
 # REG-1 (pack wave W1): flags and limits for the items that follow. Same rule as P27-01: off unless the env
 # value is an explicit on value, code reads them with `is True` (services/pack_flags.py). Merging never turns
 # one on. Defaults taken, owner may change. Each flag has an admin module switch in admin_ai/flags.py.
-PROGRAMS_BUILDER_ENABLED = practice_v2_flag(os.getenv("PROGRAMS_BUILDER_ENABLED"))  # B1a program builder: brief and outline (AI spend, drafts only)
-LIVE_DECKS_ENABLED = practice_v2_flag(os.getenv("LIVE_DECKS_ENABLED"))  # E1 program deck settings
 DECK_GRAMMAR_ENABLED = practice_v2_flag(os.getenv("DECK_GRAMMAR_ENABLED"))  # E2 deck grammar validator and Quality Bar hook
 DECK_HANDOUT_ENABLED = practice_v2_flag(os.getenv("DECK_HANDOUT_ENABLED"))  # E5 PDF handout of a deck; needs DECKS_ENABLED too. Arabic needs a DejaVu font on the server (DECK_HANDOUT_FONT_DIR)
-CAMPAIGNS_ENABLED = practice_v2_flag(os.getenv("CAMPAIGNS_ENABLED"))  # C4a to C4c campaign models, engine and views
-CAMPAIGN_SEND_ENABLED = practice_v2_flag(os.getenv("CAMPAIGN_SEND_ENABLED"))  # C4c real sending; ignored unless CAMPAIGNS_ENABLED is on too
 INBOX_AI_DRAFT_ENABLED = practice_v2_flag(os.getenv("INBOX_AI_DRAFT_ENABLED"))  # C5b: AI reply drafts for inbox mail. Off by default; drafts only, never sent
 INBOX_FETCH_ENABLED = practice_v2_flag(os.getenv("INBOX_FETCH_ENABLED"))  # C5a staff inbox: IMAP fetch, link, strip quotes. Off: 404 for staff
 INBOX_GMAIL_READ_ENABLED = practice_v2_flag(os.getenv("INBOX_GMAIL_READ_ENABLED"))  # C5a Gmail read path. Off until owner approval OA-14
@@ -427,27 +418,20 @@ CAMPAIGN_MAX_RETRIES = _p27_int("CAMPAIGN_MAX_RETRIES", 3)
 # Same rule as REG-1: off unless the env value is an explicit on value; read with `is True`
 # (services/pack_flags.py); merging never turns one on. Each has an admin module switch in admin_ai/flags.py.
 ADMIN_COPILOT_WRITE_ENABLED = practice_v2_flag(os.getenv("ADMIN_COPILOT_WRITE_ENABLED"))  # I1a to I1c plan lifecycle; the copilot may write only with this on (I6 reads it)
-WT_SW_ENABLED = practice_v2_flag(os.getenv("WT_SW_ENABLED"))  # WT-11 one service worker
-WT_ERROR_BOUNDARY_ENABLED = practice_v2_flag(os.getenv("WT_ERROR_BOUNDARY_ENABLED"))  # WT-15 friendly error boundaries
 WT_QUERY_RETRY_ENABLED = practice_v2_flag(os.getenv("WT_QUERY_RETRY_ENABLED"))  # WT-16 no retry on 4xx, one toast
-WT_LAZY_WIDGETS_ENABLED = practice_v2_flag(os.getenv("WT_LAZY_WIDGETS_ENABLED"))  # WT-18a lazy widgets
-WT_FAST_TRANSITIONS_ENABLED = practice_v2_flag(os.getenv("WT_FAST_TRANSITIONS_ENABLED"))  # WT-18c fast admin transitions
+# Removed (dead, no backend reader; the real switch is the VITE_WT_* build variable): WT_SW, WT_ERROR_BOUNDARY,
+# WT_LAZY_WIDGETS, WT_FAST_TRANSITIONS, WT_FONT_PRELOAD, WT_BUTTON_CURSOR, WT_NESTING_FIX, WT_LIVE_REGIONS,
+# WT_TARGET_SIZE, WT_AUTH_FLOW.
 
 # REG-1b (pack wave W1, website-transformation items, PACK-BUILD-ADR section 12). Same rule: off unless explicit on.
 WT_SEO_SHELL_ENABLED = practice_v2_flag(os.getenv("WT_SEO_SHELL_ENABLED"))  # WT-02a shell route (404 when off); WT-02b nginx switch is a deploy file
 WT_TYPE_SCALE_ENABLED = practice_v2_flag(os.getenv("WT_TYPE_SCALE_ENABLED"))  # WT-05a text-xs 12px and Arabic line height
-WT_FONT_PRELOAD_ENABLED = practice_v2_flag(os.getenv("WT_FONT_PRELOAD_ENABLED"))  # WT-05b name only; the real switch is build variable VITE_WT_FONT_PRELOAD
 WT_SHARE_ASSETS_ENABLED = practice_v2_flag(os.getenv("WT_SHARE_ASSETS_ENABLED"))  # WT-08 share image and install files
-WT_BUTTON_CURSOR_ENABLED = practice_v2_flag(os.getenv("WT_BUTTON_CURSOR_ENABLED"))  # WT-17 pointer cursor on buttons
 
 # REG-3 (pack wave W3, website-transformation items, PACK-BUILD-ADR section 12). Same rule: off unless explicit on.
 WT_PAGE_TITLES_ENABLED = practice_v2_flag(os.getenv("WT_PAGE_TITLES_ENABLED"))  # WT-10 page titles
-WT_NESTING_FIX_ENABLED = practice_v2_flag(os.getenv("WT_NESTING_FIX_ENABLED"))  # WT-13 no link around button, logical classes
-WT_LIVE_REGIONS_ENABLED = practice_v2_flag(os.getenv("WT_LIVE_REGIONS_ENABLED"))  # WT-14 status region and spinner role
 WT_MOTION_DATA_ENABLED = practice_v2_flag(os.getenv("WT_MOTION_DATA_ENABLED"))  # WT-22 and WT-40 "Motion and data" setting
 WT_SEARCH_V2_ENABLED = practice_v2_flag(os.getenv("WT_SEARCH_V2_ENABLED"))  # WT-27b catalogue filters and chips
-WT_TARGET_SIZE_ENABLED = practice_v2_flag(os.getenv("WT_TARGET_SIZE_ENABLED"))  # WT-33 focus not obscured, target size
-WT_AUTH_FLOW_ENABLED = practice_v2_flag(os.getenv("WT_AUTH_FLOW_ENABLED"))  # WT-51 sign-up landing, checkout redirect, verify button
 PRACTICE_ELO_K_AFTER = os.getenv("PRACTICE_ELO_K_AFTER", "30")
 PRACTICE_CALIBRATE_MIN = os.getenv("PRACTICE_CALIBRATE_MIN", "20")
 # Mastery and event hook after a graded v2 attempt (plan P14 T14). Off by default. Weight: default taken, owner may change.

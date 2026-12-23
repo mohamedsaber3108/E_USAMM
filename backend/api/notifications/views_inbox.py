@@ -11,6 +11,7 @@ from django.db import transaction
 from django.db.models import Case, IntegerField, Value, When
 from django.http import Http404
 from django.utils import timezone
+from django.utils.dateparse import parse_date
 from rest_framework import status
 from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
@@ -25,6 +26,7 @@ from .inbox_fetch import InboxReadError, sync_mailbox
 from .models_inbox import InboxMessage
 
 PAGE = 50
+MAX_PAGE = 100
 MAX_SYNC = 50
 
 
@@ -37,12 +39,14 @@ class _Base(APIView):
             raise Http404()
 
 
-def present(m):
+def present(m, user=None):
+    """The sender address is masked unless the caller is a superuser."""
     due = review.effective_sla(m)
+    full = bool(user is not None and getattr(user, "is_superuser", False))
     sources = [s for s in (m.draft_sources or []) if isinstance(s, dict) and s.get("type") in ("course", "kb")]
     return {
         "id": m.pk, "thread_id": m.thread_id, "mailbox_id": m.mailbox_id,
-        "sender_email": m.sender_email, "subject": m.subject, "body_text": m.body_text,
+        "sender_email": m.sender_email if full else review.mask_email(m.sender_email), "subject": m.subject, "body_text": m.body_text,
         "received_at": m.received_at.isoformat(), "status": m.status,
         "user_id": m.user_id, "link_state": m.link_state,
         "created_at": m.created_at.isoformat(),
@@ -65,7 +69,7 @@ def _error(code, en, ar, http=status.HTTP_400_BAD_REQUEST, **extra):
 
 class InboxMessageListView(_Base):
     def get(self, request):
-        review.classify_pending()
+        # Read only: no row is written here (classifying is the POST classify action).
         qs = InboxMessage.objects.select_related("assigned_to")
         params = request.query_params
         if params.get("status") in dict(InboxMessage.STATUS_CHOICES):
@@ -76,6 +80,17 @@ class InboxMessageListView(_Base):
             qs = qs.filter(assigned_to=request.user)
         elif params.get("assigned") == "none":
             qs = qs.filter(assigned_to__isnull=True)
+        elif params.get("assigned"):
+            try:
+                qs = qs.filter(assigned_to_id=int(params["assigned"]))
+            except ValueError:
+                return _error("bad_filter", "assigned must be me, none or a staff id.", "قيمة assigned يجب أن تكون me أو none أو رقم موظف.")
+        for name, lookup in (("received_from", "received_at__date__gte"), ("received_to", "received_at__date__lte")):
+            if params.get(name):
+                day = parse_date(params[name])
+                if day is None:
+                    return _error("bad_date", f"{name} must be a date like 2026-12-31.", f"قيمة {name} يجب أن تكون تاريخاً مثل 2026-12-31.")
+                qs = qs.filter(**{lookup: day})
         if params.get("urgent") in ("1", "true"):
             qs = qs.filter(category__in=review.URGENT)
         # Urgent mail (crisis, deletion, legal) is pinned on top, then newest first.
@@ -91,9 +106,13 @@ class InboxMessageListView(_Base):
             offset = max(int(params.get("offset", 0)), 0)
         except ValueError:
             return _error("bad_offset", "offset must be a number.", "قيمة offset يجب أن تكون رقماً.")
+        try:
+            limit = min(max(int(params.get("limit", PAGE)), 1), MAX_PAGE)
+        except ValueError:
+            return _error("bad_limit", "limit must be a number.", "قيمة limit يجب أن تكون رقماً.")
         total = qs.count()
-        return Response({"count": total, "offset": offset, "ai_draft_enabled": review.ai_enabled(),
-                         "results": [present(m) for m in qs[offset:offset + PAGE]]})
+        return Response({"count": total, "offset": offset, "limit": limit, "ai_draft_enabled": review.ai_enabled(),
+                         "results": [present(m, request.user) for m in qs[offset:offset + limit]]})
 
 
 class _Item(_Base):
@@ -118,7 +137,7 @@ class _Item(_Base):
         except review.ReviewError as exc:
             return self._error_response(exc)
         m = InboxMessage.objects.select_related("assigned_to").get(pk=pk)
-        return Response({**present(m), "outbox_id": changes.get("outbox_id"), "outbox_mode": changes.get("outbox_mode"),
+        return Response({**present(m, request.user), "outbox_id": changes.get("outbox_id"), "outbox_mode": changes.get("outbox_mode"),
                          "draft_status": changes.get("status")})
 
 
@@ -128,7 +147,7 @@ class InboxMessageDetailView(_Item):
             m = InboxMessage.objects.select_related("assigned_to").get(pk=pk)
         except InboxMessage.DoesNotExist:
             raise Http404()
-        return Response(present(m))
+        return Response(present(m, request.user))
 
 
 class InboxDraftView(_Item):
@@ -151,6 +170,18 @@ class InboxEditView(_Item):
 class InboxApproveView(_Item):
     def post(self, request, pk):
         return self._run(request, pk, lambda m: review.approve(m, request.user, request))
+
+
+class InboxHandledView(_Item):
+    def post(self, request, pk):
+        return self._run(request, pk, review.mark_handled)
+
+
+class InboxClassifyView(_Base):
+    """Explicit action: give unclassified mail a category so urgent mail can be pinned. The list GET never does this."""
+
+    def post(self, request):
+        return Response({"classified": review.classify_pending()})
 
 
 class InboxRejectView(_Item):

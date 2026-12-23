@@ -44,6 +44,7 @@ REGISTRY = [
     Feature("sim_v2_debrief", "SIM_ENGINE_V2_ENABLED", f"{SIM}/sessions/1/debrief/", "/simulations", None, "sim.debrief_chat"),
     Feature("sim_v2_rewind", "SIM_ENGINE_V2_ENABLED", f"{SIM}/sessions/1/advance/", "/simulations", None, "sim.rewind"),
     Feature("sim_v2_daily", "SIM_ENGINE_V2_ENABLED", None, "/simulations", None, None, optional=True),  # PR open; API path not verified
+    Feature("sim_v3_kinds_play", "SIM_V3_KINDS_ENABLED", f"{SIM}/kinds/scenarios/", "/simulations", None, None),  # decision tree, negotiation, budget split; no package key yet
     # Practice v2
     Feature("practice_v2_drill", "PRACTICE_V2_ENABLED", f"{PRACTICE}/daily/", "/practice", None, "practice.items_per_day"),
     Feature("practice_v2_families", "PRACTICE_V2_ENABLED", f"{PRACTICE}/templates/", "/practice", None, "practice.families"),
@@ -85,44 +86,36 @@ REGISTRY = [
     # Fill in url, nav and admin_page on each row when its item merges.
     # Same pattern as card_experience: not optional, no API path (the API lands with each item), flag and package key only.
     Feature("p27_review_queue", "REVIEW_QUEUE_ENABLED", None, None, None, "review.items_per_day"),  # P27-02, P27-11
-    Feature("p27_bkt_shadow", "BKT_SHADOW_ENABLED"),  # P27-12
-    Feature("p27_bkt_gating", "BKT_GATING_ENABLED"),  # P27-12
     Feature("p27_hint_ladders", "HINT_LADDERS_ENABLED"),  # P27-04a, P27-04b
     Feature("p27_doer_kpi", "DOER_KPI_ENABLED"),  # P27-05
     Feature("p27_masar_pedagogy", "MASAR_TUTOR_PEDAGOGY_ENABLED", None, None, None, "ai.masar.messages_per_day"),  # P27-06
     Feature("p27_h5p_embed", "H5P_EMBED_ENABLED", None, None, None, "cards.h5p"),  # P27-08a to 08c
     Feature("p27_ink_story", "INK_STORY_ENABLED", None, None, None, "cards.ink_story"),  # P27-09
     Feature("p27_lia_import", "LIA_IMPORT_ENABLED"),  # P27-13a, P27-13b
-    Feature("p27_learning_gain", "LEARNING_GAIN_ENABLED"),  # P27-14
     Feature("p27_experiments", "EXPERIMENTS_ENABLED"),  # P27-15
     # REG-1 (pack wave W1). Same pattern: not optional, no API path (each item adds its own), flag and package key.
-    Feature("program_builder", "PROGRAMS_BUILDER_ENABLED", None, None, None, "programs.ai_builder"),  # B1a
-    Feature("program_live_decks", "LIVE_DECKS_ENABLED", None, None, None, "programs.live_decks"),  # E1
+    Feature("program_builder", "PROGRAM_BUILDER_ENABLED", None, None, None, "programs.ai_builder"),  # B1a
+    Feature("program_live_decks", "DECKS_ENABLED", None, None, None, "programs.live_decks"),  # E1; program deck settings are gated by the decks flag
     Feature("deck_grammar", "DECK_GRAMMAR_ENABLED"),  # E2
     Feature("deck_handout", "DECK_HANDOUT_ENABLED", "/api/v1/decks/1/handout/"),  # E5; no learner page yet
-    Feature("campaigns", "CAMPAIGNS_ENABLED", None, None, None, "ops.campaigns"),  # C4a, C4b, C4c
-    Feature("campaign_send", "CAMPAIGN_SEND_ENABLED"),  # C4c
+    Feature("campaigns", "EMAIL_CAMPAIGNS_ENABLED", None, None, None, "ops.campaigns"),  # C4a, C4b, C4c (one switch gates the views, the engine and sending)
     Feature("partner_attribution", "PARTNER_ATTRIBUTION_ENABLED"),  # D5
-    Feature("partner_rewards", "PARTNER_REWARDS_ENABLED", None, None, None, None),  # D - Cilantro voucher
+    # D - Cilantro voucher. Learner page /rewards is linked from /badges (not a Navbar entry), so nav stays None.
+    Feature("partner_rewards", "PARTNER_REWARDS_ENABLED", "/api/v1/payments/partner-rewards/", None, "/admin/partner-rewards", None),
     Feature("admin_language", "ADMIN_LANGUAGE_ENABLED"),  # AR3
     Feature("card_ai_judge", "CARD_AI_JUDGE_ENABLED"),  # G2, P23-A4-T2 (advisory, no API path yet)
     Feature("strategy_studio", "STRATEGY_STUDIO_ENABLED", "/api/v1/strategy-studio/studios/"),  # P28-14
     # REG-2 (pack wave W2). Same pattern. The WT flags are frontend switches with no API or package key, so they have no row.
     Feature("admin_copilot_write", "ADMIN_COPILOT_WRITE_ENABLED"),  # I1a to I1c
-    Feature("program_deck_ai_builder", "PROGRAMS_BUILDER_ENABLED", None, None, None, "programs.deck_ai_builder"),  # B1b (shares the B1a flag)
+    Feature("program_deck_ai_builder", "PROGRAM_BUILDER_ENABLED", None, None, None, "programs.deck_ai_builder"),  # B1b (shares the B1a flag)
     # REG-1b (pack wave W1 website-transformation flags). Frontend or deploy switches, so no API path, nav or package key.
     Feature("wt_seo_shell", "WT_SEO_SHELL_ENABLED"),  # WT-02a, WT-02b
     Feature("wt_type_scale", "WT_TYPE_SCALE_ENABLED"),  # WT-05a
-    Feature("wt_font_preload", "WT_FONT_PRELOAD_ENABLED"),  # WT-05b (real switch: build variable VITE_WT_FONT_PRELOAD)
     Feature("wt_share_assets", "WT_SHARE_ASSETS_ENABLED"),  # WT-08
-    Feature("wt_button_cursor", "WT_BUTTON_CURSOR_ENABLED"),  # WT-17
     Feature("inbox_ai", None, None, None, None, "ops.inbox_ai"),  # C5a (flag: existing ops_inbox_enabled module; no env flag named in the plan)
+    Feature("mailbox_pools", "MAILBOX_POOLS_ENABLED", "/api/v1/notifications/admin/mailbox-pools/"),  # pools: send path and inbox assignment
     # REG-3 (pack wave W3 website-transformation flags). Frontend switches, so no API path, nav or package key.
     Feature("wt_page_titles", "WT_PAGE_TITLES_ENABLED"),  # WT-10
-    Feature("wt_nesting_fix", "WT_NESTING_FIX_ENABLED"),  # WT-13
-    Feature("wt_live_regions", "WT_LIVE_REGIONS_ENABLED"),  # WT-14
     Feature("wt_motion_data", "WT_MOTION_DATA_ENABLED"),  # WT-22, WT-40
     Feature("wt_search_v2", "WT_SEARCH_V2_ENABLED"),  # WT-27b
-    Feature("wt_target_size", "WT_TARGET_SIZE_ENABLED"),  # WT-33
-    Feature("wt_auth_flow", "WT_AUTH_FLOW_ENABLED"),  # WT-51
 ]

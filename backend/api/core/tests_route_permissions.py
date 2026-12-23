@@ -61,6 +61,10 @@ def _tier(path, method):
         return "ADMIN"  # order action (view says IsAdminUser)
     if re.match(r"^payments/refunds/[^/]+/[^/]+/$", path):
         return "FINANCE"  # refund approve / reject
+    if path.startswith("payments/admin/partner-rewards/"):
+        return "FINANCE"  # CanViewPayments (payment_view); 404 while PARTNER_REWARDS_ENABLED is off
+    if re.match(r"^payments/partner-rewards/(\d+/claim/)?$", path):
+        return "AUTH"  # IsAuthenticated, then flag (404), then own rows only
     if re.match(r"^payments/(checkout|orders|refunds)/", path):
         return "AUTH"
     if path.startswith("payments/admin/promo/"):
@@ -301,7 +305,7 @@ AREA_ROUTE_COUNTS = {
     "api/v1/domains/": 3, "api/v1/enrollments/": 1, "api/v1/flags/": 1, "api/v1/gamification/": 33,
     "api/v1/health/": 1, "api/v1/knowledge/": 65, "api/v1/marketing/": 5, "api/v1/my-progress/": 1,
     "api/v1/notifications/": 19, "api/v1/onboarding/": 33, "api/v1/practice/": 24, "api/v1/requests/": 2,
-    "api/v1/reviews/": 1, "api/v1/sandbox/": 2, "api/v1/search/": 1, "api/v1/simulations/": 101,
+    "api/v1/reviews/": 1, "api/v1/sandbox/": 2, "api/v1/search/": 1, "api/v1/simulations/": 106,
     "api/v1/translation/": 10, "api/v1/workspace/": 5,
 }
 

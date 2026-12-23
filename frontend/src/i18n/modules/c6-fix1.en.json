@@ -1,0 +1,35 @@
+{
+  "c6Fix1": {
+    "approvedQueued": "Approved. The reply is in the outbox. The outbox decides if and when it is sent.",
+    "approvedNoOutbox": "Approved. Nothing was queued because the sender is not a verified linked learner. Reply by mail yourself.",
+    "lockedNote": "This reply is approved and can no longer be edited.",
+    "lockedBox": "Approved draft (read only)",
+    "editRefused": "This reply is already approved or sent, so it cannot be edited.",
+    "markHandled": "Mark handled",
+    "handled": "Handled",
+    "doneHandled": "Marked as handled.",
+    "urgentNoReject": "Urgent mail cannot be rejected. Reply yourself, then mark it handled.",
+    "filters": {
+      "label": "Filter mail",
+      "status": "Mail status",
+      "statusAll": "Any status",
+      "statusNew": "New",
+      "statusRead": "Read",
+      "statusHandled": "Handled",
+      "assignee": "Assigned to",
+      "assigneeAll": "Anyone",
+      "assigneeMe": "Me",
+      "assigneeNone": "Nobody",
+      "urgentOnly": "Urgent only",
+      "from": "Received from",
+      "to": "Received until",
+      "clear": "Clear filters"
+    },
+    "pager": {
+      "label": "Pages",
+      "prev": "Previous page",
+      "next": "Next page",
+      "range": "{{from}} to {{to}} of {{total}}"
+    }
+  }
+}

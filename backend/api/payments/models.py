@@ -1213,4 +1213,4 @@ class PriceChange(models.Model):
 from .promo_attribution_models import OrderAttribution, PartnerPromoLink, PromoPartner  # noqa: E402,F401
 
 # D6: partner rewards tables live in their own file; imported so Django registers them.
-from .partner_rewards_models import PartnerReward, PartnerRewardAudit  # noqa: E402,F401
+from .partner_rewards_models import PartnerReward, PartnerRewardAudit, PartnerVoucherCode  # noqa: E402,F401

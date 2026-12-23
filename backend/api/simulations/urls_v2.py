@@ -5,6 +5,10 @@ from .views_v2 import (
     ScenarioListView, SeriesView, SessionCreateView, SessionStateView,
     AdvisorsView, ForecastView,
 )
+from .views_v2_kinds import (
+    ActionView as KindActionView, RunCreateView as KindRunCreateView, RunDebriefView as KindRunDebriefView,
+    RunStateView as KindRunStateView, ScenariosView as KindScenariosView,
+)
 from .views_v2_slice2 import AttemptsView, DailyView, DebriefChatView, LeaderboardView, RewindView
 from .views_v2_stakeholders import (
     RoundCloseView, RunCreateView, RunDebriefView, RunStateView, ScenariosView, TurnView,
@@ -18,6 +22,11 @@ urlpatterns = [
     path('stakeholders/runs/<int:pk>/turns/', TurnView.as_view(), name='sim-v3-sh-turns'),
     path('stakeholders/runs/<int:pk>/rounds/close/', RoundCloseView.as_view(), name='sim-v3-sh-close'),
     path('stakeholders/runs/<int:pk>/debrief/', RunDebriefView.as_view(), name='sim-v3-sh-debrief'),
+    path('kinds/scenarios/', KindScenariosView.as_view(), name='sim-v3-kind-scenarios'),
+    path('kinds/runs/', KindRunCreateView.as_view(), name='sim-v3-kind-create'),
+    path('kinds/runs/<int:pk>/', KindRunStateView.as_view(), name='sim-v3-kind-state'),
+    path('kinds/runs/<int:pk>/actions/', KindActionView.as_view(), name='sim-v3-kind-actions'),
+    path('kinds/runs/<int:pk>/debrief/', KindRunDebriefView.as_view(), name='sim-v3-kind-debrief'),
     path('scenarios/', ScenarioListView.as_view(), name='sim-v2-scenarios'),
     path('scenarios/<str:scenario>/briefing/', BriefingView.as_view(), name='sim-v2-briefing'),
     path('sessions/', SessionCreateView.as_view(), name='sim-v2-create'),

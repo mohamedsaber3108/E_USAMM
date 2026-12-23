@@ -32,8 +32,7 @@ B. Flags read only outside base.py (27):
    host health OFF only (admin_ai/tests_host_health.py). This file adds one helper-level OFF and ON check
    for every flag, the parent rules of the PROGRAMS chain, and a check that production code calls each helper.
 
-Finding (not a code bug): LAUNCH_STATE says ADMIN_AI_OPERATOR_ENABLED is "off (env only)", but
-operator_enabled() is ON when the variable is unset. A test below pins the real default.
+Owner decision: operator_enabled() fails closed. Unset, empty or unreadable = OFF. Tests below pin it.
 
 No app code is changed. The DEAD detectors scan source text, not runtime behaviour.
 """
@@ -111,16 +110,13 @@ def _callers_of(func, exclude_names=()):
 # ---------------------------------------------------------------- A. WT flags in base.py
 
 WT_FLAGS = (
-    "WT_NESTING_FIX_ENABLED",
     "WT_PAGE_TITLES_ENABLED",
     "WT_QUERY_RETRY_ENABLED",
     "WT_SEARCH_V2_ENABLED",
     "WT_SEO_SHELL_ENABLED",
     "WT_SHARE_ASSETS_ENABLED",
-    "WT_SW_ENABLED",
-    "WT_TARGET_SIZE_ENABLED",
     "WT_TYPE_SCALE_ENABLED",
-)
+)  # WT_NESTING_FIX, WT_SW, WT_TARGET_SIZE were removed (item 4): see api/tests_dead_flags_removed.py
 
 # Build-time flags: flag name -> (file that reads the Vite variable, variable)
 BUILD_TIME = {
@@ -157,25 +153,6 @@ class WtFlagsInBase(SimpleTestCase):
     def test_seo_shell_gate_reads_the_setting(self):
         self.assertIn('getattr(settings, "WT_SEO_SHELL_ENABLED", False)', _text(BACKEND / "api/core/seo_shell.py"))
 
-    def _dead(self, flag):
-        vite = "VITE_" + flag.replace("_ENABLED", "")
-        self.assertTrue(
-            _readers_of_names([flag, vite]),
-            f"{flag} is read by no production code (only declared in base.py, pack_flags.py or feature_registry.py)",
-        )
-
-    @unittest.expectedFailure
-    def test_dead_wt_nesting_fix(self):
-        self._dead("WT_NESTING_FIX_ENABLED")
-
-    @unittest.expectedFailure
-    def test_dead_wt_sw(self):
-        # main.tsx registers /sw.js with no condition, so ON and OFF behave the same.
-        self._dead("WT_SW_ENABLED")
-
-    @unittest.expectedFailure
-    def test_dead_wt_target_size(self):
-        self._dead("WT_TARGET_SIZE_ENABLED")
 
 
 # ---------------------------------------------------------------- B. programs flags
@@ -372,12 +349,24 @@ class SimpleEnvOrSettingFlags(SimpleTestCase):
 
 
 class OperatorAndAgentFlags(SimpleTestCase):
-    def test_operator_default_is_on_when_unset(self):
-        # Finding: LAUNCH_STATE.md says "off (env only)". The code is ON when the variable is unset.
+    def test_operator_setting_missing_is_off(self):
+        # Owner rule: fails closed. Unset = OFF.
         from api.admin_ai.operator_policy import operator_enabled
         env = {k: v for k, v in os.environ.items() if k != "ADMIN_AI_OPERATOR_ENABLED"}
         with mock.patch.dict(os.environ, env, clear=True):
-            self.assertTrue(operator_enabled())
+            self.assertFalse(operator_enabled())
+
+    def test_operator_empty_is_off(self):
+        from api.admin_ai.operator_policy import operator_enabled
+        with mock.patch.dict(os.environ, {"ADMIN_AI_OPERATOR_ENABLED": ""}):
+            self.assertFalse(operator_enabled())
+
+    def test_operator_read_error_is_off(self):
+        from api.admin_ai import operator_policy
+        broken = mock.Mock()
+        broken.get.side_effect = RuntimeError("boom")
+        with mock.patch.object(operator_policy.os, "environ", broken):
+            self.assertFalse(operator_policy.operator_enabled())
 
     def test_operator_off_values(self):
         from api.admin_ai.operator_policy import operator_enabled

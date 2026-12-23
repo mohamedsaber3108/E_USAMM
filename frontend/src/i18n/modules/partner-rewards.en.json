@@ -1,0 +1,67 @@
+{
+  "partnerRewards": {
+    "title": "Partner rewards",
+    "subtitle": "Rewards from our partners. Reach the goal, then claim your code.",
+    "linkLabel": "Partner rewards",
+    "loading": "Loading your rewards",
+    "unavailableTitle": "Partner rewards are not open yet",
+    "unavailableBody": "They will appear here when they open.",
+    "loadError": "Your rewards could not be loaded.",
+    "empty": "You have no rewards yet.",
+    "partners": {
+      "cilantro": "Cilantro"
+    },
+    "goal": {
+      "course_completed": "Finish the course to unlock this reward.",
+      "certificate": "Earn the course certificate to unlock this reward.",
+      "other": "Reach the goal to unlock this reward."
+    },
+    "status": {
+      "pending": "Ready to claim",
+      "claimed": "Claimed",
+      "expired": "Expired",
+      "cancelled": "Cancelled"
+    },
+    "locked": "Goal not reached yet",
+    "expires": "Valid until {{date}}",
+    "claimedOn": "Claimed on {{date}}",
+    "codeLabel": "Your code",
+    "claim": "Claim reward",
+    "claimed": "Reward claimed. Your code is shown below.",
+    "error": "The reward could not be claimed.",
+    "errors": {
+      "milestone_not_met": "You have not reached the goal yet.",
+      "expired": "This reward has expired.",
+      "limit_reached": "You reached the limit for this partner.",
+      "no_codes_left": "No codes are left right now. Try again later.",
+      "already_claimed": "You already claimed this reward.",
+      "not_available": "This reward is not available.",
+      "not_found": "This reward was not found."
+    },
+    "nav": {
+      "admin": "Partner rewards"
+    }
+  },
+  "adminPartnerRewards": {
+    "title": "Partner reward claims",
+    "subtitle": "Who claimed which reward, and when.",
+    "unavailableTitle": "Partner rewards are not open yet",
+    "unavailableBody": "Ask an owner to switch the feature on.",
+    "loadError": "The claims could not be loaded.",
+    "filters": {
+      "reward": "Reward number",
+      "user": "Learner (number or email)",
+      "dateFrom": "From date",
+      "dateTo": "To date",
+      "apply": "Filter"
+    },
+    "empty": "No claims match.",
+    "columns": {
+      "reward": "Reward",
+      "user": "Learner",
+      "partner": "Partner",
+      "code": "Code",
+      "claimedAt": "Claimed at"
+    }
+  }
+}

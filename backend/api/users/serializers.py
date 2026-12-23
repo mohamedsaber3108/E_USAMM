@@ -99,14 +99,20 @@ class UserSerializer(serializers.ModelSerializer):
     """
 
     profile = UserProfileSerializer(required=False)
+    # AR3: tells the admin shell whether to show the language switch (env flag ADMIN_LANGUAGE_ENABLED).
+    admin_language_enabled = serializers.SerializerMethodField()
 
     class Meta:
         model = User
         fields = (
             "id", "email", "first_name", "last_name", "profile",
-            "is_staff", "is_superuser",
+            "is_staff", "is_superuser", "admin_language_enabled",
         )
         read_only_fields = ("email", "is_staff", "is_superuser")
+
+    def get_admin_language_enabled(self, obj):
+        from services.pack_flags import flag_on
+        return bool(obj.is_staff) and flag_on("ADMIN_LANGUAGE_ENABLED")
 
     def update(self, instance, validated_data):
         """Update user and nested profile"""

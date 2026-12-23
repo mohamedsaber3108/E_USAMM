@@ -1,6 +1,23 @@
-"""One small valid sample scenario per kind. They are test data for the playtest harness, not curriculum."""
+"""One small valid sample scenario per kind. They are test data for the playtest harness, not curriculum.
+
+The three P25-F kinds (decision_tree, negotiation, resource_allocation) use the spec of their
+learner example in engine/fixtures/<kind>_v3.json, so the example a learner plays is the one the
+publish gate checks.
+"""
+import json
+from pathlib import Path
+
+_FIXTURES = Path(__file__).resolve().parent.parent / 'fixtures'
+
+
+def _example_spec(kind):
+    return json.loads((_FIXTURES / f'{kind}_v3.json').read_text(encoding='utf-8'))['spec']
+
 
 SAMPLE_SPECS = {
+    'decision_tree': _example_spec('decision_tree'),
+    'negotiation': _example_spec('negotiation'),
+    'resource_allocation': _example_spec('resource_allocation'),
     'queue_ops': {'kind': 'queue_ops', 'params': {'arrival_rate': 6, 'service_rate': 2, 'max_servers': 8,
                                                   'start_servers': 2, 'max_ticks': 20}},
     'stakeholder_roleplay': {

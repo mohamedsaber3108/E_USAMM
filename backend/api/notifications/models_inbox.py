@@ -10,6 +10,28 @@ from django.conf import settings
 from django.db import models
 
 
+class MailboxPool(models.Model):
+    """A named group of mailboxes. Mail fetched into a member is handed to a member by `routing`.
+
+    Used only while MAILBOX_POOLS_ENABLED is on. Never hard deleted: set is_active false.
+    """
+    ROUTING_CHOICES = [("round_robin", "Round robin"), ("least_open", "Least open")]
+
+    name = models.CharField(max_length=100, unique=True)
+    routing = models.CharField(max_length=20, choices=ROUTING_CHOICES, default="round_robin", db_default="round_robin")
+    is_active = models.BooleanField(default=True, db_default=True)
+    members = models.ManyToManyField("core.GmailAccount", related_name="inbox_pools", blank=True)
+    rr_cursor = models.PositiveIntegerField(default=0, db_default=0)  # next round-robin position
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["name", "id"]
+
+    def __str__(self):
+        return self.name
+
+
 class InboxThread(models.Model):
     mailbox = models.ForeignKey("core.GmailAccount", on_delete=models.CASCADE, related_name="+")
     thread_key = models.CharField(max_length=200)  # provider thread id, or the root Message-ID
@@ -62,6 +84,11 @@ class InboxMessage(models.Model):
     rejected_at = models.DateTimeField(null=True, blank=True)
     reject_reason = models.CharField(max_length=300, blank=True, default="", db_default="")
     sla_due_at = models.DateTimeField(null=True, blank=True)
+    # Written only by inbox_pool.assign while MAILBOX_POOLS_ENABLED is on.
+    pool = models.ForeignKey(MailboxPool, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    handler_mailbox = models.ForeignKey(
+        "core.GmailAccount", null=True, blank=True, on_delete=models.SET_NULL, related_name="+",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

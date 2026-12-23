@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { badgesApi, Badge, UserBadge, BadgeWithStatus } from '@/api';
 import { useTranslation } from 'react-i18next';
 import SEO from '@/components/SEO';
+import PartnerRewardsLink from '@/components/PartnerRewardsLink';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge as UIBadge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -236,6 +237,7 @@ export default function Badges() {
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white dark:text-white" dir={isAr ? 'rtl' : 'ltr'}>{t('badges.heading')}</h1>
         <p className="text-gray-600 dark:text-gray-300 dark:text-gray-300" dir={isAr ? 'rtl' : 'ltr'}>{t('badges.subtitle')}</p>
+        <PartnerRewardsLink />
       </div>
       
       {/* Stats Cards */}

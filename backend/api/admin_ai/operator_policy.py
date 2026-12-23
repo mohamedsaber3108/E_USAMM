@@ -5,8 +5,8 @@ the model or the keyword matcher picks is refused before its handler runs.
 Add an action here only after a review (see .usam-ops/plan/reports/T12-tool-review.md).
 
 Kill switch: env ADMIN_AI_OPERATOR_ENABLED.
-Unset or empty = on (the chat is live today; the allow-list already blocks every write).
-1/true/yes/on = on. 0/false/no/off = off. Any other value = off (fail closed).
+Fails closed: unset, empty, unreadable or any other value = off.
+Only 1/true/yes/on = on.
 """
 
 import os
@@ -52,9 +52,12 @@ REFUSED_MESSAGE = (
 
 
 def operator_enabled():
-    raw = os.environ.get("ADMIN_AI_OPERATOR_ENABLED", "").strip().lower()
-    # empty = on; "off" values and anything unreadable = off
-    return raw == "" or raw in _ON
+    # Fail closed: unset, empty, unreadable or unknown = off. Only an explicit true value = on.
+    try:
+        raw = str(os.environ.get("ADMIN_AI_OPERATOR_ENABLED", "")).strip().lower()
+    except Exception:
+        return False
+    return raw in _ON
 
 
 def _valid(action):
