@@ -29,6 +29,10 @@ Also in RG6 #558: #546.
 | 24 READY flag turn-on + smoke | eusam/docs-ready-flags-turn-on | this PR | not read yet | Claude merge; owner turns flags on one per run |
 | 23, proof rows, 25 | next branches | pending | | row 14 browser play-through after that |
 
+## Proof rows (branch eusam/docs-closeout-proof-rows)
+
+Rows 2, 5, 6, 8, 19, 20, 21: see docs/ops/CLOSEOUT_PROOF.md. All ⏳. Kiro gap found: row 5 has no staff page (API only). Owner gaps: flag values in production, AI caps (OA-24), AGE_GATE_EFFECTIVE_AT value.
+
 ## Next steps
 
 1. Next deploy: after Claude's #559 (uv.lock: imapclient, email-reply-parser) merges. Live stays 6ebb6fa0 until then.
