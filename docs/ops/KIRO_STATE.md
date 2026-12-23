@@ -24,6 +24,14 @@ Also in RG6 #558: #546.
 1. Next deploy: after Claude's #559 (uv.lock: imapclient, email-reply-parser) merges. Live stays 6ebb6fa0 until then.
 2. Add a 6ebb6fa0 line to docs/ops/DEPLOY_PLAYBOOK.md Live history.
 
+## Close-out rows 10, 13, 11 (2026-12-23, branches pushed by the owner or waiting for Lead to push)
+
+| row | branch | PR URL | CI | next step |
+|---|---|---|---|---|
+| 10 Partner Rewards staff page | eusam/feat-partner-rewards-staff-page (dfafa29b) | Claude opens | not run | Claude PR and merge |
+| 13 Copilot admin page | eusam/feat-copilot-admin-page (207e9460) | Claude opens | not run | Claude PR and merge |
+| 11 Arabic admin wave 2 | eusam/feat-arabic-admin-wave-2 | Lead pushes | not run | wider scan found 1 hard-coded prop (AdminUsers description) and 1 English fallback (pricing errorMessage); both fixed; gate now also scans admin-pricing, admin/packages and the description, subtitle, tooltip props |
+
 ## Blocked
 
 - CARD_AI_JUDGE_ENABLED: needs a decision where the judge runs (no production code calls services/card_ai_judge.py).

@@ -91,6 +91,8 @@ function walk(dir, out = []) {
 const isSource = (p) => /\.(ts|tsx)$/.test(p) && !/\.test\.(ts|tsx)$/.test(p);
 const adminFiles = [
   ...walk(path.join(src, 'components', 'admin')),
+  ...walk(path.join(src, 'components', 'admin-pricing')),
+  ...walk(path.join(src, 'admin', 'packages')),
   ...(fs.existsSync(path.join(src, 'pages'))
     ? fs
         .readdirSync(path.join(src, 'pages'))
@@ -105,7 +107,7 @@ const STATIC = /(?<![\w$.])t\(\s*(['"`])([A-Za-z][\w-]*(?:\.[\w-]+)+)\1/g;
 const DYNAMIC = /(?<![\w$.])t\(\s*(?:`[^`]*\$\{|[A-Za-z_$][\w$.]*\s*[,)])/g;
 const ISAR = /\bisAr\s*\?|\blanguage\s*===?\s*['"]ar['"]\s*\?|\bi18n\.language\s*===?\s*['"]ar['"]\s*\?/g;
 const JSX_TEXT = />\s*([A-Za-z][A-Za-z0-9 ,.'!?:-]{2,}?)\s*</g;
-const TEXT_PROP = /\b(?:placeholder|title|aria-label|alt|label)=\s*"[A-Za-z][^"]*"/g;
+const TEXT_PROP = /\b(?:placeholder|title|aria-label|alt|label|description|subtitle|tooltip)=\s*"[A-Za-z][^"]*"/g;
 
 const files = {};
 for (const f of adminFiles) {

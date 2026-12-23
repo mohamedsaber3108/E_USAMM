@@ -6,12 +6,12 @@ export const controlClass =
   'rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40';
 
 /**
- * Turn an API error into a short, human message. A 403 is surfaced honestly
- * (the server enforces `pricing_edit` / `currency_manage`).
+ * Turn an API error into a short, human message. A 403 shows the server text, else the caller's
+ * translated fallback (the server enforces `pricing_edit` / `currency_manage`).
  */
 export function errorMessage(err: any, fallback: string): string {
   const data = err?.response?.data;
-  if (err?.response?.status === 403) return data?.detail || 'You do not have permission to do this.';
+  if (err?.response?.status === 403) return data?.detail || fallback;
   if (typeof data?.detail === 'string') return data.detail;
   if (data && typeof data === 'object') {
     const first = Object.values(data).flat()[0];
