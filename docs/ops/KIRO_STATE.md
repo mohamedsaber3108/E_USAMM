@@ -19,6 +19,10 @@ Main sha: 6ebb6fa0 (RG6 #558 merged). Live on production: 6ebb6fa0 since 2026-12
 
 Also in RG6 #558: #546.
 
+## Proof rows (branch eusam/docs-closeout-proof-rows)
+
+Rows 2, 5, 6, 8, 19, 20, 21: see docs/ops/CLOSEOUT_PROOF.md. All ⏳. Kiro gap found: row 5 has no staff page (API only). Owner gaps: flag values in production, AI caps (OA-24), AGE_GATE_EFFECTIVE_AT value.
+
 ## Next steps
 
 1. Next deploy: after Claude's #559 (uv.lock: imapclient, email-reply-parser) merges. Live stays 6ebb6fa0 until then.
