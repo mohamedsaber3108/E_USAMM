@@ -1,0 +1,38 @@
+{
+  "spec": {
+    "kind": "negotiation",
+    "params": {"max_rounds": 8, "discount": 0.03, "noise": 0.03, "open": 0.9, "concession": 0.1, "reserve": 0.35, "batna": 0.3},
+    "issues": {
+      "salary": {"min": 40, "max": 80, "mine": 4, "theirs": 4},
+      "vacation": {"min": 10, "max": 30, "mine": 2, "theirs": 1},
+      "remote": {"min": 0, "max": 5, "mine": 3, "theirs": 1},
+      "bonus": {"min": 0, "max": 20, "mine": 1, "theirs": 3}
+    }
+  },
+  "presentation": {
+    "en": {
+      "title": "Negotiate a job offer",
+      "intro": "You are a candidate and the employer has made a first offer. Make offers, or accept theirs. Each round that passes costs you a little. If you walk away, you take your other job offer.",
+      "role": "Candidate",
+      "counterparty": "Employer",
+      "issues": {
+        "salary": {"name": "Yearly salary", "unit": "thousand"},
+        "vacation": {"name": "Vacation days", "unit": "days"},
+        "remote": {"name": "Remote days per week", "unit": "days"},
+        "bonus": {"name": "Signing bonus", "unit": "thousand"}
+      }
+    },
+    "ar": {
+      "title": "تفاوض على عرض وظيفة",
+      "intro": "أنت مرشّح للوظيفة وقد قدّم صاحب العمل عرضه الأول. قدّم عروضك، أو اقبل عرضه. كل جولة تمر تكلّفك قليلًا. وإن انسحبت فستأخذ عرض وظيفتك الآخر.",
+      "role": "المرشّح",
+      "counterparty": "صاحب العمل",
+      "issues": {
+        "salary": {"name": "الراتب السنوي", "unit": "ألف"},
+        "vacation": {"name": "أيام الإجازة", "unit": "يوم"},
+        "remote": {"name": "أيام العمل عن بعد في الأسبوع", "unit": "يوم"},
+        "bonus": {"name": "مكافأة التوقيع", "unit": "ألف"}
+      }
+    }
+  }
+}

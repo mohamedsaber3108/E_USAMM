@@ -1,0 +1,34 @@
+{
+  "spec": {
+    "kind": "resource_allocation",
+    "params": {"budget": 100},
+    "categories": {
+      "safety": {"min": 10, "max": 40, "weight": 3},
+      "marketing": {"min": 0, "max": 60, "weight": 1},
+      "rnd": {"min": 10, "max": 70, "weight": 9},
+      "support": {"min": 5, "max": 30, "weight": 2}
+    }
+  },
+  "presentation": {
+    "en": {
+      "title": "Split the yearly budget",
+      "intro": "You have 100 units to share across four teams. Every team has a floor it needs and a ceiling it can use. The first units help the most, and later units help less.",
+      "categories": {
+        "safety": "Safety and quality",
+        "marketing": "Marketing",
+        "rnd": "Research and development",
+        "support": "Customer support"
+      }
+    },
+    "ar": {
+      "title": "وزّع ميزانية السنة",
+      "intro": "لديك 100 وحدة توزّعها على أربعة فرق. لكل فريق حدّ أدنى يحتاجه وحدّ أعلى يستطيع استخدامه. الوحدات الأولى تفيد أكثر، والوحدات التالية تفيد أقل.",
+      "categories": {
+        "safety": "السلامة والجودة",
+        "marketing": "التسويق",
+        "rnd": "البحث والتطوير",
+        "support": "دعم العملاء"
+      }
+    }
+  }
+}

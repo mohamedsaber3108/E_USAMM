@@ -1,0 +1,91 @@
+{
+  "simKinds": {
+    "back": "Back to simulations",
+    "start": "Start",
+    "startError": "The simulation could not start. Try again.",
+    "actionError": "That move was not accepted. Check it and try again.",
+    "loading": "Loading",
+    "list": {
+      "title": "Decision practice",
+      "subtitle": "Choose a path, negotiate a deal, or split a budget. Then see how an expert would play it.",
+      "play": "Play",
+      "kind": {
+        "decision_tree": "Choose your path",
+        "negotiation": "Negotiation",
+        "resource_allocation": "Budget split"
+      }
+    },
+    "tree": {
+      "choose": "What do you do?",
+      "pathTitle": "Your choices so far",
+      "pathEmpty": "No choices yet."
+    },
+    "nego": {
+      "round": "Round {{round}} of {{total}}",
+      "theirOffer": "Their offer now",
+      "yourOffer": "Your offer",
+      "value": "This offer is worth {{value}} of 100 to you.",
+      "importance": "Importance to you: {{n}}",
+      "range": "From {{min}} to {{max}} ({{unit}})",
+      "send": "Send my offer",
+      "accept": "Accept their offer",
+      "walk": "Walk away",
+      "history": "What was said",
+      "you": "You",
+      "them": "They",
+      "hint": "Every round that passes costs you a little. Ask for what you care about most, and give ground on what matters less to you."
+    },
+    "alloc": {
+      "budget": "Budget: {{total}}",
+      "left": "Left to spend: {{left}}",
+      "over": "Over the budget by {{n}}",
+      "submit": "Submit my split",
+      "range": "From {{min}} to {{max}}",
+      "priority": "Priority {{n}}",
+      "hint": "The first units in a team help the most. Later units help less."
+    },
+    "result": {
+      "title": "Result",
+      "score": "Your score: {{score}} of 100"
+    },
+    "debrief": {
+      "title": "Debrief",
+      "again": "Play again",
+      "loadError": "The debrief could not load.",
+      "yourScore": "Your score: {{score}}",
+      "expertScore": "Best play: {{score}}",
+      "yourPath": "Your path",
+      "points": "{{n}} points",
+      "better": "Better: {{label}}",
+      "expertPath": "The best path",
+      "outcome": {
+        "deal": "You made a deal.",
+        "walk": "You walked away.",
+        "timeout": "You ran out of rounds."
+      },
+      "batna": "Your other offer was worth {{n}} of 100.",
+      "dealValue": "Your deal was worth {{n}} of 100.",
+      "yourDeal": "Your deal",
+      "bestDeal": "A deal an expert reaches",
+      "history": "The rounds",
+      "yourSplit": "Your split",
+      "bestSplit": "Best split",
+      "category": "Team",
+      "yours": "Yours",
+      "best": "Best",
+      "tipsTitle": "Next time"
+    },
+    "tips": {
+      "tree_best": "You found the best path. Try another start to see where the other paths end.",
+      "tree_regret": "One of your choices looked good now but led to a worse end. Look at the choice marked Better.",
+      "neg_early_accept": "You accepted before you made an offer. The first offer is rarely their best.",
+      "neg_below_batna": "This deal is worth less than your other offer. Walk away when a deal is worse than that.",
+      "neg_walk": "You walked away and took your other offer. A deal was possible that paid more.",
+      "neg_timeout": "You ran out of rounds. Move toward them a little each round, on what matters less to you.",
+      "neg_tradeoff": "Give ground on issues that matter less to you. They may care about those more.",
+      "alloc_unspent": "You left budget unspent while a team could still use it.",
+      "alloc_gap": "Your biggest gap from the best split is in the team marked in the table. Move units toward the team where each unit helps most.",
+      "alloc_best": "Your split matches the best one."
+    }
+  }
+}

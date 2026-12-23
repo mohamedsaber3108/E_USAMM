@@ -20,6 +20,7 @@ export const PAGE_TITLE_ROUTES: ReadonlyArray<{ path: string; titleId: string }>
   { path: '/simulations/history', titleId: 'wt10.simulationHistory' },
   { path: '/simulations/result/:sessionId', titleId: 'wt10.simulationResult' },
   { path: '/simulations/stakeholders/:scenario', titleId: 'wt10.simulationPlay' },
+  { path: '/simulations/kinds/:scenario', titleId: 'wt10.simulationPlay' },
   { path: '/simulations/play/:slug', titleId: 'wt10.simulationPlay' },
   { path: '/simulations/dynamic/:sessionId', titleId: 'wt10.simulationPlay' },
   { path: '/simulations/:slug/play', titleId: 'wt10.simulationPlay' },

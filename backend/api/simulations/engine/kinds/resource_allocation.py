@@ -1,119 +1,134 @@
+"""Kind `resource_allocation` (P25-F2): split a budget across competing priorities.
+
+spec = {'kind': 'resource_allocation',
+        'params': {'budget': 1..10000 (100)},                          a whole number
+        'categories': {id: {'min': whole >= 0, 'max': whole > min, 'weight': >0..100}}}   2 to 8
+
+Action: {'allocations': {category id: whole number}} with every category named. Each amount
+must be from the category's min to its max, and the total must not pass the budget. One valid
+action ends the run.
+
+Each category has diminishing returns: with x = (amount - min) / (max - min), its value is
+weight * (1 - (1 - x)^2). The first units buy the most. The score is the learner's total value
+as a share of the best possible total (found by a greedy fill of the highest marginal gain,
+which is exact for these concave curves), 0..100.
 """
-Resource Allocation simulation kind (P25-F2).
+from ..core.world import WorldConfigError
+from ._common import check_params, clean_actions, num, public_state
 
-A resource allocation simulation presents the learner with a budget
-and requires optimal allocation across competing priorities.
+KIND = 'resource_allocation'
+_BOUNDS = {'budget': (1, 10000)}
+_MAX_CATEGORIES = 8
 
-Kind: resource_allocation
-World class: ResourceAllocationWorld
-Gated by: SIM_V3_KINDS_ENABLED
 
-Spec schema:
-{
-    "kind": "resource_allocation",
-    "budget": 1000,
-    "categories": [
-        {"id": "marketing", "name": "Marketing", "min": 0, "max": 500, "weight": 0.3},
-        {"id": "rnd", "name": "R&D", "min": 100, "max": 400, "weight": 0.4},
-        {"id": "ops", "name": "Operations", "min": 50, "max": 600, "weight": 0.3},
-    ],
-    "constraints": [
-        {"type": "ratio", "cat1": "marketing", "cat2": "rnd", "max_ratio": 2.0},
-    ]
-}
-"""
-import random
-from typing import Any
+def _whole(x):
+    return num(x) and x == int(x)
 
-from ..core.rng import RngStreams
+
+def validate_spec(spec):
+    errors = check_params(spec.get('params', {}), _BOUNDS, {})
+    cats = spec.get('categories')
+    if not isinstance(cats, dict) or not 2 <= len(cats) <= _MAX_CATEGORIES:
+        return errors + [f'categories must be an object with 2 to {_MAX_CATEGORIES} entries']
+    budget = spec.get('params', {}).get('budget', 100)
+    floor = 0
+    for cid, c in cats.items():
+        label = f'categories.{str(cid)[:50]}'
+        if not isinstance(cid, str) or not isinstance(c, dict) or set(c) != {'min', 'max', 'weight'}:
+            errors.append(f'{label} needs a text id and keys min, max, weight')
+            continue
+        if not (_whole(c['min']) and _whole(c['max']) and 0 <= c['min'] < c['max']):
+            errors.append(f'{label} needs whole numbers with 0 <= min < max')
+            continue
+        if not (num(c['weight']) and 0 < c['weight'] <= 100):
+            errors.append(f'{label}.weight must be a number above 0, up to 100')
+        floor += c['min']
+    if not errors and num(budget) and floor > budget:
+        errors.append('the minimums add up to more than the budget')
+    return errors
+
+
+def _value(c, amount):
+    x = (amount - c['min']) / (c['max'] - c['min'])
+    return c['weight'] * (1 - (1 - x) ** 2)
 
 
 class ResourceAllocationWorld:
-    """
-    Resource allocation simulation where learners distribute a budget.
-    Does not use World base class - has its own state management.
-    """
-    
-    KIND = "resource_allocation"
-    
-    def __init__(self, spec: dict, seed: int, session_id: str = None):
-        self.spec = spec
-        self.seed = seed
-        self.session_id = session_id
-        self.rng = RngStreams(seed, session_id=session_id)
+    KIND = KIND
+
+    def __init__(self, spec, seed, session_id=None):
+        errors = validate_spec(spec)
+        if errors:
+            raise WorldConfigError('; '.join(errors[:5]))
+        self.budget = int(spec.get('params', {}).get('budget', 100))
+        self.cats = {k: {'min': int(c['min']), 'max': int(c['max']), 'weight': float(c['weight'])}
+                     for k, c in spec['categories'].items()}
+        self.seed, self.session_id = seed, session_id  # the model is deterministic; the seed is kept for the record
+        self.allocations = None
         self.tick = 0
-        
-        self.budget = spec.get("budget", 1000)
-        self.categories = spec.get("categories", [])
-        self.constraints = spec.get("constraints", [])
-        self.allocations = {cat["id"]: 0 for cat in self.categories}
-        self._done = False
-        self._score = 0.0
-        
+        self.finished = False
+        self._best = None
+
     @classmethod
-    def from_spec(cls, spec: dict, seed: int, session_id: str = None):
-        return cls(spec, seed, session_id)
-    
-    def _validate_constraints(self) -> list:
-        violations = []
-        for c in self.constraints:
-            if c["type"] == "ratio":
-                cat1 = self.allocations.get(c["cat1"], 0)
-                cat2 = self.allocations.get(c["cat2"], 1)
-                if cat2 > 0 and cat1 / cat2 > c["max_ratio"]:
-                    cat1_name = c["cat1"]
-                    cat2_name = c["cat2"]
-                    max_ratio = c["max_ratio"]
-                    violations.append(f"{cat1_name}/{cat2_name} ratio exceeds {max_ratio}")
-        return violations
-    
-    def _calculate_score(self) -> float:
-        total_allocated = sum(self.allocations.values())
-        if total_allocated == 0:
-            return 0.0
-        if total_allocated > self.budget:
-            return 0.0
-        
-        score = 0.0
-        for cat in self.categories:
-            cat_id = cat["id"]
-            allocated = self.allocations.get(cat_id, 0)
-            min_val = cat.get("min", 0)
-            max_val = cat.get("max", self.budget)
-            weight = cat.get("weight", 1.0 / len(self.categories))
-            
-            if max_val > min_val:
-                efficiency = (allocated - min_val) / (max_val - min_val)
-                efficiency = max(0, min(1, efficiency))
-                score += weight * efficiency * 100
-        
-        utilization = total_allocated / self.budget
-        score *= (0.8 + 0.2 * utilization)
-        
-        return round(score, 2)
-    
-    def step(self, actions: dict) -> dict:
-        if self._done:
-            return {"done": True, "score": self._score}
-        
-        new_allocations = actions.get("allocations", {})
-        for cat_id, amount in new_allocations.items():
-            if cat_id in self.allocations:
-                self.allocations[cat_id] = max(0, int(amount))
-        
+    def from_spec(cls, spec, seed, session_id=None):
+        if not isinstance(spec, dict) or spec.get('kind') != KIND:
+            raise WorldConfigError(f'kind must be {KIND}')
+        return cls(spec, seed, session_id=session_id)
+
+    @property
+    def done(self):
+        return self.finished
+
+    def total_value(self, allocations):
+        return sum(_value(self.cats[k], a) for k, a in allocations.items())
+
+    def best_allocation(self):
+        """The allocation with the highest total value (greedy on the marginal gain; exact for concave curves)."""
+        if self._best is None:
+            alloc = {k: c['min'] for k, c in self.cats.items()}
+            left = self.budget - sum(alloc.values())
+            while left > 0:
+                gains = {k: _value(c, alloc[k] + 1) - _value(c, alloc[k])
+                         for k, c in self.cats.items() if alloc[k] < c['max']}
+                if not gains:
+                    break
+                alloc[max(sorted(gains), key=lambda k: gains[k])] += 1
+                left -= 1
+            self._best = alloc
+        return dict(self._best)
+
+    def step(self, actions=None):
+        if self.done:
+            raise WorldConfigError('run is over')
+        given = clean_actions(actions).get('allocations')
+        if not isinstance(given, dict) or set(given) != set(self.cats):
+            raise WorldConfigError('allocations must name every category')
+        for k, a in given.items():
+            c = self.cats[k]
+            if not (_whole(a) and c['min'] <= a <= c['max']):
+                raise WorldConfigError(f'{k} must be a whole number from {c["min"]} to {c["max"]}')
+        if sum(given.values()) > self.budget:
+            raise WorldConfigError(f'the total is over the budget of {self.budget}')
+        self.allocations = {k: int(a) for k, a in given.items()}
         self.tick += 1
-        
-        if actions.get("submit", False):
-            self._done = True
-            violations = self._validate_constraints()
-            self._score = self._calculate_score() if not violations else 0.0
-            return {"done": True, "score": self._score, "allocations": self.allocations, "violations": violations}
-        
-        total = sum(self.allocations.values())
-        return {"allocations": self.allocations, "total_allocated": total, "remaining_budget": self.budget - total, "done": False}
-    
-    def score(self) -> float:
-        return self._score
-    
-    def state(self) -> dict:
-        return {"allocations": self.allocations, "budget": self.budget, "done": self._done, "score": self._score}
+        self.finished = True
+        return public_state(self.snapshot_state())
+
+    def score(self):
+        if self.allocations is None:
+            return 0.0
+        best = self.total_value(self.best_allocation())
+        return round(max(0.0, min(100.0, 100.0 * self.total_value(self.allocations) / best)), 4)
+
+    def snapshot_state(self):
+        snap = {'tick': self.tick, 'budget': self.budget, 'finished': self.finished,
+                '_engine': {'allocations': self.allocations}}
+        if self.finished:
+            snap.update(allocations=dict(self.allocations), score=self.score(),
+                        best_allocation=self.best_allocation(), spent=sum(self.allocations.values()))
+        return snap
+
+    def restore_state(self, snap):
+        self.tick, self.finished = snap['tick'], snap['finished']
+        alloc = snap['_engine']['allocations']
+        self.allocations = None if alloc is None else {k: int(v) for k, v in alloc.items()}

@@ -7,6 +7,7 @@ import { Play, Clock, Trophy, TrendingUp, Zap, RotateCcw, History } from 'lucide
 import api from '../api/client';
 import V2ScenarioList from '@/features/simplay/V2ScenarioList';
 import StakeholderScenarioList from '@/features/simplay/StakeholderScenarioList';
+import KindScenarioList from '@/features/simplay/KindScenarioList';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '@/components/ui/use-toast';
 import { SkeletonGrid, SimulationCardSkeleton } from '../components/LoadingSkeletons';
@@ -151,6 +152,7 @@ const Simulations = () => {
 
         <V2ScenarioList />
         <StakeholderScenarioList />
+        <KindScenarioList />
 
         {/* Filters */}
         <div className="flex gap-3 mb-8 flex-wrap justify-center">
