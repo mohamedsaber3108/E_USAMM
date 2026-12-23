@@ -19,14 +19,40 @@ Main sha: 6ebb6fa0 (RG6 #558 merged). Live on production: 6ebb6fa0 since 2026-12
 
 Also in RG6 #558: #546.
 
+## Close-out rows (2026-12-23, main d3c5e5f)
+
+| row | branch | PR URL | CI | next step |
+|---|---|---|---|---|
+| 10 Partner Rewards staff page | eusam/feat-partner-rewards-staff-page | https://github.com/mohamedsaber3108/E_USAMM/pull/562 | not read yet | Claude merge |
+| 13 Copilot admin page | eusam/feat-copilot-admin-page | https://github.com/mohamedsaber3108/E_USAMM/pull/563 | not read yet | Claude merge |
+| 11 Arabic admin wave 2 | eusam/feat-arabic-admin-wave-2 | https://github.com/mohamedsaber3108/E_USAMM/pull/564 | not read yet | Claude merge |
+| 24 READY flag turn-on + smoke | eusam/docs-ready-flags-turn-on | this PR | not read yet | Claude merge; owner turns flags on one per run |
+| 23, proof rows, 25 | next branches | pending | | row 14 browser play-through after that |
+
+## Proof rows (branch eusam/docs-closeout-proof-rows)
+
+Rows 2, 5, 6, 8, 19, 20, 21: see docs/ops/CLOSEOUT_PROOF.md. All ⏳. Kiro gap found: row 5 has no staff page (API only). Owner gaps: flag values in production, AI caps (OA-24), AGE_GATE_EFFECTIVE_AT value.
+
+## Rows 23 and 25 (branch eusam/docs-card-judge-options-live-history)
+
+Row 23: docs/ops/CARD_AI_JUDGE_OPTIONS.md written, waits for the owner's A or B. Row 25: DEPLOY_PLAYBOOK.md Live history has the 6ebb6fa0 row and the STRATEGY_STUDIO_ENABLED row.
+
 ## Next steps
 
 1. Next deploy: after Claude's #559 (uv.lock: imapclient, email-reply-parser) merges. Live stays 6ebb6fa0 until then.
-2. Add a 6ebb6fa0 line to docs/ops/DEPLOY_PLAYBOOK.md Live history.
+2. Done on eusam/docs-card-judge-options-live-history: 6ebb6fa0 line in DEPLOY_PLAYBOOK.md Live history.
+
+## Close-out rows 10, 13, 11 (2026-12-23, branches pushed by the owner or waiting for Lead to push)
+
+| row | branch | PR URL | CI | next step |
+|---|---|---|---|---|
+| 10 Partner Rewards staff page | eusam/feat-partner-rewards-staff-page (dfafa29b) | Claude opens | not run | Claude PR and merge |
+| 13 Copilot admin page | eusam/feat-copilot-admin-page (207e9460) | Claude opens | not run | Claude PR and merge |
+| 11 Arabic admin wave 2 | eusam/feat-arabic-admin-wave-2 | Lead pushes | not run | wider scan found 1 hard-coded prop (AdminUsers description) and 1 English fallback (pricing errorMessage); both fixed; gate now also scans admin-pricing, admin/packages and the description, subtitle, tooltip props |
 
 ## Blocked
 
-- CARD_AI_JUDGE_ENABLED: needs a decision where the judge runs (no production code calls services/card_ai_judge.py).
+- CARD_AI_JUDGE_ENABLED: owner picks Option A or B in docs/ops/CARD_AI_JUDGE_OPTIONS.md (no production code calls services/card_ai_judge.py; recommendation A).
 
 ## Owner questions
 

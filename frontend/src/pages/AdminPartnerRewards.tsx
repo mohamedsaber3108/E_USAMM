@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import SEO from '@/components/SEO';
 import { Gift } from 'lucide-react';
 import { useAdminGuard, AdminPageHeader, AdminLoadingSkeleton } from '@/components/admin/AdminShared';
+import PartnerRewardsManage from '@/components/admin/PartnerRewardsManage';
 import { httpStatus } from '@/hooks/useProgramsEnabled';
 import { partnerRewardsApi, type ClaimFilters } from '@/features/partnerRewards/partnerRewardsApi';
 
@@ -96,6 +97,8 @@ export default function AdminPartnerRewards() {
           </table>
         </div>
       )}
+
+      <PartnerRewardsManage />
     </div>
   );
 }

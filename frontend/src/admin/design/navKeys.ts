@@ -50,6 +50,7 @@ export const NAV_ITEM_KEYS: Record<string, string> = {
   xpRules: 'adminNav.items.xpRules',
   backup: 'adminNav.items.backup',
   inkStories: 'adminNav.items.inkStories',
+  copilot: 'adminCopilot.nav.admin', // text in i18n/modules/admin-copilot.*.json
   partnerRewards: 'partnerRewards.nav.admin', // text in i18n/modules/partner-rewards.*.json
   inbox: 'adminNav.items.inbox',
   discussionsModeration: 'adminNav.items.discussionsModeration',

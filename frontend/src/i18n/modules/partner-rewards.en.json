@@ -62,6 +62,49 @@
       "partner": "Partner",
       "code": "Code",
       "claimedAt": "Claimed at"
+    },
+    "manage": {
+      "title": "Manage rewards and codes",
+      "partner": "Partner",
+      "codes": {
+        "title": "Voucher codes",
+        "free": "Free:",
+        "used": "Used:",
+        "label": "Codes (one per line, up to 1000)",
+        "submit": "Load codes",
+        "added": "Added:",
+        "skipped": "Skipped (already loaded):"
+      },
+      "offer": {
+        "title": "Offer a reward to a learner",
+        "user": "Learner to reward (number or email)",
+        "goal": "Goal",
+        "course": "Course number",
+        "expires": "Valid until (optional)",
+        "submit": "Offer reward",
+        "created": "The reward was offered."
+      },
+      "offers": {
+        "title": "Offered rewards",
+        "empty": "No rewards offered yet.",
+        "learner": "Learner",
+        "status": "Status",
+        "cancel": "Cancel"
+      },
+      "errors": {
+        "generic": "The action failed. Check the values and try again.",
+        "forbidden": "You do not have permission to change rewards.",
+        "too_many": "Up to 1000 codes at a time.",
+        "bad_partner": "Unknown partner.",
+        "bad_qualifier_type": "Unknown goal.",
+        "bad_qualifier_id": "Enter a course number.",
+        "course_not_found": "That course does not exist.",
+        "user_not_found": "That learner was not found.",
+        "bad_expires_at": "The date must be in the future.",
+        "bad_codes": "Each code must be 1 to 100 characters.",
+        "duplicate": "This learner already has this reward.",
+        "not_pending": "Only a reward not yet claimed can be cancelled."
+      }
     }
   }
 }

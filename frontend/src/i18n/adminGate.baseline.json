@@ -1,5 +1,59 @@
 {
   "files": {
+    "admin/packages/ApiError.tsx": {
+      "G1": 0,
+      "G2": 0,
+      "G3": 0,
+      "G4": 0
+    },
+    "admin/packages/ComparePanel.tsx": {
+      "G1": 0,
+      "G2": 3,
+      "G3": 0,
+      "G4": 0
+    },
+    "admin/packages/VersionEditor.tsx": {
+      "G1": 0,
+      "G2": 4,
+      "G3": 0,
+      "G4": 0
+    },
+    "admin/packages/money.ts": {
+      "G1": 0,
+      "G2": 0,
+      "G3": 0,
+      "G4": 0
+    },
+    "components/admin-pricing/CoursesTab.tsx": {
+      "G1": 0,
+      "G2": 1,
+      "G3": 0,
+      "G4": 0
+    },
+    "components/admin-pricing/HistoryTab.tsx": {
+      "G1": 0,
+      "G2": 0,
+      "G3": 0,
+      "G4": 0
+    },
+    "components/admin-pricing/RatesTab.tsx": {
+      "G1": 0,
+      "G2": 0,
+      "G3": 0,
+      "G4": 1
+    },
+    "components/admin-pricing/SummaryTab.tsx": {
+      "G1": 0,
+      "G2": 1,
+      "G3": 0,
+      "G4": 0
+    },
+    "components/admin-pricing/shared.tsx": {
+      "G1": 0,
+      "G2": 0,
+      "G3": 0,
+      "G4": 0
+    },
     "components/admin/AdminCommandPalette.tsx": {
       "G1": 0,
       "G2": 0,
@@ -7,6 +61,12 @@
       "G4": 0
     },
     "components/admin/AdminEnvBar.tsx": {
+      "G1": 0,
+      "G2": 0,
+      "G3": 0,
+      "G4": 0
+    },
+    "components/admin/AdminLangToggle.tsx": {
       "G1": 0,
       "G2": 0,
       "G3": 0,
@@ -42,9 +102,15 @@
       "G3": 1,
       "G4": 0
     },
+    "components/admin/InboxMailPanel.tsx": {
+      "G1": 0,
+      "G2": 0,
+      "G3": 0,
+      "G4": 0
+    },
     "components/admin/KnowledgeActivationPanel.tsx": {
       "G1": 0,
-      "G2": 1,
+      "G2": 0,
       "G3": 0,
       "G4": 0
     },
@@ -56,7 +122,7 @@
     },
     "components/admin/KnowledgeIngestionPanel.tsx": {
       "G1": 0,
-      "G2": 1,
+      "G2": 0,
       "G3": 0,
       "G4": 0
     },
@@ -87,6 +153,12 @@
     "components/admin/StaffStepUp.tsx": {
       "G1": 0,
       "G2": 1,
+      "G3": 0,
+      "G4": 0
+    },
+    "components/admin/UsersBulkTools.tsx": {
+      "G1": 0,
+      "G2": 0,
       "G3": 0,
       "G4": 0
     },
@@ -146,7 +218,7 @@
     },
     "pages/AdminAIControl.tsx": {
       "G1": 0,
-      "G2": 1,
+      "G2": 0,
       "G3": 0,
       "G4": 0
     },
@@ -158,59 +230,113 @@
     },
     "pages/AdminApprovals.tsx": {
       "G1": 0,
-      "G2": 1,
+      "G2": 0,
       "G3": 0,
       "G4": 0
     },
     "pages/AdminAuditLog.tsx": {
       "G1": 0,
-      "G2": 2,
+      "G2": 1,
+      "G3": 0,
+      "G4": 0
+    },
+    "pages/AdminAutomations.tsx": {
+      "G1": 0,
+      "G2": 0,
       "G3": 0,
       "G4": 0
     },
     "pages/AdminBackup.tsx": {
       "G1": 0,
-      "G2": 1,
+      "G2": 0,
       "G3": 0,
       "G4": 0
     },
     "pages/AdminBundles.tsx": {
       "G1": 0,
       "G2": 0,
-      "G3": 61,
+      "G3": 0,
+      "G4": 0
+    },
+    "pages/AdminCampaigns.tsx": {
+      "G1": 0,
+      "G2": 0,
+      "G3": 0,
+      "G4": 0
+    },
+    "pages/AdminCertificateOverview.tsx": {
+      "G1": 0,
+      "G2": 0,
+      "G3": 0,
       "G4": 0
     },
     "pages/AdminCertificates.tsx": {
       "G1": 0,
       "G2": 0,
-      "G3": 57,
+      "G3": 0,
       "G4": 0
     },
     "pages/AdminChallenges.tsx": {
       "G1": 0,
       "G2": 0,
       "G3": 0,
-      "G4": 45
+      "G4": 0
+    },
+    "pages/AdminCohort.tsx": {
+      "G1": 0,
+      "G2": 0,
+      "G3": 0,
+      "G4": 0
+    },
+    "pages/AdminCohortActions.tsx": {
+      "G1": 0,
+      "G2": 0,
+      "G3": 0,
+      "G4": 0
     },
     "pages/AdminCohortDashboard.tsx": {
       "G1": 0,
       "G2": 0,
-      "G3": 5,
+      "G3": 4,
+      "G4": 0
+    },
+    "pages/AdminCohortShared.tsx": {
+      "G1": 0,
+      "G2": 0,
+      "G3": 0,
+      "G4": 0
+    },
+    "pages/AdminCohortTabs.tsx": {
+      "G1": 0,
+      "G2": 0,
+      "G3": 0,
       "G4": 0
     },
     "pages/AdminContentStandards.tsx": {
       "G1": 0,
       "G2": 0,
-      "G3": 48,
+      "G3": 0,
       "G4": 0
     },
     "pages/AdminCourses.tsx": {
       "G1": 0,
       "G2": 0,
-      "G3": 74,
+      "G3": 0,
       "G4": 0
     },
     "pages/AdminDashboard.tsx": {
+      "G1": 0,
+      "G2": 0,
+      "G3": 0,
+      "G4": 0
+    },
+    "pages/AdminDecks.tsx": {
+      "G1": 0,
+      "G2": 0,
+      "G3": 0,
+      "G4": 0
+    },
+    "pages/AdminDirectory.tsx": {
       "G1": 0,
       "G2": 0,
       "G3": 0,
@@ -222,27 +348,51 @@
       "G3": 0,
       "G4": 0
     },
+    "pages/AdminExport.tsx": {
+      "G1": 0,
+      "G2": 0,
+      "G3": 0,
+      "G4": 0
+    },
     "pages/AdminFeatureFlags.tsx": {
       "G1": 0,
-      "G2": 1,
+      "G2": 0,
       "G3": 0,
       "G4": 0
     },
     "pages/AdminFinance.tsx": {
       "G1": 0,
-      "G2": 1,
+      "G2": 0,
+      "G3": 0,
+      "G4": 0
+    },
+    "pages/AdminFunnels.tsx": {
+      "G1": 0,
+      "G2": 0,
+      "G3": 0,
+      "G4": 0
+    },
+    "pages/AdminGradingQueue.tsx": {
+      "G1": 0,
+      "G2": 0,
       "G3": 0,
       "G4": 0
     },
     "pages/AdminInbox.tsx": {
       "G1": 0,
-      "G2": 1,
+      "G2": 0,
+      "G3": 0,
+      "G4": 0
+    },
+    "pages/AdminInkStories.tsx": {
+      "G1": 0,
+      "G2": 0,
       "G3": 0,
       "G4": 0
     },
     "pages/AdminIntegrations.tsx": {
       "G1": 0,
-      "G2": 4,
+      "G2": 0,
       "G3": 0,
       "G4": 0
     },
@@ -250,18 +400,18 @@
       "G1": 0,
       "G2": 0,
       "G3": 0,
-      "G4": 38
+      "G4": 0
     },
     "pages/AdminLeaderboardAnalytics.tsx": {
       "G1": 0,
       "G2": 0,
-      "G3": 17,
+      "G3": 0,
       "G4": 0
     },
     "pages/AdminLearningPaths.tsx": {
       "G1": 0,
       "G2": 0,
-      "G3": 35,
+      "G3": 0,
       "G4": 1
     },
     "pages/AdminLiveNow.tsx": {
@@ -272,32 +422,44 @@
     },
     "pages/AdminMailboxes.tsx": {
       "G1": 0,
-      "G2": 2,
+      "G2": 0,
       "G3": 0,
       "G4": 0
     },
     "pages/AdminMasarSettings.tsx": {
       "G1": 0,
       "G2": 0,
-      "G3": 2,
+      "G3": 1,
       "G4": 0
     },
     "pages/AdminNotifications.tsx": {
       "G1": 0,
       "G2": 0,
-      "G3": 50,
+      "G3": 0,
       "G4": 0
     },
     "pages/AdminPackages.tsx": {
       "G1": 0,
-      "G2": 1,
+      "G2": 0,
       "G3": 1,
+      "G4": 0
+    },
+    "pages/AdminPartnerRewards.tsx": {
+      "G1": 0,
+      "G2": 0,
+      "G3": 0,
+      "G4": 0
+    },
+    "pages/AdminPeopleImport.tsx": {
+      "G1": 0,
+      "G2": 0,
+      "G3": 0,
       "G4": 0
     },
     "pages/AdminPracticeTemplates.tsx": {
       "G1": 0,
       "G2": 0,
-      "G3": 3,
+      "G3": 1,
       "G4": 0
     },
     "pages/AdminPricing.tsx": {
@@ -306,58 +468,88 @@
       "G3": 0,
       "G4": 0
     },
+    "pages/AdminProgramBuilder.tsx": {
+      "G1": 0,
+      "G2": 0,
+      "G3": 0,
+      "G4": 0
+    },
+    "pages/AdminProgramCertificates.tsx": {
+      "G1": 0,
+      "G2": 0,
+      "G3": 0,
+      "G4": 0
+    },
+    "pages/AdminProgramDeckSettings.tsx": {
+      "G1": 0,
+      "G2": 0,
+      "G3": 0,
+      "G4": 0
+    },
     "pages/AdminPrograms.tsx": {
       "G1": 0,
       "G2": 0,
-      "G3": 2,
+      "G3": 1,
       "G4": 0
     },
     "pages/AdminPromoCodes.tsx": {
       "G1": 0,
-      "G2": 1,
+      "G2": 0,
       "G3": 0,
       "G4": 0
     },
     "pages/AdminRoadmaps.tsx": {
       "G1": 0,
       "G2": 0,
-      "G3": 38,
+      "G3": 0,
       "G4": 1
+    },
+    "pages/AdminRoles.tsx": {
+      "G1": 0,
+      "G2": 0,
+      "G3": 0,
+      "G4": 0
     },
     "pages/AdminScenarios.tsx": {
       "G1": 0,
       "G2": 0,
-      "G3": 3,
+      "G3": 2,
+      "G4": 0
+    },
+    "pages/AdminSegments.tsx": {
+      "G1": 0,
+      "G2": 0,
+      "G3": 0,
       "G4": 0
     },
     "pages/AdminSessions.tsx": {
       "G1": 0,
-      "G2": 2,
+      "G2": 0,
       "G3": 0,
       "G4": 0
     },
     "pages/AdminSimulationDaily.tsx": {
       "G1": 0,
       "G2": 0,
-      "G3": 2,
+      "G3": 1,
       "G4": 0
     },
     "pages/AdminSimulationGenerator.tsx": {
       "G1": 0,
       "G2": 0,
       "G3": 0,
-      "G4": 28
+      "G4": 0
     },
     "pages/AdminStaffMFA.tsx": {
       "G1": 0,
-      "G2": 1,
+      "G2": 0,
       "G3": 0,
       "G4": 0
     },
     "pages/AdminSystemHealth.tsx": {
       "G1": 0,
-      "G2": 1,
-      "G3": 2,
+      "G2": 0,
+      "G3": 0,
       "G4": 0
     },
     "pages/AdminUsers.tsx": {
