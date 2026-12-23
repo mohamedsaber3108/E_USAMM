@@ -46,6 +46,8 @@ Restore the dump only for data damage, and only with the owner.
 | 2026-12-20 22:02 | `e6f8a56` | RG2 + RG3 (~70 PRs); migrations admin_ai 0018/0019, analytics 0006, courses 0130, gamification 0012, knowledge 0015, learning 0003, simulations 0021; rollback target `e3d306a8` |
 | 2026-12-20 22:05 | `e6f8a56` | flags ON: ADMIN_LANGUAGE_ENABLED, PARTNER_ATTRIBUTION_ENABLED |
 | 2026-12-22 12:02 | `6b467f5` | RG4 (inbox C3/C5a/C5b/C6/C8, B8a, Strategy Studio, people import), deployed by owner |
+| 2026-12-23 13:34 | `6ebb6fa0c07b23265bdf8d23c569322752c00527` | RG5 + RG6 (#545, #558), deployed by owner, health OK; migrations courses 0131, notifications 0013, payments 0025 and 0026; rollback target `6b467f5`; backup `eusam_db_20261223T1328Z_pre-rg6.dump` (restore test passed, 10 table counts equal) |
+| 2026-12-23 (after 13:34) | `6ebb6fa0` | flag ON: STRATEGY_STUDIO_ENABLED (smoke PASS, reported by the owner; exact time not recorded) |
 
 ## Next deploy: rg5
 Main `10921233b1c8fd0af01a72cbc982ce798f25f397` (RG5 #545, includes #544). Live now: `6b467f5` (full `6b467f50780515361cd47bfc3200ebea20519f6b`).

@@ -19,14 +19,18 @@ Main sha: 6ebb6fa0 (RG6 #558 merged). Live on production: 6ebb6fa0 since 2026-12
 
 Also in RG6 #558: #546.
 
+## Rows 23 and 25 (branch eusam/docs-card-judge-options-live-history)
+
+Row 23: docs/ops/CARD_AI_JUDGE_OPTIONS.md written, waits for the owner's A or B. Row 25: DEPLOY_PLAYBOOK.md Live history has the 6ebb6fa0 row and the STRATEGY_STUDIO_ENABLED row.
+
 ## Next steps
 
 1. Next deploy: after Claude's #559 (uv.lock: imapclient, email-reply-parser) merges. Live stays 6ebb6fa0 until then.
-2. Add a 6ebb6fa0 line to docs/ops/DEPLOY_PLAYBOOK.md Live history.
+2. Done on eusam/docs-card-judge-options-live-history: 6ebb6fa0 line in DEPLOY_PLAYBOOK.md Live history.
 
 ## Blocked
 
-- CARD_AI_JUDGE_ENABLED: needs a decision where the judge runs (no production code calls services/card_ai_judge.py).
+- CARD_AI_JUDGE_ENABLED: owner picks Option A or B in docs/ops/CARD_AI_JUDGE_OPTIONS.md (no production code calls services/card_ai_judge.py; recommendation A).
 
 ## Owner questions
 
