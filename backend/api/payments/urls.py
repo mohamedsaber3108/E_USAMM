@@ -24,7 +24,14 @@ from .admin_views_promo import PromoBatchView, PromoImpactView
 from .admin_views_promo_codes import PromoCodeActionView, PromoCodeDetailView, PromoCodeListView
 from .promo_attribution_views import PartnerLinkView, PartnerListView, PartnerReportView
 from .funnel_views import FunnelEventView, FunnelReportView
-from .partner_rewards_views import AdminClaimsView, ClaimRewardView, MyRewardsView
+from .partner_rewards_views import (
+    AdminClaimsView,
+    AdminCodesView,
+    AdminOfferCancelView,
+    AdminOffersView,
+    ClaimRewardView,
+    MyRewardsView,
+)
 
 router = DefaultRouter()
 router.register(r"orders", OrderViewSet, basename="order")
@@ -50,6 +57,9 @@ urlpatterns = [
     path("partner-rewards/", MyRewardsView.as_view(), name="partner-rewards"),
     path("partner-rewards/<int:pk>/claim/", ClaimRewardView.as_view(), name="partner-rewards-claim"),
     path("admin/partner-rewards/claims/", AdminClaimsView.as_view(), name="partner-rewards-admin-claims"),
+    path("admin/partner-rewards/offers/", AdminOffersView.as_view(), name="partner-rewards-admin-offers"),
+    path("admin/partner-rewards/offers/<int:pk>/cancel/", AdminOfferCancelView.as_view(), name="partner-rewards-admin-offer-cancel"),
+    path("admin/partner-rewards/codes/", AdminCodesView.as_view(), name="partner-rewards-admin-codes"),
     path("admin/promo/batch/", PromoBatchView.as_view(), name="promo-batch"),
     path("admin/promo/impact/", PromoImpactView.as_view(), name="promo-impact"),
     path("admin/promo/partners/", PartnerListView.as_view(), name="promo-partners"),

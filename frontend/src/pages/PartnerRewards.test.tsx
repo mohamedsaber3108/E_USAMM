@@ -126,6 +126,32 @@ describe('AdminPartnerRewards', () => {
     );
   });
 
+  it('staff loads codes and offers a reward', async () => {
+    vi.mocked(client.get).mockImplementation(async (url: string) => ({
+      data: { results: url.includes('/codes/') ? [{ partner: 'cilantro', free: 4, used: 1 }] : url.includes('/offers/') ? [] : [claim] },
+    }));
+    vi.mocked(client.post).mockResolvedValue({ data: { added: 2, skipped: 1 } });
+    wrap(<AdminPartnerRewards />);
+    const m = en.adminPartnerRewards.manage;
+    fireEvent.change(await screen.findByLabelText(m.codes.label), { target: { value: 'A1\nA2\nA1' } });
+    fireEvent.click(screen.getByText(m.codes.submit));
+    await waitFor(() =>
+      expect(client.post).toHaveBeenCalledWith('/payments/admin/partner-rewards/codes/', { partner: 'cilantro', codes: ['A1', 'A2', 'A1'] }),
+    );
+    expect(await screen.findByText(/Added:/)).toBeInTheDocument();
+
+    vi.mocked(client.post).mockClear();
+    vi.mocked(client.post).mockResolvedValue({ data: {} });
+    fireEvent.change(screen.getByLabelText(m.offer.user), { target: { value: 'a@test.com' } });
+    fireEvent.change(screen.getByLabelText(m.offer.course), { target: { value: '7' } });
+    fireEvent.click(screen.getByText(m.offer.submit));
+    await waitFor(() =>
+      expect(client.post).toHaveBeenCalledWith('/payments/admin/partner-rewards/offers/', {
+        user: 'a@test.com', partner: 'cilantro', qualifier_type: 'course_completed', qualifier_id: 7,
+      }),
+    );
+  });
+
   it('renders in Arabic', async () => {
     lang = 'ar';
     vi.mocked(client.get).mockResolvedValue({ data: { results: [claim] } });
