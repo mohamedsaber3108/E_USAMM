@@ -328,6 +328,7 @@ export interface InboxMailRow {
   urgent: boolean;
   human_only: boolean;
   review_state: 'new' | 'drafted' | 'approved' | 'rejected' | 'sent';
+  status?: 'new' | 'read' | 'handled';
   draft_text: string;
   draft_confidence: number | null;
   draft_sources: { type: string; id: number; title: string }[];
@@ -338,12 +339,25 @@ export interface InboxMailRow {
   sla_due_at: string;
   sla_breached: boolean;
   draft_status?: string | null;
+  outbox_id?: number | null;
   outbox_mode?: string | null;
+}
+
+export interface InboxMailFilters {
+  assigned?: 'me' | 'none';
+  urgent?: boolean;
+  review_state?: string;
+  status?: 'new' | 'read' | 'handled';
+  received_from?: string;
+  received_to?: string;
+  offset?: number;
+  limit?: number;
 }
 
 export interface InboxMailList {
   count: number;
   offset: number;
+  limit?: number;
   ai_draft_enabled: boolean;
   results: InboxMailRow[];
 }
@@ -666,7 +680,7 @@ export const adminApi = {
     ack: (id: number) => client.post<AdminInboxRow>(`/admin/inbox/${id}/ack/`),
     // C6: mail messages with an AI draft (the 404 means INBOX_FETCH_ENABLED is off)
     mail: {
-      list: (params: { assigned?: 'me' | 'none'; urgent?: boolean; review_state?: string; offset?: number } = {}) =>
+      list: (params: InboxMailFilters = {}) =>
         client.get<InboxMailList>('/notifications/admin/inbox/messages/', {
           params: { ...params, urgent: params.urgent ? '1' : undefined },
         }),
@@ -675,6 +689,9 @@ export const adminApi = {
       approve: (id: number) => client.post<InboxMailRow>(`/notifications/admin/inbox/messages/${id}/approve/`, {}),
       reject: (id: number, reason: string) => client.post<InboxMailRow>(`/notifications/admin/inbox/messages/${id}/reject/`, { reason }),
       assign: (id: number, user_id: number | null) => client.post<InboxMailRow>(`/notifications/admin/inbox/messages/${id}/assign/`, { user_id }),
+      handled: (id: number) => client.post<InboxMailRow>(`/notifications/admin/inbox/messages/${id}/handled/`, {}),
+      // Explicit write: gives new mail a category so urgent mail is pinned. The list GET never writes.
+      classify: () => client.post<{ classified: number }>('/notifications/admin/inbox/classify/', {}),
     },
   },
 
