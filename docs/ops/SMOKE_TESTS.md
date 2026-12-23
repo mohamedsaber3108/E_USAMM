@@ -14,10 +14,10 @@ Source of the flag list: the table "All *_ENABLED flags" in `docs/LAUNCH_STATE.m
 - Turn ON (on the live server, in SSH). It sets the flag, restarts, checks health 5 times, and puts the old value back by itself if a check fails:
 
 ```
-bash /home/ubuntu/.openclaw/workspace-architect/E-USAM/deploy/flag_enable_progressive.sh FLAG_NAME
+sudo HEALTH_URL=https://edu.usamif.com/api/v1/health/ bash deploy/flag_enable_progressive.sh FLAG_NAME
 ```
 
-  Replace `FLAG_NAME` with the flag in the heading (that is the only word you change). The folder is the one named in `docs/ops/HOST_OPS_RUNBOOK.md`. OWNER: check it is the real folder.
+  Run it inside the deployed repo folder on the live server (the same folder where you run `deploy/deploy.sh`). Replace `FLAG_NAME` with the flag in the heading (that is the only word you change). One flag per run. Wait for `PASS` before the smoke check.
 - Turn OFF: each flag below has its own exact line. Run it, then the restart line it names.
 - Health check, used by many flags below (call it **H**). A good result is `200`:
 
@@ -207,6 +207,35 @@ Check for all of them: open `https://<site>` in a private window and press hard 
 | `WT_AUTH_FLOW_ENABLED` (base.py:450) | `VITE_WT_AUTH_FLOW=1` (`frontend/src/lib/wtAuthFlow.ts:7`) | Sign-up lands on the onboarding page. |
 
 Two READY flags have no reader at all on main (searched `backend/` and `frontend/src`): `WT_NESTING_FIX_ENABLED` (base.py:445) and `WT_TARGET_SIZE_ENABLED` (base.py:449). Turning them on changes nothing. Do not spend a deploy on them yet. Check if you do turn them on: run H. Good: 200. Turn off: `sudo sed -i 's/^WT_NESTING_FIX_ENABLED=.*/WT_NESTING_FIX_ENABLED=false/' /etc/eusam/flags.env` and the same line with `WT_TARGET_SIZE_ENABLED`, then `sudo systemctl restart eusam-backend`.
+
+## 6. Flags that became READY after the first list (main `d3c5e5f`, live `6ebb6fa`)
+
+Same turn-on line as above. Each check uses a page that is on main. Nothing here was run on the live server; the "Off" results are from reading the code. Turn-off lines use the same `sed` form as the sections above, plus `sudo systemctl restart eusam-backend`.
+
+### `PEOPLE_IMPORT_ENABLED` (base.py:258, `people/views.py`; upload fixed in #544)
+- Needs SES production access (OA-02) before the "invite" action sends mail. Use "create" only until then.
+- Check: log in as staff, open `https://<site>/admin/people-import`. Upload a small file with one test learner, press Preview, then Dry run. Good: the preview shows 1 valid row and nothing is written. Off: 404 from `https://<site>/api/v1/admin/import/options/`.
+
+### `PARTNER_REWARDS_ENABLED` (base.py:405; learner flow #554, staff page after PR 562)
+- Needs 3 things first: the staff loads at least 1 code on `https://<site>/admin/partner-rewards` (section "Manage rewards and codes"), offers a reward to a test learner for a course, and that test learner has finished the course.
+- Check as staff: `https://<site>/admin/partner-rewards` opens (off: a "not open yet" notice). Check as the test learner: `https://<site>/rewards` shows the reward as ready, press Claim, the code shows once. Back as staff the claim appears in the claims table and the pool counter "Used" goes up by 1.
+- Cost: none. No money moves.
+
+### `INK_STORY_ENABLED` (base.py:316; #525, #536)
+- Check: log in as staff, open `https://<site>/admin/ink-stories`. Import a small compiled story and press Publish. Then as a learner open `https://<site>/stories/<id>` with the number shown in the list. Good: the story text shows and a choice moves it on. Off: the story does not open (exact message not checked).
+
+### `ADMIN_COPILOT_WRITE_ENABLED` (base.py:420; executors #549, page after PR 563)
+- Needs `ADMIN_COPILOT_ENABLED` on and two staff accounts: one with `ai_agent.plan`, one with `ai_agent.approve`.
+- Check with a harmless step: staff A opens `https://<site>/admin/copilot`, proposes "Unpublish a course" for a draft test course, staff B approves the plan and step 1, staff A runs step 1. Good: the plan shows Done and the audit log has the run. A plan approved by its own author is refused. Off: the page shows "not open yet".
+- Cost: none for these four actions. Never test with Publish on a real course.
+
+### `STRATEGY_STUDIO_ENABLED` (base.py:408; ON since 2026-12-23)
+- Already ON. Check: log in as any learner, open `https://<site>/strategy-studio`. Good: the page lists the exercises and opens one. It uses AI feedback, so watch `https://<site>/admin/ai-control` for the first day.
+
+### Not READY yet (do not turn on)
+- `SIM_V3_KINDS_ENABLED`: page `/simulations/kinds/<scenario>` exists (#556) but has no real-browser play-through yet (row 14). It moves to READY when that proof is in the repo.
+- `MAILBOX_POOLS_ENABLED`: API only, no staff page.
+- `MAILBOX_ADMIN_API_ENABLED`: page `/admin/ops/mailboxes` exists, but no check of it was run yet. It moves to READY after a staff walk-through that stores no real secret.
 
 ## If a check fails
 
