@@ -11,12 +11,59 @@ const MAX_CODES = 1000;
 export default function PartnerRewardsManage() {
   const { t, i18n } = useTranslation();
   const qc = useQueryClient();
-  const tr = (key: string) => t(`adminPartnerRewards.manage.${key}`);
+  // Static keys only (the admin i18n gate counts dynamic keys as new debt).
+  const labels: Record<string, string> = {
+    title: t('adminPartnerRewards.manage.title'),
+    partner: t('adminPartnerRewards.manage.partner'),
+    'codes.title': t('adminPartnerRewards.manage.codes.title'),
+    'codes.free': t('adminPartnerRewards.manage.codes.free'),
+    'codes.used': t('adminPartnerRewards.manage.codes.used'),
+    'codes.label': t('adminPartnerRewards.manage.codes.label'),
+    'codes.submit': t('adminPartnerRewards.manage.codes.submit'),
+    'codes.added': t('adminPartnerRewards.manage.codes.added'),
+    'codes.skipped': t('adminPartnerRewards.manage.codes.skipped'),
+    'offer.title': t('adminPartnerRewards.manage.offer.title'),
+    'offer.user': t('adminPartnerRewards.manage.offer.user'),
+    'offer.goal': t('adminPartnerRewards.manage.offer.goal'),
+    'offer.course': t('adminPartnerRewards.manage.offer.course'),
+    'offer.expires': t('adminPartnerRewards.manage.offer.expires'),
+    'offer.submit': t('adminPartnerRewards.manage.offer.submit'),
+    'offer.created': t('adminPartnerRewards.manage.offer.created'),
+    'offers.title': t('adminPartnerRewards.manage.offers.title'),
+    'offers.empty': t('adminPartnerRewards.manage.offers.empty'),
+    'offers.learner': t('adminPartnerRewards.manage.offers.learner'),
+    'offers.status': t('adminPartnerRewards.manage.offers.status'),
+    'offers.cancel': t('adminPartnerRewards.manage.offers.cancel'),
+    'errors.generic': t('adminPartnerRewards.manage.errors.generic'),
+    'errors.forbidden': t('adminPartnerRewards.manage.errors.forbidden'),
+    'errors.too_many': t('adminPartnerRewards.manage.errors.too_many'),
+    'errors.bad_partner': t('adminPartnerRewards.manage.errors.bad_partner'),
+    'errors.bad_qualifier_type': t('adminPartnerRewards.manage.errors.bad_qualifier_type'),
+    'errors.bad_qualifier_id': t('adminPartnerRewards.manage.errors.bad_qualifier_id'),
+    'errors.course_not_found': t('adminPartnerRewards.manage.errors.course_not_found'),
+    'errors.user_not_found': t('adminPartnerRewards.manage.errors.user_not_found'),
+    'errors.bad_expires_at': t('adminPartnerRewards.manage.errors.bad_expires_at'),
+    'errors.bad_codes': t('adminPartnerRewards.manage.errors.bad_codes'),
+    'errors.duplicate': t('adminPartnerRewards.manage.errors.duplicate'),
+    'errors.not_pending': t('adminPartnerRewards.manage.errors.not_pending'),
+  };
+  const tr = (key: string) => labels[key] ?? key;
+  const goalNames: Record<string, string> = {
+    course_completed: t('partnerRewards.goal.course_completed'),
+    certificate: t('partnerRewards.goal.certificate'),
+  };
+  const statusNames: Record<string, string> = {
+    pending: t('partnerRewards.status.pending'),
+    claimed: t('partnerRewards.status.claimed'),
+    expired: t('partnerRewards.status.expired'),
+    cancelled: t('partnerRewards.status.cancelled'),
+  };
+  const partnerNames: Record<string, string> = { cilantro: t('partnerRewards.partners.cilantro') };
   const errText = (err: unknown) => {
     const code = claimErrorCode(err);
     const status = (err as { response?: { status?: number } })?.response?.status;
     if (status === 403) return tr('errors.forbidden');
-    return t(`adminPartnerRewards.manage.errors.${code}`, { defaultValue: tr('errors.generic') });
+    return labels[`errors.${code}`] ?? tr('errors.generic');
   };
 
   const pools = useQuery({ queryKey: ['admin-partner-pools'], queryFn: async () => (await partnerRewardsApi.codePools()).data.results });
@@ -59,7 +106,7 @@ export default function PartnerRewardsManage() {
   });
 
   const input = 'w-full rounded-md border bg-background p-2';
-  const partnerName = (p: string) => t(`partnerRewards.partners.${p}`, { defaultValue: p });
+  const partnerName = (p: string) => partnerNames[p] ?? p;
 
   return (
     <section className="space-y-6" aria-labelledby="pr-manage-title">
@@ -118,7 +165,7 @@ export default function PartnerRewardsManage() {
           <div>
             <label htmlFor="pr-offer-goal" className="text-sm font-medium block">{tr('offer.goal')}</label>
             <select id="pr-offer-goal" className={input} value={offer.qualifier_type} onChange={(e) => setOffer({ ...offer, qualifier_type: e.target.value })}>
-              {GOALS.map((g) => <option key={g} value={g}>{t(`partnerRewards.goal.${g}`)}</option>)}
+              {GOALS.map((g) => <option key={g} value={g}>{goalNames[g]}</option>)}
             </select>
           </div>
           <div>
@@ -161,8 +208,8 @@ export default function PartnerRewardsManage() {
                   <tr key={o.id} className="border-t">
                     <td className="p-2" dir="ltr">{o.user_email}</td>
                     <td className="p-2">{partnerName(o.partner)}</td>
-                    <td className="p-2">{t(`partnerRewards.goal.${o.qualifier_type}`, { defaultValue: o.qualifier_type })} #{o.qualifier_id}</td>
-                    <td className="p-2">{t(`partnerRewards.status.${o.status}`, { defaultValue: o.status })}</td>
+                    <td className="p-2">{goalNames[o.qualifier_type] ?? o.qualifier_type} #{o.qualifier_id}</td>
+                    <td className="p-2">{statusNames[o.status] ?? o.status}</td>
                     <td className="p-2">{o.expires_at ? new Date(o.expires_at).toLocaleString(i18n.language) : '-'}</td>
                     <td className="p-2">
                       {o.status === 'pending' && (
