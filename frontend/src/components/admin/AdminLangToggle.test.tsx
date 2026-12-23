@@ -7,11 +7,46 @@ import { useApplyProfileLanguage } from '@/hooks/useApplyProfileLanguage';
 const patch = vi.fn();
 vi.mock('@/api/client', () => ({ default: { patch: (...a: unknown[]) => patch(...a) } }));
 
-let mockUser: { id: number; profile?: { language?: string; language_set?: boolean } } | null = null;
+let mockUser: { id: number; admin_language_enabled?: boolean; profile?: { language?: string; language_set?: boolean } } | null = null;
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: mockUser }) }));
+
+describe('AdminLangToggle flag', () => {
+  beforeEach(async () => {
+    localStorage.clear();
+    await i18n.changeLanguage('en');
+  });
+
+  it('is hidden when the flag is off or missing', () => {
+    mockUser = { id: 1, admin_language_enabled: false };
+    const a = render(<AdminLangToggle />);
+    expect(a.container.innerHTML).toBe('');
+    a.unmount();
+    mockUser = { id: 1 };
+    const b = render(<AdminLangToggle />);
+    expect(b.container.innerHTML).toBe('');
+  });
+
+  it('shows the switch with the English hint when on', () => {
+    mockUser = { id: 1, admin_language_enabled: true };
+    render(<AdminLangToggle />);
+    expect(screen.getByRole('button', { name: 'Switch to Arabic' }).getAttribute('title')).toBe(
+      'Your language choice is saved to your account.',
+    );
+  });
+
+  it('shows the Arabic hint from the side module when on', async () => {
+    await i18n.changeLanguage('ar');
+    mockUser = { id: 1, admin_language_enabled: true };
+    render(<AdminLangToggle />);
+    expect(screen.getByRole('button', { name: 'التبديل إلى الإنجليزية' }).getAttribute('title')).toBe(
+      'يتم حفظ اختيارك للغة في حسابك.',
+    );
+  });
+});
 
 describe('AdminLangToggle', () => {
   beforeEach(async () => {
+    mockUser = { id: 1, admin_language_enabled: true };
     patch.mockReset();
     patch.mockResolvedValue({});
     localStorage.clear();

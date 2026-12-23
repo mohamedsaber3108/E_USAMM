@@ -91,9 +91,9 @@ class LiveFlagsHaveReadersTests(SimpleTestCase):
 class DeadFlagsTests(SimpleTestCase):
     """FINDING: these flags gate nothing. ON and OFF behave the same."""
 
-    @expectedFailure
     def test_admin_language_is_read(self):
-        self.assertTrue(production_readers("ADMIN_LANGUAGE_ENABLED"))
+        # Wired: the user serializer reads the flag (admin_language_enabled field).
+        self.assertIn("api/users/serializers.py", production_readers("ADMIN_LANGUAGE_ENABLED"))
 
     @expectedFailure
     def test_bkt_gating_is_read(self):

@@ -10,6 +10,7 @@ interface User {
   is_staff?: boolean;
   is_superuser?: boolean;
   profile?: { language?: string; language_set?: boolean };
+  admin_language_enabled?: boolean;
 }
 
 interface AuthContextType {
