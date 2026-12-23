@@ -17,6 +17,14 @@ Main sha: 10921233 (RG5 #545 merged 14:25)
 | AI operator fail closed | eusam/fix-ai-operator-fail-closed | https://github.com/mohamedsaber3108/E_USAMM/pull/552 | green | owner sets ADMIN_AI_OPERATOR_ENABLED=1 to keep it on |
 | RG5 deploy sheet | eusam/docs-deploy-sheet-rg5 | https://github.com/mohamedsaber3108/E_USAMM/pull/553 | docs | owner deploys |
 
+## Close-out rows 10, 13, 11 (2026-12-23, branches pushed by the owner or waiting for Lead to push)
+
+| row | branch | PR URL | CI | next step |
+|---|---|---|---|---|
+| 10 Partner Rewards staff page | eusam/feat-partner-rewards-staff-page (dfafa29b) | Claude opens | not run | Claude PR and merge |
+| 13 Copilot admin page | eusam/feat-copilot-admin-page (207e9460) | Claude opens | not run | Claude PR and merge |
+| 11 Arabic admin wave 2 | eusam/feat-arabic-admin-wave-2 | Lead pushes | not run | wider scan found 1 hard-coded prop (AdminUsers description) and 1 English fallback (pricing errorMessage); both fixed; gate now also scans admin-pricing, admin/packages and the description, subtitle, tooltip props |
+
 ## Blocked
 
 (none)

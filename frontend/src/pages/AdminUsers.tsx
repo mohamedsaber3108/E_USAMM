@@ -491,7 +491,7 @@ export default function AdminUsers() {
     <div className="container mx-auto px-4 py-8">
       <SEO
         title={t('admin.users.title', 'User Management')}
-        description="Manage platform users and permissions"
+        description={t('adminWave2.usersSeoDescription')}
         url="/admin/users"
       />
 
