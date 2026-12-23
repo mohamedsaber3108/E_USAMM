@@ -159,6 +159,11 @@ STEP_TOOLS = {
     "create_bundle": ("ai_agent.plan", "medium", True),
     "edit_package": ("pricing.package.edit", "high", False),
     "edit_package_price": ("pricing.package.edit", "high", False),
+    # P26 execute v2 (agent_executors.EXECUTORS): real executors. Each always needs its own step approval.
+    "publish_course": ("courses.course.publish", "medium", False),
+    "unpublish_course": ("courses.course.unpublish", "medium", False),
+    "send_notification": ("notifications.message.create", "medium", False),
+    "add_course_to_bundle": ("courses.bundle.edit", "medium", False),
 }
 
 # key -> (English, Arabic). Every refusal and every "why is this step blocked" text lives here.
@@ -210,6 +215,13 @@ MSG = {
     "b_rights": ("The requester or the approver no longer has the right for this step.",
                  "صاحب الخطة أو المعتمد لم يعد يملك صلاحية هذه الخطوة."),
     "b_tool": ("This tool is not on the allowed list.", "هذه الأداة ليست ضمن القائمة المسموح بها."),
+    # P26 execute v2
+    "bad_params": ("The value '{field}' is missing or not valid.", "القيمة '{field}' مفقودة أو غير صالحة."),
+    "no_target": ("The item in '{field}' does not exist.", "العنصر في '{field}' غير موجود."),
+    "already_run": ("This step already ran. It cannot run twice.", "تم تنفيذ هذه الخطوة من قبل ولا يمكن تنفيذها مرتين."),
+    "exec_blocked": ("The step could not run: {why}", "تعذر تنفيذ الخطوة: {why}"),
+    "hash_mismatch": ("The plan changed since you looked at it. Read it again.",
+                      "تغيرت الخطة منذ اطلعت عليها. اقرأها مرة أخرى."),
 }
 
 
