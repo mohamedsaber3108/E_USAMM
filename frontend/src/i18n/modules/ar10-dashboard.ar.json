@@ -1,0 +1,68 @@
+{
+  "ar10Dashboard": {
+    "seoTitle": "لوحة تحكم الإدارة",
+    "seoDescription": "تحليلات المنصة ولوحة الإدارة",
+    "title": "لوحة تحكم الإدارة",
+    "subtitle": "تحليلات المنصة ومؤشرات الأداء",
+    "denied": {
+      "title": "الوصول مرفوض",
+      "body": "تحتاج إلى صلاحيات المشرف لعرض هذه الصفحة."
+    },
+    "actions": {
+      "courses": "إدارة الدورات",
+      "users": "إدارة المستخدمين",
+      "challenges": "إدارة التحديات",
+      "simulations": "إنشاء المحاكاة",
+      "knowledge": "مكتبة المعرفة",
+      "pricing": "تسعير الدورات",
+      "bundles": "إدارة الباقات",
+      "certificates": "إدارة الشهادات",
+      "notifications": "إدارة الإشعارات",
+      "learningPaths": "مسارات التعلم",
+      "roadmaps": "خرائط المسار المهني",
+      "contentStandards": "معايير المحتوى"
+    },
+    "stats": {
+      "totalUsers": "إجمالي المستخدمين",
+      "newThisMonth": "{{count}} جديد هذا الشهر",
+      "thisWeek": "هذا الأسبوع",
+      "activeUsers": "المستخدمون النشطون",
+      "activeToday": "{{count}} نشط اليوم",
+      "totalCourses": "إجمالي الدورات",
+      "enrollments": "{{count}} تسجيل",
+      "completions": "الإتمامات",
+      "inProgress": "{{count}} قيد التنفيذ"
+    },
+    "growth": {
+      "title": "نمو المستخدمين",
+      "description": "تسجيلات المستخدمين الجدد خلال آخر 30 يوما",
+      "newUsers": "مستخدمون جدد",
+      "totalUsers": "إجمالي المستخدمين",
+      "empty": "لا توجد بيانات لنمو المستخدمين"
+    },
+    "completion": {
+      "title": "معدل إتمام المنصة",
+      "description": "معدل إتمام الدورات الإجمالي عبر كل التسجيلات",
+      "label": "دورات مكتملة"
+    },
+    "performance": {
+      "title": "أداء الدورات",
+      "description": "أعلى الدورات حسب عدد التسجيلات",
+      "tabChart": "رسم بياني",
+      "tabTable": "جدول",
+      "totalEnrollments": "إجمالي التسجيلات",
+      "active": "نشط",
+      "empty": "لا توجد بيانات للدورات",
+      "colCourse": "الدورة",
+      "colEnrollments": "التسجيلات",
+      "colActive": "نشط",
+      "colCompletion": "الإتمام",
+      "colRating": "التقييم"
+    },
+    "footer": {
+      "xp": "إجمالي نقاط الخبرة الممنوحة",
+      "badges": "الشارات المكتسبة",
+      "weeklyUsers": "مستخدمون جدد (أسبوعيا)"
+    }
+  }
+}
