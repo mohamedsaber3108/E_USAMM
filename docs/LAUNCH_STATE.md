@@ -48,7 +48,7 @@ Order to turn flags on. Do one row at a time. Money and AI flags stay OFF until 
 
 ## All *_ENABLED flags
 
-**Total: 117 unique *_ENABLED flags** (90 assigned in `backend/config/settings/base.py`, 27 more read only from the environment or by `getattr(settings, ...)` in other files). A test (`api/tests_launch_state_flags.py`) fails if this table and the code disagree, or a flag is listed twice.
+**Total: 99 unique *_ENABLED flags** (72 assigned in `backend/config/settings/base.py`, 27 more read only from the environment or by `getattr(settings, ...)` in other files). A test (`api/tests_launch_state_flags.py`) fails if this table and the code disagree, or a flag is listed twice.
 
 How to read it. Evidence paths: `B:N` is `backend/config/settings/base.py` line N. Line numbers drift when `base.py` changes, so find the flag by name if a line is off. Other code paths are under `backend/api/` unless they start with `services/`. Test files are under `backend/api/` unless they start with `services/`. READY means code, a named test file, a reachable route or page and all dependencies are proven. Anything else is NOT READY and the last column says what is missing. "Not audited" means the flag was not in the earlier readiness audit, so route and test pairing is not yet proven.
 
@@ -62,10 +62,6 @@ How to read it. Evidence paths: `B:N` is `backend/config/settings/base.py` line 
 | `AGENT_SENSITIVE_WRITE_ENABLED` | off (env only) | none | Yes | services/agent_tools/registry.py:31; admin_ai/tests_agent_tool_registry.py | NOT READY | Not audited: route and page not proven |
 | `AI_VAULT_ENABLED` | off | AI_CREDENTIALS_MASTER_KEY set | No | B:503; admin_ai/tests_ai_credentials_resolver.py | NOT READY | Master key on the server (OA-07) |
 | `ASSESS_V2_ENABLED` | off | none | Yes | B:300; practice/tests_assess_v2.py | NOT READY | Not audited: route and page not proven |
-| `BKT_GATING_ENABLED` | off | BKT_SHADOW_ENABLED | No | B:315; core/tests_p27_flags.py | NOT READY | BKT_SHADOW_ENABLED on first |
-| `BKT_SHADOW_ENABLED` | off | none | No | B:314; core/tests_p27_flags.py | READY | None |
-| `CAMPAIGNS_ENABLED` | off | none | No | B:374; notifications/tests_campaign_engine.py | NOT READY | C3-C8 inbox work merged |
-| `CAMPAIGN_SEND_ENABLED` | off | CAMPAIGNS_ENABLED, SES production access | No (email cost) | B:375; notifications/tests_campaign_views.py | NOT READY | SES production access (OA-02) |
 | `CARD_AI_JUDGE_ENABLED` | off | none | Yes | B:378; services/tests/test_card_ai_judge.py | READY | None |
 | `CSP_REPORT_ONLY_ENABLED` | on | none | No | B:429; core/tests_csp_report.py | READY | None |
 | `DECKS_ENABLED` | off (env only) | none | No | decks/flags.py:23; decks/tests.py | NOT READY | Not audited: route and page not proven |
@@ -95,10 +91,8 @@ How to read it. Evidence paths: `B:N` is `backend/config/settings/base.py` line 
 | `LEADERBOARD_NEARBY_ENABLED` | off | none | No | B:166; gamification/tests_leaderboard_nearby.py | READY | None |
 | `LEAGUES_ENABLED` | off (env only) | none | No | gamification/leagues_flags.py:14; gamification/tests_leagues.py | NOT READY | Not audited: route and page not proven |
 | `LEARNER_360_ENABLED` | off | none | No | B:156; admin_ai/tests_learner360.py | NOT READY | Not audited: route and page not proven |
-| `LEARNING_GAIN_ENABLED` | off | none | No | B:322; core/tests_p27_flags.py | READY | None |
 | `LEARN_MASTERY_UX_ENABLED` | off | none | No | B:143; courses/tests_learn_mastery_ux.py | NOT READY | FSRS live path (P27) |
 | `LIA_IMPORT_ENABLED` | off | none | No | B:321; knowledge/tests_lia_import.py | READY | None |
-| `LIVE_DECKS_ENABLED` | off | none | Yes | B:371; decks/tests_program_settings.py | NOT READY | Admin pages (PR #508) merged |
 | `LIVE_REALTIME_ENABLED` | off (env only) | DECKS_ENABLED, channels package | No | decks/flags.py:46; decks/tests_realtime.py | NOT READY | Not audited: route and page not proven |
 | `MAILBOX_ADMIN_API_ENABLED` | off | none | No | B:112; core/tests_mailbox_secrets.py | NOT READY | Mailbox UI |
 | `MAILBOX_POOLS_ENABLED` | off | none | No (email cost) | B:114; services/tests/test_mailbox_adapters.py | NOT READY | Backend implementation |
@@ -119,7 +113,6 @@ How to read it. Evidence paths: `B:N` is `backend/config/settings/base.py` line 
 | `PROGRAMS_ASSESSMENT_GATE_ENABLED` | off (env only) | PROGRAMS_ASSIGNMENTS_ENABLED | No | programs/flags.py:109; programs/tests_assessment.py | NOT READY | Not audited: route and page not proven |
 | `PROGRAMS_ASSIGNMENTS_ENABLED` | off (env only) | PROGRAMS_ENABLED | No | programs/flags.py:85; programs/tests_assignments.py | NOT READY | Not audited: route and page not proven |
 | `PROGRAMS_AUTOMATIONS_ENABLED` | off (env only) | PROGRAMS_ENABLED | No | programs/flags.py:55; programs/tests_cohort_automations.py | NOT READY | Not audited: route and page not proven |
-| `PROGRAMS_BUILDER_ENABLED` | off | PROGRAMS_ENABLED | Yes (drafts only) | B:370; programs/tests_builder.py | NOT READY | Admin pages (PR #508) merged |
 | `PROGRAMS_CERT_RULES_ENABLED` | off (env only) | PROGRAMS_ENABLED | No | programs/flags.py:149; programs/tests_cert_rules.py | NOT READY | Not audited: route and page not proven |
 | `PROGRAMS_COHORTS_ENABLED` | off (env only) | PROGRAMS_ENABLED | No | programs/flags.py:15; programs/tests_cohorts.py | NOT READY | Not audited: route and page not proven |
 | `PROGRAMS_DASHBOARD_ENABLED` | off (env only) | PROGRAMS_ENABLED | No | programs/flags.py:75; programs/tests_dashboard.py | NOT READY | Not audited: route and page not proven |
@@ -137,7 +130,6 @@ How to read it. Evidence paths: `B:N` is `backend/config/settings/base.py` line 
 | `PROMO_BATCH_TOOLS_ENABLED` | off | none | No | B:253; payments/test_promo_batch.py | READY | None |
 | `QUALITY_GATE3_ENABLED` | off | none | No | B:481; services/quality_bar.py | NOT READY | Not audited: no test file found |
 | `RECEIPTS_ENABLED` | off | none | No | B:249; payments/test_receipts.py | READY | None |
-| `RECEIPT_PDF_ENABLED` | off | none | No | B:266; payments/test_receipts.py | NOT READY | Backend implementation |
 | `REVIEW_QUEUE_ENABLED` | off | none | No | B:313; learning/tests_review.py | NOT READY | FSRS live path (P27) |
 | `ROOM_POINTS_ENABLED` | off (env only) | DECKS_ENABLED, LIVE_REALTIME_ENABLED | No | decks/flags.py:36; gamification/tests_room_points.py | NOT READY | Not audited: route and page not proven |
 | `SIM_DAILY_ENABLED` | off | none | No | B:133; simulations/tests_daily_v2.py | READY | None |
@@ -154,22 +146,12 @@ How to read it. Evidence paths: `B:N` is `backend/config/settings/base.py` line 
 | `STRATEGY_STUDIO_ENABLED` | off | none | Yes | B:417; strategy_studio/views.py:45; strategy_studio/tests.py | NOT READY | Not audited: route and page not proven |
 | `TIMELINE_ENABLED` | off | none | No | B:395; notifications/timeline.py:56; notifications/tests_timeline.py | NOT READY | Not audited: route and page not proven |
 | `USERS_BULK_ENABLED` | off | none | No | B:255; users/tests_bulk.py | READY | None |
-| `WT_AUTH_FLOW_ENABLED` | off | none | No | B:411; core/tests_pack_w3_registry.py | READY | None |
-| `WT_BUTTON_CURSOR_ENABLED` | off | none | No | B:402; core/tests_pack_w3_registry.py | READY | None |
-| `WT_ERROR_BOUNDARY_ENABLED` | off | none | No | B:392; core/tests_pack_w2_registry.py | NOT READY | WT code wired |
-| `WT_FAST_TRANSITIONS_ENABLED` | off | none | No | B:395; core/tests_pack_w2_registry.py | NOT READY | WT code wired |
-| `WT_FONT_PRELOAD_ENABLED` | off | build variable VITE_WT_FONT_PRELOAD | No | B:400; core/tests_pack_w3_registry.py | READY | None |
-| `WT_LAZY_WIDGETS_ENABLED` | off | none | No | B:394; core/tests_pack_w2_registry.py | NOT READY | WT code wired |
-| `WT_LIVE_REGIONS_ENABLED` | off | none | No | B:407; core/tests_pack_w3_registry.py | READY | None |
 | `WT_MOTION_DATA_ENABLED` | off | none | No | B:408; core/tests_pack_w3_registry.py | READY | None |
-| `WT_NESTING_FIX_ENABLED` | off | none | No | B:406; core/tests_pack_w3_registry.py | READY | None |
 | `WT_PAGE_TITLES_ENABLED` | off | none | No | B:405; core/tests_pack_w3_registry.py | READY | None |
 | `WT_QUERY_RETRY_ENABLED` | off | none | No | B:393; core/tests_pack_w2_registry.py | NOT READY | WT code wired |
 | `WT_SEARCH_V2_ENABLED` | off | none | No | B:409; courses/tests_search_v2.py | NOT READY | Not audited: route and page not proven |
 | `WT_SEO_SHELL_ENABLED` | off | WT-02b nginx switch | No | B:398; core/tests_seo_shell.py | NOT READY | WT code wired, nginx switch is a deploy file |
 | `WT_SHARE_ASSETS_ENABLED` | off | none | No | B:401; core/tests_pack_w3_registry.py | READY | None |
-| `WT_SW_ENABLED` | off | none | No | B:391; core/tests_pack_w2_registry.py | NOT READY | WT code wired |
-| `WT_TARGET_SIZE_ENABLED` | off | none | No | B:410; core/tests_pack_w3_registry.py | READY | None |
 | `WT_TYPE_SCALE_ENABLED` | off | none | No | B:399; core/tests_pack_w3_registry.py | READY | None |
 
 ## Rules decided by the owner

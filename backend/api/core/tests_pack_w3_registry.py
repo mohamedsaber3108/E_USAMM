@@ -12,9 +12,8 @@ from tasks import mail_digest, mailbox_scheduled_sends
 
 NOT_TRUE = (False, None, "", "true", "True", "1", 1, 1.0, "yes", [], {}, "on")
 PLAN_NAMES = (  # exactly as PACK-BUILD-ADR section 12 names them for wave W3
-    "WT_PAGE_TITLES_ENABLED", "WT_NESTING_FIX_ENABLED", "WT_LIVE_REGIONS_ENABLED",
-    "WT_MOTION_DATA_ENABLED", "WT_SEARCH_V2_ENABLED", "WT_TARGET_SIZE_ENABLED", "WT_AUTH_FLOW_ENABLED",
-)
+    "WT_PAGE_TITLES_ENABLED", "WT_MOTION_DATA_ENABLED", "WT_SEARCH_V2_ENABLED",
+)  # WT_NESTING_FIX, WT_LIVE_REGIONS, WT_TARGET_SIZE, WT_AUTH_FLOW removed: dead backend mirrors (item 4)
 
 
 class W3FlagTests(SimpleTestCase):

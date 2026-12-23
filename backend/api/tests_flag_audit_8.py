@@ -28,7 +28,6 @@ reads the flag (then remove the decorator).
 import os
 import re
 from pathlib import Path
-from unittest import expectedFailure
 
 from django.conf import settings
 from django.test import SimpleTestCase
@@ -38,16 +37,8 @@ LIVE_FLAGS = (
     "TIMELINE_ENABLED",
     "USERS_BULK_ENABLED",
 )
-DEAD_FLAGS = (
-    "WT_AUTH_FLOW_ENABLED",
-    "WT_BUTTON_CURSOR_ENABLED",
-    "WT_ERROR_BOUNDARY_ENABLED",
-    "WT_FAST_TRANSITIONS_ENABLED",
-    "WT_FONT_PRELOAD_ENABLED",
-    "WT_LAZY_WIDGETS_ENABLED",
-    "WT_LIVE_REGIONS_ENABLED",
-)
-FLAGS = LIVE_FLAGS + DEAD_FLAGS
+# The seven dead WT_* backend mirrors were removed (item 4): see api/tests_dead_flags_removed.py
+FLAGS = LIVE_FLAGS
 
 BACKEND = Path(__file__).resolve().parents[1]
 # Files that only define or list flags. A flag named here alone is not "read".
@@ -87,33 +78,3 @@ class LiveFlagsHaveReadersTests(SimpleTestCase):
             self.assertTrue(production_readers(flag), flag)
 
 
-class DeadFlagsTests(SimpleTestCase):
-    """FINDING: each WT_* flag below gates nothing on the backend. ON and OFF behave the same."""
-
-    @expectedFailure
-    def test_wt_auth_flow_is_read(self):
-        self.assertTrue(production_readers("WT_AUTH_FLOW_ENABLED"))
-
-    @expectedFailure
-    def test_wt_button_cursor_is_read(self):
-        self.assertTrue(production_readers("WT_BUTTON_CURSOR_ENABLED"))
-
-    @expectedFailure
-    def test_wt_error_boundary_is_read(self):
-        self.assertTrue(production_readers("WT_ERROR_BOUNDARY_ENABLED"))
-
-    @expectedFailure
-    def test_wt_fast_transitions_is_read(self):
-        self.assertTrue(production_readers("WT_FAST_TRANSITIONS_ENABLED"))
-
-    @expectedFailure
-    def test_wt_font_preload_is_read(self):
-        self.assertTrue(production_readers("WT_FONT_PRELOAD_ENABLED"))
-
-    @expectedFailure
-    def test_wt_lazy_widgets_is_read(self):
-        self.assertTrue(production_readers("WT_LAZY_WIDGETS_ENABLED"))
-
-    @expectedFailure
-    def test_wt_live_regions_is_read(self):
-        self.assertTrue(production_readers("WT_LIVE_REGIONS_ENABLED"))

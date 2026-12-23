@@ -9,9 +9,8 @@ from services.pack_flags import W1_FLAGS, W1_WT_FLAGS, W2_FLAGS, flag_on
 
 NOT_TRUE = (False, None, "", "true", "True", "1", 1, 1.0, "yes", [], {}, "on")
 PLAN_NAMES = (  # exactly as PACK-BUILD-ADR section 12 names them
-    "WT_SEO_SHELL_ENABLED", "WT_TYPE_SCALE_ENABLED", "WT_FONT_PRELOAD_ENABLED",
-    "WT_SHARE_ASSETS_ENABLED", "WT_BUTTON_CURSOR_ENABLED",
-)
+    "WT_SEO_SHELL_ENABLED", "WT_TYPE_SCALE_ENABLED", "WT_SHARE_ASSETS_ENABLED",
+)  # WT_FONT_PRELOAD and WT_BUTTON_CURSOR removed: dead backend mirrors (item 4)
 
 
 class W1WtFlagTests(SimpleTestCase):
