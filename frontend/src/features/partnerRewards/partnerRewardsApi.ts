@@ -31,7 +31,41 @@ export interface ClaimFilters {
   date_to?: string;
 }
 
+export interface StaffOffer {
+  id: number;
+  user_id: number;
+  user_email: string;
+  partner: string;
+  status: 'pending' | 'claimed' | 'expired' | 'cancelled';
+  qualifier_type: string;
+  qualifier_id: number | null;
+  expires_at: string | null;
+  claimed_at: string | null;
+  created_at: string;
+}
+
+export interface NewOffer {
+  user: string;
+  partner: string;
+  qualifier_type: string;
+  qualifier_id: number;
+  expires_at?: string;
+}
+
+export interface CodePool {
+  partner: string;
+  free: number;
+  used: number;
+}
+
 export const partnerRewardsApi = {
+  offers: (params: { status?: string } = {}) =>
+    client.get<{ results: StaffOffer[] }>('/payments/admin/partner-rewards/offers/', { params }),
+  createOffer: (body: NewOffer) => client.post<StaffOffer>('/payments/admin/partner-rewards/offers/', body),
+  cancelOffer: (id: number) => client.post<StaffOffer>(`/payments/admin/partner-rewards/offers/${id}/cancel/`),
+  codePools: () => client.get<{ results: CodePool[] }>('/payments/admin/partner-rewards/codes/'),
+  loadCodes: (partner: string, codes: string[]) =>
+    client.post<{ added: number; skipped: number }>('/payments/admin/partner-rewards/codes/', { partner, codes }),
   mine: () => client.get<{ results: MyReward[] }>('/payments/partner-rewards/'),
   claim: (id: number) => client.post<MyReward>(`/payments/partner-rewards/${id}/claim/`),
   adminClaims: (filters: ClaimFilters = {}) => {
