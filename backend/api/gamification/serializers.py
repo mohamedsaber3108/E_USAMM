@@ -133,6 +133,7 @@ class UserChallengeSerializer(serializers.ModelSerializer):
             "started_at",
             "completed_at",
         ]
+        read_only_fields = ["progress", "status", "started_at", "completed_at"]
 
     def get_progress_percentage(self, obj):
         """Calculate progress percentage"""
