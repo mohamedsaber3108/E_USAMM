@@ -804,7 +804,8 @@ class UserCareerJourneyViewSet(viewsets.ModelViewSet):
     
     permission_classes = [IsAuthenticated]
     serializer_class = UserCareerJourneySerializer
-    lookup_field = 'journey_slug'
+    lookup_field = 'journey__slug'
+    lookup_url_kwarg = 'journey_slug'
     
     def get_queryset(self):
         return UserCareerJourney.objects.filter(user=self.request.user)

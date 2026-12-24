@@ -9,6 +9,7 @@ Provides the quiz flow for new users:
 """
 
 import logging
+from django.db import transaction
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.views import APIView
@@ -168,11 +169,10 @@ class OnboardingSubmitView(APIView):
 
             quiz.save()
 
-            # Deactivate previous paths
-            LearningPath.objects.filter(user=request.user, is_active=True).update(is_active=False)
-
-            # Generate personalized learning path
-            path = generate_learning_path(request.user, quiz)
+            # One transaction: a failed generation must not leave the learner without a path.
+            with transaction.atomic():
+                LearningPath.objects.filter(user=request.user, is_active=True).update(is_active=False)
+                path = generate_learning_path(request.user, quiz)
 
             # Serialize path for response
             path_data = {
@@ -269,11 +269,9 @@ class OnboardingPathView(APIView):
                         status=status.HTTP_400_BAD_REQUEST
                     )
 
-                # Deactivate current path
-                LearningPath.objects.filter(user=request.user, is_active=True).update(is_active=False)
-
-                # Generate new path
-                path = generate_learning_path(request.user, quiz)
+                with transaction.atomic():
+                    LearningPath.objects.filter(user=request.user, is_active=True).update(is_active=False)
+                    path = generate_learning_path(request.user, quiz)
 
                 path_data = {
                     'id': path.id,

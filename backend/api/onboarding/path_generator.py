@@ -41,7 +41,7 @@ def generate_learning_path(user, quiz: OnboardingQuiz):
     categories = domain_mapping.get(domain, ['Programming'])
 
     # Build filter for courses
-    course_filter = Q(is_published=True, status='published', is_internal=False)
+    course_filter = Q(status='published', is_internal=False)
 
     # Filter by categories (flexible matching)
     category_filter = Q()
@@ -59,19 +59,15 @@ def generate_learning_path(user, quiz: OnboardingQuiz):
         courses_query = courses_query.filter(difficulty__in=['intermediate', 'advanced'])
 
     # Order by popularity and rating
+    # The real count, not the stored `enrollment_count` column (annotating that name raises ValueError).
     courses = courses_query.annotate(
-        enrollment_count=Count('enrollments')
-    ).order_by('-is_featured', '-enrollment_count', '-average_rating')[:12]
+        enrolled_total=Count('enrollments')
+    ).order_by('-is_featured', '-enrolled_total', '-average_rating')[:12]
 
     if not courses.exists():
         # Fallback 1: Try without category filter
         logger.warning(f"No courses found for domain {domain}, trying fallback")
         courses = Course.objects.filter(course_filter).order_by('-is_featured', '-average_rating')[:6]
-
-    if not courses.exists():
-        # Fallback 2: Get ANY courses (ignore status)
-        logger.warning("No published courses found, using any available courses")
-        courses = Course.objects.all().order_by('-is_featured')[:6]
 
     # Build phases
     phases = []

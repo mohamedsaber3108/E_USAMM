@@ -846,8 +846,8 @@ class MasarSuggestionsView(APIView):
                 status="published", is_internal=False, category__in=enrolled_categories
             )
             .exclude(id__in=enrolled_ids)
-            .annotate(enrollment_count=Count("enrollments"))
-            .order_by("-enrollment_count")[:3]
+            .annotate(enrolled_total=Count("enrollments"))
+            .order_by("-enrolled_total")[:3]
         )
 
         # If not enough, add other popular courses
@@ -856,8 +856,8 @@ class MasarSuggestionsView(APIView):
                 Course.objects.filter(status="published", is_internal=False)
                 .exclude(id__in=enrolled_ids)
                 .exclude(id__in=[s.id for s in suggestions])
-                .annotate(enrollment_count=Count("enrollments"))
-                .order_by("-enrollment_count")[: 3 - suggestions.count()]
+                .annotate(enrolled_total=Count("enrollments"))
+                .order_by("-enrolled_total")[: 3 - suggestions.count()]
             )
             suggestions = list(suggestions) + list(other_courses)
 
@@ -867,8 +867,8 @@ class MasarSuggestionsView(APIView):
                 "title": course.title,
                 "title_ar": course.title_ar,
                 "slug": course.slug,
-                "category": course.category,
-                "thumbnail": course.thumbnail,
+                "category": course.category.name if course.category else "",
+                "thumbnail": course.thumbnail.url if course.thumbnail else None,
                 "reason": "Popular in your learning areas",
                 "reason_ar": "شائع في مجالات تعلمك",
             }

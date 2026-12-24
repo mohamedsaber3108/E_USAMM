@@ -33,7 +33,16 @@ from .serializers import (
     SimulationVersionSerializer,
     DomainUpdateCycleSerializer,
     SimulationFeedbackSerializer,
+    SimulationTemplateListSerializer,
 )
+
+
+def _as_json(recommendations, request):
+    """The service returns model objects; the API must return plain data."""
+    return [
+        {**r, 'simulation': SimulationTemplateListSerializer(r['simulation'], context={'request': request}).data}
+        for r in recommendations
+    ]
 
 
 class SmartRecommendationViewSet(viewsets.ModelViewSet):
@@ -55,7 +64,7 @@ class SmartRecommendationViewSet(viewsets.ModelViewSet):
         )
         
         return Response({
-            'recommendations': recommendations,
+            'recommendations': _as_json(recommendations, request),
             'count': len(recommendations)
         })
     
@@ -69,7 +78,7 @@ class SmartRecommendationViewSet(viewsets.ModelViewSet):
         recommendations.sort(key=lambda x: x['priority'], reverse=True)
         
         return Response({
-            'recommendations': recommendations,
+            'recommendations': _as_json(recommendations, request),
             'count': len(recommendations)
         })
     
@@ -83,7 +92,7 @@ class SmartRecommendationViewSet(viewsets.ModelViewSet):
         journey_recs = [r for r in recommendations if r.get('source') == 'career_journey']
         
         return Response({
-            'recommendations': journey_recs,
+            'recommendations': _as_json(journey_recs, request),
             'count': len(journey_recs)
         })
     
