@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import QueryErrorState from '@/components/QueryErrorState';
 import { Link, useSearchParams } from 'react-router-dom';
 import { careersApi, CareerGoal } from '@/api';
 import { useTranslation } from 'react-i18next';
@@ -88,7 +89,7 @@ export default function CareerPaths() {
   const [searchParams, setSearchParams] = useSearchParams();
   const difficulty = searchParams.get('difficulty') || '';
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['career-goals'],
     queryFn: () => careersApi.fetchGoals(),
   });
@@ -160,6 +161,8 @@ export default function CareerPaths() {
       {/* Grid */}
       {isLoading ? (
         <SkeletonGrid count={6} CardComponent={CareerCardSkeleton} />
+      ) : isError && !data ? (
+        <QueryErrorState onRetry={refetch} testId="careers-error" />
       ) : filteredGoals.length === 0 ? (
         <div className="text-center py-16">
           <p className="text-gray-500 dark:text-gray-400 text-lg">{t('careerPaths.noResults')}</p>

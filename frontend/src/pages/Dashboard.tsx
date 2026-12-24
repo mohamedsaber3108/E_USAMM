@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
+import QueryErrorState from '@/components/QueryErrorState';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useQuery } from '@tanstack/react-query';
@@ -61,7 +62,7 @@ export default function Dashboard() {
   const [showTourButton, setShowTourButton] = useState(false);
 
   // Fetch unified dashboard stats
-  const { data: stats, isLoading: statsLoading } = useQuery({
+  const { data: stats, isLoading: statsLoading, isError: statsError, refetch: refetchStats } = useQuery({
     queryKey: ['dashboardStats'],
     queryFn: () => dashboardApi.getStats().then((res) => res.data),
     enabled: isAuthenticated,
@@ -87,6 +88,9 @@ export default function Dashboard() {
 
   if (isLoading || !isAuthenticated || statsLoading) {
     return <LoadingSpinner />;
+  }
+  if (statsError && !stats) {
+    return <QueryErrorState onRetry={refetchStats} testId="dashboard-error" />;
   }
 
   // Extract stats from unified API
