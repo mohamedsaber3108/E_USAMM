@@ -10,7 +10,8 @@ import { categoriesApi, coursesApi } from '@/api';
 vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ isAuthenticated: false, user: null, isLoading: false }),
 }));
-vi.mock('react-i18next', () => ({
+vi.mock('react-i18next', async (orig) => ({
+  ...((await orig()) as object),
   useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'en' } }),
 }));
 
