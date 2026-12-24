@@ -99,9 +99,9 @@ export default function AdminSponsorProposals() {
         <SEO title={t('sponsorProposals.title')} description={t('sponsorProposals.subtitle')} url="/admin/sponsors" />
         <Card>
           <CardContent className="py-16 text-center" role="status" data-testid="sponsors-flag-off">
-            <AlertTriangle className="w-12 h-12 text-gray-300 dark:text-gray-600 mx-auto mb-4" aria-hidden="true" />
+            <AlertTriangle className="w-12 h-12 text-text-3 mx-auto mb-4" aria-hidden="true" />
             <h1 className="text-lg font-semibold mb-2">{t('sponsorProposals.flagOffTitle')}</h1>
-            <p className="text-gray-500 dark:text-gray-400">{t('sponsorProposals.flagOffBody')}</p>
+            <p className="text-text-3">{t('sponsorProposals.flagOffBody')}</p>
           </CardContent>
         </Card>
       </div>
@@ -114,8 +114,8 @@ export default function AdminSponsorProposals() {
         <SEO title={t('sponsorProposals.title')} description={t('sponsorProposals.subtitle')} url="/admin/sponsors" />
         <Card>
           <CardContent className="py-16 text-center" role="alert">
-            <AlertTriangle className="w-12 h-12 text-gray-300 dark:text-gray-600 mx-auto mb-4" aria-hidden="true" />
-            <p className="text-gray-500 dark:text-gray-400">{t('sponsorProposals.invalidSponsor')}</p>
+            <AlertTriangle className="w-12 h-12 text-text-3 mx-auto mb-4" aria-hidden="true" />
+            <p className="text-text-3">{t('sponsorProposals.invalidSponsor')}</p>
           </CardContent>
         </Card>
       </div>
@@ -128,9 +128,9 @@ export default function AdminSponsorProposals() {
         <SEO title={t('sponsorProposals.title')} description={t('sponsorProposals.subtitle')} url="/admin/sponsors" />
         <Card>
           <CardContent className="py-16 text-center" role="alert" data-testid="proposals-403">
-            <AlertTriangle className="w-12 h-12 text-gray-300 dark:text-gray-600 mx-auto mb-4" aria-hidden="true" />
+            <AlertTriangle className="w-12 h-12 text-text-3 mx-auto mb-4" aria-hidden="true" />
             <h1 className="text-lg font-semibold mb-2">{t('sponsorProposals.forbiddenTitle')}</h1>
-            <p className="text-gray-500 dark:text-gray-400">{t('sponsorProposals.forbiddenBody')}</p>
+            <p className="text-text-3">{t('sponsorProposals.forbiddenBody')}</p>
           </CardContent>
         </Card>
       </div>
@@ -145,9 +145,9 @@ export default function AdminSponsorProposals() {
     rejected: t('sponsorProposals.statuses.rejected'),
   };
   const statusColors: Record<string, string> = {
-    draft: 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200',
-    approved: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
-    rejected: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
+    draft: 'bg-surface-2 text-text-2',
+    approved: 'bg-state-success-bg text-state-success',
+    rejected: 'bg-state-danger-bg text-state-danger',
   };
 
   return (
@@ -155,7 +155,7 @@ export default function AdminSponsorProposals() {
       <SEO title={t('sponsorProposals.title')} description={t('sponsorProposals.subtitle')} url={`/admin/sponsors/${numericId}/proposals`} />
       <AdminPageHeader
         icon={FileText}
-        iconColor="text-blue-600"
+        iconColor="text-primary"
         title={t('sponsorProposals.title')}
         subtitle={t('sponsorProposals.subtitle')}
         actions={
@@ -164,7 +164,7 @@ export default function AdminSponsorProposals() {
               type="button"
               onClick={() => refetch()}
               disabled={isFetching}
-              className="px-4 py-2 text-sm bg-gray-100 dark:bg-gray-800 rounded-md hover:bg-gray-200 dark:hover:bg-gray-700 flex items-center gap-2 disabled:opacity-50"
+              className="px-4 py-2 text-sm bg-surface-2 rounded-md hover:bg-surface-3 flex items-center gap-2 disabled:opacity-50"
             >
               {isFetching && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
               {t('sponsorProposals.refresh')}
@@ -172,7 +172,7 @@ export default function AdminSponsorProposals() {
             <button
               type="button"
               onClick={() => setShowForm(true)}
-              className="px-4 py-2 text-sm bg-teal-700 text-white rounded-md hover:bg-teal-800"
+              className="px-4 py-2 text-sm bg-primary text-primary-foreground rounded-md hover:bg-primary/90"
             >
               {t('sponsorProposals.newDraft')}
             </button>
@@ -180,7 +180,7 @@ export default function AdminSponsorProposals() {
               type="button"
               onClick={() => generateDraft.mutate()}
               disabled={generateDraft.isPending}
-              className="px-4 py-2 text-sm bg-purple-700 text-white rounded-md hover:bg-purple-800 flex items-center gap-2 disabled:opacity-50"
+              className="px-4 py-2 text-sm bg-accent-purple rounded-md hover:bg-accent-purple/90 flex items-center gap-2 disabled:opacity-50"
             >
               {generateDraft.isPending ? (
                 <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -193,11 +193,11 @@ export default function AdminSponsorProposals() {
         }
       />
 
-      <p role="status" aria-live="polite" className="mb-4 min-h-[1.25rem] text-sm text-green-700 dark:text-green-300 text-start">
+      <p role="status" aria-live="polite" className="mb-4 min-h-[1.25rem] text-sm text-state-success text-start">
         {successText}
       </p>
       {errorText && (
-        <p role="alert" className="mb-4 text-sm text-red-600 text-start">
+        <p role="alert" className="mb-4 text-sm text-state-danger text-start">
           {errorText}
         </p>
       )}
@@ -217,7 +217,7 @@ export default function AdminSponsorProposals() {
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-sm"
+                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                 placeholder={t('sponsorProposals.titlePlaceholder')}
               />
             </div>
@@ -230,7 +230,7 @@ export default function AdminSponsorProposals() {
                 rows={4}
                 value={bodyEn}
                 onChange={(e) => setBodyEn(e.target.value)}
-                className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-sm"
+                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
               />
             </div>
             <div>
@@ -242,7 +242,7 @@ export default function AdminSponsorProposals() {
                 rows={4}
                 value={bodyAr}
                 onChange={(e) => setBodyAr(e.target.value)}
-                className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-sm"
+                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                 dir="rtl"
               />
             </div>
@@ -251,15 +251,15 @@ export default function AdminSponsorProposals() {
                 type="button"
                 onClick={() => createProposal.mutate({ title, body_en: bodyEn, body_ar: bodyAr })}
                 disabled={createProposal.isPending || !title.trim()}
-                className="px-4 py-2 text-sm bg-teal-700 text-white rounded-md hover:bg-teal-800 disabled:opacity-50"
+                className="px-4 py-2 text-sm bg-primary text-primary-foreground rounded-md hover:bg-primary/90 disabled:opacity-50"
               >
-                {createProposal.isPending ? <Loader2 className="w-4 h-4 animate-spin inline mr-2" aria-hidden="true" /> : null}
+                {createProposal.isPending ? <Loader2 className="w-4 h-4 animate-spin inline ms-2" aria-hidden="true" /> : null}
                 {t('sponsorProposals.saveDraft')}
               </button>
               <button
                 type="button"
                 onClick={() => setShowForm(false)}
-                className="px-4 py-2 text-sm bg-gray-100 dark:bg-gray-800 rounded-md hover:bg-gray-200 dark:hover:bg-gray-700"
+                className="px-4 py-2 text-sm bg-surface-2 rounded-md hover:bg-surface-3"
               >
                 {t('sponsorProposals.cancel')}
               </button>
@@ -270,17 +270,17 @@ export default function AdminSponsorProposals() {
 
       {isLoading ? (
         <div className="flex justify-center py-20" role="status" aria-label={t('sponsorProposals.loading')}>
-          <Loader2 className="w-8 h-8 animate-spin text-gray-400" aria-hidden="true" />
+          <Loader2 className="w-8 h-8 animate-spin text-text-3" aria-hidden="true" />
         </div>
       ) : isError ? (
         <Card>
           <CardContent className="py-16 text-center" role="alert">
-            <AlertTriangle className="w-12 h-12 text-gray-300 dark:text-gray-600 mx-auto mb-4" aria-hidden="true" />
-            <p className="text-gray-500 dark:text-gray-400">{t('sponsorProposals.loadFailed')}</p>
+            <AlertTriangle className="w-12 h-12 text-text-3 mx-auto mb-4" aria-hidden="true" />
+            <p className="text-text-3">{t('sponsorProposals.loadFailed')}</p>
           </CardContent>
         </Card>
       ) : rows.length === 0 ? (
-        <p className="text-sm text-gray-500 dark:text-gray-400 text-start">
+        <p className="text-sm text-text-3 text-start">
           {t('sponsorProposals.empty')}
         </p>
       ) : (
@@ -292,8 +292,8 @@ export default function AdminSponsorProposals() {
                   <CardTitle className="text-base text-start">
                     <Bdi>{r.title}</Bdi>
                     {r.ai_generated && (
-                      <Badge className="ml-2 bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">
-                        <Sparkles className="w-3 h-3 mr-1" aria-hidden="true" />
+                      <Badge className="ms-2 bg-accent-purple/20 text-accent-purple">
+                        <Sparkles className="w-3 h-3 ms-1" aria-hidden="true" />
                         AI
                       </Badge>
                     )}
@@ -307,16 +307,16 @@ export default function AdminSponsorProposals() {
                 {r.body_en && (
                   <div>
                     <p className="font-medium mb-1">{t('sponsorProposals.bodyEnLabel')}</p>
-                    <p className="whitespace-pre-wrap text-gray-700 dark:text-gray-300">{r.body_en}</p>
+                    <p className="whitespace-pre-wrap text-text-2">{r.body_en}</p>
                   </div>
                 )}
                 {r.body_ar && (
                   <div>
                     <p className="font-medium mb-1">{t('sponsorProposals.bodyArLabel')}</p>
-                    <p className="whitespace-pre-wrap text-gray-700 dark:text-gray-300" dir="rtl">{r.body_ar}</p>
+                    <p className="whitespace-pre-wrap text-text-2" dir="rtl">{r.body_ar}</p>
                   </div>
                 )}
-                <p className="text-xs text-gray-500 dark:text-gray-400">
+                <p className="text-xs text-text-3">
                   {t('sponsorProposals.created')}: <bdi>{fmt(r.created_at)}</bdi>
                 </p>
                 {r.status === 'draft' && (
@@ -326,7 +326,7 @@ export default function AdminSponsorProposals() {
                       data-testid={`approve-${r.id}`}
                       disabled={updateStatus.isPending}
                       onClick={() => updateStatus.mutate({ id: r.id, status: 'approved' })}
-                      className="px-3 py-1.5 text-sm rounded-md bg-teal-700 text-white hover:bg-teal-800 disabled:opacity-50"
+                      className="px-3 py-1.5 text-sm rounded-md bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
                     >
                       {t('sponsorProposals.approve')}
                     </button>
@@ -335,7 +335,7 @@ export default function AdminSponsorProposals() {
                       data-testid={`reject-${r.id}`}
                       disabled={updateStatus.isPending}
                       onClick={() => updateStatus.mutate({ id: r.id, status: 'rejected' })}
-                      className="px-3 py-1.5 text-sm rounded-md bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 disabled:opacity-50"
+                      className="px-3 py-1.5 text-sm rounded-md bg-surface-2 hover:bg-surface-3 disabled:opacity-50"
                     >
                       {t('sponsorProposals.reject')}
                     </button>
