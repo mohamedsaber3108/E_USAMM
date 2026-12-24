@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { motion } from '@/lib/motion';
 import { Link } from 'react-router-dom';
 import { aiCoachApi, ChatMessage } from '@/api';
+import { useAuth } from '@/contexts/AuthContext';
 import SEO from '@/components/SEO';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -177,6 +178,9 @@ function EmptyState({ onSelectQuestion, t }: { onSelectQuestion: (q: string) => 
 
 export default function AICoach() {
   const { t, i18n } = useTranslation();
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
+  // E0-3: a signed-out visitor (or an expired session) gets a sign-in prompt, never a generic error.
+  const [needsSignIn, setNeedsSignIn] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -197,6 +201,7 @@ export default function AICoach() {
   // T-05d: history lives on the server. The old browser copy is removed only after
   // the server answers, and messages the user already sent are never overwritten.
   useEffect(() => {
+    if (!isAuthenticated) return;
     let alive = true;
     Promise.resolve(aiCoachApi.getHistory())
       .then((res) => {
@@ -209,7 +214,7 @@ export default function AICoach() {
       })
       .catch(() => {});
     return () => { alive = false; };
-  }, []);
+  }, [isAuthenticated]);
   useEffect(() => {
     if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
   }, [messages, isLoading]);
@@ -260,6 +265,11 @@ export default function AICoach() {
       const aiMsg: ChatMessage = { role: 'assistant', content, timestamp: new Date().toISOString(), suggested_courses: suggested };
       setMessages((prev) => [...prev, aiMsg]);
     } catch (err: any) {
+      if (err?.response?.status === 401) {
+        setMessages((prev) => prev.slice(0, -1));
+        setNeedsSignIn(true);
+        return;
+      }
       if (err?.response?.status === 503 && err?.response?.data?.code === 'ai_unavailable') {
         // Typed AI outage: drop the unanswered question (Retry sends it again) and show the fallback.
         setMessages((prev) => prev.slice(0, -1));
@@ -296,6 +306,25 @@ export default function AICoach() {
     setMessages([]);
     localStorage.removeItem('ai-coach-messages');
   };
+
+  if ((!authLoading && !isAuthenticated) || needsSignIn) {
+    return (
+      <div className="fixed inset-0 top-[64px] flex items-center justify-center bg-background z-10 p-6">
+        <SEO title={t('masarGuest.title')} />
+        <div className="max-w-md w-full text-center rounded-2xl border border-border bg-card p-8 shadow-sm" data-testid="masar-sign-in">
+          <div className="flex justify-center mb-4">
+            <MasarCharacterFull size={96} expression="happy" pose="waving" animated={false} />
+          </div>
+          <h1 className="text-xl font-bold text-foreground mb-2">{t('masarGuest.title')}</h1>
+          <p className="text-sm text-muted-foreground mb-6">{t('masarGuest.body')}</p>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <Link to="/login?redirect=/ai-coach" className={buttonVariants({ variant: 'default' })}>{t('masarGuest.signIn')}</Link>
+            <Link to="/register?redirect=/ai-coach" className={buttonVariants({ variant: 'outline' })}>{t('masarGuest.register')}</Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="fixed inset-0 top-[64px] flex flex-col bg-background z-10 overflow-hidden">
