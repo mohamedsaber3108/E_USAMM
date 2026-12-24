@@ -1,8 +1,8 @@
 # KIRO State
 
-Updated: 2026-12-23 13:45 UTC
+Updated: 2026-12-24 01:45 UTC
 
-Main sha: 6ebb6fa0 (RG6 #558 merged). Live on production: 6ebb6fa0 since 2026-12-23 13:34 UTC (owner: health OK; migrations courses 0131, notifications 0013, payments 0025 and 0026 applied; rollback 6b467f5).
+Main sha: ad0f499a (RG7 #568 merged). Live on production: 6ebb6fa0 since 2026-12-23 13:34 UTC (owner: health OK; migrations courses 0131, notifications 0013, payments 0025 and 0026 applied; rollback 6b467f5).
 
 | item | branch | PR URL | CI | next step |
 |---|---|---|---|---|
@@ -19,19 +19,21 @@ Main sha: 6ebb6fa0 (RG6 #558 merged). Live on production: 6ebb6fa0 since 2026-12
 
 Also in RG6 #558: #546.
 
-## Close-out rows (2026-12-23, main d3c5e5f)
+## Close-out rows (2026-12-24, main ad0f499a)
 
 | row | branch | PR URL | CI | next step |
 |---|---|---|---|---|
+| 5 Sponsor proposals staff page | eusam/feat-sponsor-proposals-staff-page | https://github.com/mohamedsaber3108/E_USAMM/pull/570 | green | Claude merge |
+| 14 Sim kinds play-through | eusam/docs-row14-sim-kinds-proof | https://github.com/mohamedsaber3108/E_USAMM/pull/571 | docs | Claude merge |
 | 10 Partner Rewards staff page | eusam/feat-partner-rewards-staff-page | https://github.com/mohamedsaber3108/E_USAMM/pull/562 | not read yet | Claude merge |
 | 13 Copilot admin page | eusam/feat-copilot-admin-page | https://github.com/mohamedsaber3108/E_USAMM/pull/563 | not read yet | Claude merge |
 | 11 Arabic admin wave 2 | eusam/feat-arabic-admin-wave-2 | https://github.com/mohamedsaber3108/E_USAMM/pull/564 | not read yet | Claude merge |
 | 24 READY flag turn-on + smoke | eusam/docs-ready-flags-turn-on | this PR | not read yet | Claude merge; owner turns flags on one per run |
-| 23, proof rows, 25 | next branches | pending | | row 14 browser play-through after that |
+| 23, 25 | next branches | pending | | |
 
-## Proof rows (branch eusam/docs-closeout-proof-rows)
+## Proof rows (branch eusam/docs-row14-sim-kinds-proof)
 
-Rows 2, 5, 6, 8, 19, 20, 21: see docs/ops/CLOSEOUT_PROOF.md. All ⏳. Kiro gap found: row 5 has no staff page (API only). Owner gaps: flag values in production, AI caps (OA-24), AGE_GATE_EFFECTIVE_AT value.
+Rows 2, 5, 6, 8, 14, 19, 20, 21: see docs/ops/CLOSEOUT_PROOF.md. Row 5 now has a staff page (PR #570). Row 14 proof added (PR #571). Owner gaps: flag values in production, AI caps (OA-24), AGE_GATE_EFFECTIVE_AT value.
 
 ## Rows 23 and 25 (branch eusam/docs-card-judge-options-live-history)
 
