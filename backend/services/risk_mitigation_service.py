@@ -108,7 +108,6 @@ class RiskMitigationService:
             similar = SimulationTemplate.objects.filter(
                 domain=result.template.domain,
                 is_active=True,
-                is_locked=False
             ).exclude(id=result.template.id)[:3]
             
             for sim in similar:
@@ -135,7 +134,6 @@ class RiskMitigationService:
             spec_sims = SimulationTemplate.objects.filter(
                 specialization=spec,
                 is_active=True,
-                is_locked=False
             ).exclude(
                 id__in=[r.template.id for r in completed_results]
             )[:2]
@@ -154,7 +152,6 @@ class RiskMitigationService:
         # 4. High-quality simulations
         high_quality = SimulationTemplate.objects.filter(
             is_active=True,
-            is_locked=False,
             average_score__gte=70
         ).exclude(
             id__in=[r.template.id for r in completed_results]
@@ -174,7 +171,6 @@ class RiskMitigationService:
         # 5. Featured simulations
         featured = SimulationTemplate.objects.filter(
             is_active=True,
-            is_locked=False,
             is_featured=True
         ).exclude(
             id__in=[r.template.id for r in completed_results]
@@ -220,11 +216,6 @@ class RiskMitigationService:
         """
         Check if a simulation can be unlocked for a user.
         
-        Unlock conditions:
-        1. Simulation is not locked
-        2. User has completed the required prerequisite simulation
-        3. User has achieved the minimum required score
-        
         Args:
             user: Django user object
             simulation: SimulationTemplate to check
@@ -232,50 +223,13 @@ class RiskMitigationService:
         Returns:
             Dict with unlock status and message
         """
-        if not simulation.is_locked:
-            return {
-                'can_unlock': True,
-                'message': 'Simulation is available',
-                'unlock_type': 'none'
-            }
-        
-        # Check prerequisite completion
-        if simulation.requires_completion:
-            completed = SimulationResult.objects.filter(
-                user=user,
-                template=simulation.requires_completion
-            ).exists()
-            
-            if not completed:
-                return {
-                    'can_unlock': False,
-                    'message': simulation.unlock_message or 
-                              f'Complete "{simulation.requires_completion.title}" first',
-                    'unlock_type': 'prerequisite'
-                }
-        
-        # Check minimum score requirement
-        if simulation.min_score_to_unlock > 0:
-            result = SimulationResult.objects.filter(
-                user=user,
-                template=simulation
-            ).first()
-            
-            if result and result.final_score < simulation.min_score_to_unlock:
-                return {
-                    'can_unlock': False,
-                    'message': f'Need score of {simulation.min_score_to_unlock} to unlock',
-                    'unlock_type': 'score'
-                }
-        
-        # Unlock the simulation
-        simulation.is_locked = False
-        simulation.save()
-        
+        # Templates have no lock field, so every active simulation is open. Access by plan is
+        # decided by the entitlement engine, not here.
+        available = simulation.is_active
         return {
-            'can_unlock': True,
-            'message': 'Simulation unlocked!',
-            'unlock_type': 'completed'
+            'can_unlock': available,
+            'message': 'Simulation is available' if available else 'Simulation is not available',
+            'unlock_type': 'none',
         }
 
     # ============================================================================

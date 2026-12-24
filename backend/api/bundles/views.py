@@ -114,7 +114,8 @@ class UserBundleViewSet(viewsets.ModelViewSet):
     """
 
     serializer_class = UserBundleSerializer
-    lookup_field = 'bundle_slug'
+    lookup_field = 'bundle__slug'
+    lookup_url_kwarg = 'bundle_slug'
     # Learner actions: read and progress on their own rows. Everything else needs staff.
     LEARNER_ACTIONS = (
         'list', 'retrieve', 'my_bundles', 'progress',
