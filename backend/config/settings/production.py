@@ -132,9 +132,14 @@ REST_FRAMEWORK.update(
             "api.core.throttles.ClientIPAnonRateThrottle",
             "api.core.throttles.ClientIPUserRateThrottle",
         ],
+        # Start from the base rates, so a scope added in base.py also exists in production.
+        # The old "100/day" per IP locked out whole mobile networks (many phones share one
+        # address) and the catalogue then looked empty. Login, sign-up and other sensitive
+        # endpoints keep their own stricter limits.
         "DEFAULT_THROTTLE_RATES": {
-            "anon": "100/day",
-            "user": "1000/day",
+            **REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"],
+            "anon": os.getenv("DRF_THROTTLE_ANON", "300/min"),
+            "user": os.getenv("DRF_THROTTLE_USER", "1200/min"),
             "forget_password": "20/hour",
             "promo_apply": "20/hour",
             "contact_form": "5/hour",

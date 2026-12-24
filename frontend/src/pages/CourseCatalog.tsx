@@ -153,7 +153,7 @@ export default function CourseCatalog() {
   }, [search, difficulty, categoryId, sortMode]);
 
   const liveOn = liveRegionsEnabled();
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['courses', params],
     queryFn: () => coursesApi.fetchAll(params),
   });
@@ -309,6 +309,18 @@ export default function CourseCatalog() {
           )}
           {isLoading ? (
             <SkeletonGrid count={6} CardComponent={CourseCardSkeleton} />
+          ) : isError && courses.length === 0 ? (
+            // A failed request is not an empty catalogue: say so and offer a retry.
+            <div className="text-center py-20" role={liveOn ? undefined : 'alert'} data-testid="catalog-error">
+              <p className="text-lg font-medium text-foreground mb-4">{t('wt14.catalogError')}</p>
+              <button
+                type="button"
+                onClick={() => refetch()}
+                className="rounded-lg border border-border px-5 py-2 text-sm font-medium text-foreground hover:bg-accent"
+              >
+                {t('catalogRetry.button')}
+              </button>
+            </div>
           ) : courses.length === 0 ? (
             <motion.div
               initial={{ opacity: 0 }}
