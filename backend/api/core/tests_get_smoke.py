@@ -66,7 +66,7 @@ class GetSmokeTests(TestCase):
         self.addCleanup(logging.disable, logging.NOTSET)
         broken, checked = [], 0
         for route in _routes(get_resolver()):
-            if not re.match(r"\^?api/v1/", route) or "schema" in route or "format" in route or THIRD_PARTY in route:
+            if not re.match(r"\^?api/v1/", route) or "schema" in route or "format" in route or THIRD_PARTY in _fill(route, 1):
                 continue
             url = _fill(route, self.course.pk)
             checked += 1
