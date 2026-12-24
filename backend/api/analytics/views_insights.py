@@ -129,6 +129,33 @@ class _StaffAggregate(APIView):
         return Response(self.build(*window))
 
 
+def _returned_after(users):
+    """E0-8 baseline: of learners who joined at least N days ago, how many had a
+    learning event N or more days after joining. Counts under MIN_GROUP are hidden."""
+    from django.db.models import F
+    from django.utils import timezone as tz
+
+    from api.analytics.models import LearningEvent
+
+    out = {}
+    now = tz.now()
+    for days in (7, 30):
+        eligible = users.filter(date_joined__lte=now - timedelta(days=days))
+        n = eligible.count()
+        back = eligible.filter(Exists(LearningEvent.objects.filter(
+            actor=OuterRef("pk"),
+            timestamp__gte=OuterRef("date_joined") + timedelta(days=days),
+        ))).count()
+        ok = n >= MIN_GROUP and (back == 0 or back >= MIN_GROUP)
+        out[f"d{days}"] = {
+            "eligible": n if n >= MIN_GROUP else None,
+            "count": back if ok else None,
+            "rate": round(back / n, 3) if ok and n else None,
+            "suppressed": not ok,
+        }
+    return out
+
+
 class AdminFunnelView(_StaffAggregate):
     """Learners who joined in the range, and how many reached each step (each step needs the one before)."""
 
@@ -163,6 +190,7 @@ class AdminFunnelView(_StaffAggregate):
         return {
             "from": start.date().isoformat(), "to": (end - timedelta(days=1)).date().isoformat(),
             "timezone": "Africa/Cairo", "min_group": MIN_GROUP, "steps": steps,
+            "returned": _returned_after(users),
         }
 
 
