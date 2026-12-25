@@ -56,6 +56,8 @@ def update_challenge_progress(sender, instance, created, **kwargs):
     if not action_type:
         return
 
+    _advance_user_challenges(user, action_type)
+
     # Find active participations matching this action type
     participations = ChallengeParticipant.objects.filter(
         user=user,
@@ -188,3 +190,52 @@ def _notify_eligible_users(challenge):
     ]
 
     Notification.objects.bulk_create(notifications)
+
+
+def _advance_user_challenges(user, action_type):
+    """Advance the learner's joined (classic) challenges for this action.
+
+    This is the only place UserChallenge progress moves; the API no longer
+    accepts a client increment.
+    """
+    from django.db import transaction
+    from .models import UserChallenge
+
+    now = timezone.now()
+    with transaction.atomic():
+        rows = (
+            UserChallenge.objects.select_for_update()
+            .filter(
+                user=user,
+                status="active",
+                challenge__active=True,
+                challenge__action_type=action_type,
+                challenge__starts_at__lte=now,
+                challenge__ends_at__gte=now,
+            )
+            .select_related("challenge")
+        )
+        finished = []
+        for uc in rows:
+            uc.progress += 1
+            if uc.progress >= uc.challenge.target_count:
+                uc.status = "completed"
+                uc.completed_at = now
+                uc.save(update_fields=["progress", "status", "completed_at"])
+                finished.append(uc)
+            else:
+                uc.save(update_fields=["progress"])
+
+    if finished:
+        from services.gamification_service import get_gamification_service
+
+        gamif = get_gamification_service()
+        for uc in finished:
+            gamif.award_xp(
+                user=user,
+                amount=uc.challenge.xp_reward,
+                source="challenge_complete",
+                source_type="challenge",
+                source_id=uc.challenge_id,
+                description=f"Completed challenge: {uc.challenge.title}",
+            )

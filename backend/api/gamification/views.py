@@ -179,6 +179,8 @@ class UserChallengeViewSet(viewsets.ModelViewSet):
     """
 
     permission_classes = [IsAuthenticated]
+    # No PUT/PATCH: progress and status are owned by the server.
+    http_method_names = ["get", "post", "delete", "head", "options"]
 
     def get_queryset(self):
         """Only return the current user's challenges"""
@@ -233,35 +235,13 @@ class UserChallengeViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=["post"], url_path="progress")
     def update_progress(self, request, pk=None):
-        """Update challenge progress"""
+        """Return current challenge progress.
+
+        Progress is advanced on the server when the learner earns XP for a
+        matching action (see signals.update_challenge_progress). A client
+        supplied "increment" is ignored so progress and XP cannot be forged.
+        """
         user_challenge = self.get_object()
-
-        if user_challenge.status != "active":
-            return Response(
-                {"detail": _("Challenge is not active.")},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        increment = request.data.get("increment", 1)
-        user_challenge.progress += increment
-
-        # Check if completed
-        if user_challenge.progress >= user_challenge.challenge.target_count:
-            user_challenge.status = "completed"
-            user_challenge.completed_at = timezone.now()
-
-            # Award XP
-            from services.gamification_service import GamificationService
-
-            GamificationService.award_xp(
-                user=request.user,
-                amount=user_challenge.challenge.xp_reward,
-                source="challenge_complete",
-                description=f"Completed challenge: {user_challenge.challenge.title}",
-            )
-
-        user_challenge.save()
-
         serializer = self.get_serializer(user_challenge)
         return Response(serializer.data)
 
