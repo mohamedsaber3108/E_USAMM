@@ -516,9 +516,9 @@
       "palette": 142
     },
     "pages/Landing.tsx": {
-      "hex": 16,
+      "hex": 15,
       "rgb": 2,
-      "palette": 153
+      "palette": 145
     },
     "pages/Leaderboard.tsx": {
       "hex": 1,
