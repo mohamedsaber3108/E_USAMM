@@ -423,8 +423,8 @@
     "error": "Could not load who is online. Try again soon."
   },
   "adminFunnels": {
-    "returned_d7": "Back after 7 days",
-    "returned_d30": "Back after 30 days",
+    "returned_d7": "Back after 7 days: {{value}}",
+    "returned_d30": "Back after 30 days: {{value}}",
     "title": "Funnels and activity",
     "subtitle": "Where learners drop off, and when they are active (Cairo time). Counts only. No names or emails.",
     "rangeTitle": "Date range",
