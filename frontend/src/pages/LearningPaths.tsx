@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import QueryErrorState from '@/components/QueryErrorState';
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -412,7 +413,7 @@ export default function LearningPaths() {
   const domain = searchParams.get('domain') || '';
 
   // Fetch all learning paths
-  const { data: pathsData, isLoading: pathsLoading } = useQuery({
+  const { data: pathsData, isLoading: pathsLoading, isError: pathsError, refetch: refetchPaths } = useQuery({
     queryKey: ['learning-paths'],
     queryFn: () => client.get('/onboarding/learning-paths/'),
   });
@@ -633,6 +634,8 @@ export default function LearningPaths() {
       {/* Grid */}
       {pathsLoading ? (
         <SkeletonGrid count={6} CardComponent={PathCardSkeleton} />
+      ) : pathsError && !pathsData ? (
+        <QueryErrorState onRetry={refetchPaths} testId="paths-error" />
       ) : filteredPaths.length === 0 ? (
         <motion.div
           initial={{ opacity: 0 }}

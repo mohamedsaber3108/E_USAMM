@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import QueryErrorState from '@/components/QueryErrorState';
 import { useState } from 'react';
 import { badgesApi, Badge, UserBadge, BadgeWithStatus } from '@/api';
 import { useTranslation } from 'react-i18next';
@@ -179,7 +180,7 @@ export default function Badges() {
   const [selectedType, setSelectedType] = useState<string | null>(null);
   
   // Fetch all badges
-  const { data: badgesData, isLoading: badgesLoading } = useQuery({
+  const { data: badgesData, isLoading: badgesLoading, isError: badgesError, refetch: refetchBadges } = useQuery({
     queryKey: ['badges', selectedType],
     queryFn: () => badgesApi.fetchAll(selectedType || undefined),
   });
@@ -192,6 +193,9 @@ export default function Badges() {
   
   if (badgesLoading) {
     return <LoadingSkeleton />;
+  }
+  if (badgesError && !badgesData) {
+    return <QueryErrorState onRetry={refetchBadges} testId="badges-error" />;
   }
 
   // Safely extract badges - handle both array and paginated response

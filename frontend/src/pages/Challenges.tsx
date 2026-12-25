@@ -1,4 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import QueryErrorState from '@/components/QueryErrorState';
 import { useState, useEffect } from 'react';
 import { gamificationApi } from '@/api';
 import { useTranslation } from 'react-i18next';
@@ -318,7 +319,7 @@ export default function Challenges() {
   const [activeTab, setActiveTab] = useState('active');
 
   // Fetch active challenges
-  const { data: activeData, isLoading: activeLoading } = useQuery({
+  const { data: activeData, isLoading: activeLoading, isError: activeError, refetch: refetchActive } = useQuery({
     queryKey: ['challenges', 'active'],
     queryFn: () => gamificationApi.fetchGlobalChallenges('active'),
   });
@@ -484,6 +485,8 @@ export default function Challenges() {
         <TabsContent value="active">
           {activeLoading ? (
             <LoadingSkeleton />
+          ) : activeError && !activeData ? (
+            <QueryErrorState onRetry={refetchActive} testId="challenges-error" />
           ) : activeChallenges.length === 0 ? (
             <EmptyState
               icon="🔥"

@@ -1,3 +1,4 @@
 {
-  "catalogRetry": { "button": "حاول مرة أخرى" }
+  "catalogRetry": { "button": "حاول مرة أخرى" },
+  "queryError": { "message": "تعذّر تحميل هذا الآن. تحقّق من اتصالك وحاول مرة أخرى." }
 }

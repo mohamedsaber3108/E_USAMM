@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import QueryErrorState from '@/components/QueryErrorState';
 import { Link } from 'react-router-dom';
 import type { Variants } from 'framer-motion';
 import { motion } from '@/lib/motion';
@@ -21,7 +22,7 @@ export default function Categories() {
   const { t, i18n } = useTranslation();
   const isAr = i18n.language === 'ar';
 
-  const { data: categoriesData, isLoading } = useQuery({
+  const { data: categoriesData, isLoading, isError, refetch } = useQuery({
     queryKey: ['categories'],
     queryFn: () => categoriesApi.fetchAll(),
   });
@@ -80,7 +81,9 @@ export default function Categories() {
         </motion.div>
 
         {/* Loading State */}
-        {isLoading ? (
+        {isError && !categoriesData ? (
+          <QueryErrorState onRetry={refetch} testId="categories-error" />
+        ) : isLoading ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
             {[1, 2, 3, 4, 5, 6, 7, 8].map(i => (
               <div key={i} className="bg-card rounded-2xl border border-border/60 p-8">

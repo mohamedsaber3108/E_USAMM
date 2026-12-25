@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import QueryErrorState from '@/components/QueryErrorState';
 import { enrollmentsApi, Enrollment, DashboardStats, analyticsApi, bundlesApi, CourseBundle } from '@/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { Link, Navigate } from 'react-router-dom';
@@ -72,7 +73,7 @@ export default function MyLearning() {
     }
   }, [isAuthenticated, user]);
 
-  const { data: enrollmentsData, isLoading: enrollLoading } = useQuery({
+  const { data: enrollmentsData, isLoading: enrollLoading, isError: enrollError, refetch: refetchEnroll } = useQuery({
     queryKey: ['my-enrollments'],
     queryFn: () => enrollmentsApi.fetchMyCourses(),
     enabled: isAuthenticated,
@@ -212,6 +213,8 @@ export default function MyLearning() {
         <div className="space-y-4">
           {[1, 2].map(i => <div key={i} className="h-24 bg-gray-100 dark:bg-gray-800 rounded-xl animate-pulse" />)}
         </div>
+      ) : enrollError && !enrollmentsData ? (
+        <QueryErrorState onRetry={refetchEnroll} testId="mylearning-error" />
       ) : enrollments.length === 0 ? (
         <div className="text-center py-16 bg-gray-50 dark:bg-gray-900 rounded-xl">
           <p className="text-gray-500 dark:text-gray-400 text-lg mb-2">{t('myLearning.noCourses')}</p>
