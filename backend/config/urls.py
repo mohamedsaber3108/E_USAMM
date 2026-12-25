@@ -8,6 +8,7 @@ import os
 
 # Import the comprehensive health check view
 from api.core.views import health_check, contact_form, global_search
+from api.core.views_public_counters import public_counters
 from api.admin_ai.views_flags import MyFlagsView
 from api.core.views_csp import csp_report
 from api.core.views_landing import landing_sections
@@ -25,6 +26,7 @@ admin.site.has_permission = lambda request: bool(
 
 urlpatterns = [
     path("api/v1/health/", health_check, name="health-check"),
+    path("api/v1/public/counters/", public_counters, name="public-counters"),
     path("api/v1/contact/", contact_form, name="contact-form"),
     path("api/v1/search/", global_search, name="global-search"),
     path("api/v1/flags/", MyFlagsView.as_view(), name="my-flags"),
