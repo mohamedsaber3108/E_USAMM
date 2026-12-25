@@ -88,44 +88,36 @@ class GmailAccountAdmin(ModelAdmin):
         self.message_user(request, f"Reset counters for {count} account(s).")
 
 
+# E0-7: these PlatformSettings fields are stored but no code reads them, so
+# changing them has no effect. They are shown read-only in one collapsed group
+# until a later step wires each one (then move it back to a live group).
+# Guarded by api/core/tests_platform_settings_honest.py.
+INACTIVE_PLATFORM_SETTINGS = [
+    "platform_name", "platform_tagline", "maintenance_mode", "maintenance_message",
+    "ai_primary_model", "ai_recommendation_model",
+    "ai_translation_model", "ai_evaluation_model",
+    "ai_temperature", "ai_max_tokens", "ai_daily_token_budget", "ai_rate_limit_rpm",
+    "translation_auto_enabled", "translation_source_language", "translation_require_review",
+    "notifications_email_enabled", "notifications_digest_enabled",
+    "notifications_digest_time", "notifications_weekly_day",
+    "feature_leaderboard_enabled", "feature_discussions_enabled",
+    "feature_certificates_enabled", "feature_ai_sandbox_enabled",
+    "feature_ai_recommendations_enabled", "feature_code_sandbox_enabled",
+    "feature_user_registration_enabled", "feature_reviews_enabled",
+    "session_timeout_minutes", "min_password_length", "require_email_verification",
+    "xp_per_card_reveal", "xp_per_quiz_correct",
+    "xp_per_course_complete", "xp_per_streak_day",
+    "streak_freeze_enabled", "streak_freeze_max",
+]
+
+
 @admin.register(PlatformSettings)
 class PlatformSettingsAdmin(ModelAdmin):
     """Singleton settings — always edits the single row."""
 
+    readonly_fields = INACTIVE_PLATFORM_SETTINGS
+
     fieldsets = [
-        (_("🏷️ Platform Branding"), {
-            "fields": ["platform_name", "platform_tagline", "maintenance_mode", "maintenance_message"],
-        }),
-        (_("🤖 AI Models"), {
-            "fields": [
-                "ai_primary_model", "ai_recommendation_model",
-                "ai_translation_model", "ai_evaluation_model",
-            ],
-            "description": "Amazon Bedrock model IDs for each feature",
-        }),
-        (_("⚙️ AI Parameters"), {
-            "fields": ["ai_temperature", "ai_max_tokens", "ai_daily_token_budget", "ai_rate_limit_rpm"],
-        }),
-        (_("🌐 Translation"), {
-            "fields": ["translation_auto_enabled", "translation_source_language", "translation_require_review"],
-        }),
-        (_("🔔 Notifications"), {
-            "fields": [
-                "notifications_email_enabled", "notifications_digest_enabled",
-                "notifications_digest_time", "notifications_weekly_day",
-            ],
-        }),
-        (_("🚩 Feature Flags"), {
-            "fields": [
-                "feature_leaderboard_enabled", "feature_discussions_enabled",
-                "feature_certificates_enabled", "feature_ai_sandbox_enabled",
-                "feature_ai_recommendations_enabled", "feature_code_sandbox_enabled",
-                "feature_user_registration_enabled", "feature_reviews_enabled",
-            ],
-        }),
-        (_("🔒 Security"), {
-            "fields": ["session_timeout_minutes", "min_password_length", "require_email_verification"],
-        }),
         (_("🚀 Course Generation"), {
             "fields": [
                 "course_generation_mode", "auto_generate_threshold",
@@ -148,12 +140,14 @@ class PlatformSettingsAdmin(ModelAdmin):
             ],
             "description": "Controls for automated email campaigns",
         }),
-        (_("🎮 Gamification XP Rewards"), {
-            "fields": [
-                "xp_per_card_reveal", "xp_per_quiz_correct",
-                "xp_per_course_complete", "xp_per_streak_day",
-                "streak_freeze_enabled", "streak_freeze_max",
-            ],
+        (_("⏸️ Not connected yet (no effect)"), {
+            "fields": INACTIVE_PLATFORM_SETTINGS,
+            "description": _(
+                "Stored values only. Nothing on the platform reads these yet, so "
+                "changing them would not change anything. Use Feature Flags, XP "
+                "Rules and the AI Control Center instead."
+            ),
+            "classes": ["collapse"],
         }),
     ]
 
