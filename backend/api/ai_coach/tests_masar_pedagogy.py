@@ -129,6 +129,43 @@ Provide a clear, helpful explanation."""
         self.assertTrue(args.kwargs["system_prompt"].endswith("PROGRAM-HINT"))
 
 
+class CoachChatPedagogyTests(PedagogyBase):
+    def _post(self, context=None, **extra):
+        svc = mock.Mock()
+        svc.coach_respond_with_course_detection.return_value = {"response": "What do you know?"}
+        ctx = mock.Mock()
+        ctx.get_coach_context.return_value = {}
+        payload = {"message": "What is this course answer?", **extra}
+        if context is not None:
+            payload["context"] = context
+        with mock.patch("api.ai_coach.views.get_ai_service", return_value=svc), mock.patch(
+            "api.ai_coach.views.get_ai_context_service", return_value=ctx
+        ):
+            response = self.client.post("/api/v1/ai-coach/chat/", payload, format="json")
+        return response, svc
+
+    @override_settings(MASAR_TUTOR_PEDAGOGY_ENABLED=True)
+    def test_main_chat_uses_server_attempt_state_for_course_card(self):
+        response, svc = self._post(context={"card_id": self.card.pk}, attempted=True)
+        self.assertEqual(response.status_code, 200)
+        kwargs = svc.coach_respond_with_course_detection.call_args.kwargs
+        self.assertIs(kwargs["pedagogy_attempted"], False)
+        self.assertEqual(kwargs["context"], {})
+
+    @override_settings(MASAR_TUTOR_PEDAGOGY_ENABLED=True)
+    def test_main_chat_allows_answer_rules_only_after_server_attempt(self):
+        self.attempt(self.learner)
+        response, svc = self._post(context={"card_id": self.card.pk})
+        self.assertEqual(response.status_code, 200)
+        self.assertIs(svc.coach_respond_with_course_detection.call_args.kwargs["pedagogy_attempted"], True)
+    @override_settings(MASAR_TUTOR_PEDAGOGY_ENABLED=True)
+    def test_main_chat_service_adds_no_leak_rules(self):
+        with mock.patch.object(AIService, "_call_api", return_value="ok") as call:
+            AIService().coach_respond([], "What is the answer?", {}, pedagogy_attempted=False)
+        self.assertIn(masar_pedagogy.STEPS_EN[1], call.call_args.kwargs["system_prompt"])
+        self.assertIn("Never state the final answer", call.call_args.kwargs["system_prompt"])
+
+
 class TutorHelpViewTests(PedagogyBase):
     def _post(self, **extra):
         svc = mock.Mock()

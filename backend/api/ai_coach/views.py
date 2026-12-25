@@ -565,8 +565,19 @@ class CoachChatView(APIView):
             logger.warning(f"Failed to get coach context for user {request.user.id}: {e}")
             merged_context = context or {}
 
+        # P27-06: when the main chat is opened for a course card, the card id is only
+        # a server-side lookup hint. The client cannot claim that an attempt happened.
+        raw_card_id = context.get("card_id") if isinstance(context, dict) else None
+        pedagogy_attempted = None
+        if p27_flags.flag_on("MASAR_TUTOR_PEDAGOGY_ENABLED") and raw_card_id is not None:
+            pedagogy_attempted = masar_pedagogy.has_attempt(request.user, raw_card_id)
+
         # P22-A1: program context comes from the server only. A client key of that name is always dropped.
-        merged_context = {k: v for k, v in merged_context.items() if k != "program_prompt"} if isinstance(merged_context, dict) else {}
+        # The card id is also removed before the model call; it is only a server-side lookup hint.
+        merged_context = {
+            k: v for k, v in merged_context.items()
+            if k not in {"program_prompt", "card_id"}
+        } if isinstance(merged_context, dict) else {}
         # It travels as its own argument, so no request data can reach the system prompt through `context`.
         program_prompt = None
         meta = {}  # role, program_id, cohort_id of the answer, for usage logging (P22-A3-T3)
@@ -607,6 +618,7 @@ class CoachChatView(APIView):
                     context=merged_context,
                     user=request.user,
                     program_prompt=program_prompt,
+                    **({"pedagogy_attempted": pedagogy_attempted} if pedagogy_attempted is not None else {}),
                 )
         except Exception:
             # Log the type only: no stack trace to the client, no message text in the log.
