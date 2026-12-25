@@ -3,6 +3,7 @@ import QueryErrorState from '@/components/QueryErrorState';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useQuery } from '@tanstack/react-query';
+import { Button } from '@/components/ui/button';
 import ContinueLearningCard from '@/components/ContinueLearningCard';
 import { motion, useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -26,8 +27,41 @@ import {
 import { Bdi } from '@/components/ui/Bdi';
 import { DirIcon } from '@/components/ui/DirIcon';
 import { fmtNumber } from '@/lib/formatAdmin';
-import { dashboardApi } from '@/api';
+import { dashboardApi, reviewQueueApi } from '@/api';
+import { Card, CardContent } from '@/components/ui/card';
 import { startOnboarding, isOnboardingComplete } from '@/lib/onboarding/engine';
+
+function ReviewSummaryCard() {
+  const { t } = useTranslation();
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ['review-today-summary'],
+    queryFn: () => reviewQueueApi.today().then((response) => response.data),
+    retry: false,
+  });
+
+  if (isLoading || isError || !data) return null;
+
+  return (
+    <Card className="mb-8 border-primary/20 bg-surface-2">
+      <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-3 text-start">
+          <Clock className="mt-1 h-6 w-6 shrink-0 text-primary" aria-hidden="true" />
+          <div>
+            <h2 className="font-semibold text-text-1">{t('reviewQueue.dashboardTitle')}</h2>
+            <p className="text-sm text-text-2">
+              {data.total_due > 0
+                ? t('reviewQueue.dashboardDue', { count: data.total_due })
+                : t('reviewQueue.dashboardDone')}
+            </p>
+          </div>
+        </div>
+        <Button asChild variant="outline" size="sm">
+          <Link to="/review">{t('reviewQueue.open')}</Link>
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}
 
 // Animated Counter Component
 function AnimatedCounter({ value, duration = 2 }: { value: number; duration?: number }) {
@@ -176,6 +210,7 @@ export default function Dashboard() {
 
           {/* FE-23: continue where you stopped (real enrollments only) */}
           <ContinueLearningCard />
+          <ReviewSummaryCard />
 
           {/* Stats Grid */}
           <motion.div

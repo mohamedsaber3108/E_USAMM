@@ -594,6 +594,37 @@ export const dashboardApi = {
     client.get<DashboardStatsData>('/auth/users/me/dashboard-stats/'),
 };
 
+export interface ReviewQueueItem {
+  id: number;
+  source_type: string;
+  source_id: number;
+  title: string;
+  course: string;
+  due_at: string;
+  state: number;
+  reps: number;
+}
+
+export interface ReviewQueueResponse {
+  items: ReviewQueueItem[];
+  caps: { new: number; reviews: number };
+  remaining: { new: number; reviews: number };
+  total_due: number;
+  new_due: number;
+  review_due: number;
+  backlog: number;
+  next_available_at: string | null;
+}
+
+export const reviewQueueApi = {
+  today: () => client.get<ReviewQueueResponse>('/learning/review/today/'),
+  seed: () => client.post<{ seeded: number }>('/learning/review/seed/'),
+  rate: (itemId: number, rating: 1 | 2 | 3 | 4) =>
+    client.post<{ id: number; due_at: string; state: number; reps: number }>(
+      `/learning/review/${itemId}/rate/`, { rating },
+    ),
+};
+
 export const reviewsApi = {
   create: (data: { course: number; rating: number; review_text: string }) =>
     client.post<Review>('/reviews/', data),
