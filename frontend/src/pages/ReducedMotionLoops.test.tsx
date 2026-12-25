@@ -10,6 +10,9 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
 }));
 vi.mock('@/components/SEO', () => ({ default: () => null }));
+vi.mock('@/contexts/AuthContext', () => ({
+  useAuth: () => ({ isAuthenticated: true, isLoading: false, user: { id: 1, email: 'l@example.com' } }),
+}));
 vi.mock('@/components/CategoryIcon', () => ({
   CategoryIcon: () => null,
   getCategoryColors: () => ({}),
