@@ -1,3 +1,5 @@
+import { useQuery } from '@tanstack/react-query';
+import { publicApi } from '@/api';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import SEO from '@/components/SEO';
@@ -64,11 +66,17 @@ export default function About() {
     },
   ];
 
+  // E0-2: real counts from the server, never hard-coded.
+  const { data: counters } = useQuery({
+    queryKey: ['public-counters'],
+    queryFn: () => publicApi.counters(),
+    staleTime: 10 * 60 * 1000,
+  });
+  const fmt = (n?: number) => (typeof n === 'number' ? n.toLocaleString() : '—');
   const stats = [
-    { value: '55+', label: t('about.stats.courses') },
-    { value: '620+', label: t('about.stats.cards') },
-    { value: '9', label: t('about.stats.domains') },
-    { value: '500+', label: t('about.stats.learners') },
+    { value: fmt(counters?.courses), label: t('about.stats.courses') },
+    { value: fmt(counters?.cards), label: t('about.stats.cards') },
+    { value: fmt(counters?.categories), label: t('about.stats.domains') },
   ];
 
   const differentItems = [
@@ -123,7 +131,7 @@ export default function About() {
       {/* Stats */}
       <section className="py-12">
         <div className="container mx-auto px-6 md:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
             {stats.map((stat, i) => (
               <motion.div
                 key={i}

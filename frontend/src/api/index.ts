@@ -2017,3 +2017,9 @@ export const pricingAdminApi = {
       note,
     }),
 };
+
+// E0-2: real counts for public pages (cached on the server for 10 minutes).
+export interface PublicCounters { courses: number; cards: number; categories: number }
+export const publicApi = {
+  counters: () => client.get<PublicCounters>('/public/counters/').then((r) => r.data),
+};

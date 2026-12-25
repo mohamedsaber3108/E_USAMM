@@ -5,7 +5,7 @@ import { useReducedMotion } from '@/lib/motionData';
 import LandingIntro, { RETURN_FOCUS_ID } from '@/components/landing/LandingIntro';
 import { motion, LoopPauseContext } from '@/lib/motion';
 import { useTranslation } from 'react-i18next';
-import { coursesApi, categoriesApi, landingSectionsApi, CourseListItem } from '@/api';
+import { coursesApi, categoriesApi, landingSectionsApi, CourseListItem, publicApi } from '@/api';
 import { resolveLandingLayout, type LandingLayout } from '@/lib/landingSections';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
@@ -240,30 +240,6 @@ function LandingCourseCard({ course, index }: { course: CourseListItem; index: n
   );
 }
 
-/* ─── Testimonial Card ───────────────────────────────────── */
-function TestimonialCard({ name, role, quote, delay }: { name: string; role: string; quote: string; delay: number }) {
-  return (
-    <Reveal delay={delay}>
-      <div className="bg-card rounded-2xl border border-border/60 dark:border-white/8 p-6 md:p-8 hover:border-primary/20 transition-all duration-300 hover:shadow-lg h-full flex flex-col">
-        <div className="flex gap-1 mb-4">
-          {[...Array(5)].map((_, i) => (
-            <svg key={i} className="w-4 h-4 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
-          ))}
-        </div>
-        <p className="text-sm text-muted-foreground leading-relaxed flex-1 italic">"{quote}"</p>
-        <div className="mt-5 pt-5 border-t border-border/50 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center text-primary font-bold text-sm">
-            {name.charAt(0)}
-          </div>
-          <div>
-            <p className="text-sm font-semibold text-foreground">{name}</p>
-            <p className="text-xs text-muted-foreground">{role}</p>
-          </div>
-        </div>
-      </div>
-    </Reveal>
-  );
-}
 
 /* One landing section: placed with CSS order and left out when the registry hides it (P07-S2-T08). */
 function Slot({ id, layout, children }: { id: string; layout: LandingLayout; children: React.ReactNode }) {
@@ -289,6 +265,12 @@ export default function Landing() {
     }
   };
   
+  // E0-2: real counts from the server, never hard-coded.
+  const { data: counters } = useQuery({
+    queryKey: ['public-counters'],
+    queryFn: () => publicApi.counters(),
+    staleTime: 10 * 60 * 1000,
+  });
   const { data: coursesData } = useQuery({
     queryKey: ['courses', 'featured'],
     queryFn: () => coursesApi.fetchAll({ is_featured: true, page_size: 6 }),
@@ -417,34 +399,6 @@ export default function Landing() {
                 </Button>
               </motion.div>
 
-              {/* Social proof strip */}
-              <motion.div
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                className="flex items-center gap-6 flex-wrap"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="flex -space-x-2.5 rtl:space-x-reverse">
-                    {['A','S','M','K'].map((letter, i) => (
-                      <div key={i} className="w-8 h-8 rounded-full border-2 border-[#0a2929] bg-gradient-to-br from-teal-400 to-emerald-500 flex items-center justify-center text-[10px] font-bold text-white">
-                        {letter}
-                      </div>
-                    ))}
-                  </div>
-                  <div className="text-sm text-teal-200/60">
-                    {t('landing.hero.learnersJoined')}
-                  </div>
-                </div>
-                <div className="hidden sm:flex items-center gap-1.5 text-sm text-teal-200/60">
-                  <div className="flex gap-0.5">
-                    {[...Array(5)].map((_, i) => (
-                      <svg key={i} className="w-3.5 h-3.5 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
-                    ))}
-                  </div>
-                  <span>{t('landing.hero.ratingText')}</span>
-                </div>
-              </motion.div>
             </div>
 
             {/* Right - Visual */}
@@ -484,12 +438,11 @@ export default function Landing() {
             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
             className="bg-card/80 dark:bg-card/60 backdrop-blur-xl border border-border/80 dark:border-white/10 rounded-3xl shadow-xl shadow-black/5 dark:shadow-black/20 p-10 md:p-14"
           >
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-10 md:gap-12">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-10 md:gap-12">
               {[
-                { value: 55, label: t('landing.stats.courses'), suffix: '+', icon: <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg> },
-                { value: 620, label: t('landing.stats.cards'), suffix: '+', icon: <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg> },
-                { value: 9, label: t('landing.stats.categories'), suffix: '', icon: <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg> },
-                { value: 16, label: t('landing.stats.free'), suffix: '', icon: <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg> },
+                { value: counters?.courses ?? 0, label: t('landing.stats.courses'), suffix: '', icon: <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg> },
+                { value: counters?.cards ?? 0, label: t('landing.stats.cards'), suffix: '', icon: <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg> },
+                { value: counters?.categories ?? 0, label: t('landing.stats.categories'), suffix: '', icon: <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg> },
               ].map((stat, i) => {
                 const { count, ref } = useCountUp(stat.value);
                 return (
@@ -799,45 +752,11 @@ export default function Landing() {
       </section>
       </Slot>
 
-      <Slot id="testimonials" layout={layout}>
-      {/* ══════════════════════════════════════════════════════════
-          TESTIMONIALS — Social Proof
-      ══════════════════════════════════════════════════════════ */}
-      <section className="py-28 md:py-36 bg-background relative">
-        <FloatingOrbs />
-        <div className="container mx-auto px-6 md:px-8 relative z-10">
-          <Reveal className="text-center mb-14 md:mb-18">
-            <span className="inline-flex items-center gap-2 text-xs font-semibold text-primary uppercase tracking-[0.2em] mb-4">
-              <span className="w-8 h-px bg-primary/40" />
-              {t('landing.testimonials.label')}
-              <span className="w-8 h-px bg-primary/40" />
-            </span>
-            <h2 className="text-3xl md:text-[2.5rem] font-bold text-foreground mb-4 leading-tight">{t('landing.testimonials.title')}</h2>
-            <p className="text-muted-foreground max-w-md mx-auto">{t('landing.testimonials.subtitle')}</p>
-          </Reveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-5xl mx-auto">
-            <TestimonialCard
-              name={t('landing.testimonials.t1Name')}
-              role={t('landing.testimonials.t1Role')}
-              quote={t('landing.testimonials.t1Quote')}
-              delay={0}
-            />
-            <TestimonialCard
-              name={t('landing.testimonials.t2Name')}
-              role={t('landing.testimonials.t2Role')}
-              quote={t('landing.testimonials.t2Quote')}
-              delay={0.1}
-            />
-            <TestimonialCard
-              name={t('landing.testimonials.t3Name')}
-              role={t('landing.testimonials.t3Role')}
-              quote={t('landing.testimonials.t3Quote')}
-              delay={0.2}
-            />
-          </div>
-        </div>
-      </section>
+      <Slot id="testimonials" layout={layout}>
+        {/* E0-2: the old quotes were invented. This slot stays (admin can order it)
+            and shows nothing until real learner quotes exist. */}
+        {null}
       </Slot>
 
       <Slot id="final_cta" layout={layout}>

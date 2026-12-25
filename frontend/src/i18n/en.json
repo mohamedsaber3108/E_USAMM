@@ -1143,18 +1143,15 @@
       "badge": "Card-Based Learning Platform",
       "title": "Learn by Doing,",
       "titleHighlight": "One Card at a Time",
-      "subtitle": "Flip interactive cards, earn points, and build real-world skills across 55+ expert-crafted courses. Transform how you learn — one card at a time.",
-      "cta": "Start Learning Free",
+      "subtitle": "Flip interactive cards, earn points, and build real-world skills across expert-crafted courses — guided by Masar, your AI learning companion.",
+      "cta": "Start Learning",
       "ctaSecondary": "Explore Courses",
-      "learnersJoined": "500+ learners joined",
-      "ratingText": "4.8/5 rating",
       "scroll": "Scroll"
     },
     "stats": {
       "courses": "Expert Courses",
       "cards": "Learning Cards",
-      "categories": "Categories",
-      "free": "Free Courses"
+      "categories": "Categories"
     },
     "howItWorks": {
       "pauseMotion": "Pause background motion",
@@ -1163,7 +1160,7 @@
       "title": "Three Steps to Mastery",
       "subtitle": "From curiosity to capability in minutes, not months.",
       "step1Title": "Discover & Enroll",
-      "step1Desc": "Browse 55+ expert-crafted courses or ask Masar AI. Find your perfect starting point.",
+      "step1Desc": "Browse expert-crafted courses or ask Masar AI. Find your perfect starting point.",
       "step2Title": "Flip & Interact",
       "step2Desc": "Learn through interactive cards — knowledge, quizzes, actions, code challenges, and more.",
       "step3Title": "Earn & Master",
@@ -1178,12 +1175,12 @@
       "gamifiedDesc": "Earn XP, unlock badges, and watch your skills grow visually.",
       "activeRecall": "Active Recall",
       "activeRecallDesc": "Flip cards, test yourself, and build lasting retention.",
-      "expertCourses": "55+ Expert Courses",
+      "expertCourses": "Expert Courses",
       "expertCoursesDesc": "From programming to leadership — all AI-enhanced.",
       "realWorld": "Real-World Tasks",
       "realWorldDesc": "Practice with code challenges and action-based cards.",
-      "freeCourses": "16 Free Courses",
-      "freeCoursesDesc": "Start learning without any payment barrier."
+      "freeCourses": "Learn at your pace",
+      "freeCoursesDesc": "Short cards and missions that fit into your day."
     },
     "topics": {
       "label": "Browse by Topic",
@@ -1194,7 +1191,7 @@
       "badge": "Featured",
       "title": "Popular Courses",
       "subtitle": "Handpicked for impact. Start with the best.",
-      "viewAll": "View All 55+",
+      "viewAll": "View all courses",
       "viewAllCourses": "View All Courses"
     },
     "bundles": {
@@ -1225,24 +1222,15 @@
     "testimonials": {
       "label": "Testimonials",
       "title": "Loved by Learners",
-      "subtitle": "Real feedback from students who transformed their skills with E-USAM.",
-      "t1Name": "Sarah Ahmed",
-      "t1Role": "Marketing Manager",
-      "t1Quote": "The card-based approach completely changed how I learn. I retain so much more when I'm forced to interact with the content rather than passively watch videos.",
-      "t2Name": "Omar Khalil",
-      "t2Role": "Software Developer",
-      "t2Quote": "I've tried dozens of learning platforms. E-USAM's action cards are unique — I actually built real projects while learning, not just following tutorials.",
-      "t3Name": "Layla Hassan",
-      "t3Role": "Business Student",
-      "t3Quote": "The gamification keeps me coming back every day. I've completed 8 courses in 2 months. The progress tracking and points system makes it addictive."
+      "subtitle": "Real feedback from students who transformed their skills with E-USAM."
     },
     "cta": {
       "title": "Ready to Start Learning?",
-      "subtitle": "Join hundreds of learners building real skills. Start with 16 free courses — no credit card required.",
-      "button": "Get Started Free",
+      "subtitle": "Build real skills with interactive cards, practice and simulations. Create your account to begin.",
+      "button": "Get Started",
       "browse": "Browse Courses",
       "noCard": "No credit card",
-      "freeCourses": "16 free courses",
+      "freeCourses": "Interactive cards and practice",
       "instant": "Start in 60 seconds"
     },
     "cardTypes": {
@@ -3186,8 +3174,8 @@
     "subtitle": "Find answers to the most common questions about our platform",
     "q1": "What is USAM?",
     "a1": "USAM is a gamified e-learning platform that uses card-based learning to help you master new skills. Each course is broken into bite-sized cards that you can flip, interact with, and complete at your own pace.",
-    "q2": "Is it free to use?",
-    "a2": "Yes! We offer many free courses. Some premium courses may require a subscription, but you can start learning immediately without any payment.",
+    "q2": "How much does it cost?",
+    "a2": "Each course and plan shows its price on the course page and the Pricing page before you pay. Nothing is charged without your confirmation.",
     "q3": "How does the card-based learning work?",
     "a3": "Each lesson consists of interactive cards — Knowledge cards teach concepts, Quiz cards test understanding, Action cards give practical exercises, and Discussion cards encourage critical thinking.",
     "q4": "Can I earn certificates?",
