@@ -1178,7 +1178,8 @@ Return ONLY valid JSON:
         return result
 
     def coach_respond(
-        self, session_history: list, user_message: str, context: dict = None, program_prompt: str = None
+        self, session_history: list, user_message: str, context: dict = None, program_prompt: str = None,
+        pedagogy_attempted: bool = None,
     ) -> str:
         """
         Generate AI Learning Coach response.
@@ -1192,6 +1193,15 @@ Return ONLY valid JSON:
         system_prompt = self._build_coach_system_prompt(context, program_prompt=program_prompt)
         register_instruction = get_register_instruction("coach_respond")
         system_prompt += f"\n\nARABIC REGISTER POLICY:\n{register_instruction}"
+        if pedagogy_attempted is not None:
+            from services.p27_flags import flag_on
+
+            if flag_on("MASAR_TUTOR_PEDAGOGY_ENABLED"):
+                from services import masar_pedagogy
+
+                system_prompt += "\n\nCOURSE QUESTION TEACHING RULES:\n" + masar_pedagogy.build_system_prompt(
+                    masar_pedagogy.detect_lang(user_message), bool(pedagogy_attempted)
+                )
 
         # Build conversation history
         history_text = ""
@@ -2232,6 +2242,7 @@ Return your analysis as JSON."""
         context: dict = None,
         user=None,
         program_prompt: str = None,
+        pedagogy_attempted: bool = None,
     ) -> dict:
         """
         Generate AI Learning Coach response with automatic course request detection.
@@ -2285,6 +2296,7 @@ Return your analysis as JSON."""
             user_message=user_message,
             context=context,
             program_prompt=program_prompt,
+            pedagogy_attempted=pedagogy_attempted,
         )
         
         # If course request was created, append appropriate message

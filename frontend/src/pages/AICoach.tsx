@@ -4,7 +4,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { useTranslation } from 'react-i18next';
 import { motion } from '@/lib/motion';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { aiCoachApi, ChatMessage } from '@/api';
 import { useAuth } from '@/contexts/AuthContext';
 import SEO from '@/components/SEO';
@@ -178,6 +178,7 @@ function EmptyState({ onSelectQuestion, t }: { onSelectQuestion: (q: string) => 
 
 export default function AICoach() {
   const { t, i18n } = useTranslation();
+  const [searchParams] = useSearchParams();
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   // E0-3: a signed-out visitor (or an expired session) gets a sign-in prompt, never a generic error.
   const [needsSignIn, setNeedsSignIn] = useState(false);
@@ -191,6 +192,12 @@ export default function AICoach() {
   const unavailableRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const courseId = Number(searchParams.get('course_id'));
+  const cardId = Number(searchParams.get('card_id'));
+  const courseQuestionContext = {
+    ...(Number.isInteger(courseId) && courseId > 0 ? { course_id: courseId } : {}),
+    ...(Number.isInteger(cardId) && cardId > 0 ? { card_id: cardId } : {}),
+  };
 
   const contextOptions = [
     { value: 'general', label: `💬 ${t('aiCoach.general')}` },
@@ -243,7 +250,11 @@ export default function AICoach() {
     setIsLoading(true);
 
     try {
-      const contextData = context === 'general' ? {} : context === 'course' ? { course_id: undefined } : { career_goal_id: undefined };
+      const contextData = context === 'general'
+        ? courseQuestionContext
+        : context === 'course'
+          ? { ...courseQuestionContext, course_id: courseId > 0 ? courseId : undefined }
+          : { career_goal_id: undefined };
 
       const response = await aiCoachApi.sendMessage({
         message: text,

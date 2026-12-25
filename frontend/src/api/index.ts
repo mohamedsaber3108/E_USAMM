@@ -1026,6 +1026,7 @@ export interface ChatRequest {
   history?: ChatMessage[]; // ignored by the server since T-05d
   context?: {
     course_id?: number;
+    card_id?: number;
     career_goal_id?: number;
   };
 }
