@@ -157,7 +157,7 @@ class FunnelTests(Base):
     def test_query_count_is_bounded(self):
         c = APIClient()
         c.force_authenticate(self.root)
-        with self.assertNumQueries(5):  # one count per step, nothing per learner
+        with self.assertNumQueries(9):  # one count per step + 2 per return window (E0-8), nothing per learner
             self.assertEqual(c.get(FUNNEL).status_code, 200)
 
 

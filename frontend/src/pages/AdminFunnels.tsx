@@ -23,6 +23,7 @@ interface FunnelData {
   to: string;
   min_group: number;
   steps: FunnelStep[];
+  returned?: Record<'d7' | 'd30', { eligible: number | null; count: number | null; rate: number | null; suppressed: boolean }>;
 }
 interface HeatmapData {
   from: string;
@@ -175,6 +176,15 @@ export default function AdminFunnels() {
             })}
           </tbody>
         </table>
+        {funnel.data.returned && (() => {
+          const rateText = (r: number | null) => (r === null ? dash : pf.format(r));
+          return (
+          <p className="mt-3 flex gap-4 text-sm text-muted-foreground" data-testid="funnel-returned">
+            <span>{t('adminFunnels.returned_d7', { value: rateText(funnel.data.returned.d7.rate) })}</span>
+            <span>{t('adminFunnels.returned_d30', { value: rateText(funnel.data.returned.d30.rate) })}</span>
+          </p>
+          );
+        })()}
         <p className="text-sm text-muted-foreground mt-2">{t('adminFunnels.dropNote')}</p>
         {anyHidden && <p className="text-sm text-muted-foreground mt-2">{t('adminFunnels.hiddenSteps', { count: minGroup })}</p>}
       </>
