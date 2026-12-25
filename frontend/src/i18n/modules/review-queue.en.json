@@ -1,0 +1,33 @@
+{
+  "reviewQueue": {
+    "title": "My review",
+    "description": "Review a few cards today and keep them fresh.",
+    "loading": "Loading your review queue",
+    "summary": "Review summary",
+    "due": "Due today",
+    "newRemaining": "New left",
+    "reviewRemaining": "Reviews left",
+    "backlog": "Backlog",
+    "ratePrompt": "How easy was this card?",
+    "ratings": {
+      "again": "Again",
+      "hard": "Hard",
+      "good": "Good",
+      "easy": "Easy"
+    },
+    "done": "You are done for today",
+    "doneHint": "Come back tomorrow for your next cards.",
+    "capReached": "Today’s limit is reached",
+    "capHint": "More cards will be available on the next learner day.",
+    "backlogHint": "{{count}} cards remain for a later review.",
+    "unavailable": "Review is not open right now.",
+    "error": "We could not load your review queue.",
+    "retry": "Try again",
+    "rateError": "We could not save that rating. Try again.",
+    "backToDashboard": "Back to dashboard",
+    "dashboardTitle": "Review today",
+    "dashboardDue": "{{count}} cards are ready.",
+    "dashboardDone": "You have no cards due today.",
+    "open": "Open review"
+  }
+}

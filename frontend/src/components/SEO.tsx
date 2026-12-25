@@ -14,6 +14,7 @@ import { useInRouterContext, useLocation } from 'react-router-dom'
 export const NOINDEX_PATHS: readonly string[] = [
   '/admin',
   '/dashboard',
+  '/review',
   '/login',
   '/register',
   '/verify-email',
