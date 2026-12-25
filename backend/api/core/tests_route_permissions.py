@@ -275,6 +275,7 @@ OTHER_TIERS = [
     (r"^h5p-content/", "PUBLIC"),  # P27-08a: no login by design (opaque-origin iframe); a signed token is the permission, tests_h5p
     (r"^api/v1/ops/csp-report/", "PUBLIC"),  # browsers post CSP reports without sign-in (tests_csp_report)
     (r"^api/v1/ops/landing-sections/", "PUBLIC"),  # public landing page reads its section order (tests_landing_sections)
+    (r"^api/v1/public/counters/", "PUBLIC"),  # E0-2: cached course/card/category counts for public pages (tests_public_counters)
     (r"^api/v1/auth/(staff-mfa/|sessions/revoke/|users/me|user/$)", "AUTH"),
     (r"^api/v1/auth/", "PUBLIC"),  # login, register, social, cognito, password reset (open by design)
     (r"^api/v1/simulations/sim/v2/instructor/", "AUTH"),  # H5b: instructor run routes; anon GET and POST must be 401/403
